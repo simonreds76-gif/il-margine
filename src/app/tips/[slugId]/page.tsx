@@ -15,6 +15,7 @@ import Footer from "@/components/Footer";
 import { formatStake, formatMatchDate, formatOdds } from "@/lib/format";
 import { assessTipSeoReadiness, stripTipSeoMarker, tipPreviewPath } from "@/lib/tip-seo";
 import TipOnward from "@/components/TipOnward";
+import { tipPlayers } from "@/lib/atlas-player-names.mjs";
 import "@/app/tip-detail.css";
 
 // Admin changes invalidate the affected tip URL directly. Keep a daily fallback
@@ -249,7 +250,7 @@ export default async function TipPage({ params }: PageProps) {
 
           {bet.market === "props" ? <PropsAlertsCta source="props_tip_page" className="mt-6" /> : null}
 
-          <TipOnward market={bet.market} />
+          <TipOnward market={bet.market} players={tipPlayers(bet)} />
           <div className="tip-back mt-6 flex flex-wrap gap-4">
             <Link
               href={listHref + "#picks"}

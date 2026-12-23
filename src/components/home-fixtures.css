@@ -31,3 +31,6 @@
 .hf-manager-names>span{min-width:0}
 .hf-manager-names>span>span:last-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:640px){.hf-manager-names .hf-portrait{width:32px;height:32px;flex-basis:32px}}
+
+.hf-returns{justify-content:center;margin:0 16px;padding:12px 0 16px;border-top:1px solid #30414a}.hf-returns ul{justify-content:center}
+.hf-players{margin-top:14px}.hf-sport:last-child .hf-empty:not(.hf-skeleton){min-height:0}

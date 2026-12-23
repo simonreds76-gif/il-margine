@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { fixturesFor, teamTiesFor, matchdayQuote, type TennisBoard, type TennisFixture, type FixturePlayer } from '@/lib/tennis-matchday.mjs';
+import PlayerReturnsLinks from '@/components/PlayerReturnsLinks';
 import { atlasResearchHref } from '@/components/return-atlas/research-links.mjs';
 import { tournamentOf, isQualifying, readBrowseState, browseQuery, displayDay, type BrowseState } from '@/lib/tennis-matchday-browse.mjs';
 import { countryForTournament } from '@/lib/tennis-tournament-country.mjs';
@@ -158,6 +159,7 @@ function FixtureRow({ fixture: f, now, showEvent }: { fixture: TennisFixture; no
       <span className={styles.chev}><Icon name="chevron" /></span>
       <span className="sr-only">{formText} {open ? 'Close' : 'Open'} recent results and head-to-head.</span>
     </button>
+    <PlayerReturnsLinks className={styles.rowReturns} players={f.players.map(p => p.returns)} />
     <div id={detailId} hidden={!open} className={styles.panel}>{open && <MatchPanel fixture={f} now={now} />}</div>
   </div>;
 }

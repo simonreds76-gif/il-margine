@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import SportIcon from "./SportIcon";
+import ToolEmblem from "./ToolEmblem";
 
 const TIP_LINKS = [{ href: "/tennis-tips", label: "Tennis tips" }, { href: "/player-props", label: "Player props" }];
 const MATCHDAY = { href: "/football-atlas/fixtures", label: "Matchday" };
@@ -48,6 +49,8 @@ function AtlasIcon({ href, sport }: { href: string; sport: "football" | "tennis"
     ? <Image src="/tennis-matchday/mark.svg" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
     : href === "/manager-atlas"
     ? <Image src="/manager-atlas/mark-v2.svg" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
+    : href === "/return-atlas/players"
+    ? <ToolEmblem name="players" className="nav-players-emblem" />
     : href === "/tennis-matchup"
     ? <Image src="/tennis-matchup/court-v1.webp" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
     : <SportIcon sport={sport} className="h-8 w-8 shrink-0" />;

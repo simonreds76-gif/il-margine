@@ -3,6 +3,7 @@ import latestContext from '../../../data/tennis-matchup-context-preview.json';
 import { resolveTennisPortrait } from '../../../lib/tennis-portrait.mjs';
 import {contextPanel} from './context.mjs';
 import {compactOddsComparison,comparisonMetrics} from './comparison.mjs';
+import {playerReturns,signedRoi} from '../../../lib/atlas-player-links.mjs';
 import {atlasResearchHref,readMatchupResearch} from '../../../components/return-atlas/research-links.mjs';
 import {symbol} from './identity.mjs';
 import {SURFACES,rowsFor,summary,startDate,recordedCount} from './core.mjs';
@@ -39,8 +40,8 @@ function populateCountries(){
   if(countries.some(c=>c.code===current)) $('country').value=current;
 }
 function playerCard(player,s,i,companion,surface) {
-  const portrait=resolveTennisPortrait(player.name)?.src ?? data.portraits[player.id]?.url;
-  return `<article class="player-card side-${i}"><div class="identity">${portrait?`<img src="${esc(portrait)}" width="72" height="72" alt="" decoding="async">`:'<span class="portrait-empty" aria-hidden="true">'+esc(player.initials)+'</span>'}<div><p class="eyebrow">${esc(player.country)} · PLAYER ${i+1}</p><h2>${esc(player.name)}</h2></div></div><div class="player-record"><strong>${s.wins}<small> W</small> <span>/</span> ${s.losses}<small> L</small></strong><span>${num(s.n)} matches ${s.n<15?'<b class="sample">Small sample</b>':''}</span></div><p>${s.n?`${date(s.first)} – ${date(s.last)}`:'No matches in this selection'}</p><a class="player-returns-link" href="${esc(atlasResearchHref(player.id,companion.id,surface))}" aria-label="View ${esc(player.name)} betting returns in Return Atlas">${symbol('odds')}<span>Betting returns <span aria-hidden="true">↗</span></span></a></article>`;
+  const portrait=resolveTennisPortrait(player.name)?.src ?? data.portraits[player.id]?.url, page=playerReturns(player.id);
+  return `<article class="player-card side-${i}"><div class="identity">${portrait?`<img src="${esc(portrait)}" width="72" height="72" alt="" decoding="async">`:'<span class="portrait-empty" aria-hidden="true">'+esc(player.initials)+'</span>'}<div><p class="eyebrow">${esc(player.country)} · PLAYER ${i+1}</p><h2>${esc(player.name)}</h2></div></div><div class="player-record"><strong>${s.wins}<small> W</small> <span>/</span> ${s.losses}<small> L</small></strong><span>${num(s.n)} matches ${s.n<15?'<b class="sample">Small sample</b>':''}</span></div><p>${s.n?`${date(s.first)} – ${date(s.last)}`:'No matches in this selection'}</p><a class="player-returns-link" href="${esc(atlasResearchHref(player.id,companion.id,surface))}" aria-label="View ${esc(player.name)} betting returns in Return Atlas">${symbol('odds')}<span>Compare betting returns <span aria-hidden="true">↗</span></span></a>${page?`<a class="player-returns-link" href="${esc(page.href)}" aria-label="${esc(page.name)} betting record, ${signedRoi(page.roi)} ROI from ${page.bets} ATP matches">${symbol('odds')}<span>Full betting record <b data-up="${page.roi>0}">${signedRoi(page.roi)}</b></span></a>`:''}</article>`;
 }
 function surfaceCell(s){return `<td class="${s.n<15?'thin':''}"><strong>${pct(s.winRate)}</strong><span>${s.wins} wins · ${s.losses} losses</span><small>${s.n} ${s.n===1?'match':'matches'}${s.n>0&&s.n<15?' · small sample':''}</small></td>`;}
 function countLabel(stats,key){const count=recordedCount(stats,key);return count===null?'—':num(count);}

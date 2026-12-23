@@ -6,3 +6,5 @@
 .public-site .guide-hero-title > .tool-emblem { width:100px; height:100px; }
 .public-site .guide-related .tool-emblem { width:64px; height:64px; margin-bottom:12px; }
 @media(max-width:600px) { .public-site .tool-heading-art { width:80px; height:80px; margin:0 0 12px 15px; } .public-site .guide-hero-title > .tool-emblem { width:68px; height:68px; } }
+.public-site .tool-emblem.nav-players-emblem,.tool-emblem.nav-players-emblem { display:inline-flex; width:32px; height:32px; flex:0 0 32px; margin:0; }
+.tool-emblem.nav-players-emblem > svg { width:100%; height:100%; filter:none; }

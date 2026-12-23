@@ -7,7 +7,8 @@ import { unchangedPublicRows } from "@/lib/unchanged-public-rows";
 import Image from "next/image";
 import Link from "next/link";
 import PopularPlayers from "@/components/PopularPlayers";
-import TipsHubIntro, { TipsResearchLink } from "@/components/TipsHubIntro";
+import PlayerReturnsLinks from "@/components/PlayerReturnsLinks";
+import TipsHubIntro from "@/components/TipsHubIntro";
 import TennisMatchdayPromo from "@/components/TennisMatchdayPromo";
 import TipsCompetitionPicker from "@/components/TipsCompetitionPicker";
 import TipsCompetitionToolbar from "@/components/TipsCompetitionToolbar";
@@ -256,6 +257,7 @@ export default function TennisTips({
 
   // Display limits: show 5 initially, or all if expanded
   const displayedPending = showAllPending ? filteredPending : filteredPending.slice(0, 5);
+  const pickPlayers = [...new Map(displayedPending.flatMap((pick) => pick.tennisPlayers ?? []).map((player) => [player.href, player])).values()];
   const displayedRecent = filteredRecent.slice(0, recentShown);
 
   const activeName = categoryConfig.find(c => c.id === activeCategory)?.name || "Selected";
@@ -399,14 +401,14 @@ export default function TennisTips({
               <p className="text-slate-500">No active tips at the moment</p>
             </div>
           )}
+          <PlayerReturnsLinks className="mt-5" label="Players in these picks" players={pickPlayers} />
           <p className="mt-5 text-sm text-slate-500">
             Tennis picks are posted on this page only. Bookmark it to check the latest card.
           </p>
         </div>
       </section>
 
-      <TipsResearchLink sport="tennis" />
-      <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8"><PopularPlayers /></div>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8"><PopularPlayers /></div>
 
       {/* Detailed record */}
       <section id="competition-record" className="scroll-mt-24 py-10 md:py-12 border-b border-slate-800/50">

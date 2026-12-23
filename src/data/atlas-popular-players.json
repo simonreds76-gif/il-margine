@@ -1,42 +1,106 @@
-[
- {
-  "slug": "jannik-sinner",
-  "name": "Jannik Sinner"
- },
- {
-  "slug": "carlos-alcaraz",
-  "name": "Carlos Alcaraz"
- },
- {
-  "slug": "novak-djokovic",
-  "name": "Novak Djokovic"
- },
- {
-  "slug": "alexander-zverev",
-  "name": "Alexander Zverev"
- },
- {
-  "slug": "taylor-fritz",
-  "name": "Taylor Fritz"
- },
- {
-  "slug": "ben-shelton",
-  "name": "Ben Shelton"
- },
- {
-  "slug": "daniil-medvedev",
-  "name": "Daniil Medvedev"
- },
- {
-  "slug": "lorenzo-musetti",
-  "name": "Lorenzo Musetti"
- },
- {
-  "slug": "jack-draper",
-  "name": "Jack Draper"
- },
- {
-  "slug": "joao-fonseca",
-  "name": "Joao Fonseca"
- }
-]
+{
+ "total": 214,
+ "through": "2026-11-22",
+ "players": [
+  {
+   "slug": "jannik-sinner",
+   "name": "Jannik Sinner",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/3623.png",
+   "roi": 4.4,
+   "bets": 361,
+   "low": -7.9,
+   "high": 5.2,
+   "luck": "inside"
+  },
+  {
+   "slug": "carlos-alcaraz",
+   "name": "Carlos Alcaraz",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/3782.png",
+   "roi": 5.3,
+   "bets": 355,
+   "low": -7.6,
+   "high": 4.9,
+   "luck": "above"
+  },
+  {
+   "slug": "novak-djokovic",
+   "name": "Novak Djokovic",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/296.png",
+   "roi": 2.9,
+   "bets": 263,
+   "low": -8,
+   "high": 5.7,
+   "luck": "inside"
+  },
+  {
+   "slug": "alexander-zverev",
+   "name": "Alexander Zverev",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/2375.png",
+   "roi": -2,
+   "bets": 402,
+   "low": -8.8,
+   "high": 5.5,
+   "luck": "inside"
+  },
+  {
+   "slug": "taylor-fritz",
+   "name": "Taylor Fritz",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/2946.png",
+   "roi": 1.7,
+   "bets": 373,
+   "low": -10.6,
+   "high": 6.4,
+   "luck": "inside"
+  },
+  {
+   "slug": "ben-shelton",
+   "name": "Ben Shelton",
+   "photo": "https://images.wimbledon.com/wide_nobg/atps0s1.png",
+   "roi": 1.2,
+   "bets": 243,
+   "low": -15.8,
+   "high": 10.1,
+   "luck": "inside"
+  },
+  {
+   "slug": "daniil-medvedev",
+   "name": "Daniil Medvedev",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/2383.png",
+   "roi": -3.2,
+   "bets": 392,
+   "low": -8.3,
+   "high": 5.2,
+   "luck": "inside"
+  },
+  {
+   "slug": "lorenzo-musetti",
+   "name": "Lorenzo Musetti",
+   "photo": "https://a.espncdn.com/i/headshots/tennis/players/full/3764.png",
+   "roi": 5.5,
+   "bets": 306,
+   "low": -15.1,
+   "high": 9,
+   "luck": "inside"
+  },
+  {
+   "slug": "jack-draper",
+   "name": "Jack Draper",
+   "photo": "https://images.wimbledon.com/wide_nobg/atpd0co.png",
+   "roi": 13,
+   "bets": 159,
+   "low": -17.2,
+   "high": 11.6,
+   "luck": "above"
+  },
+  {
+   "slug": "joao-fonseca",
+   "name": "Joao Fonseca",
+   "photo": "https://images.wimbledon.com/wide_nobg/atpf0fv.png",
+   "roi": -0.4,
+   "bets": 79,
+   "low": -25.1,
+   "high": 19.5,
+   "luck": "inside"
+  }
+ ]
+}

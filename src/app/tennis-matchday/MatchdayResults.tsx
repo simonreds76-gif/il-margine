@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import type { TennisBoard, CompletedResult } from '@/lib/tennis-matchday.mjs';
 import type { BrowseState } from '@/lib/tennis-matchday-browse.mjs';
@@ -31,6 +32,11 @@ function Score({ match: m, columns }: { match: CompletedResult; columns: number 
       <span key={`l${i}`} className={styles.setLoser} style={cell} data-won={set ? !set.wonByWinner : undefined}>{set?.loser}{set?.tiebreak && set.wonByWinner && <sup>{set.tiebreak}</sup>}</span>
     ];
   })}</span></>;
+}
+
+function PlayerName({ match: m, side }: { match: CompletedResult; side: number }) {
+  const page = m.returns?.[side];
+  return <b>{page ? <Link href={page.href} prefetch={false} className={styles.playerLink} title={`${page.name} betting record`}>{m.players[side]}</Link> : m.players[side]}</b>;
 }
 
 export default function MatchdayResults({ board, state, update, now, viewSwitch, searchBox }: {
@@ -110,8 +116,8 @@ export default function MatchdayResults({ board, state, update, now, viewSwitch,
                 {m.status === 'walkover' && <span className={styles.tag}>Not played</span>}
                 {m.verification && <span className={styles.tag}>Under review</span>}</span>
               <span className={styles.pair}>
-                <span className={styles.won}><b>{m.players[w]}</b><Icon name="tick" /><span className="sr-only">{m.status === 'walkover' ? 'advanced by walkover' : m.status === 'retired' ? 'won by retirement' : 'won'}</span></span>
-                <span><b>{m.players[1 - w]}</b></span>
+                <span className={styles.won}><PlayerName match={m} side={w} /><Icon name="tick" /><span className="sr-only">{m.status === 'walkover' ? 'advanced by walkover' : m.status === 'retired' ? 'won by retirement' : 'won'}</span></span>
+                <span><PlayerName match={m} side={1 - w} /></span>
               </span>
               <Score match={m} columns={columns} />
             </li>; })}</ol>

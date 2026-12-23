@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ResearchToolNav from '@/components/ResearchToolNav';
 import Footer from '@/components/Footer';
 import RelatedLinks from '@/components/RelatedLinks';
+import PopularPlayers from '@/components/PopularPlayers';
 import frame from '@/components/ResearchPage.module.css';
 import { getTennisMatchday } from '@/lib/tennis-matchday-data';
 import TennisMatchdayClient from './TennisMatchdayClient';
@@ -51,6 +52,7 @@ export default async function TennisMatchdayPage() {
         <p className={styles.lede}>Today’s matches and the latest results, by tournament. Open a match for recent form and head-to-head.</p>
       </header>
       <TennisMatchdayClient board={board} tournamentHistory={projectTournamentReturns(tournamentReturns, board.fixtures)} renderedAt={new Date().toISOString()} />
+      <div className={styles.popular}><PopularPlayers /></div>
       <section className={styles.faq} aria-labelledby="tennis-matchday-faq">
         <h2 id="tennis-matchday-faq">Tennis Matchday explained</h2>
         {faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
@@ -60,7 +62,7 @@ export default async function TennisMatchdayPage() {
     <RelatedLinks title="Continue your tennis research" links={[
       { href: '/tennis-matchup', title: 'Matchup Lab', description: 'Playing profiles, serve stats and previous meetings.', icon: 'matchup' },
       { href: '/return-atlas', title: 'Tennis Return Atlas', description: 'Player returns by season, court and price.', icon: 'tennis' },
-      { href: '/return-atlas/players', title: 'Player betting records', description: 'One page per ATP player, A to Z.', icon: 'tennis' },
+      { href: '/return-atlas/players', title: 'Player betting records', description: 'One page per ATP player, A to Z.', icon: 'players' },
       { href: '/tennis-tips', title: 'Tennis tips', description: 'Our published tennis selections and results.', icon: 'tennis' },
       { href: '/resources/tennis-retirement-rules', title: 'Retirement rules', description: 'Check how your bookmaker settles a retired match.', icon: 'rules' },
     ]} />
