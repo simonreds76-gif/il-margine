@@ -7,6 +7,15 @@ const ODDS_GROUPS = [['Under 1.30', 0, 1.3], ['1.30 to 1.59', 1.3, 1.6], ['1.60 
 
 const ROUND_NAMES = {4:'First round', 5:'Second round', 6:'Third round', 7:'Fourth round', 8:'Round robin', 9:'Quarter-final', 10:'Semi-final', 12:'Final'};
 
+// The archive keeps full or oddly spelled names. People search for these.
+export const KNOWN_AS = {
+  'Albert Ramos-Vinolas':'Albert Ramos', 'Alex De Minaur':'Alex de Minaur', 'Botic Van De Zandschulp':'Botic van de Zandschulp', 'Chak Lam Coleman Wong':'Coleman Wong',
+  'Chun Hsin Tseng':'Chun-Hsin Tseng', 'Daniel Merida Aguilar':'Daniel Merida', 'Diego Sebastian Schwartzman':'Diego Schwartzman', 'Felix Auger Aliassime':'Felix Auger-Aliassime',
+  'Jason Murray Kubler':'Jason Kubler', 'Jaume Antoni Munar Clar':'Jaume Munar', 'Jeff Wolf':'J.J. Wolf', 'Jesper De Jong':'Jesper de Jong', 'Pablo Carreno-Busta':'Pablo Carreno Busta',
+  'Pedro Martinez Portero':'Pedro Martinez', 'Taylor Harry Fritz':'Taylor Fritz', 'Thiago Moura Monteiro':'Thiago Monteiro',
+};
+export const knownAs = name => KNOWN_AS[name] ?? name;
+
 export function playerSlug(name) {
   return name.normalize('NFKD').toLowerCase().replaceAll('ø', 'o').replaceAll('ł', 'l').replaceAll('đ', 'd')
     .replace(/[\u0300-\u036f'’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -23,7 +32,7 @@ export function playerDirectory(data) {
     found.set(id, entry);
   }
   const directory = data.players.filter(p => (found.get(p.id)?.bets ?? 0) >= PAGE_MINIMUM)
-    .map(p => ({id:p.id, name:p.name, country:p.country, slug:playerSlug(p.name), ...found.get(p.id)}))
+    .map(p => ({id:p.id, name:knownAs(p.name), country:p.country, slug:playerSlug(knownAs(p.name)), ...found.get(p.id)}))
     .sort((a, b) => a.name.localeCompare(b.name, 'en-GB'));
   const taken = new Set();
   for (const entry of directory.toSorted((a, b) => b.bets - a.bets || a.id.localeCompare(b.id))) {
@@ -32,6 +41,14 @@ export function playerDirectory(data) {
   }
   directories.set(data, directory);
   return directory;
+}
+
+// For the interactive Atlas, which can also hold Challenger matches: those do not count towards a page.
+const atpOnly = new WeakMap();
+export function playerPath(data, id) {
+  if (!atpOnly.has(data)) atpOnly.set(data, {players:data.players, matches:data.matches.filter(match => match.level === 'ATP-main')});
+  const entry = playerDirectory(atpOnly.get(data)).find(p => p.id === id);
+  return entry ? `/return-atlas/players/${entry.slug}` : null;
 }
 
 const grouped = (rows, key) => {
@@ -43,7 +60,7 @@ const grouped = (rows, key) => {
 /** @returns {any} */
 export function playerPage(data, id) {
   const directory = playerDirectory(data), entry = directory.find(p => p.id === id), slugs = new Map(directory.map(p => [p.id, p.slug]));
-  const names = new Map(data.players.map(p => [p.id, p.name])), rows = observations(data.matches, id);
+  const names = new Map(data.players.map(p => [p.id, knownAs(p.name)])), rows = observations(data.matches, id);
   const line = (label, picked, extra = {}) => ({label, ...summarise(picked), ...extra});
   const some = lines => lines.filter(row => row.bets);
   const bySurface = grouped(rows, r => r.surface), byYear = grouped(rows, r => r.date.slice(0, 4)), byTier = grouped(rows, r => r.tier), byRound = grouped(rows, r => r.round);
@@ -51,7 +68,7 @@ export function playerPage(data, id) {
   let running = 0;
   const all = summarise(rows);
   return {
-    player:data.players.find(p => p.id === id), slug:entry.slug, last:entry.last, first:rows[0].date, checkedAt:data.checkedAt, all,
+    player:{...data.players.find(p => p.id === id), name:entry.name}, slug:entry.slug, last:entry.last, first:rows[0].date, checkedAt:data.checkedAt, all,
     roles:[line('All matches', rows), line('As favourite', rows.filter(r => r.playerRole === 'favourite')), line('As underdog', rows.filter(r => r.playerRole === 'underdog')),
       line('Betting against him', observations(data.matches, id, {side:'opponent'}))],
     surfaces:some(Object.entries(SURFACES).map(([key, label]) => line(label, bySurface.get(key) ?? []))),

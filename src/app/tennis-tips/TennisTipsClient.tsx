@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { unchangedPublicRows } from "@/lib/unchanged-public-rows";
 import Image from "next/image";
 import Link from "next/link";
+import PopularPlayers from "@/components/PopularPlayers";
 import TipsHubIntro, { TipsResearchLink } from "@/components/TipsHubIntro";
 import TennisMatchdayPromo from "@/components/TennisMatchdayPromo";
 import TipsCompetitionPicker from "@/components/TipsCompetitionPicker";
@@ -405,6 +406,7 @@ export default function TennisTips({
       </section>
 
       <TipsResearchLink sport="tennis" />
+      <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8"><PopularPlayers /></div>
 
       {/* Detailed record */}
       <section id="competition-record" className="scroll-mt-24 py-10 md:py-12 border-b border-slate-800/50">

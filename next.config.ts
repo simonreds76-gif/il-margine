@@ -167,6 +167,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/penalty-takers/la-liga/villareal", destination: "/penalty-takers/la-liga/villarreal", permanent: true },
       { source: "/resources/roger", destination: "/return-atlas", permanent: true },
+      // Short addresses for posts: ilmargine.bet/players/jannik-sinner
+      { source: "/players", destination: "/return-atlas/players", permanent: true },
+      { source: "/players/:slug", destination: "/return-atlas/players/:slug", permanent: true },
       ...[
         ["aston-villa-evt_20260901_aston-villa_departure", "aston-villa"],
         ["leeds-evt_20260901_leeds_departure", "leeds"],

@@ -12,6 +12,7 @@ const groups = [
     { label: "Football club returns", href: "/football-atlas" },
     { label: "Football manager returns", href: "/manager-atlas" },
     { label: "Tennis player returns", href: "/return-atlas" },
+    { label: "Tennis players A to Z", href: "/return-atlas/players" },
     { label: "Tennis Matchday", href: "/tennis-matchday" },
     { label: "Tennis Matchup Lab", href: "/tennis-matchup" },
   ] },

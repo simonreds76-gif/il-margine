@@ -1,0 +1,8 @@
+.root { margin-top: 24px; padding: 20px; border: 1px solid #2b3c46; border-radius: 14px; background: #121c24; }
+.root h3 { margin: 0; color: #f1f5f9; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+.root p { margin: 6px 0 14px; color: #a4b5c3; font-size: 14px; line-height: 1.6; }
+.root ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.root a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #2f4350; border-radius: 10px; background: #17232c; color: #d7f7e8; font-size: 14px; }
+.root a:hover { border-color: #57d196; }
+.root a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+.root .all { border-color: #36534f; background: #163328; color: #adf5d8; font-weight: 600; }

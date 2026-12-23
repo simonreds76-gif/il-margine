@@ -228,6 +228,22 @@ It is different from [Il Margine’s track record](/track-record), which measure
 
 For example, ten bets stake 10u. If they return 12u including stakes, the net profit is 2u and ROI is 20%. A 20% ROI is a return on money staked, not 20% growth of a bankroll. The calculation does not compound stakes.
 
+### Q: Where can I find a tennis player's betting record?
+
+**A:** Every ATP player with 30 or more priced main-draw matches since 2021 has a page. Start from the [A to Z list](/return-atlas/players), or go straight to a player such as [Jannik Sinner](/return-atlas/players/jannik-sinner), [Carlos Alcaraz](/return-atlas/players/carlos-alcaraz) or [Novak Djokovic](/return-atlas/players/novak-djokovic). Each page shows the return from backing him in every match, split by surface, season, opponent, tournament and price.
+
+To combine filters, compare Challenger results or see every match, use the interactive [Return Atlas](/return-atlas).
+
+### Q: Is it profitable to always back the top tennis players?
+
+**A:** Usually not by more than luck can explain. Top players win often, but their odds already allow for it. When we checked in December 2026, only 13 of 214 players had an ROI outside the range chance alone would give, and about 11 would be expected by chance. Each [player page](/return-atlas/players) says whether his return is inside or outside that range.
+
+### Q: What do wins vs expected and the luck range mean?
+
+**A:** We remove the bookmaker margin from both prices to get each player's fair chance, then add those chances up. If the odds implied 38 wins and the player won 43, that is +5 wins vs expected.
+
+The luck range shows what the same bets would normally return if every price was fair. Chance alone lands inside it about 95 times in 100. A return inside the range is not evidence of an edge, and one outside it is still a past record, not a forecast. We only show it from 30 matches.
+
 ### Q: How do I compare players within a particular odds range?
 
 **A:** In the tennis edition, choose whether to bet on or against the player, then combine the player’s market role, season, surface and odds range. The price filter always describes the named player’s odds, even when you back their opponent. Open a player to inspect the profit curve, price-band comparisons and match results.

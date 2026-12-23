@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {playerSlug, playerDirectory, playerPage, pageCopy, PAGE_MINIMUM} from '../../src/lib/atlas-player-pages.mjs';
+import fs from 'node:fs';
+import {playerSlug, playerDirectory, playerPage, playerPath, pageCopy, KNOWN_AS, PAGE_MINIMUM} from '../../src/lib/atlas-player-pages.mjs';
 import {readAtlasArchive} from '../../src/lib/atlas-player-archive.mjs';
 
 const player = (id, name, country='ITA') => ({id, name, country, initials:'X', index:0});
@@ -72,4 +73,37 @@ test('the real archive gives every page complete, honest content', () => {
   assert.equal(titles.size, directory.length); assert.equal(answers.size, directory.length);
   const sinner = playerPage(data, 'vbt-22691');
   assert.deepEqual([sinner.player.name, sinner.slug, sinner.opponents[0].label], ['Jannik Sinner', 'jannik-sinner', 'Carlos Alcaraz']);
+});
+
+test('pages use the name people search for, not the one on the passport', () => {
+  const data = readAtlasArchive(process.cwd()), bySlug = new Map(playerDirectory(data).map(p => [p.slug, p.name]));
+  for (const [slug, name] of [['taylor-fritz','Taylor Fritz'], ['jaume-munar','Jaume Munar'], ['diego-schwartzman','Diego Schwartzman'], ['felix-auger-aliassime','Felix Auger-Aliassime'], ['alex-de-minaur','Alex de Minaur']]) assert.equal(bySlug.get(slug), name);
+  const archive = new Set(data.players.map(p => p.name));
+  assert.deepEqual(Object.keys(KNOWN_AS).filter(name => !archive.has(name)), []);
+  assert.ok(playerPage(data, 'vbt-22691').opponents.every(o => !KNOWN_AS[o.label]));
+});
+
+test('the interactive record links to a page only when that page exists', () => {
+  const data = readAtlasArchive(process.cwd());
+  assert.equal(playerPath(data, 'vbt-22691'), '/return-atlas/players/jannik-sinner');
+  const lower = {...data, matches:data.matches.map(m => ({...m, level:'Challenger-main'}))};
+  assert.equal(playerPath(lower, 'vbt-22691'), null);
+  assert.equal(playerPath(data, data.players.find(p => !playerDirectory(data).some(d => d.id === p.id)).id), null);
+});
+
+test('the tennis tips emblem size does not depend on the order the styles load', () => {
+  const css = fs.readFileSync(new URL('../../src/components/TipsHubIntro.module.css', import.meta.url), 'utf8');
+  assert.match(css, /:global\(\.public-site\) \.research \.atlasEmblem \{ width: 38px/);
+});
+
+test('readers can reach the pages from every tennis entrance', () => {
+  const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+  for (const file of ['src/app/HomepageClient.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx']) assert.match(read(file), /<PopularPlayers/, file);
+  for (const file of ['src/components/PopularPlayers.tsx', 'src/components/GlobalNav.tsx', 'src/components/Footer.tsx', 'src/lib/betting-tools.ts', 'src/app/tennis-matchup/page.tsx', 'src/app/tennis-matchday/page.tsx', 'docs/faq-content.md'])
+    assert.match(read(file), /\/return-atlas\/players/, file);
+  const slugs = new Map(playerDirectory(readAtlasArchive(process.cwd())).map(p => [p.slug, p.name]));
+  const popular = JSON.parse(read('src/data/atlas-popular-players.json'));
+  assert.ok(popular.length >= 8);
+  for (const {slug, name} of popular) assert.equal(slugs.get(slug), name);
+  for (const [, slug] of read('docs/faq-content.md').matchAll(/\/return-atlas\/players\/([a-z-]+)/g)) assert.ok(slugs.has(slug), slug);
 });
