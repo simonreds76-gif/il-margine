@@ -19,7 +19,7 @@ export function TipsResearchLink({ sport }: { sport: "tennis" | "football" }) {
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div className={styles.details}>
         <Link prefetch={false} href={tennis ? "/return-atlas" : "/football-atlas"} className={styles.atlasLink} aria-label={`Explore Return Atlas ${tennis ? "Tennis" : "Football"}`}>
-          <span className={styles.atlasIcon}><ToolEmblem name={sport} className={styles.atlasEmblem} /></span>
+          <span className={styles.atlasIcon}><ToolEmblem small name={sport} className={styles.atlasEmblem} /></span>
           <span className={styles.atlasLabel}>
             <small>Return Atlas <span>· {tennis ? "Tennis" : "Football"}</span></small>
             <strong>{tennis ? "Player returns" : "Club returns"}</strong>

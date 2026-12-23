@@ -72,3 +72,10 @@ test('the full name list and the archive never reach the browser', () => {
     'src/app/tennis-matchday/TennisMatchdayClient.tsx', 'src/app/tennis-matchday/MatchdayResults.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx', 'src/app/tennis-matchup/runtime/panel.mjs'];
   for (const file of client) assert.doesNotMatch(read(file), /atlas-player-names|atlas-player-archive|atlas-player-pages/, file);
 });
+
+test('small icons use the bold marks and big headings keep the illustrations', () => {
+  const emblem = read('src/components/ToolEmblem.tsx'), marks = read('src/components/small-marks.tsx');
+  for (const name of ['football', 'tennis', 'matchup', 'penalty']) { assert.match(marks, new RegExp(`${name}: mint`)); assert.match(emblem, new RegExp(`${name}: "/`)); }
+  for (const file of ['src/app/HomepageClient.tsx', 'src/components/HomeFixtures.tsx', 'src/components/TipOnward.tsx', 'src/components/RelatedLinks.tsx', 'src/components/GlobalNav.tsx']) assert.match(read(file), /<ToolEmblem small /, file);
+  assert.doesNotMatch(read('src/components/PageHeading.tsx'), /<ToolEmblem small/);
+});

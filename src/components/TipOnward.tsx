@@ -31,7 +31,7 @@ export default function TipOnward({ market, record = true, players = [] }: { mar
         {routes.map((route) => (
           <li key={route.href}>
             <Link prefetch={false} href={route.href}>
-              <ToolEmblem name={route.emblem} className="tip-onward-emblem" />
+              <ToolEmblem small name={route.emblem} className="tip-onward-emblem" />
               <span className="tip-onward-text">
                 <small>{route.kicker}</small>
                 <strong>{route.title}</strong>

@@ -50,9 +50,9 @@ function AtlasIcon({ href, sport }: { href: string; sport: "football" | "tennis"
     : href === "/manager-atlas"
     ? <Image src="/manager-atlas/mark-v2.svg" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
     : href === "/return-atlas/players"
-    ? <ToolEmblem name="players" className="nav-players-emblem" />
+    ? <ToolEmblem name="players" className="nav-emblem" />
     : href === "/tennis-matchup"
-    ? <Image src="/tennis-matchup/court-v1.webp" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
+    ? <ToolEmblem small name="matchup" className="nav-emblem" />
     : <SportIcon sport={sport} className="h-8 w-8 shrink-0" />;
 }
 
