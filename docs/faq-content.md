@@ -230,7 +230,7 @@ For example, ten bets stake 10u. If they return 12u including stakes, the net pr
 
 ### Q: Where can I find a tennis player's betting record?
 
-**A:** Every ATP player with 30 or more priced main-draw matches since 2021 has a page. Start from the [A to Z list](/return-atlas/players), or go straight to a player such as [Jannik Sinner](/return-atlas/players/jannik-sinner), [Carlos Alcaraz](/return-atlas/players/carlos-alcaraz) or [Novak Djokovic](/return-atlas/players/novak-djokovic). Each page shows the return from backing him in every match, split by surface, season, opponent, tournament and price.
+**A:** Every active ATP player with 30 or more priced main-draw matches since 2021 has a page. Active means a match on the ATP or Challenger Tour in the last 12 months. Start from the [A to Z list](/return-atlas/players), or go straight to a player such as [Jannik Sinner](/return-atlas/players/jannik-sinner), [Carlos Alcaraz](/return-atlas/players/carlos-alcaraz) or [Novak Djokovic](/return-atlas/players/novak-djokovic). Each page shows the return from backing him in every match, split by surface, season, opponent, tournament and price.
 
 To combine filters, compare Challenger results or see every match, use the interactive [Return Atlas](/return-atlas).
 
