@@ -17,6 +17,7 @@ import { fetchSeoTipSitemapState } from "@/lib/tip-seo-server";
 import returnAtlasRelease from "@/data/return-atlas-release.json";
 import footballAtlasRelease from "@/data/football-atlas-release.json";
 import { penaltyNews } from "@/lib/penalty-news-data";
+import { clubPenaltyContentDate, latestClubPenaltyReport } from "@/lib/penalty-news";
 
 const STATIC_LAST_MODIFIED = new Date("2026-05-12T00:00:00Z");
 const RESOURCES_LAST_MODIFIED = new Date("2026-10-07T12:00:00Z");
@@ -84,12 +85,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.78,
       };
     }),
-    ...clubPenaltyTeams.map((team) => ({
-      url: team.absoluteUrl,
-      lastModified: team.publicUpdatedAt ? new Date(`${team.publicUpdatedAt}T12:00:00Z`) : clubPenaltyLastModified,
-      changeFrequency: team.isArchived ? "monthly" as const : "weekly" as const,
-      priority: team.isArchived ? 0.45 : 0.62,
-    })),
+    ...clubPenaltyTeams.map((team) => {
+      const changed = clubPenaltyContentDate(team, latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl));
+      return {
+        url: team.absoluteUrl,
+        lastModified: changed ? new Date(`${changed}T12:00:00Z`) : clubPenaltyLastModified,
+        changeFrequency: team.isArchived ? "monthly" as const : "weekly" as const,
+        priority: team.isArchived ? 0.45 : 0.62,
+      };
+    }),
     ...(worldCupData
       ? [
           { url: WORLD_CUP_PENALTIES_URL, lastModified: worldCupLastModified, changeFrequency: "yearly" as const, priority: 0.9 },

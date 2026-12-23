@@ -14,18 +14,19 @@ function load(file, imports = {}) {
     require: name => Object.hasOwn(imports, name) ? imports[name] : require(name) });
   return module.exports;
 }
-const api = load('src/lib/club-penalty-takers.ts', {
+const clubImports = {
   './local-football-portrait': {localFootballPortrait: () => null},
   'server-only': {}, react: { cache: f => f },
   '@/lib/config': { BASE_URL: 'https://ilmargine.bet' },
   '@/lib/project-file-paths': { getKnownProjectFilePath: p => path.join(root, p) },
-  '@/lib/penalty-editorial-store': { readPenaltyOverrides: async () => ({}) },
+  '@/lib/penalty-editorial-store': { readPenaltyOverrides: async () => ({}), readPenaltyReviews: async () => ({}) },
   '@/lib/penalty-editorial': load('src/lib/penalty-editorial.ts'),
   '@/lib/player-name-matching': load('src/lib/player-name-matching.ts'),
   '@/lib/football-club-names': load('src/lib/football-club-names.ts'),
   '../data/club-badges.json': require('../../src/data/club-badges.json'),
   '../../data/goalscorer/club-penalty-season.json': require('../../data/goalscorer/club-penalty-season.json'),
-});
+};
+const api = load('src/lib/club-penalty-takers.ts', clubImports);
 const news = load('src/lib/penalty-news.ts');
 const articles = require('../../data/penalty-news/articles.json').articles;
 
@@ -194,4 +195,17 @@ test('a listed player keeps one spelling when the last penalty record writes the
   assert.match(says('Pascal Gross', 'Pascal Groß'), /Last league penalty: Pascal Gross scored/);
   assert.match(says('Enzo Le Fee', 'Enzo Le Fée'), /Last league penalty: Enzo Le Fee scored/);
   assert.match(says('Player A', 'Trai Hume'), /Last league penalty: Trai Hume scored/);
+});
+
+test('an owner review moves the reviewed date only: order, update date and wording stay', async () => {
+  const reviews = {};
+  const reviewed = load('src/lib/club-penalty-takers.ts', { ...clubImports, '@/lib/penalty-editorial-store': { readPenaltyOverrides: async () => ({}), readPenaltyReviews: async () => reviews } });
+  const before = (await reviewed.readClubPenaltyData())[0].teams[0];
+  reviews[load('src/lib/penalty-editorial.ts').penaltyKey(before.leagueKey, before.team)] = { at: '2026-12-22T21:00:00Z' };
+  const after = (await reviewed.readClubPenaltyData())[0].teams[0];
+  assert.equal(after.checkedAt, '2026-12-22');
+  assert.equal(after.publicUpdatedAt, before.publicUpdatedAt);
+  assert.equal(after.lastUpdated, before.lastUpdated);
+  assert.deepEqual([...after.verifiedNames], [...before.verifiedNames]);
+  assert.equal(reviewed.buildClubPenaltyLead(after), reviewed.buildClubPenaltyLead(before));
 });

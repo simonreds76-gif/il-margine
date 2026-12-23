@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import re
@@ -41,6 +41,7 @@ HIERARCHY_FILES = {
     "bundesliga": Path("data/goalscorer/bundesliga-penalty-takers.json"),
     "ligue-1": Path("data/goalscorer/ligue-1-penalty-takers.json"),
 }
+HELD_SOURCE = "published_report_held"
 PRIORITY_HIERARCHY_STATUSES = {"conditional", "disputed"}
 
 
@@ -103,7 +104,56 @@ def current_rows(paths: Iterable[Path]) -> list[dict]:
         path = ROOT / relative
         if path.exists():
             rows.extend(payload_rows(path.read_bytes()))
+    if paths is REVIEW_FILES:
+        rows.extend(load_held_rows(ROOT, datetime.now(timezone.utc)))
     return rows
+
+
+def teams_match(left: object, right: object) -> bool:
+    a, b = normalise(left), normalise(right)
+    return bool(a and b) and (a in b or b in a)
+
+
+def published_but_held_rows(articles: list[dict], fixtures: dict, now: datetime) -> list[dict]:
+    """Penalties already on the site whose match is held because the lineup proof is incomplete.
+
+    The same ticket is queued in Admin by src/lib/penalty-review-tickets.ts.
+    """
+    held = [f for f in fixtures.values() if f.get("state") != "verified" and not f.get("duplicate_of")]
+    rows = []
+    for a in articles:
+        published = datetime.fromisoformat(str(a["publishedAt"]).replace("Z", "+00:00"))
+        match_day = datetime.fromisoformat(a["date"]).replace(tzinfo=timezone.utc)
+        if now - published < timedelta(hours=6) or now - match_day > timedelta(days=21):
+            continue
+        if not any(f["date"] == a["date"] and f["league"] == a["league"]
+                   and (teams_match(f["match"]["home"]["name"], a["home"]) or teams_match(f["match"]["away"]["name"], a["away"]))
+                   for f in held):
+            continue
+        rows.append({
+            "row_id": "news|" + a["slug"], "review_source": HELD_SOURCE, "published_at": a["publishedAt"],
+            "club_id": a["league"] + "|" + normalise(a["clubUrl"].rsplit("/", 1)[-1]),
+            "date": a["date"], "league": a["league"], "team": a["club"], "opponent": a["opponent"],
+            "actual_taker": a["player"], "event_result": a["outcome"], "minute": a["minute"],
+            "review_priority": "medium", "review_type": "check_who_was_on_the_pitch",
+        })
+    return rows
+
+
+def load_held_rows(root: Path, now: datetime) -> list[dict]:
+    try:
+        articles = json.loads((root / "data/penalty-news/articles.json").read_text(encoding="utf-8"))["articles"]
+        fixtures = json.loads((root / "data/goalscorer/penalty-hot-capture-state.json").read_text(encoding="utf-8"))["fixtures"]
+        return published_but_held_rows(articles, fixtures, now)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        print(f"::warning::Held penalty reports were not checked: {type(exc).__name__}")
+        return []
+
+
+def order_saved_since(row: dict, reviews: dict) -> bool:
+    saved = (reviews.get("clubs") or {}).get(row.get("club_id"), {}).get("at", "")
+    parse = lambda value: datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    return bool(saved) and parse(saved) >= parse(row["published_at"])
 
 
 def previous_rows(paths: Iterable[Path], base_ref: str) -> list[dict]:
@@ -196,9 +246,10 @@ def new_actionable_rows(
     alerted_identities = alerted_identities or set()
     rows = []
     for identity, row in dedupe_rows(current).items():
-        if not has_reliable_pitch_context(row):
+        is_held = row.get("review_source") == HELD_SOURCE
+        if not is_held and not has_reliable_pitch_context(row):
             continue  # Retried on later refresh; never marked as delivered.
-        if reviews is not None and is_closed(row, reviews):
+        if reviews is not None and (is_closed(row, reviews) or (is_held and order_saved_since(row, reviews))):
             continue
         hierarchy_status = priority_teams.get(team_identity(row), "")
         review_priority = str(row.get("review_priority") or "").lower()
@@ -253,6 +304,14 @@ def build_message(rows: list[dict], review_url: str, run_url: str = "") -> str:
             62,
         ) or "lineup unavailable"
         minute = compact(row.get("minute"), 12)
+        if row.get("review_source") == HELD_SOURCE:
+            lines.extend([
+                f"[{priority}] {league} | {team}",
+                f"{taker}: {result} vs {opponent}" + (f" | pen {minute}'" if minute else ""),
+                "The match scan could not confirm who was on the pitch. Check the lineups before deciding.",
+                "",
+            ])
+            continue
         penalty_minute = f" | pen {minute}'" if minute else ""
         lines.extend(
             [

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/supabase-server";
-import type { PenaltyState, PenaltyEditorial, EditorialOverride } from "@/lib/penalty-editorial";
+import type { PenaltyState, PenaltyEditorial, EditorialOverride, PenaltyReview } from "@/lib/penalty-editorial";
 export const PENALTY_EDITORIAL_TAG = "penalty-editorial";
 export async function readPenaltyEditorial(): Promise<PenaltyState> {
   const {data, error} = await getSupabaseAdmin().from("admin_penalty_state").select("revision,payload").eq("id", "editorial").abortSignal(AbortSignal.timeout(8000)).single();
@@ -25,16 +25,21 @@ export async function readPenaltyOverrides(): Promise<Record<string, EditorialOv
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
   }
-  return readStoredOverrides();
+  return (await readStoredEditorial()).clubs;
+}
+/** Review dates and public lines, from the same cached read as the saved orders. */
+export async function readPenaltyReviews(): Promise<Record<string, PenaltyReview>> {
+  return (await readStoredEditorial()).reviews;
 }
 // Shared server cache, invalidated only after an editorial save. Never fetch per visitor.
-const readStoredOverrides = unstable_cache(async (): Promise<Record<string, EditorialOverride>> => {
+type StoredEditorial = {clubs: Record<string, EditorialOverride>; reviews: Record<string, PenaltyReview>};
+const readStoredEditorial = unstable_cache(async (): Promise<StoredEditorial> => {
   if (!hasSupabaseAdminConfig()) {
     if (process.env.VERCEL) throw new Error("Hosted editorial storage is not configured");
-    return {};
+    return {clubs: {}, reviews: {}};
   }
-  const {data, error} = await getSupabaseAdmin().from("admin_penalty_state").select("clubs:payload->clubs").eq("id", "editorial").abortSignal(AbortSignal.timeout(8000)).single();
+  const {data, error} = await getSupabaseAdmin().from("admin_penalty_state").select("clubs:payload->clubs,reviews:payload->reviews").eq("id", "editorial").abortSignal(AbortSignal.timeout(8000)).single();
   // Throw on outage so ISR retains the last successful page, rather than reverting saved orders.
   if (error || !data?.clubs || typeof data.clubs !== "object") throw new Error("Unable to load saved penalty orders");
-  return data.clubs as Record<string, EditorialOverride>;
-}, ["penalty-editorial-orders-v1"], {revalidate: 43200, tags: [PENALTY_EDITORIAL_TAG]});
+  return {clubs: data.clubs, reviews: data.reviews ?? {}} as StoredEditorial;
+}, ["penalty-editorial-orders-v2"], {revalidate: 43200, tags: [PENALTY_EDITORIAL_TAG]});

@@ -41,6 +41,10 @@ export function latestClubPenaltyReport(articles: PenaltyArticle[], clubUrl: str
   return articles.filter(a => a.clubUrl === clubUrl)
     .sort((a, b) => b.kickoff.localeCompare(a.kickoff) || b.eventId.localeCompare(a.eventId, "en", { numeric: true }))[0];
 }
+/** Last real change to a club page: a new order or a new penalty. A review alone is not one. */
+export function clubPenaltyContentDate(team: { publicUpdatedAt: string }, latest?: { publishedAt: string }) {
+  return [team.publicUpdatedAt, latest?.publishedAt.slice(0, 10) ?? ""].sort().at(-1) ?? "";
+}
 // Presentation only: preserve the saved report, incident IDs and publication dates.
 export function distinctNewsTitle(article: PenaltyArticle, articles: PenaltyArticle[]) {
   const repeated = articles.filter(a => a.matchId === article.matchId && a.title === article.title);

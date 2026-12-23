@@ -88,5 +88,58 @@ class ClubPenaltyReviewAlertTests(unittest.TestCase):
         self.assertIn("#penalty-watchlist", message)
 
 
+class PublishedButHeldTests(unittest.TestCase):
+    """Ünal (Getafe v Levante, 20 Dec 2026): published, but its ticket was held for lineups."""
+
+    NOW = MODULE.datetime(2026, 12, 23, 10, tzinfo=MODULE.timezone.utc)
+
+    def article(self, **over):
+        return {"slug": "2026-12-20-enes-unal-1", "date": "2026-12-20", "league": "la-liga", "club": "Getafe",
+                "clubUrl": "/penalty-takers/la-liga/getafe", "opponent": "Levante UD", "home": "Getafe",
+                "away": "Levante UD", "player": "Enes Ünal", "minute": "90+1", "outcome": "scored",
+                "publishedAt": "2026-12-20T23:32:02+00:00", **over}
+
+    def fixtures(self, state="pending", away="Levante"):
+        return {"1": {"date": "2026-12-20", "league": "la-liga", "state": state,
+                      "match": {"home": {"name": "Getafe"}, "away": {"name": away}}}}
+
+    def held(self, article=None, fixtures=None, now=None):
+        return MODULE.published_but_held_rows([article or self.article()], fixtures or self.fixtures(), now or self.NOW)
+
+    def test_held_match_with_a_published_penalty_alerts_once(self):
+        rows = self.held()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["row_id"], "news|2026-12-20-enes-unal-1")
+        self.assertEqual(len(MODULE.new_actionable_rows(rows, [])), 1)
+        sent = {MODULE.row_identity(rows[0])}
+        self.assertEqual(MODULE.new_actionable_rows(rows, [], {}, sent), [])
+
+    def test_verified_fresh_old_and_other_matches_stay_silent(self):
+        self.assertEqual(self.held(fixtures=self.fixtures(state="verified")), [])
+        self.assertEqual(self.held(fixtures=self.fixtures(away="Sevilla") | {"1": {**self.fixtures()["1"], "date": "2026-12-19"}}), [])
+        self.assertEqual(self.held(now=MODULE.datetime(2026, 12, 21, 2, tzinfo=MODULE.timezone.utc)), [])
+        self.assertEqual(self.held(now=MODULE.datetime(2027, 1, 20, tzinfo=MODULE.timezone.utc)), [])
+
+    def test_a_decision_or_a_later_saved_order_stops_the_alert(self):
+        rows = self.held()
+        done = {"tickets": {"news|2026-12-20-enes-unal-1": {"status": "ignored"}}, "clubs": {}}
+        saved = {"tickets": {}, "clubs": {"la-liga|getafe": {"at": "2026-12-23T10:07:20.000Z"}}}
+        earlier = {"tickets": {}, "clubs": {"la-liga|getafe": {"at": "2026-12-19T10:07:20.000Z"}}}
+        self.assertEqual(MODULE.new_actionable_rows(rows, [], reviews=done), [])
+        self.assertEqual(MODULE.new_actionable_rows(rows, [], reviews=saved), [])
+        self.assertEqual(len(MODULE.new_actionable_rows(rows, [], reviews=earlier)), 1)
+
+    def test_message_says_what_is_unknown_and_claims_no_rank(self):
+        message = MODULE.build_message(MODULE.new_actionable_rows(self.held(), []), "https://example.com")
+        self.assertIn("Enes Ünal: scored vs Levante UD", message)
+        self.assertIn("could not confirm who was on the pitch", message)
+        self.assertNotIn("Unranked", message)
+        self.assertNotIn("not filed", message)
+
+    def test_missing_or_broken_files_never_stop_the_normal_alerts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(MODULE.load_held_rows(Path(folder), self.NOW), [])
+
+
 if __name__ == "__main__":
     unittest.main()
