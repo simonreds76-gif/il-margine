@@ -37,7 +37,17 @@ import {
 import { unpackRuns } from "./pack";
 import { API, listQuery } from "./query";
 import type { Call, DeskList, DeskRow, MatchData, Run, Scope } from "./rows";
-import { callFor, entriesOf, shownCall, steamsOf, unpack, type Desk as DeskData, type SteamItem } from "./view";
+import {
+  callFor,
+  callsOf,
+  entriesOf,
+  shownCall,
+  steamsOf,
+  unpack,
+  type CallName,
+  type Desk as DeskData,
+  type SteamItem,
+} from "./view";
 
 const teams = (m: { home: string; away: string }) => m.home + " v " + m.away;
 const percent = (m: Base) => {
@@ -471,53 +481,50 @@ function Spark({ runs, at }: { runs: number[] | undefined; at: number }) {
   );
 }
 
+const CALLS: CallName[] = ["Bet", "Watch", "Skip"];
 const edgeText = (edge = 0) => (edge < 0 ? "−" : "+") + Math.abs(edge).toFixed(1) + "%";
 const noCall = (c: { old?: boolean }) =>
   c.old
     ? "No paper verdict: the odds here are more than 7 minutes old."
     : "No paper verdict: fewer than three books can be compared on this line.";
 
-// The paper verdict on one line, under a consensus move.
-function CallLine({ call, half, open }: { call: Call & { old?: boolean }; half: boolean; open: () => void }) {
+// Bet, Watch or Skip as one coloured label, the same everywhere.
+function CallLabel({ call }: { call: Call | null }) {
+  if (!call?.verdict) return null;
+  return (
+    <strong className={s.label} data-call={call.verdict} title={"Paper, not proven. " + plain(call)}>
+      {call.verdict} {call.grade}
+    </strong>
+  );
+}
+
+// The numbers and the reason behind it, under the row.
+function CallLine({ call, open }: { call: Call & { old?: boolean }; open: () => void }) {
   if (!call.verdict)
     return (
       <button type="button" className={s.call} onClick={open}>
-        {noCall(call)}
+        <span>{noCall(call)}</span>
       </button>
     );
-  const best = (
-    <span>
-      best <b>{odds(call.bestOdds!)}</b> {bookName(call.bestBook!)}
-    </span>
-  );
-  const least = half ? (
-    <span>half time, watch only</span>
-  ) : (
-    <span>
-      take <b>{odds(call.minimum!)}</b> or better
-    </span>
-  );
   return (
-    <button type="button" className={s.call} onClick={open} title={"Paper, not proven. " + plain(call)}>
-      <strong data-call={call.verdict}>
-        {call.verdict} {call.grade}
-      </strong>
-      {best}
-      {call.verdict !== "Skip" && least}
-      <span>fair {odds(call.fair!)}</span>
-      <span>{edgeText(call.edge)}</span>
-      <small>paper</small>
+    <button type="button" className={s.call} onClick={open}>
+      <span className={s.numbers}>
+        <span>
+          Best <b>{odds(call.bestOdds!)}</b> {bookName(call.bestBook!)}
+        </span>
+        <span>
+          Fair <b>{odds(call.fair!)}</b>
+        </span>
+        <span>
+          Minimum <b>{odds(call.minimum!)}</b>
+        </span>
+        <span>
+          Edge <b data-edge={call.verdict}>{edgeText(call.edge)}</b>
+        </span>
+        <i className={s.paper}>Paper, not proven</i>
+      </span>
+      <span>{plain(call)}</span>
     </button>
-  );
-}
-function CallChip({ call }: { call: Call | null }) {
-  if (!call?.verdict) return null;
-  return (
-    <span className={s.call} title={"Paper, not proven. " + plain(call)}>
-      <strong data-call={call.verdict}>
-        {call.verdict} {call.grade}
-      </strong>
-    </span>
   );
 }
 // The rule names a book by its feed id.
@@ -533,11 +540,7 @@ function CallCard({ call }: { call: Call & { old?: boolean } }) {
   return (
     <section className={s.card} aria-label="Paper verdict">
       <header>
-        {call.verdict && (
-          <strong data-call={call.verdict}>
-            {call.verdict} {call.grade}
-          </strong>
-        )}
+        <CallLabel call={call} />
         <span className={s.paper}>Paper, not proven</span>
       </header>
       <p>{call.verdict ? plain(call) : noCall(call)}</p>
@@ -950,6 +953,8 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
   const [period, setPeriod] = useState("");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("review");
+  // Set by a click on the verdict counts: only those rows, one per move.
+  const [only, setOnly] = useState<CallName | null>(null);
   const [sort, setSort] = useState<Order>("newest");
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [minBooks, setMinBooks] = useState(1);
@@ -1023,6 +1028,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
   const match = useMatch(data.sport, open?.fx, data.scan);
   const called = useMemo(() => (open ? callFor(data, open.sel, open.key) : undefined), [data, open]);
   const seenAt = data.health.at ?? data.scan;
+  const calls = callsOf(data, filters, passed, now, seenAt);
   const waiting = !upcoming && data.scope !== "all";
   const sortNote = SORTS.find(([k]) => k === sort)?.[2];
   const close = narrow ? () => setChosen(null) : undefined;
@@ -1076,7 +1082,10 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             <small data-soon={!started && left < 900}>{started ? "started" : "in " + span(left)}</small>
           </span>
           <span className={s.match}>
-            <b>{teams(m)}</b>
+            <span className={s.title}>
+              <CallLabel call={call} />
+              <b>{teams(m)}</b>
+            </span>
             <LeagueLabel m={m} />
           </span>
           <span className={s.move}>
@@ -1152,7 +1161,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             {isOpen ? "▴ Hide" : "▾ " + others.length}
           </button>
         )}
-        {call && <CallLine call={call} half={m.period === "half_time"} open={() => choose(m)} />}
+        {call && <CallLine call={call} open={() => choose(m)} />}
         {other !== m && (
           <button type="button" className={s.also} onClick={() => choose(other)}>
             {sort === "newest" ? "Biggest in 24h" : "Latest"}: <Pick m={other} /> <Odds m={other} /> at{" "}
@@ -1168,7 +1177,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
                   <BookChip book={x.book} />
                   <Pick m={x} />
                   <Odds m={x} />
-                  <CallChip call={shownCall(x, x.kickoff, now, seenAt)} />
+                  <CallLabel call={shownCall(x, x.kickoff, now, seenAt)} />
                 </button>
               </li>
             ))}
@@ -1184,7 +1193,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     );
   };
 
-  const steamRow = (group: SteamItem[]) => {
+  const steamRow = (group: SteamItem[], single = false) => {
     const st = group[0];
     const m = st.first;
     const id = fixture(m);
@@ -1193,7 +1202,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     const left = m.kickoff - now;
     const { before, after, now: state, took } = st;
     const call = shownCall(st, m.kickoff, now, seenAt);
-    const active = open?.fx === id;
+    const active = open?.fx === id && (!single || open.sel === selection(m));
     return (
       <li key={st.id} className={s.row} data-active={active}>
         <button type="button" className={s.main} onClick={() => choose(m)} aria-pressed={active}>
@@ -1202,7 +1211,10 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             <small data-soon={!started && left < 900}>{started ? "started" : "in " + span(left)}</small>
           </span>
           <span className={s.match}>
-            <b>{teams(m)}</b>
+            <span className={s.title}>
+              <CallLabel call={call} />
+              <b>{teams(m)}</b>
+            </span>
             <LeagueLabel m={m} />
           </span>
           <span className={s.move}>
@@ -1253,7 +1265,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             {isOpen ? "▴ Hide" : "▾ " + (group.length - 1)}
           </button>
         )}
-        {call && <CallLine call={call} half={m.period === "half_time"} open={() => choose(m)} />}
+        {call && <CallLine call={call} open={() => choose(m)} />}
         {isOpen && (
           <ul className={s.sub}>
             {group.slice(1).map((x) => (
@@ -1265,7 +1277,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
                   <span className={s.price}>
                     <i data-dir="down">−{x.median.toFixed(1)}%</i>
                   </span>
-                  <CallChip call={shownCall(x, x.first.kickoff, now, seenAt)} />
+                  <CallLabel call={shownCall(x, x.first.kickoff, now, seenAt)} />
                 </button>
               </li>
             ))}
@@ -1275,14 +1287,18 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
       </li>
     );
   };
-  const count = view === "steam" ? steamGroups.length : entries.length;
+  const count = only ? calls[only].length : view === "steam" ? steamGroups.length : entries.length;
+  const show = (next: View) => {
+    setView(next);
+    setOnly(null);
+  };
 
   return (
     <>
       <div className={s.bar}>
         <div className={s.seg} role="group" aria-label="Show">
           {VIEWS.map(([k, label]) => (
-            <button type="button" key={k} aria-pressed={view === k} onClick={() => setView(k)}>
+            <button type="button" key={k} aria-pressed={!only && view === k} onClick={() => show(k)}>
               {k === "review" ? label + " ≥ " + cutoff + "%" : label}
             </button>
           ))}
@@ -1377,20 +1393,41 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
       </div>
       <div className={s.grid}>
         <section className={s.feed} aria-label="Matches">
-          {view !== "steam" && <LeadStrip leaders={data.leaders} open={() => setView("steam")} />}
+          <div className={s.verdicts} role="group" aria-label="Paper verdicts right now">
+            <span>Right now</span>
+            {CALLS.map((k) => (
+              <button
+                type="button"
+                key={k}
+                data-call={k}
+                aria-pressed={only === k}
+                disabled={!calls[k].length && only !== k}
+                title={only === k ? "Show the full list again" : "Show only these consensus moves"}
+                onClick={() => setOnly(only === k ? null : k)}
+              >
+                <b>{calls[k].length}</b> {k}
+              </button>
+            ))}
+            {calls.none > 0 && (
+              <small>
+                {calls.none} without a verdict ({calls.old ? "odds over 7 minutes old" : "fewer than 3 books"})
+              </small>
+            )}
+            <i className={s.paper}>Paper, not proven</i>
+          </div>
+          {view !== "steam" && !only && <LeadStrip leaders={data.leaders} open={() => show("steam")} />}
           <p className={s.count}>
             <strong>
-              {count} {count === 1 ? "match" : "matches"}
+              {only
+                ? count + " consensus " + (count === 1 ? "move" : "moves") + " marked " + only
+                : count + (count === 1 ? " match" : " matches")}
             </strong>{" "}
             · {sortNote} · times are when the odds moved, UK time
             {view === "steam" &&
+              !only &&
               ` · ${STEAM.minBooks}+ books each ${STEAM.minEach}% shorter or more within ${STEAM.window / 60000} minutes`}
           </p>
-          <p className={s.note}>
-            <span className={s.paper}>Paper, not proven</span> Bet, Watch and Skip on consensus moves are a test on
-            paper, worked out from the odds at the last scan.
-          </p>
-          {view === "steam" && (
+          {view === "steam" && !only && (
             <WhoLeads
               leaders={data.leaders}
               fallback={data.tally}
@@ -1409,15 +1446,26 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           )}
           {count ? (
             <ol>
-              {view === "steam" ? steamGroups.slice(0, limit).map(steamRow) : entries.slice(0, limit).map(row)}
+              {only
+                ? calls[only].slice(0, limit).map((st) => steamRow([st], true))
+                : view === "steam"
+                  ? steamGroups.slice(0, limit).map((group) => steamRow(group))
+                  : entries.slice(0, limit).map(row)}
               {count > limit && (
                 <li>
                   <button type="button" className={s.link} onClick={() => setLimit(limit + 80)}>
-                    Show {Math.min(80, count - limit)} more matches
+                    Show {Math.min(80, count - limit)} more
                   </button>
                 </li>
               )}
             </ol>
+          ) : only ? (
+            <p className={s.empty}>
+              No {only} right now.{" "}
+              <button type="button" className={s.link} onClick={() => setOnly(null)}>
+                Show the full list
+              </button>
+            </p>
           ) : (
             <p className={s.empty}>
               No {view === "shift" ? "line moves" : view === "steam" ? "consensus moves" : "moves"} match these

@@ -18,7 +18,7 @@ registerHooks({
 const M = await import("./moves.ts");
 const { leagueInfo } = await import("./leagues.ts");
 const { buildList, buildRow, indexMoves, matchOf } = await import("./rows.ts");
-const { callFor, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
+const { callFor, callsOf, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
 const lab = JSON.parse(readFileSync(new URL("./verdict-cases.json", import.meta.url), "utf8"));
 const { createOpener } = await import("./opener.ts");
 const { packRuns, toColumns, unpackRuns } = await import("./pack.ts");
@@ -293,6 +293,38 @@ test("between scans the page only applies the two clock rules", () => {
   assert.equal(shownCall(call, 9000, 4410, 3990).verdict, "Bet");
   assert.equal(shownCall({}, 9000, 4000, 3990), null);
   assert.deepEqual(shownCall({ moved: 3 }, 9000, 4000, 3990), { moved: 3 });
+});
+test("the counts at the top are one per selection, on the clock, and open exactly those rows", () => {
+  const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));
+  const names = ["Bet", "Watch", "Skip"];
+  const latest = new Map();
+  for (const st of desk.steams) {
+    const id = M.selection(st.first);
+    if (!latest.has(id) || latest.get(id).end < st.end) latest.set(id, st);
+  }
+  const all = callsOf(desk, base, NOW, NOW, NOW);
+  assert.ok(desk.steams.length > latest.size, "a selection can have more than one consensus move");
+  assert.equal(names.reduce((n, k) => n + all[k].length, 0) + all.none, latest.size);
+  for (const k of names) {
+    assert.ok(all[k].length > 0, k);
+    assert.deepEqual(new Set(all[k]), new Set([...latest.values()].filter((x) => x.verdict === k)));
+  }
+  // The same filters as the list, whatever the view. The Book filter does not apply, as in Steam.
+  const some = callsOf(desk, { ...base, view: "shift", market: "totals", period: "full_time", book: "hkjc" }, NOW, NOW, NOW);
+  for (const k of names)
+    assert.deepEqual(some[k], all[k].filter((x) => x.first.market === "totals" && x.first.period === "full_time"));
+  const order = (sort, key) => {
+    const got = callsOf(desk, { ...base, sort }, NOW, NOW, NOW).Skip.map(key);
+    assert.deepEqual(got, got.toSorted((a, b) => (sort === "newest" ? b - a : a - b)));
+  };
+  order("newest", (x) => x.end);
+  order("soonest", (x) => x.first.kickoff);
+  // Two minutes from kick-off a Bet is counted as a Skip, and odds over seven minutes old count as nothing.
+  const bet = all.Bet[0];
+  const late = callsOf(desk, base, NOW, bet.first.kickoff - 60, bet.first.kickoff - 70);
+  assert.ok(late.Skip.includes(bet) && !late.Bet.includes(bet));
+  const old = callsOf(desk, base, NOW, NOW + 421, NOW);
+  assert.deepEqual([old.Bet.length, old.Watch.length, old.Skip.length, old.old], [0, 0, 0, true]);
 });
 test("an opened move shows its own verdict, else the latest on its selection", () => {
   const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));
