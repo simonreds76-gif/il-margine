@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {playerSlug, playerDirectory, playerPage, playerPath, pageCopy, KNOWN_AS, PAGE_MINIMUM} from '../../src/lib/atlas-player-pages.mjs';
-import {readAtlasArchive} from '../../src/lib/atlas-player-archive.mjs';
+import {playerSlug, playerDirectory, playerPage, pageCopy, KNOWN_AS, PAGE_MINIMUM} from '../../src/lib/atlas-player-pages.mjs';
+import {readAtlasArchive, stillPlaying} from '../../src/lib/atlas-player-archive.mjs';
 
 const player = (id, name, country='ITA') => ({id, name, country, initials:'X', index:0});
 const match = (i, extra={}) => ({id:String(i).padStart(3,'0'), date:'2025-05-01', level:'ATP-main', status:'completed', surface:'clay',
@@ -58,7 +58,7 @@ test('the text states the result, the expectation and what luck can explain', ()
 
 test('the real archive gives every page complete, honest content', () => {
   const data = readAtlasArchive(process.cwd()), directory = playerDirectory(data);
-  assert.ok(directory.length >= 214);
+  assert.ok(directory.length >= 140);
   assert.equal(new Set(directory.map(p => p.slug)).size, directory.length);
   const titles = new Set(), answers = new Set();
   for (const entry of directory) {
@@ -77,18 +77,27 @@ test('the real archive gives every page complete, honest content', () => {
 
 test('pages use the name people search for, not the one on the passport', () => {
   const data = readAtlasArchive(process.cwd()), bySlug = new Map(playerDirectory(data).map(p => [p.slug, p.name]));
-  for (const [slug, name] of [['taylor-fritz','Taylor Fritz'], ['jaume-munar','Jaume Munar'], ['diego-schwartzman','Diego Schwartzman'], ['felix-auger-aliassime','Felix Auger-Aliassime'], ['alex-de-minaur','Alex de Minaur']]) assert.equal(bySlug.get(slug), name);
+  for (const [slug, name] of [['taylor-fritz','Taylor Fritz'], ['jaume-munar','Jaume Munar'], ['felix-auger-aliassime','Felix Auger-Aliassime'], ['alex-de-minaur','Alex de Minaur']]) assert.equal(bySlug.get(slug), name);
   const archive = new Set(data.players.map(p => p.name));
   assert.deepEqual(Object.keys(KNOWN_AS).filter(name => !archive.has(name)), []);
   assert.ok(playerPage(data, 'vbt-22691').opponents.every(o => !KNOWN_AS[o.label]));
 });
 
-test('the interactive record links to a page only when that page exists', () => {
-  const data = readAtlasArchive(process.cwd());
-  assert.equal(playerPath(data, 'vbt-22691'), '/return-atlas/players/jannik-sinner');
-  const lower = {...data, matches:data.matches.map(m => ({...m, level:'Challenger-main'}))};
-  assert.equal(playerPath(lower, 'vbt-22691'), null);
-  assert.equal(playerPath(data, data.players.find(p => !playerDirectory(data).some(d => d.id === p.id)).id), null);
+test('only players still on tour are listed', () => {
+  const played = new Map([['atp','2026-11-20'], ['challenger','2026-02-01'], ['stopped','2025-11-10'], ['retired','2026-10-20']]);
+  assert.deepEqual([...stillPlaying(played, [{id:'retired'}])], ['atp', 'challenger']);
+  const data = readAtlasArchive(process.cwd()), slugs = new Set(playerDirectory(data).map(p => p.slug));
+  for (const slug of ['rafael-nadal', 'andy-murray', 'dominic-thiem', 'richard-gasquet', 'stan-wawrinka', 'gael-monfils', 'david-goffin']) assert.ok(!slugs.has(slug), slug);
+  // Injured or down on the Challenger Tour is not retired.
+  for (const slug of ['jannik-sinner', 'jordan-thompson', 'sebastian-korda', 'liam-broady']) assert.ok(slugs.has(slug), slug);
+  const known = new Map(data.players.map(p => [p.id, p.name]));
+  for (const {id, name, source} of JSON.parse(fs.readFileSync('src/data/tennis-retired-players.json', 'utf8'))) { assert.equal(known.get(id), name); assert.match(source, /^https:/); }
+});
+
+test('an active player\'s page never links to a player without one', () => {
+  const data = readAtlasArchive(process.cwd()), slugs = new Set(playerDirectory(data).map(p => p.slug));
+  const page = playerPage(data, 'vbt-625');
+  for (const row of [...page.opponents, ...page.latest]) assert.ok(row.slug === null || slugs.has(row.slug), row.label ?? row.opponent);
 });
 
 test('the tennis tips emblem size does not depend on the order the styles load', () => {

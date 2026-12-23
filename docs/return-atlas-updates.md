@@ -99,3 +99,7 @@ more matches keeps the plain address and the other gets his number added.
 ## Links to the player pages
 
 Pages use the name people search for; `KNOWN_AS` in `src/lib/atlas-player-pages.mjs` maps the archive's longer spellings. Add a line there when a new player's archive name is odd. `scripts/build-atlas-player-links.mjs` runs in `prebuild` and writes `atlas-player-links.json`, `atlas-player-names.json` and `atlas-popular-players.json` in `src/data`; do not edit them by hand. To link a player use `playerReturns(id)` in `src/lib/atlas-player-links.mjs`; for a written name on the server use `tipPlayers()` or `playerIdFor()` in `src/lib/atlas-player-names.mjs`. A name shared by two players returns nothing, on purpose. After changing a slug or the 30-match minimum, run `scripts/tests/atlas-player-links.test.mjs`. `/players` and `/players/<name>` are short addresses that redirect to the full ones.
+
+Only players still on tour have a page: a match on the ATP or Challenger Tour in the last 12 months, and not in
+`src/data/tennis-retired-players.json`. Add a line there when a player retires (id, name, month, source). His old
+address then sends readers to the A to Z list, and he drops out of the links and the sitemap at the next site build.

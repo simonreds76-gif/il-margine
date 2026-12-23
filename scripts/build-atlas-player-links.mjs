@@ -11,6 +11,12 @@ import { atlasPlayerPortrait } from '../src/components/return-atlas/atlas-ui.mjs
 const POPULAR = ['jannik-sinner', 'carlos-alcaraz', 'novak-djokovic', 'alexander-zverev', 'taylor-fritz', 'ben-shelton', 'daniil-medvedev', 'lorenzo-musetti', 'jack-draper', 'joao-fonseca'];
 const one = value => { const n = Number(value.toFixed(1)); return n === 0 ? 0 : n; };
 
+/** Pages that stopped because the player did. Their addresses send readers to the list. */
+export function formerPlayers(root = process.cwd()) {
+  const data = readAtlasArchive(root), now = new Set(playerDirectory(data).map(p => p.slug));
+  return playerDirectory({players:data.players, matches:data.matches}).map(p => p.slug).filter(slug => !now.has(slug));
+}
+
 export function buildPlayerLinks(root = process.cwd()) {
   const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
   const data = readAtlasArchive(root), directory = playerDirectory(data), byId = new Map(data.players.map(p => [p.id, p]));
@@ -41,5 +47,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   fs.writeFileSync('src/data/atlas-player-links.json', rows(links));
   fs.writeFileSync('src/data/atlas-player-names.json', rows(names));
   fs.writeFileSync('src/data/atlas-popular-players.json', JSON.stringify(popular, null, 1) + '\n');
-  console.log(`Player links: ${Object.keys(links).length} pages, ${names.length} names`);
+  const former = formerPlayers();
+  fs.writeFileSync('src/data/atlas-former-players.json', JSON.stringify(former, null, 1) + '\n');
+  console.log(`Player links: ${Object.keys(links).length} pages, ${names.length} names, ${former.length} no longer playing`);
 }

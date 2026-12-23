@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {buildPlayerLinks} from '../build-atlas-player-links.mjs';
+import {buildPlayerLinks, formerPlayers} from '../build-atlas-player-links.mjs';
 import {readAtlasArchive} from '../../src/lib/atlas-player-archive.mjs';
 import {playerDirectory, playerPage} from '../../src/lib/atlas-player-pages.mjs';
 import {playerReturns, signedRoi} from '../../src/lib/atlas-player-links.mjs';
@@ -25,7 +25,7 @@ test('the small lists carry the same figures as the pages they link to', () => {
 test('the way in says who is on the list, not a bare number', () => {
   const {popular} = buildPlayerLinks();
   assert.deepEqual([popular.minimum, popular.since], [30, 2021]);
-  assert.match(read('src/components/PopularPlayers.tsx'), /Every ATP player with \{popular\.minimum\}\+ matches/);
+  assert.match(read('src/components/PopularPlayers.tsx'), /Every active player with \{popular\.minimum\}\+ matches/);
   for (const file of ['src/components/PopularPlayers.tsx', 'src/components/return-atlas/PlayerPageLinks.tsx']) assert.doesNotMatch(read(file), /[Aa]ll \{[a-z.]+\} players/, file);
 });
 
@@ -78,6 +78,13 @@ test('the full name list and the archive never reach the browser', () => {
   const client = ['src/components/HomeFixtures.tsx', 'src/components/PopularPlayers.tsx', 'src/components/PlayerReturnsLinks.tsx', 'src/components/TipOnward.tsx', 'src/lib/home-fixtures.ts',
     'src/app/tennis-matchday/TennisMatchdayClient.tsx', 'src/app/tennis-matchday/MatchdayResults.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx', 'src/app/tennis-matchup/runtime/panel.mjs'];
   for (const file of client) assert.doesNotMatch(read(file), /atlas-player-names|atlas-player-archive|atlas-player-pages/, file);
+});
+
+test('a page that stops sends readers to the list, and is never linked', () => {
+  const former = formerPlayers(), links = new Set(Object.values(buildPlayerLinks().links).map(row => row[0]));
+  assert.ok(former.includes('rafael-nadal') && !former.some(slug => links.has(slug)));
+  assert.match(read('next.config.ts'), /atlas-former-players\.json/);
+  assert.deepEqual(slugs({event:'Goffin vs Rune'}), ['holger-rune']);
 });
 
 test('small icons use the bold marks and big headings keep the illustrations', () => {

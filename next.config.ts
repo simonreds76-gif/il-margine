@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)));
+const formerPlayers: string[] = JSON.parse(fs.readFileSync(path.join(projectRoot, "src/data/atlas-former-players.json"), "utf8"));
 const require = createRequire(import.meta.url);
 const nextInstallRoot = fs.realpathSync(path.dirname(path.dirname(path.dirname(require.resolve("next/package.json")))));
 const relativeProjectRoot = path.relative(nextInstallRoot, projectRoot);
@@ -169,6 +170,8 @@ const nextConfig: NextConfig = {
       { source: "/resources/roger", destination: "/return-atlas", permanent: true },
       // Short addresses for posts: ilmargine.bet/players/jannik-sinner
       { source: "/players", destination: "/return-atlas/players", permanent: true },
+      // Players who stopped playing have no page. Not permanent: a comeback brings the page back.
+      ...formerPlayers.flatMap(slug => [`/return-atlas/players/${slug}`, `/players/${slug}`]).map(source => ({ source, destination: "/return-atlas/players", permanent: false })),
       { source: "/players/:slug", destination: "/return-atlas/players/:slug", permanent: true },
       ...[
         ["aston-villa-evt_20260901_aston-villa_departure", "aston-villa"],
