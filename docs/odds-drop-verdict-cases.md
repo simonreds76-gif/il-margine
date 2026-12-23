@@ -1,6 +1,6 @@
 # How the verdict cases were made
 
-`src/app/ops/odds-drop-desk/verdict-cases.json` was written by the lab's own Python functions on main at df2a7b5, on made-up odds. It includes the inputs of FairTests, BoardTests, VerdictTests and the example match of ScoreTests.
+`src/app/ops/odds-drop-desk/verdict-cases.json` was written by the lab's own Python functions at 6b4067f (rule v2, pull request #1023), on made-up odds. It includes the inputs of FairTests, BoardTests, VerdictTests and OnTheLineTests, and the example match of ScoreTests with the slow book on the line and with it gone. Cases with scans are v2. Cases without them are v1, which the lab keeps for comparison.
 
 To repeat it, take that commit's `scripts/odds_drop*.py` files into an empty folder, save the script below next to `scripts` as `cases.py` and run `python cases.py > verdict-cases.json`. It needs `requests` and `cryptography` installed. It reads no data and makes no calls. It is kept here as text because the collector must know every Python file by name.
 
@@ -16,7 +16,7 @@ import odds_drop_lab as lab
 import odds_drop_steam as steam
 
 rnd = random.Random(20261223)
-KEYS = ("fair", "standing", "market_at", "opportunity", "verdict", "waves", "board")
+KEYS = ("fair", "last_scan", "standing", "market_at", "opportunity", "verdict", "waves", "board")
 out = {k: [] for k in KEYS}
 
 
@@ -37,8 +37,15 @@ for prices in lists:
 # standing(): BoardTests, with the edges of the 420 seconds.
 runs = [(100, 200, {"home": 2.0}), (260, 300, {"home": 1.9})]
 for t in (99, 100, 200, 230, 259.9, 260, 300, 300 + lab.GRACE, 300.001 + lab.GRACE, 301 + lab.GRACE):
-    add("standing", "BoardTests", [runs, t], lab.standing(runs, t))
-add("standing", "a gap longer than the wait", [[(0, 10, {"home": 2.0}), (900, 950, {"home": 1.9})], 600], lab.standing([(0, 10, {"home": 2.0}), (900, 950, {"home": 1.9})], 600))
+    add("standing", "BoardTests", [runs, t, None], lab.standing(runs, t))
+add("standing", "a gap longer than the wait", [[(0, 10, {"home": 2.0}), (900, 950, {"home": 1.9})], 600, None], lab.standing([(0, 10, {"home": 2.0}), (900, 950, {"home": 1.9})], 600))
+
+# v2: a book counts only if it was on the line at the match's latest scan.
+one = [(100, 200, {"home": 2.0})]
+for t, seen in ((260, None), (260, 200), (260, 201), (260, 201.001), (260, 247), (621, 200), (150, 150)):
+    add("standing", "OnTheLineTests", [one, t, seen], lab.standing(one, t, last_scan=seen))
+for scans, t in (([100, 147, 194, 241], 200), ([100, 147], 147), ([100], 50), ([], 50), (None, 50)):
+    add("last_scan", "OnTheLineTests", [scans, t], lab.last_scan(scans, t))
 
 # market_at(): BoardTests, then random boards.
 BOOKS = ("crown", "sbobet", "macau", "m8bet", "nova88", "hkjc")
@@ -63,11 +70,20 @@ def some_board(market, spread=0.03):
 
 
 books = {"crown": [(0, 100, {"home": 2.0, "draw": 3.4, "away": 3.9})], "macau": [(0, 100, {"home": 2.1, "away": 3.5})]}
-add("market_at", "BoardTests: a book missing a side is left out", [books, "1x2", "home", 50], lab.market_at(books, "1x2", "home", 50))
-for _ in range(60):
+add("market_at", "BoardTests: a book missing a side is left out", [books, "1x2", "home", 50, None], lab.market_at(books, "1x2", "home", 50))
+full = {"home": 2.0, "draw": 3.4, "away": 3.9}
+books = {"crown": [(0, 300, full)], "sbobet": [(0, 300, full)], "hkjc": [(0, 200, dict(full, home=2.3))]}
+for t, scans in ((260, None), (260, [0, 47, 100, 153, 200, 253, 300]), (210, [0, 47, 100, 153, 200, 253, 300])):
+    add("market_at", "OnTheLineTests", [books, "1x2", "home", t, scans], lab.market_at(books, "1x2", "home", t, scans=scans))
+for number in range(80):
     market = rnd.choice(list(SIDES))
+    # Every other board is scanned as a real match is: all books of the match in one reply.
     board, side, t = some_board(market), rnd.choice(SIDES[market]), round(rnd.uniform(200, 1700), 2)
-    add("market_at", "random", [board, market, side, t], lab.market_at(board, market, side, t))
+    scans = None
+    if number % 2:
+        board = {b: [(60 * round(s / 60), 60 * round(max(s, e) / 60), p) for s, e, p in runs] for b, runs in board.items()}
+        scans = sorted({float(x) for runs in board.values() for s, e, _ in runs for x in (s, e)} | {60.0 * rnd.randint(0, 28)})
+    add("market_at", "random", [board, market, side, t, scans], lab.market_at(board, market, side, t, scans=scans))
 
 
 # opportunity(): BoardTests, ties, then every random board above.
@@ -155,20 +171,28 @@ for number in range(70):
     db.close()
     add("waves", "random", moves, [{"end": w["end"], "detected": w["detected"], "median": w["median"], "leaders": w["leaders"], "books": [[b["book"], b["after"], b["change"], b["price"]] for b in w["books"]]} for w in found])
 
-# The whole way: ScoreTests' board, three books cut the home side and a fourth is slow.
+# The whole way: the board of ScoreTests, three books cut the home side and a
+# fourth is slow. Then the one of OnTheLineTests, where the fourth has left the line.
 T0 = 1798020000.0
 KICKOFF = T0 + 7200
 old, new, slow, last = ({"home": a, "draw": b, "away": c} for a, b, c in ((2.10, 3.40, 3.60), (2.00, 3.45, 3.85), (2.12, 3.40, 3.55), (1.95, 3.50, 4.00)))
-board = {b: [(T0 - 5000, T0 + 10 * n - 40, old), (T0 + 10 * n, T0 + 3000, new), (T0 + 3040, KICKOFF - 60, last)] for n, b in enumerate(("crown", "sbobet", "nova88"))}
-board["hkjc"] = [(T0 - 5000, T0 + 200, slow), (T0 + 240, KICKOFF - 60, last)]
-for delay in (0, 20, 60, 300, 7000, 7100):
-    t = T0 + delay
-    o = lab.opportunity(lab.market_at(board, "1x2", "home", t))
-    add("board", f"ScoreTests: {delay} seconds after the move", [board, "1x2", "home", "full_time", KICKOFF, t, 3], o and dict(lab.verdict(o, "full_time", KICKOFF - t, 3), book=o["book"], odds=o["odds"], books=o["books"]))
-for case in out["market_at"][1:]:
-    b, market, side, t = case["in"]
-    o = lab.opportunity(case["out"])
-    add("board", "random", [b, market, side, "full_time", 9000, t, 4], o and dict(lab.verdict(o, "full_time", 9000 - t, 4), book=o["book"], odds=o["odds"], books=o["books"]))
 
-print(json.dumps({"commit": "df2a7b5", "code": "scripts/odds_drop_lab.py and scripts/odds_drop_steam.py on main", "python": sys.version.split()[0], **out}, separators=(",", ":")))
+
+def whole(name, board, market, side, period, kickoff, t, moved, scans):
+    o = lab.opportunity(lab.market_at(board, market, side, t, scans=scans))
+    add("board", name, [board, market, side, period, kickoff, t, moved, scans], o and dict(lab.verdict(o, period, kickoff - t, moved), book=o["book"], odds=o["odds"], books=o["books"]))
+
+
+for left in (False, True):
+    board = {b: [(T0 - 5000, T0 + 10 * n - 40, old), (T0 + 10 * n, T0 + 3000, new), (T0 + 3040, KICKOFF - 60, last)] for n, b in enumerate(("crown", "sbobet", "nova88"))}
+    board["hkjc"] = [(T0 - 5000, T0 + (15 if left else 200), slow)] + ([] if left else [(T0 + 240, KICKOFF - 60, last)])
+    scans = sorted({float(x) for runs in board.values() for s, e, _ in runs for x in (s, e)})
+    for rule in ("v2", "v1"):
+        for delay in (0, 20, 60, 300, 7000, 7100):
+            whole(f"{'OnTheLineTests' if left else 'ScoreTests'} {rule}: {delay} seconds after the move", board, "1x2", "home", "full_time", KICKOFF, T0 + delay, 3, scans if rule == "v2" else None)
+for case in [c for c in out["market_at"] if c["name"] == "random"]:
+    b, market, side, t, scans = case["in"]
+    whole("random", b, market, side, "full_time", 9000, t, 4, scans)
+
+print(json.dumps({"commit": "6b4067f", "code": "scripts/odds_drop_lab.py and scripts/odds_drop_steam.py on main", "python": sys.version.split()[0], **out}, separators=(",", ":")))
 ```

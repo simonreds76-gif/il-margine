@@ -27,6 +27,7 @@ import {
 import { packRuns, toColumns, type Columns } from "./pack";
 import {
   GRACE,
+  lastScan,
   marketAt,
   opportunity,
   standing,
@@ -129,9 +130,6 @@ export type BetRow = Base &
     // Seconds until that book went under the minimum or stopped offering the
     // odds. Absent while they are still there, or if they lasted to kick-off.
     gone?: number;
-    // That book had already left the line when the Bet was judged. The rule
-    // lets odds stand for 420 seconds, so it still counted them.
-    off?: true;
     // That book's latest odds: now, or the last before kick-off.
     last?: number;
     // The verdict on the odds now, while the match has not started.
@@ -185,13 +183,48 @@ export type Index = {
   waves: () => { wave: Wave; first: Move }[];
   // Every book's odds on the line of a move, all sides together.
   board: (m: Move) => Record<string, LineRun[]>;
+  // Every known receipt of its match, any book and any line, in seconds.
+  scans: (m: Move) => number[];
   // Verdicts already worked out: every row of one consensus move shares one.
   calls: Map<Wave, { at: number; call: Call }>;
 };
 
+// The snapshot match by match, each with its own small history.
+type Part = { moves: Move[]; leadIn: Move[]; history: History; scans?: number[] };
+export type Parts = Map<string, Part>;
+const partKey = (m: Move) => m.event + "/" + m.kickoff;
+export function splitMatches(data: Snapshot): Parts {
+  const parts: Parts = new Map();
+  const part = (m: Move) => {
+    const id = partKey(m);
+    let found = parts.get(id);
+    if (!found) parts.set(id, (found = { moves: [], leadIn: [], history: {} }));
+    return found;
+  };
+  data.moves.forEach((m, i) => {
+    const p = part(m);
+    const runs = data.history?.[i];
+    if (runs) p.history[p.moves.length] = runs;
+    p.moves.push(m);
+  });
+  for (const m of data.leadIn ?? []) part(m).leadIn.push(m);
+  return parts;
+}
+// The file holds receipts only where a run of odds starts or ends. A run that
+// still stands ends at the last scan, so the latest scan is always exact. An
+// earlier one is known when any line of the match started or ended there.
+function scansOf(p: Part) {
+  if (!p.scans) {
+    const seen = new Set<number>();
+    for (const runs of Object.values(p.history)) for (const [start, , end] of runs) seen.add(start).add(end);
+    p.scans = [...seen].sort((a, b) => a - b).map((ms) => ms / 1000);
+  }
+  return p.scans;
+}
+
 // Looks up graphs and follow-on moves for the moves that pass `keep`. Matches
 // never affect each other, so the short list can skip the started ones.
-export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => true): Index {
+export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => true, parts?: Parts): Index {
   const history: History = {};
   for (const [i, runs] of Object.entries(data.history ?? {})) {
     const m = data.moves[Number(i)];
@@ -220,6 +253,7 @@ export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => tr
   return {
     charts,
     calls: new Map(),
+    scans: (m) => scansOf((parts ??= splitMatches(data)).get(partKey(m))!),
     wave: (m) =>
       m.kind === "price" ? wavesOf(selection(m)).findLast((w) => inWave(m, w, w.detected - WAVE)) : undefined,
     waves: () =>
@@ -283,7 +317,7 @@ export function callOf(m: Move, index: Index, at: number): Call {
   const known = index.calls.get(wave);
   if (known?.at === at) return known.call;
   const moved = wave.books.length;
-  const offers = at < m.kickoff ? marketAt(index.board(m), m.market, m.side, at) : [];
+  const offers = at < m.kickoff ? marketAt(index.board(m), m.market, m.side, at, GRACE, index.scans(m)) : [];
   const best = opportunity(offers);
   const call: Call = best
     ? {
@@ -379,58 +413,57 @@ export function buildSteamRow(wave: Wave, first: Move, index: Index, now: number
   };
 }
 
-// Seconds from `taken` until a book's odds on a side fell under `minimum` or
-// stopped standing, looking no further than `until`. Undefined if they never did.
-export function goneAfter(runs: LineRun[], side: string, taken: number, minimum: number, until: number) {
+// Seconds from `taken` until a book's odds on a side fell under `minimum`, or
+// the book was missing from the line at a later scan, looking no further than
+// `until`. Undefined if they never did.
+export function goneAfter(
+  runs: LineRun[],
+  side: string,
+  taken: number,
+  minimum: number,
+  until: number,
+  scans: number[],
+) {
   for (let i = runs.findLastIndex(([start]) => start <= taken); i >= 0; i++) {
     const [, end] = runs[i];
-    const next = runs[i + 1];
-    if (!next || next[0] > until || next[0] > end + GRACE)
-      return Math.min(until, next?.[0] ?? until) <= end + GRACE ? undefined : Math.max(0, end - taken);
+    const next = runs[i + 1]?.[0] <= until ? runs[i + 1] : undefined;
+    const missed = scans.find((t) => t > end + 1 && t <= until);
+    const left = missed != null ? !next || next[0] > missed + 1 : !next && until > end + GRACE;
+    if (left) return Math.max(0, end - taken);
+    if (!next) return;
     if ((next[2][side] ?? 0) < minimum) return next[0] - taken;
   }
 }
 
-// Whether a book was missing from a line at `taken`: another book was received
-// on that line after this one was last seen. Books in one reply share a time.
-export function wasOff(board: Record<string, LineRun[]>, book: string, taken: number) {
-  const seen = board[book].findLast(([start]) => start <= taken)?.[1] ?? 0;
-  return Object.values(board).some((runs) =>
-    runs.some(([start, end]) => [start, end].some((t) => t > seen + 1 && t <= taken)),
-  );
-}
-
-// Every Bet of the last 24 hours, started matches included. A Bet needs a
-// full-time line where three books shortened, so nothing else is looked at.
-function buildBets(data: Snapshot, now: number): BetRow[] {
-  const lines = new Map<string, { moves: Move[]; sides: Map<string, Set<string>> }>();
-  for (const m of [...(data.leadIn ?? []), ...data.moves]) {
-    if (m.kind !== "price" || m.period !== "full_time") continue;
-    const id = [m.event, m.kickoff, m.market, m.line].join("/");
-    let line = lines.get(id);
-    if (!line) lines.set(id, (line = { moves: [], sides: new Map() }));
-    line.moves.push(m);
-    if (!(Number(m.drop) > 0)) continue;
-    if (!line.sides.has(m.side)) line.sides.set(m.side, new Set());
-    line.sides.get(m.side)!.add(m.book);
+// The Bets of one match. A Bet needs a full-time line where three books
+// shortened one side, so nothing else is looked at.
+function betsOfMatch(data: Snapshot, id: string, part: Part, now: number): BetRow[] {
+  const lines = new Map<string, Map<string, Set<string>>>();
+  for (const m of [...part.leadIn, ...part.moves]) {
+    if (m.kind !== "price" || m.period !== "full_time" || !(Number(m.drop) > 0)) continue;
+    const line = m.market + "/" + m.line;
+    if (!lines.has(line)) lines.set(line, new Map());
+    const sides = lines.get(line)!;
+    if (!sides.has(m.side)) sides.set(m.side, new Set());
+    sides.get(m.side)!.add(m.book);
   }
-  const kept = new Set<Move>();
-  for (const { moves, sides } of lines.values())
-    if ([...sides.values()].some((books) => books.size >= 3)) for (const m of moves) kept.add(m);
-  const index = indexMoves(data, (m) => kept.has(m));
-  const known = new Set(data.moves);
+  for (const [line, sides] of lines) if (![...sides.values()].some((books) => books.size >= 3)) lines.delete(line);
+  if (!lines.size) return [];
+  const own = { ...data, moves: part.moves, leadIn: part.leadIn, history: part.history };
+  const keep = (m: Move) => m.period === "full_time" && lines.has(m.market + "/" + m.line);
+  const index = indexMoves(own, keep, new Map([[id, part]]));
   return index.waves().flatMap(({ wave, first }): BetRow[] => {
     const taken = wave.detected + 60;
-    if (taken > now || !known.has(first)) return [];
+    if (taken > now || !part.moves.includes(first)) return [];
     const call = callOf(first, index, taken);
     if (call.verdict !== "Bet") return [];
-    const board = index.board(first);
-    const runs = board[call.bestBook!];
+    const runs = index.board(first)[call.bestBook!];
+    const scans = index.scans(first);
     const until = Math.min(now, first.kickoff);
-    const gone = goneAfter(runs, first.side, taken, call.minimum!, until);
+    const gone = goneAfter(runs, first.side, taken, call.minimum!, until, scans);
     const last =
       now < first.kickoff
-        ? standing(runs, now)?.[first.side]
+        ? standing(runs, now, GRACE, lastScan(scans, now))?.[first.side]
         : runs.findLast(([start]) => start <= until)?.[2][first.side];
     const stands = now < first.kickoff ? callOf(first, index, now) : {};
     const { sport, event, home, away, kickoff, competition, league, poll, book, market, period, side, line, kind } =
@@ -442,7 +475,6 @@ function buildBets(data: Snapshot, now: number): BetRow[] {
         ...call,
         taken,
         ...(gone != null && { gone: Math.round(gone) }),
-        ...(wasOff(board, call.bestBook!, taken) && { off: true as const }),
         ...(last != null && { last }),
         ...(gone == null && stands.verdict && { stands: stands.verdict + " " + stands.grade }),
       },
@@ -457,7 +489,8 @@ export function buildList(data: Snapshot, scope: Scope, now: number): DeskList {
   const moves = data.moves.filter(keep);
   // Until the collector sends its own tally, the last 24h is worked out here,
   // from every match.
-  const index = indexMoves(data, data.leaders ? keep : undefined);
+  const parts = splitMatches(data);
+  const index = indexMoves(data, data.leaders ? keep : undefined, parts);
   const matches: Match[] = [];
   const matchAt = new Map<string, number>();
   const rowAt = new Map<Move, number>();
@@ -515,7 +548,8 @@ export function buildList(data: Snapshot, scope: Scope, now: number): DeskList {
         .filter(({ first }) => rowAt.has(first))
         .map(({ wave, first }): WireSteam => ({ ...buildSteamRow(wave, first, index, now), row: rowAt.get(first)! })),
     ),
-    bets: buildBets(data, now),
+    // Started matches are in it too.
+    bets: [...parts].flatMap(([id, part]) => betsOfMatch(data, id, part, now)),
   };
 }
 

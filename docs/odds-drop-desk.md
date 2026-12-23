@@ -12,9 +12,10 @@
 
 ## Paper verdict
 
-Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The rule is frozen as v1 in `docs/research/odds-drop-verdict-v1.md` on main and judged by the private lab, never by this page.
+Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The page shows rule v2 only, frozen in `docs/research/odds-drop-verdict-v1.md` on main (section "Rule v2") and judged by the private lab, never by this page.
 
-- `verdict.ts` is a port of `fair`, `standing`, `market_at`, `opportunity` and `verdict` in `scripts/odds_drop_lab.py` and of the wave rule in `scripts/odds_drop_steam.py`, at commit df2a7b5. Do not change it without a new registered version.
+- `verdict.ts` is a port of `fair`, `last_scan`, `standing`, `market_at`, `opportunity` and `verdict` in `scripts/odds_drop_lab.py` and of the wave rule in `scripts/odds_drop_steam.py`, at commit 6b4067f. Do not change it without a new registered version.
+- A book counts, as best book or in the fair odds, only if it was received on that line at the match's latest scan at or before the judged moment. The 420 seconds stay as an outer limit. Scans come from every line of the match in the desk's file. The file keeps the times where a run of odds starts or ends, so the latest scan is exact and an earlier one is known when anything in the match started or ended there. An earlier scan where nothing changed is not in the file, as in the lab.
 - `verdict-cases.json` holds made-up inputs and the Python answers. `verdict.test.mjs` must repeat every one. [How the cases were made](odds-drop-verdict-cases.md).
 - The lab judges a move 60 seconds after it is first seen. The desk judges it on the odds at the last scan, so an older move usually turns to Skip.
 - The desk's file only holds a book on a line where it changed its odds in the last 24 hours. The lab sees every book. A book that never moved can therefore be missing here, and the panel names the ones left out.
@@ -22,7 +23,7 @@ Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The r
 - Steam lists consensus moves by the same collector rule, so each one has its verdict.
 - The label on the row is green for Bet, amber for Watch and grey for Skip. Best, fair and minimum odds, the edge and the reason sit under it.
 - The counts at the top are one per selection, its latest consensus move, on the odds of the last scan and with the league, market, period and search filters. A click shows exactly those moves, whatever view is open. A second click goes back.
-- "Bets in 24h" lists every consensus move that was a Bet 60 seconds after it was first seen, the moment the lab judges, started matches included. Each row says how long that book kept the odds at or above the minimum, and its odds now or before kick-off. Times are as the scans saw them. It holds no results: the record is the lab's. "Already off the board" means another book was received on that line after this one was last seen, so the odds had gone when the rule counted them. "Not seen again" means there is no such proof.
+- "Bets in 24h" lists every consensus move that was a Bet 60 seconds after it was first seen, the moment the lab judges, started matches included. Each row says how long that book kept the odds at or above the minimum, and its odds now or before kick-off. Times are as the scans saw them. It holds no results: the record is the lab's. "Not seen again" means that book was there at the last scan before the Bet was judged and missing at the next one.
 
 ## Live collector
 
