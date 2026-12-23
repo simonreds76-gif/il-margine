@@ -633,6 +633,22 @@ def publish(db, store, directory, verify=False):
         raise Halt("readback failed")
 
 
+def announce(db, now):
+    """Paper Bet alerts to the private ops chat, after the scan is saved.
+    Nothing in here may disturb a scan: any failure is swallowed, and the log names no match."""
+    try:
+        import odds_drop_lab as lab  # here, not at the top: the lab reads this file
+
+        sent = 0
+        for sport in d.MARKETS:
+            for text in lab.bet_alerts(db, sport, now):
+                sent += bool(lab.send_ops(text))
+        if sent:
+            print(f"Paper Bet alerts sent: {sent}.", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print("Paper Bet alert skipped (" + type(exc).__name__ + ").", flush=True)
+
+
 def cycle(db, store, directory, check=False):
     now = time.time()
     _, start, stop = window(now)
@@ -671,6 +687,7 @@ def cycle(db, store, directory, check=False):
         archive(db, store, time.time())
         keep(lambda: checkpoint(db, store), "Checkpoint")
     keep(lambda: publish(db, store, directory, verify=check), "Desk file")
+    announce(db, time.time())
     if db.execute(
         "SELECT 1 FROM calls WHERE at>=? AND code in (401,403)", (now,)
     ).fetchone():
