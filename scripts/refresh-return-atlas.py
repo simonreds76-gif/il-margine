@@ -31,6 +31,7 @@ from matchup_refresh import load_snapshot, validate as validate_matchup
 from tennis_score_integrity import score_detail_enrichment
 
 
+from opening_odds_refresh import refresh as refresh_opening_odds
 from vercel_publisher_auth import PublicationAuthRequired, prepare_environment
 import challenger_publication as challenger
 from atlas_production_release import (
@@ -405,6 +406,10 @@ def stage_on_production(source, state, deployment, *, worktree_root=None):
                 if re.fullmatch(r'[a-f0-9]{14}', asset.stem) and relative not in (prior_challenger, current_index):
                     run(['git', 'rm', '--', relative], destination)
                     removed.append(relative)
+        opening_paths, opening_report = refresh_opening_odds(
+            run, destination, Path(state) / 'source-cache', date.today().isoformat())
+        print('ATLAS_OPENING_ODDS ' + json.dumps(opening_report), flush=True)
+        paths += opening_paths
         check_static_budget(destination)
         run(['git', 'add', '--', *paths], destination)
         if run(['git', 'diff', '--cached', '--name-only'], destination).strip():
