@@ -176,5 +176,55 @@ class Timeouts(unittest.TestCase):
         self.assertIn('-Label "tennis evidence snapshot" -TimeoutSeconds 240', (SCRIPTS / 'oncourt-daily.ps1').read_text(encoding='utf-8-sig'))
 
 
+class PublicationDoneByHand(Base):
+    """23 Dec: the 10:05 publication failed, a run by hand published at 16:37, and the 23:15 alert still said FAILED."""
+    STEP = ('Return Atlas automatic publication', 'refresh-return-atlas.py')
+    FAILED = datetime(2026, 12, 23, 10, 29, tzinfo=timezone.utc)
+    CHECK = datetime(2026, 12, 23, 23, 15, tzinfo=timezone.utc)
+
+    def setUp(self):
+        super().setUp()
+        self.status = self.root / 'publisher.json'
+        patcher = patch.object(scope, 'PUBLISHER_STATUS', self.status, create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.step(self.STEP, self.FAILED)
+
+    def publisher(self, **changes):
+        row = {'status': 'published', 'dryRun': False, 'startedAt': '2026-12-23T15:58:00+00:00',
+               'checkedAt': '2026-12-23T16:32:00+00:00', 'publishedAt': '2026-12-23T16:37:00+00:00'}
+        runtime.atomic(self.status, {k: v for k, v in {**row, **changes}.items() if v is not None})
+
+    def test_a_later_publication_clears_the_alert_and_is_named(self):
+        self.publisher()
+        result = runtime.summary(self.root, now=self.CHECK)
+        self.assertEqual((result['issues'], result['publication_issues']), ([], []))
+        self.assertEqual([(a['label'], a['lifecycle'], a['recovered_at']) for a in result['archived_steps']],
+                         [(self.STEP[0], 'DONE_BY_LATER_RUN', '2026-12-23T16:37:00+00:00')])
+
+    def test_a_later_run_with_nothing_new_also_clears_it(self):
+        self.publisher(status='unchanged', publishedAt='2026-12-21T10:40:00+00:00')
+        self.assertEqual(self.issues(self.CHECK), [])
+
+    def test_anything_short_of_a_later_success_stays_an_alert(self):
+        for changes in ({'status': 'failed'}, {'status': 'building'}, {'status': 'verifying'}, {'status': 'validated-dry-run'}, {'dryRun': True},
+                        {'dryRun': None}, {'error': 'boom'}, {'publishedAt': None}, {'startedAt': None}, {'publishedAt': '2026-12-23T16:37:00'},
+                        {'startedAt': '2026-12-23T10:05:00+00:00', 'publishedAt': '2026-12-23T10:20:00+00:00'},
+                        {'startedAt': '2026-12-23T10:05:00+00:00'}, {'publishedAt': '2026-12-24T09:00:00+00:00'}):
+            with self.subTest(changes):
+                self.publisher(**changes)
+                self.assertEqual(self.issues(self.CHECK), [self.STEP[0]])
+
+    def test_no_file_or_a_broken_file_stays_an_alert(self):
+        self.assertEqual(self.issues(self.CHECK), [self.STEP[0]])
+        self.status.write_text('{', encoding='utf-8')
+        self.assertEqual(self.issues(self.CHECK), [self.STEP[0]])
+
+    def test_a_new_failure_after_that_publication_alerts_again(self):
+        self.publisher()
+        self.step(self.STEP, datetime(2026, 12, 24, 10, 30, tzinfo=timezone.utc))
+        self.assertEqual(self.issues(datetime(2026, 12, 24, 11, 0, tzinfo=timezone.utc)), [self.STEP[0]])
+
+
 if __name__ == '__main__':
     unittest.main()

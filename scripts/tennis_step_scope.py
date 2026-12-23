@@ -116,6 +116,8 @@ PROPS_SEASON_STEPS = {
 }
 SEASON_STATUS = Path('data/tennis-props/season-status.json')     # written by tennis_props_calendar.py on every run
 SEASON_MAX_HOURS = 36                                            # the gate runs twice a day
+# The Atlas publisher writes its own result, also when it is run by hand outside the 10:05 job (23 Dec).
+PUBLISHER_STATUS = Path('D:/IlMargine/return-atlas-automation/status.json')
 SETTLEMENT_STATUS = Path('data/tennis-props/shadow/settlement-refresh-status.json')   # written only when settlement finishes
 
 
@@ -159,6 +161,12 @@ def same_job_done_later(root, folder, row, now):
             if regular['status'] != 'OK' or regular.get('unresolved_failure'):
                 return None
             done = _time(regular['finished_at'])
+        elif step == ('refresh-return-atlas.py', 'Return Atlas automatic publication'):
+            result = json.loads(PUBLISHER_STATUS.read_text(encoding='utf-8-sig'))
+            finished = {'published': 'publishedAt', 'unchanged': 'checkedAt'}.get(result['status'])
+            if not finished or result['dryRun'] is not False or result.get('error') or _time(result['startedAt']) <= failed:
+                return None
+            done = _time(result[finished])
         else:
             return None
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
