@@ -36,8 +36,8 @@ import {
 } from "./moves";
 import { unpackRuns } from "./pack";
 import { API, listQuery } from "./query";
-import type { DeskList, DeskRow, MatchData, Run, Scope } from "./rows";
-import { entriesOf, steamsOf, unpack, type Desk as DeskData, type SteamItem } from "./view";
+import type { Call, DeskList, DeskRow, MatchData, Run, Scope } from "./rows";
+import { callFor, entriesOf, shownCall, steamsOf, unpack, type Desk as DeskData, type SteamItem } from "./view";
 
 const teams = (m: { home: string; away: string }) => m.home + " v " + m.away;
 const percent = (m: Base) => {
@@ -471,6 +471,109 @@ function Spark({ runs, at }: { runs: number[] | undefined; at: number }) {
   );
 }
 
+const edgeText = (edge = 0) => (edge < 0 ? "−" : "+") + Math.abs(edge).toFixed(1) + "%";
+const noCall = (c: { old?: boolean }) =>
+  c.old
+    ? "No paper verdict: the odds here are more than 7 minutes old."
+    : "No paper verdict: fewer than three books can be compared on this line.";
+
+// The paper verdict on one line, under a consensus move.
+function CallLine({ call, half, open }: { call: Call & { old?: boolean }; half: boolean; open: () => void }) {
+  if (!call.verdict)
+    return (
+      <button type="button" className={s.call} onClick={open}>
+        {noCall(call)}
+      </button>
+    );
+  const best = (
+    <span>
+      best <b>{odds(call.bestOdds!)}</b> {bookName(call.bestBook!)}
+    </span>
+  );
+  const least = half ? (
+    <span>half time, watch only</span>
+  ) : (
+    <span>
+      take <b>{odds(call.minimum!)}</b> or better
+    </span>
+  );
+  return (
+    <button type="button" className={s.call} onClick={open} title={"Paper, not proven. " + plain(call)}>
+      <strong data-call={call.verdict}>
+        {call.verdict} {call.grade}
+      </strong>
+      {best}
+      {call.verdict !== "Skip" && least}
+      <span>fair {odds(call.fair!)}</span>
+      <span>{edgeText(call.edge)}</span>
+      <small>paper</small>
+    </button>
+  );
+}
+function CallChip({ call }: { call: Call | null }) {
+  if (!call?.verdict) return null;
+  return (
+    <span className={s.call} title={"Paper, not proven. " + plain(call)}>
+      <strong data-call={call.verdict}>
+        {call.verdict} {call.grade}
+      </strong>
+    </span>
+  );
+}
+// The rule names a book by its feed id.
+const plain = (call: Call) =>
+  call.reason!.startsWith(call.bestBook + " ")
+    ? bookName(call.bestBook!) + call.reason!.slice(call.bestBook!.length)
+    : call.reason!;
+
+// The same verdict in the match panel, with the reason and the books behind it.
+function CallCard({ call }: { call: Call & { old?: boolean } }) {
+  const used = call.board?.split(" ") ?? [];
+  const missing = Object.keys(BOOKS).filter((b) => !used.includes(b));
+  return (
+    <section className={s.card} aria-label="Paper verdict">
+      <header>
+        {call.verdict && (
+          <strong data-call={call.verdict}>
+            {call.verdict} {call.grade}
+          </strong>
+        )}
+        <span className={s.paper}>Paper, not proven</span>
+      </header>
+      <p>{call.verdict ? plain(call) : noCall(call)}</p>
+      {call.verdict && (
+        <>
+          <dl>
+            <div>
+              <dt>Best odds</dt>
+              <dd>
+                {odds(call.bestOdds!)} <small>{bookName(call.bestBook!)}</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Fair odds</dt>
+              <dd>{odds(call.fair!)}</dd>
+            </div>
+            <div>
+              <dt>Minimum to take</dt>
+              <dd>{odds(call.minimum!)}</dd>
+            </div>
+            <div>
+              <dt>Edge</dt>
+              <dd>{edgeText(call.edge)}</dd>
+            </div>
+          </dl>
+          <p className={s.fine}>
+            From {used.map(bookName).join(", ")}, on this line now.
+            {missing.length > 0 &&
+              ` Left out: ${missing.map(bookName).join(", ")}. A book needs current odds on every side, and one that has not changed its odds in 24 hours is not in the desk's file.`}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 type Chosen = { fx: string; sel: string; key: string; name: string };
 
 function Detail({
@@ -479,12 +582,14 @@ function Detail({
   now,
   choose,
   close,
+  call,
 }: {
   data: MatchData;
   chosen: Chosen;
   now: number;
   choose: (m: Base) => void;
   close?: () => void;
+  call: (Call & { old?: boolean }) | null;
 }) {
   const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
   const sequences = useMemo(() => sequenceIndex([...data.leadIn, ...data.moves]), [data]);
@@ -586,6 +691,7 @@ function Detail({
         <Pick m={head} />
         {side && <small>{side}</small>}
       </h3>
+      {call && <CallCard call={call} />}
       <BookChart
         key={sel}
         series={series.filter((x) => !off.has(x.book))}
@@ -915,13 +1021,15 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
   // Nothing opens by itself: a graph is loaded for the match that is clicked.
   const open = chosen;
   const match = useMatch(data.sport, open?.fx, data.scan);
+  const called = useMemo(() => (open ? callFor(data, open.sel, open.key) : undefined), [data, open]);
+  const seenAt = data.health.at ?? data.scan;
   const waiting = !upcoming && data.scope !== "all";
   const sortNote = SORTS.find(([k]) => k === sort)?.[2];
   const close = narrow ? () => setChosen(null) : undefined;
   const detail =
     open &&
     (match.data ? (
-      <Detail key={open.fx} data={match.data} chosen={open} now={now} choose={choose} close={close} />
+      <Detail key={open.fx} data={match.data} chosen={open} now={now} choose={choose} close={close} call={called ? shownCall(called, called.kickoff, now, seenAt) : null} />
     ) : (
       <section className={s.detail} aria-label="Match detail">
         <header>
@@ -947,6 +1055,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     const m = e.lead;
     const isOpen = expanded.has(e.id);
     const others = e.moves.filter((x) => x !== m);
+    const call = shownCall(m, m.kickoff, now, seenAt);
     const { now: state, tag: kind, undone, below: apart, day: onDay, order = [] } = m;
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
@@ -1043,6 +1152,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             {isOpen ? "▴ Hide" : "▾ " + others.length}
           </button>
         )}
+        {call && <CallLine call={call} half={m.period === "half_time"} open={() => choose(m)} />}
         {other !== m && (
           <button type="button" className={s.also} onClick={() => choose(other)}>
             {sort === "newest" ? "Biggest in 24h" : "Latest"}: <Pick m={other} /> <Odds m={other} /> at{" "}
@@ -1058,6 +1168,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
                   <BookChip book={x.book} />
                   <Pick m={x} />
                   <Odds m={x} />
+                  <CallChip call={shownCall(x, x.kickoff, now, seenAt)} />
                 </button>
               </li>
             ))}
@@ -1081,6 +1192,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
     const { before, after, now: state, took } = st;
+    const call = shownCall(st, m.kickoff, now, seenAt);
     const active = open?.fx === id;
     return (
       <li key={st.id} className={s.row} data-active={active}>
@@ -1141,6 +1253,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             {isOpen ? "▴ Hide" : "▾ " + (group.length - 1)}
           </button>
         )}
+        {call && <CallLine call={call} half={m.period === "half_time"} open={() => choose(m)} />}
         {isOpen && (
           <ul className={s.sub}>
             {group.slice(1).map((x) => (
@@ -1152,6 +1265,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
                   <span className={s.price}>
                     <i data-dir="down">−{x.median.toFixed(1)}%</i>
                   </span>
+                  <CallChip call={shownCall(x, x.first.kickoff, now, seenAt)} />
                 </button>
               </li>
             ))}
@@ -1271,6 +1385,10 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             · {sortNote} · times are when the odds moved, UK time
             {view === "steam" &&
               ` · ${STEAM.minBooks}+ books each ${STEAM.minEach}% shorter or more within ${STEAM.window / 60000} minutes`}
+          </p>
+          <p className={s.note}>
+            <span className={s.paper}>Paper, not proven</span> Bet, Watch and Skip on consensus moves are a test on
+            paper, worked out from the odds at the last scan.
           </p>
           {view === "steam" && (
             <WhoLeads

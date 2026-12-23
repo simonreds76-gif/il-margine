@@ -9,6 +9,17 @@
 - A graph is loaded when its match is clicked, complete, and again after each scan while it stays open.
 - `buildRow` in `rows.ts` is the only place a row is worked out. To add a field such as a verdict, add it to `DeskRow`, set it in `buildRow` and draw it in `Board.tsx`. The transport carries any field as it is.
 
+## Paper verdict
+
+Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The rule is frozen as v1 in `docs/research/odds-drop-verdict-v1.md` on main and judged by the private lab, never by this page.
+
+- `verdict.ts` is a port of `fair`, `standing`, `market_at`, `opportunity` and `verdict` in `scripts/odds_drop_lab.py` and of the wave rule in `scripts/odds_drop_steam.py`, at commit df2a7b5. Do not change it without a new registered version.
+- `verdict-cases.json` holds made-up inputs and the Python answers. `verdict.test.mjs` must repeat every one. [How the cases were made](odds-drop-verdict-cases.md).
+- The lab judges a move 60 seconds after it is first seen. The desk judges it on the odds at the last scan, so an older move usually turns to Skip.
+- The desk's file only holds a book on a line where it changed its odds in the last 24 hours. The lab sees every book. A book that never moved can therefore be missing here, and the panel names the ones left out.
+- Between scans the page applies two clock rules only: Skip in the last two minutes, and no verdict once the last scan is more than 420 seconds old.
+- Steam lists consensus moves by the same collector rule, so each one has its verdict.
+
 ## Live collector
 
 The [workflow on main](https://github.com/simonreds76-gif/il-margine/actions/workflows/odds-drop-day.yml) owns the shared ledger. It publishes both sports and their price histories in one encrypted snapshot. Keep the existing private state, keys and schedule. Leave `ODDS_DROP_DIRECTORY` unset on the hosted site. Only the collector needs the provider key. See the [worker instructions](https://github.com/simonreds76-gif/il-margine/blob/main/docs/odds-drop-day.md) for the UK daytime budget and recovery. The worker prioritises 09:00–23:00 and uses spare allowance from 07:00. It rediscovers every scheduled competition from today and tomorrow UTC.

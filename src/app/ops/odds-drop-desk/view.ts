@@ -1,9 +1,10 @@
 // Browser side of the list: filters, sorting and grouping of the rows the
 // server built. No odds are worked out here.
 import { leagueInfo } from "./leagues";
-import { feed, fixture, type Entry, type Order, type View } from "./moves";
+import { feed, fixture, keyOf, selection, type Entry, type Order, type View } from "./moves";
 import { fromColumns } from "./pack";
-import type { DeskList, DeskRow, SteamRow, WireRow, WireSteam } from "./rows";
+import type { Call, DeskList, DeskRow, SteamRow, WireRow, WireSteam } from "./rows";
+import { GRACE, WAIT } from "./verdict";
 
 export type SteamItem = SteamRow & { first: DeskRow };
 export type Desk = Omit<DeskList, "rows" | "steams" | "matches" | "orders"> & {
@@ -40,6 +41,23 @@ export function unpack({ rows: wire, steams, matches, orders, ...rest }: DeskLis
     steams: fromColumns<WireSteam>(steams).map(({ row, ...st }) => ({ ...st, first: rows[row] })),
     labels: new Map(rest.names.map(([id, raw]) => [id, leagueInfo(rest.sport, id, raw)])),
   };
+}
+
+// The paper verdict as it stands at `now`. The server works it out once per
+// scan, so between scans the page only applies the two clock rules: none in
+// the last two minutes, and none from odds older than their 420 seconds.
+export function shownCall(c: Call, kickoff: number, now: number, at: number): (Call & { old?: boolean }) | null {
+  if (!c.moved || now >= kickoff) return null;
+  if (!c.verdict) return c;
+  if (now > at + GRACE) return { moved: c.moved, old: true };
+  if (kickoff - now < WAIT) return { ...c, verdict: "Skip", grade: "D", reason: "Under two minutes to kick-off." };
+  return c;
+}
+
+// The verdict that belongs to an opened move, else the latest on its selection.
+export function callFor(desk: Desk, sel: string, key: string): DeskRow | undefined {
+  const own = desk.rows.filter((r) => r.moved && selection(r) === sel);
+  return own.find((r) => keyOf(r) === key) ?? own.sort((a, b) => b.received - a.received)[0];
 }
 
 function matcher(desk: Desk, f: Filters, now: number) {

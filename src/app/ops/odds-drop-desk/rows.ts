@@ -21,11 +21,11 @@ import {
   type Leaders,
   type Move,
   type RunPoint,
-  type Steam,
   type Step,
   type Tick,
 } from "./moves";
 import { packRuns, toColumns, type Columns } from "./pack";
+import { marketAt, opportunity, verdict, waves, type LineRun, type Verdict, type Wave } from "./verdict";
 
 export type Run = {
   state: "running" | "complete" | "failed";
@@ -67,10 +67,20 @@ export type Snapshot = {
 type State = "shorter" | "held" | "reversed" | "drifted";
 type Match = Pick<Base, "sport" | "event" | "home" | "away" | "kickoff" | "competition" | "league">;
 
+// The paper verdict of a consensus move. `moved` is set on every consensus
+// move; the rest only when three or more books can be compared.
+export type Call = Partial<Verdict> & {
+  moved?: number;
+  bestBook?: string;
+  bestOdds?: number;
+  // The books it was worked out from.
+  board?: string;
+};
+
 // Everything a row on the list shows. buildRow is the only place that fills
 // it: a new field (a verdict, fair odds, a grade) is added here, set there,
 // and drawn in Board.tsx.
-export type DeskRow = Base & {
+export type DeskRow = Base & Call & {
   // Against this book's own record: below everything before it, or a step
   // down inside a drift.
   tag?: "low" | "pullback";
@@ -88,7 +98,7 @@ export type DeskRow = Base & {
   spark?: number;
 };
 // One consensus move, with the odds as the median of its books.
-export type SteamRow = {
+export type SteamRow = Call & {
   id: string;
   end: number;
   took: number;
@@ -139,6 +149,14 @@ export type Index = {
   points: (id: string) => Tick[];
   // The books behind a drop, in the order they moved.
   order: (m: Move) => [string, number][];
+  // The consensus move a drop belongs to, by the collector's rule.
+  wave: (m: Move) => Wave | undefined;
+  // All of them, each with the move that came first.
+  waves: () => { wave: Wave; first: Move }[];
+  // Every book's odds on the line of a move, all sides together.
+  board: (m: Move) => Record<string, LineRun[]>;
+  // Verdicts already worked out: every row of one consensus move shares one.
+  calls: Map<Wave, { at: number; call: Call }>;
 };
 
 // Looks up graphs and follow-on moves for the moves that pass `keep`. Matches
@@ -154,8 +172,52 @@ export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => tr
   const sequences = sequenceIndex([...(data.leadIn ?? []), ...data.moves].filter(keep));
   // Every drop of one sequence shares the same steps, so the order is worked out once.
   const orders = new Map<Step[], [string, number][]>();
+  const found = new Map<string, Wave[]>();
+  const bySelection = new Map<string, Move[]>();
+  for (const m of [...(data.leadIn ?? []), ...data.moves]) {
+    if (m.kind !== "price" || !keep(m)) continue;
+    const id = selection(m);
+    if (!bySelection.has(id)) bySelection.set(id, []);
+    bySelection.get(id)!.push(m);
+  }
+  const wavesOf = (id: string) => {
+    if (!found.has(id)) found.set(id, waves(bySelection.get(id)!.sort((a, b) => a.received - b.received)));
+    return found.get(id)!;
+  };
+  const inWave = (m: Move, w: Wave, since: number) =>
+    Number(m.drop) > 0 && m.received > since && m.received <= w.end && w.books.some((b) => b.book === m.book);
+  const boards = new Map<string, Record<string, LineRun[]>>();
   return {
     charts,
+    calls: new Map(),
+    wave: (m) => (m.kind === "price" ? wavesOf(selection(m)).findLast((w) => inWave(m, w, w.detected - WAVE)) : undefined),
+    waves: () =>
+      [...bySelection].flatMap(([id, moves]) =>
+        wavesOf(id).map((wave) => ({
+          wave,
+          first: moves
+            .filter((m) => inWave(m, wave, wave.end - WAVE))
+            .reduce((a, b) => (b.quoted < a.quoted ? b : a)),
+        })),
+      ),
+    board(m) {
+      const id = [fixture(m), m.market, m.period, m.line].join("/");
+      let books = boards.get(id);
+      if (books) return books;
+      boards.set(id, (books = {}));
+      for (const book of BOOKS) {
+        // The collector writes one stretch for all sides of a line, so the
+        // sides join again on the moment it starts.
+        const joined = new Map<number, LineRun>();
+        for (const side of SIDES[m.market] ?? [])
+          for (const [start, price, end] of charts.get(selection({ ...m, side }) + "/" + book) ?? []) {
+            if (!joined.has(start)) joined.set(start, [start / 1000, end / 1000, {}]);
+            joined.get(start)![2][side] = price;
+          }
+        if (joined.size) books[book] = [...joined.values()].sort((a, b) => a[0] - b[0]);
+      }
+      return books;
+    },
     order(m) {
       const steps = sequences.get(m);
       if (!steps) return [];
@@ -176,8 +238,37 @@ const ticks = (runs: RunPoint[] | undefined) => chartPoints({} as Move, [], runs
 
 const BOOKS = ["crown", "sbobet", "macau", "m8bet", "nova88", "hkjc"];
 const DAY = 86400;
+const WAVE = 15 * 60;
+const SIDES: Record<string, string[]> = {
+  "1x2": ["home", "draw", "away"],
+  asian_handicap: ["home", "away"],
+  totals: ["over", "under"],
+};
 
-export function buildRow(m: Move, index: Index): Omit<DeskRow, "spark"> {
+// The paper verdict of a drop from the odds at `at` (seconds). Empty when it
+// is not part of a consensus move.
+export function callOf(m: Move, index: Index, at: number): Call {
+  const wave = index.wave(m);
+  if (!wave) return {};
+  const known = index.calls.get(wave);
+  if (known?.at === at) return known.call;
+  const moved = wave.books.length;
+  const offers = at < m.kickoff ? marketAt(index.board(m), m.market, m.side, at) : [];
+  const best = opportunity(offers);
+  const call: Call = best
+    ? {
+        moved,
+        ...verdict(best, m.period, m.kickoff - at, moved),
+        bestBook: best.book,
+        bestOdds: best.odds,
+        board: offers.map((x) => x.book).join(" "),
+      }
+    : { moved };
+  index.calls.set(wave, { at, call });
+  return call;
+}
+
+export function buildRow(m: Move, index: Index, now: number): Omit<DeskRow, "spark"> {
   const points = m.kind === "price" ? index.points(seriesOf(m)) : [];
   const state = nowOf(m, points);
   const kind = context(m, points)?.kind;
@@ -217,6 +308,7 @@ export function buildRow(m: Move, index: Index): Omit<DeskRow, "spark"> {
     ...(state && { now: { price: state.price, state: state.state } }),
     ...(day != null && { day: (day < 0 ? "−" : "+") + Math.abs(day).toFixed(1) + "%" }),
     ...(order.length > 0 && { order }),
+    ...callOf(m, index, now),
   };
 }
 
@@ -225,19 +317,18 @@ const middle = (xs: number[]) => {
   return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
 };
 
-export function buildSteamRow(st: Steam, index: Index): SteamRow {
-  const m = st.first;
-  const before = middle(st.books.map((b) => b.before));
-  const after = middle(st.books.map((b) => b.after));
-  const latest = st.books
-    .map((b) => index.points(selection(m) + "/" + b.book).at(-1)?.price)
+export function buildSteamRow(wave: Wave, first: Move, index: Index, now: number): SteamRow {
+  const before = middle(wave.books.map((b) => b.was));
+  const after = middle(wave.books.map((b) => b.price));
+  const latest = wave.books
+    .map((b) => index.points(selection(first) + "/" + b.book).at(-1)?.price)
     .filter((p): p is number => p != null);
   const price = latest.length ? middle(latest) : null;
   return {
-    id: st.id,
-    end: st.end,
-    took: Math.max(0, st.end / 1000 - st.books[0].first.received),
-    median: st.median,
+    id: selection(first) + "/" + Math.round(wave.end * 1000),
+    end: Math.round(wave.end * 1000),
+    took: Math.max(0, wave.end - first.received),
+    median: wave.median,
     before,
     after,
     ...(price != null && {
@@ -253,7 +344,8 @@ export function buildSteamRow(st: Steam, index: Index): SteamRow {
                 : "drifted",
       },
     }),
-    order: st.books.map((b) => [b.book, Math.round(b.first.quoted - m.quoted)]),
+    order: wave.books.map((b) => [b.book, b.after]),
+    ...callOf(first, index, now),
   };
 }
 
@@ -277,7 +369,7 @@ export function buildList(data: Snapshot, scope: Scope, now: number): DeskList {
   const orders: [string, number][][] = [];
   const orderAt = new Map<object, number>();
   const rows = moves.map((m, i): WireRow => {
-    const { sport, event, home, away, kickoff, competition, league, order, ...rest } = buildRow(m, index);
+    const { sport, event, home, away, kickoff, competition, league, order, ...rest } = buildRow(m, index, now);
     // Names can change between two scans of one match, so they are part of the key.
     const id = event + "\n" + kickoff + "\n" + home + "\n" + away + "\n" + league + "\n" + competition;
     let at = matchAt.get(id);
@@ -317,7 +409,10 @@ export function buildList(data: Snapshot, scope: Scope, now: number): DeskList {
     orders,
     sparks,
     steams: toColumns(
-      steams(moves, pointsOf).map((st): WireSteam => ({ ...buildSteamRow(st, index), row: rowAt.get(st.first)! })),
+      index
+        .waves()
+        .filter(({ first }) => rowAt.has(first))
+        .map(({ wave, first }): WireSteam => ({ ...buildSteamRow(wave, first, index, now), row: rowAt.get(first)! })),
     ),
   };
 }
