@@ -3,6 +3,7 @@ import json
 import sys
 import unittest
 import unittest.mock
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -518,6 +519,42 @@ class AnnounceTests(unittest.TestCase):
     def setUp(self):
         self.db = board()
         self.addCleanup(self.db.close)
+        worker.GREETED.clear()
+        worker.GREETED.add(True)  # as in a worker that has already said it is on
+        self.addCleanup(worker.GREETED.clear)
+
+    def said(self, **patch):
+        import io
+        from contextlib import redirect_stdout
+
+        out = io.StringIO()
+        with unittest.mock.patch.object(lab, "send_ops", **patch) as sent, redirect_stdout(out):
+            worker.announce(self.db, T0)
+            worker.announce(self.db, T0 + 47)
+        return [c.args[0] for c in sent.call_args_list], out.getvalue().splitlines()
+
+    def test_a_worker_says_once_that_alerts_are_on(self):
+        worker.GREETED.clear()
+        sent, log = self.said(return_value=True)
+        at = datetime.fromtimestamp(T0, worker.UK).strftime("%H:%M")
+        self.assertEqual(sent, [f"Odds Drop Desk: paper Bet alerts are on (worker scanning from {at} UK). Each Bet arrives here. Paper only."])
+        self.assertEqual(log, ["Paper Bet alerts: start message sent."])
+
+    def test_a_start_message_that_does_not_arrive_shows_in_the_log_and_is_not_repeated(self):
+        worker.GREETED.clear()
+        sent, log = self.said(return_value=False)
+        self.assertEqual((len(sent), log), (1, ["Paper Bet alerts: start message not delivered."]))
+
+    def test_a_bet_that_does_not_arrive_is_counted_in_the_log(self):
+        import io
+        from contextlib import redirect_stdout
+
+        out = io.StringIO()
+        texts = {"football": ["a", "b"], "basketball": ["c"]}
+        with unittest.mock.patch.object(lab, "bet_alerts", side_effect=lambda db, sport, now: texts[sport]), \
+                unittest.mock.patch.object(lab, "send_ops", side_effect=[True, False, False]), redirect_stdout(out):
+            worker.announce(self.db, T0)
+        self.assertEqual(out.getvalue().splitlines(), ["Paper Bet alerts sent: 1.", "Paper Bet alerts not delivered: 2."])
 
     def test_each_bet_of_both_sports_is_sent_once(self):
         texts = {"football": ["a", "b"], "basketball": ["c"]}
