@@ -20,6 +20,8 @@ import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import requests
+
 import odds_drop as d
 import odds_drop_steam as steam
 import odds_drop_worker as w
@@ -869,6 +871,97 @@ def section(name, rows, full):
     out += table("League (one minute later, all odds)", league_groups(at[60]))
     out += table("Odds band (one minute later)", split(at[60], lambda r: r["band"]))
     return out
+
+
+ALERT_AFTER = 60  # a move is judged at the first scan this long after it is seen, like the paper record
+ALERT_WITHIN = 600  # a move first judged later than this is too old to act on
+BOOK_NAMES = {"crown": "Crown", "sbobet": "SBOBet", "macau": "Macau", "m8bet": "M8bet", "nova88": "Nova88", "hkjc": "HKJC"}
+
+
+def selection_text(sport, market, period, handicap, side):
+    """The bet in words. The feed gives one handicap, from the home side: the away side takes the opposite sign."""
+    half = "HT " if period == "half_time" else ""
+    if market == "1x2":
+        return half + {"home": "Home win", "away": "Away win"}.get(side, "Draw")
+    if market == "totals":
+        return half + ("Over " if side == "over" else "Under ") + handicap
+    n = float(handicap) * (-1 if side == "away" else 1)
+    shown = "0" if n == 0 else f"{n:+g}"
+    return half + ("Spread " if sport == "basketball" else "AH ") + ("Home " if side == "home" else "Away ") + shown
+
+
+def bet_alerts(db, sport, now):
+    """Paper Bets to announce after this scan, as private messages. Rule v2, on the odds of the match's latest scan.
+    Each consensus move is judged once, at the first scan a minute or more after it was seen."""
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS paper_calls(sport TEXT,event TEXT,market TEXT,period TEXT,line TEXT,side TEXT,
+        until REAL,decided REAL,verdict TEXT,PRIMARY KEY(sport,event,market,period,line,side)) WITHOUT ROWID"""
+    )
+    out = []
+    for x in steam.waves(db, sport, now - 3600):
+        event, kickoff, market, period, handicap, side = x["sel"]
+        if not ALERT_AFTER <= now - x["detected"] <= ALERT_WITHIN or kickoff <= now:
+            continue
+        key = (sport, event, market, period, handicap, side)
+        judged = db.execute(
+            "SELECT until FROM paper_calls WHERE sport=? AND event=? AND market=? AND period=? AND line=? AND side=?", key
+        ).fetchone()
+        # Overlapping windows are one move, as in the collector's own rule.
+        if judged and x["detected"] <= judged[0] + steam.WINDOW:
+            continue
+        prefix = json.dumps([sport, event], separators=(",", ":"))[:-1] + ","
+        rows = [tuple(r) for r in db.execute("SELECT series,start,end_at,prices FROM chart_runs WHERE series>=? AND series<?", (prefix, prefix + "\uffff"))]
+        scans = {}
+        where = (event, round(kickoff), market, period, handicap)
+        books = timeline(rows, {where}, scans).get(where)
+        latest = last_scan(scans.get(event), now)
+        # A match far from kick-off is read every few minutes. Wait for a reading taken after the move.
+        if not books or latest is None or latest <= x["detected"] + 1:
+            continue
+        opp = opportunity(market_at(books, market, side, now, scans=scans[event]))
+        call = verdict(opp, period, kickoff - now, len(x["books"])) if opp else None
+        with db:
+            db.execute("INSERT OR REPLACE INTO paper_calls VALUES(?,?,?,?,?,?,?,?,?)", (*key, x["end"], now, call["verdict"] if call else "none"))
+        if not call or call["verdict"] != "Bet":
+            continue
+        match = db.execute("SELECT home,away,competition,league FROM events WHERE sport=? AND event=?", (sport, event)).fetchone()
+        home, away, competition, league = tuple(match) if match else ("?", "?", None, None)
+        clock = lambda t: datetime.fromtimestamp(t, w.UK)  # noqa: E731
+        left = int(kickoff - now)
+        out.append(
+            "\n".join(
+                [
+                    f"PAPER BET {call['grade']} · {sport.title()}",
+                    f"{home} v {away} · {competition or league or ''}".rstrip(" ·"),
+                    f"KO {clock(kickoff):%a %H:%M} UK, in {left // 3600}h {left % 3600 // 60:02d}m",
+                    selection_text(sport, market, period, handicap, side),
+                    f"{BOOK_NAMES.get(opp['book'], opp['book'])} {opp['odds']:.2f} · fair {call['fair']:.3f} · take {call['minimum']:.3f} or better · {call['edge']:+.1f}%",
+                    f"{len(x['books'])} books moved {x['median']:.1f}% · seen {clock(x['detected']):%H:%M:%S} UK",
+                    "Paper only. Not proven.",
+                ]
+            )
+        )
+    with db:
+        db.execute("DELETE FROM paper_calls WHERE decided<?", (now - 2 * 86400,))
+    return out
+
+
+def send_ops(text):
+    """One message to the private ops chat. True if it went. Never raises and never prints the token."""
+    token = os.environ.get("OPS_ALERT_TELEGRAM_BOT_TOKEN", "").strip()
+    chat = os.environ.get("OPS_ALERT_TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat:
+        return False
+    try:
+        response = requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat, "text": text, "disable_web_page_preview": True},
+            timeout=10,
+            allow_redirects=False,
+        )
+        return bool(response.ok and response.json().get("ok"))
+    except Exception:  # noqa: BLE001 - an error text can carry the address with the token in it
+        return False
 
 
 RECORD = "paper-record-v1.bin"

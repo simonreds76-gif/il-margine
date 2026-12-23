@@ -2,12 +2,14 @@
 import json
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import odds_drop as d
 import odds_drop_lab as lab
 import odds_drop_steam as steam
+import odds_drop_worker as worker
 
 ROOT = Path(__file__).resolve().parents[2]
 T0 = 1798020000.0  # before the test cut-off
@@ -109,11 +111,11 @@ def board(left_line=False):
                 "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (at, *key, book, "1x2", "full_time", "", "home", "price", "2.10", "2.00", 100 * 0.10 / 2.10, at - 5, at),
             )
-            series = json.dumps([*key, book, "1x2", "full_time", ""])
+            series = json.dumps([*key, book, "1x2", "full_time", ""], separators=(",", ":"))
             db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 - 5000, at - 40, json.dumps(old)))
             db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, at, T0 + 3000, json.dumps(new)))
             db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 3040, KICKOFF - 60, json.dumps(last)))
-        series = json.dumps([*key, "hkjc", "1x2", "full_time", ""])
+        series = json.dumps([*key, "hkjc", "1x2", "full_time", ""], separators=(",", ":"))
         db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 - 5000, T0 + 15 if left_line else T0 + 200, json.dumps(slow)))
         if not left_line:
             db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 240, KICKOFF - 60, json.dumps(last)))
@@ -444,6 +446,104 @@ class PaperRecordTests(unittest.TestCase):
 
     def test_the_record_can_be_saved_as_it_is(self):
         json.dumps(self.record())
+
+
+class BetAlertTests(unittest.TestCase):
+    """A paper Bet goes to the private ops chat once, about a minute after the move (23 Dec 2026)."""
+
+    def setUp(self):
+        self.db = board()
+        self.addCleanup(self.db.close)
+        self.seen = T0 + 20  # the third book moved here
+
+    def test_nothing_in_the_first_minute(self):
+        self.assertEqual(lab.bet_alerts(self.db, "football", self.seen + 59), [])
+
+    def test_a_far_match_waits_for_a_scan_after_the_move(self):
+        # 100 seconds on, but the match has not been read again since the move: its odds are the move's own.
+        self.assertEqual(lab.bet_alerts(self.db, "football", self.seen + 100), [])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM paper_calls").fetchone()[0], 0)
+
+    def text(self, now=None):
+        # A later scan of the match: one more receipt on another line.
+        key = ("football", EVENT, KICKOFF)
+        with self.db:
+            self.db.execute(
+                "INSERT INTO chart_runs VALUES(?,?,?,?,1)",
+                (json.dumps([*key, "crown", "totals", "full_time", "2.5"], separators=(",", ":")), self.seen + 47, self.seen + 94, '{"over":"1.9","under":"1.9"}'),
+            )
+        return lab.bet_alerts(self.db, "football", now or self.seen + 95)
+
+    def test_a_bet_is_announced_once_with_what_to_take(self):
+        found = self.text()
+        self.assertEqual(len(found), 1)
+        text = found[0]
+        for part in ("PAPER BET B", "Football", "Home FC v Away FC", "Secret League", "Home win", "HKJC 2.12", "fair", "or better", "3 books", "Paper only. Not proven."):
+            self.assertIn(part, text)
+        self.assertNotIn("quote", text.lower())
+        self.assertEqual(lab.bet_alerts(self.db, "football", self.seen + 142), [])
+        self.assertEqual(self.db.execute("SELECT verdict FROM paper_calls").fetchall()[0][0], "Bet")
+
+    def test_a_book_that_left_the_line_is_not_announced(self):
+        self.db.close()
+        self.db = board(left_line=True)
+        self.addCleanup(self.db.close)
+        self.assertEqual(self.text(), [])
+        self.assertNotEqual(self.db.execute("SELECT verdict FROM paper_calls").fetchall()[0][0], "Bet")
+
+    def test_an_old_move_or_a_started_match_is_never_announced(self):
+        self.assertEqual(self.text(now=self.seen + 601), [])
+        self.assertEqual(lab.bet_alerts(self.db, "football", KICKOFF + 5), [])
+
+    def test_the_away_handicap_takes_the_opposite_sign(self):
+        self.assertEqual(lab.selection_text("football", "asian_handicap", "full_time", "-0.75", "away"), "AH Away +0.75")
+        self.assertEqual(lab.selection_text("football", "asian_handicap", "full_time", "-0.75", "home"), "AH Home -0.75")
+        self.assertEqual(lab.selection_text("football", "asian_handicap", "half_time", "0", "away"), "HT AH Away 0")
+        self.assertEqual(lab.selection_text("basketball", "asian_handicap", "full_time", "7.5", "away"), "Spread Away -7.5")
+        self.assertEqual(lab.selection_text("football", "totals", "full_time", "2.5", "under"), "Under 2.5")
+        self.assertEqual(lab.selection_text("football", "1x2", "full_time", "", "draw"), "Draw")
+
+    def test_sending_needs_the_private_chat_and_never_raises(self):
+        with unittest.mock.patch.dict(lab.os.environ, {}, clear=True):
+            self.assertFalse(lab.send_ops("x"))
+        env = {"OPS_ALERT_TELEGRAM_BOT_TOKEN": "tok-secret", "OPS_ALERT_TELEGRAM_CHAT_ID": "-100"}
+        with unittest.mock.patch.dict(lab.os.environ, env, clear=True), unittest.mock.patch.object(lab.requests, "post", side_effect=OSError("tok-secret")) as post:
+            self.assertFalse(lab.send_ops("x"))
+            self.assertEqual(post.call_args.kwargs["json"], {"chat_id": "-100", "text": "x", "disable_web_page_preview": True})
+
+
+class AnnounceTests(unittest.TestCase):
+    """The collector's hook: alerts go out after a scan and can never disturb it."""
+
+    def setUp(self):
+        self.db = board()
+        self.addCleanup(self.db.close)
+
+    def test_each_bet_of_both_sports_is_sent_once(self):
+        texts = {"football": ["a", "b"], "basketball": ["c"]}
+        with unittest.mock.patch.object(lab, "bet_alerts", side_effect=lambda db, sport, now: texts[sport]) as found, \
+                unittest.mock.patch.object(lab, "send_ops", return_value=True) as sent:
+            worker.announce(self.db, T0)
+        self.assertEqual([c.args[1] for c in found.call_args_list], ["football", "basketball"])
+        self.assertEqual([c.args[0] for c in sent.call_args_list], ["a", "b", "c"])
+
+    def test_a_failure_is_swallowed_and_names_no_match(self):
+        import io
+        from contextlib import redirect_stdout
+
+        out = io.StringIO()
+        with unittest.mock.patch.object(lab, "bet_alerts", side_effect=ValueError("Home FC secret")), redirect_stdout(out):
+            worker.announce(self.db, T0)
+        self.assertEqual(out.getvalue().strip(), "Paper Bet alert skipped (ValueError).")
+
+    def test_nothing_to_send_says_nothing(self):
+        import io
+        from contextlib import redirect_stdout
+
+        out = io.StringIO()
+        with unittest.mock.patch.object(lab, "send_ops") as sent, redirect_stdout(out):
+            worker.announce(self.db, T0)
+        self.assertEqual((sent.call_count, out.getvalue()), (0, ""))
 
 
 class RangeTests(unittest.TestCase):

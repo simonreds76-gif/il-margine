@@ -112,3 +112,7 @@ Written before any test match kicked off (the first is from 24 Dec 2026 05:00 UK
 ## The paper record, added 23 Dec 2026 23:02 UK
 
 Each lab run now saves every v2 Bet (taken one minute after its move) with the odds taken, the book, fair and minimum odds, the closing fair odds, the final score and the profit at 1 unit, plus totals by grade, sport, market and league. Test matches and earlier, already seen matches are kept apart. One copy goes to the private repository and one small sealed file to the desk's private bucket, so the desk can show it. A result is attached only after kick-off. Nothing about the rule or how it is judged changes.
+
+## Private alerts, added 23 Dec 2026 23:24 UK
+
+At Simone's request the collector now sends each paper Bet to the private ops chat, about a minute after the move, judged by rule v2 on the odds of the match's latest scan. The message is marked PAPER and changes nothing in the test: the lab still rebuilds and judges every Bet from the archive, and the paper record stays the lab's. An alert can differ slightly from the record, because the alert waits for the first real scan after the minute and the lab judges at exactly one minute.
