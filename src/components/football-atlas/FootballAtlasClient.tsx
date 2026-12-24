@@ -1,14 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { drawShareCard } from '@/components/return-atlas/share-card.mjs';
-import LuckBar from '@/components/LuckBar';
 import { researchClubSlug } from '@/lib/football-research-links';
 import extension from '@/data/covered-leagues-release.json';
 import baseRelease from '@/data/football-atlas-release.json';
-import Chart from './FootballProfitChart';
+import { Choices, cls, CopyLink, Curve, fmt, LeagueMark, LuckCell, OddsFilter, periodText, RecordBody, shareImage, signed, venueText } from './ReturnsKit';
 import FootballSeasonFilter from './FootballSeasonFilter';
-import { priceBasisLabel, priceBases, bands, defaults, eligible, clubViewFromQuery, clubViewToQuery, hasPrices, leagues, luckSummary, RANKING, type Ranking as RankingView, type Sort, observations, summary, type Luck, type Fixture, type Observation, type Filters, type Side } from './football-core';
+import { priceBases, defaults, eligible, clubViewFromQuery, clubViewToQuery, hasPrices, leagues, luckSummary, RANKING, type Ranking as RankingView, type Sort, observations, summary, type Fixture, type Filters } from './football-core';
 // Route-scoped presentation layer for the Atlas consistency pass. The live football-atlas.css is untouched.
 import '@/app/football-atlas/football-atlas-consistency.css';
 import styles from './ClubReturns.module.css';
@@ -41,18 +39,6 @@ type Packed = {
     leagues: string[];
 };
 type Row = ReturnType<typeof summary> & ReturnType<typeof luckSummary> & { team: string };
-const signed = (n: number, d = 1) => (n > 0 ? '+' : '') + n.toFixed(d);
-const cls = (n: number) => n < 0 ? 'fa-negative' : 'fa-positive';
-const fmt = (n: number) => n.toLocaleString('en-GB');
-const priceText = (n: number) => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-const shortSeason = (s: string) => s.slice(0, 4) + '/' + s.slice(-2);
-const sideLabel: Record<Side, string> = { team: 'Back the club', draw: 'Back the draw', opponent: 'Back its opponent' };
-const verdict: Record<Luck['position'], string> = { above: 'Above luck', inside: 'Within luck', below: 'Below luck' };
-function LeagueMark({ id }: { id: string }) {
-    if (id === 'all' || id === 'championship') return <span className={styles.leagueText} aria-hidden="true">{id === 'all' ? 'All' : 'EFL'}</span>;
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/league-logos/${id === 'premier-league' ? 'epl' : id}.png`} alt="" width="28" height="28" />;
-}
 function Crest({ team, crests }: {
     team: string;
     crests: Archive['crests'];
@@ -63,60 +49,6 @@ function Crest({ team, crests }: {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={crests[team]!} alt="" width="36" height="36" loading="lazy" onError={() => setFailed(true)}/> : <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M4 3h32v24c0 6-8 11-16 15C12 38 4 33 4 27Z" fill="#17382f" stroke="#57d196"/><text x="20" y="26" textAnchor="middle" fill="#fff" fontSize="14">{team.slice(0, 2).toUpperCase()}</text></svg>}</span>;
 }
-function Segments<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (next: T) => void }) {
-    return <div className={styles.segment}><span>{label}</span><div role="group" aria-label={label}>{options.map(([id, text]) => <button type="button" key={id} aria-pressed={value === id} onClick={() => onChange(id)}>{text}</button>)}</div></div>;
-}
-const periodText = (f: Filters) => f.year !== 'all' ? f.year : f.season === 'all' ? 'Since 2012/13' : f.season.startsWith('latest:') ? `Latest ${f.season.slice(7)} seasons` : f.season.startsWith('range:') ? f.season.split(':').slice(1).map(shortSeason).join(' to ') : shortSeason(f.season);
-const venueText = (f: Filters) => f.venue === 'all' ? 'home and away' : `${f.venue} only`;
-/** The picture people post: one club's record, its size and whether luck explains it. */
-async function shareImage(team: string, filters: Filters, rows: Observation[], league: string) {
-    const stats = summary(rows), { wonAbove, luck } = luckSummary(rows);
-    const logo = await new Promise<HTMLImageElement | null>(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = '/logo.png'; });
-    const odds = filters.min === 1 && filters.max === Infinity ? '' : ` · club odds ${filters.min === 1 ? 'up to' : filters.min}${filters.max === Infinity ? '+' : ` ${filters.min === 1 ? '' : 'to '}${filters.max}`}`;
-    const content = { title: team, scope: league.toUpperCase(), link: 'ilmargine.bet/football-atlas', bet: `${{ team: 'Betting on the club', draw: 'Betting on the draw', opponent: 'Betting on its opponent' }[filters.side]}${filters.role === 'all' ? '' : ` when the club was the ${filters.role}`}`, view: `${periodText(filters)} · ${venueText(filters)}${odds}`,
-        roi: `${signed(stats.roi)}%`, tone: stats.roi >= 0 ? 'positive' : 'negative', stats: [['Bets', String(stats.bets)], ['Won and lost', `${stats.wins}–${stats.losses}`], ['Profit', `${signed(stats.profit)}u`], ['Won vs expected', signed(wonAbove)]],
-        verdict: luck ? `${luck.position === 'inside' ? 'Inside' : luck.position === 'above' ? 'Above' : 'Below'} the luck range` : 'Too few bets to judge', footer: '1u per match at recorded odds. Past results, not a forecast. 18+' };
-    const canvas = drawShareCard(document.createElement('canvas'), content, rows.map(r => ({ fair: r.fair, odds: r.price, profit: r.profit })), { logo, family: getComputedStyle(document.body).fontFamily } as object) as HTMLCanvasElement;
-    const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
-    if (!blob) throw Error('No image');
-    const file = new File([blob], `club-returns-${team.normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.png`, { type: 'image/png' });
-    // Phones open their own share sheet; elsewhere the picture is saved to attach by hand.
-    if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${team}: ${signed(stats.roi)}% ROI over ${stats.bets} bets`, url: window.location.href }); return; }
-    const link = document.createElement('a'); link.href = URL.createObjectURL(file); link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-}
-function CopyLink() {
-    const [copied, setCopied] = useState(false);
-    return <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? 'Link copied' : 'Copy link'}</button>;
-}
-const sides = [['team', 'The club'], ['draw', 'The draw'], ['opponent', 'Its opponent']] as const;
-const roles = [['all', 'Every match'], ['favourite', 'Favourite'], ['underdog', 'Underdog']] as const;
-function Choices({ filters, onChange }: { filters: Filters; onChange: (next: Filters) => void }) {
-    return <div className={styles.question}>
-        <Segments label="Bet on" value={filters.side} options={sides} onChange={side => onChange({ ...filters, side })} />
-        <Segments label="When the club was" value={filters.role} options={roles} onChange={role => onChange({ ...filters, role })} />
-    </div>;
-}
-function Curve({ curve, up }: { curve: number[]; up: boolean }) {
-    const every = Math.max(1, Math.floor(curve.length / 60)), points = curve.filter((_, i) => i % every === 0 || i === curve.length - 1);
-    const low = Math.min(...points), range = Math.max(...points) - low || 1;
-    return <svg className={styles.curve} data-up={up} viewBox="0 0 112 32" width="112" height="32" aria-hidden="true"><polyline points={points.map((v, i) => `${(112 * i / Math.max(1, points.length - 1)).toFixed(1)},${(30 - 28 * (v - low) / range).toFixed(1)}`).join(' ')} /></svg>;
-}
-function LuckCell({ luck, roi }: { luck: Luck | null; roi: number }) {
-    return luck ? <><LuckBar low={luck.low} high={luck.high} roi={roi} /><small data-luck={luck.position}>{verdict[luck.position]}</small></> : <small>Under 30 bets</small>;
-}
-function OddsFilter({ filters, onChange }: {
-    filters: Filters;
-    onChange: (next: Filters) => void;
-}) {
-    const root = useRef<HTMLDetailsElement>(null);
-    const [min, setMin] = useState(''), [max, setMax] = useState(''), [error, setError] = useState('');
-    const preset = bands.find(b => b.min === filters.min && b.max === filters.max && filters.upperExclusive);
-    const label = preset?.label ?? (filters.min === 1 && filters.max === Infinity ? 'Any odds' : `${filters.min === 1 ? 'Any' : filters.min} – ${filters.max === Infinity ? 'Any' : filters.max}`);
-    return <details className="fa-odds" ref={root}><summary><span>Club odds</span><strong>{label}</strong><span aria-hidden="true">⌄</span></summary><div className="fa-odds-pop"><p>Filter by the named team’s win price, whichever bet you select.</p><div className="fa-band-grid"><button aria-pressed={filters.min === 1 && filters.max === Infinity && !filters.upperExclusive} onClick={() => { onChange({ ...filters, min: 1, max: Infinity, upperExclusive: false }); root.current!.open = false; }}>Any odds</button>{bands.map(b => <button key={b.min} aria-pressed={preset === b} onClick={() => { onChange({ ...filters, min: b.min, max: b.max, upperExclusive: true }); root.current!.open = false; }}>{b.label}</button>)}</div><form onSubmit={e => { e.preventDefault(); const lo = min === '' ? 1 : Number(min), hi = max === '' ? Infinity : Number(max); if (!Number.isFinite(lo) || lo < 1 || (min !== '' && lo <= 1) || Number.isNaN(hi) || (max !== '' && !Number.isFinite(hi)) || hi <= 1 || hi < lo) {
-        setError('Enter decimal odds above 1.00, with maximum at least the minimum.');
-        return;
-    } setError(''); onChange({ ...filters, min: lo, max: hi, upperExclusive: false }); root.current!.open = false; }}><label>From<input value={min} onChange={e => setMin(e.target.value)} type="number" min="1.01" step="any" placeholder="Any"/></label><label>To<input value={max} onChange={e => setMax(e.target.value)} type="number" min="1.01" step="any" placeholder="Any"/></label><button>Apply</button></form>{error && <p role="alert">{error}</p>}<small>Preset upper limits belong to the next band. Custom limits are inclusive.</small></div></details>;
-}
 function TeamDetail({ team, data, filters, onChange, onClose }: {
     team: string;
     data: Archive;
@@ -125,27 +57,17 @@ function TeamDetail({ team, data, filters, onChange, onClose }: {
     onClose: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const [limit, setLimit] = useState(25), [imageState, setImageState] = useState('Share image');
-    const rows = observations(data.fixtures, team, filters), stats = summary(rows), luck = luckSummary(rows);
+    const [imageState, setImageState] = useState('Share image');
+    const rows = observations(data.fixtures, team, filters);
     const slug = researchClubSlug([...data.fixtures].reverse().find(m => (m.home === team || m.away === team) && m.league !== 'championship')?.league ?? '', team);
     const base = eligible(data.fixtures, team, filters), priced = base.filter(hasPrices).length;
     useEffect(() => { const d = dialog.current!; d.showModal(); d.querySelector('h2')?.focus(); const old = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = old; }; }, []);
-    const update = (f: Filters) => { onChange(f); setLimit(25); };
-    const save = () => { setImageState('Drawing…'); shareImage(team, filters, rows, leagues[filters.league as keyof typeof leagues] ?? (filters.league === 'championship' ? 'Championship' : 'Five leagues')).then(() => setImageState('Image ready'), e => setImageState(e?.name === 'AbortError' ? 'Share image' : 'Could not make it')).finally(() => setTimeout(() => setImageState('Share image'), 2500)); };
+    const save = () => { setImageState('Drawing…'); shareImage({ title: team, subject: 'club', path: 'football-atlas', filters, rows, league: leagues[filters.league as keyof typeof leagues] ?? (filters.league === 'championship' ? 'Championship' : 'Five leagues') }).then(() => setImageState('Image ready'), e => setImageState(e?.name === 'AbortError' ? 'Share image' : 'Could not make it')).finally(() => setTimeout(() => setImageState('Share image'), 2500)); };
     return <dialog aria-label={`${team} club record`} className="fa-dialog" ref={dialog} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget)
         onClose(); }}><div className="fa-dialog-inner"><header className={`fa-detail-heading ${styles.recordHead}`}><div className="fa-club"><Crest team={team} crests={data.crests}/><div><h2 tabIndex={-1}>{team}</h2>{slug && <Link href={`/football-atlas/clubs/${slug}`} prefetch={false}>Form, xG and line-ups</Link>}</div></div><span className={styles.actions}><CopyLink /><button type="button" disabled={!rows.length} onClick={save}>{imageState}</button></span><button className="fa-close" onClick={onClose} aria-label="Close club record">Close ×</button></header>
- <Choices filters={filters} onChange={update}/><div className="fa-filters"><FootballSeasonFilter seasons={data.seasons} filters={filters} onChange={update}/><label>Venue<select aria-label="Venue" value={filters.venue} onChange={e => update({ ...filters, venue: e.target.value })}><option value="all">Home and away</option><option value="home">Home</option><option value="away">Away</option></select></label><OddsFilter filters={filters} onChange={update}/></div>
+ <Choices filters={filters} onChange={onChange}/><div className="fa-filters"><FootballSeasonFilter seasons={data.seasons} filters={filters} onChange={onChange}/><label>Venue<select aria-label="Venue" value={filters.venue} onChange={e => onChange({ ...filters, venue: e.target.value })}><option value="all">Home and away</option><option value="home">Home</option><option value="away">Away</option></select></label><OddsFilter filters={filters} onChange={onChange}/></div>
  <p className="fa-filter-note">Favourite, underdog and odds describe {team}. {priced === base.length ? '' : `${base.length - priced} of ${base.length} matches have no usable odds and are left out.`}{filters.year !== 'all' ? ` Calendar year ${filters.year}.` : ''}</p>
- <div className={styles.stats}>
-  <div><span>ROI</span><strong className={cls(stats.roi)}>{stats.bets ? `${signed(stats.roi)}%` : '—'}</strong><LuckCell luck={luck.luck} roi={stats.roi}/></div>
-  <div><span>Profit at 1u a match</span><strong className={cls(stats.profit)}>{signed(stats.profit)}u</strong><small>Largest fall {stats.drawdown.toFixed(1)}u</small></div>
-  <div><span>Won vs expected</span><strong className={cls(luck.wonAbove)}>{signed(luck.wonAbove)}</strong><small>{stats.wins} won, {luck.expected.toFixed(1)} expected by the odds</small></div>
-  <div><span>Bets</span><strong>{fmt(stats.bets)}</strong><small>Results: {stats.results.W}W {stats.results.D}D {stats.results.L}L</small></div>
- </div>
- {luck.luck && <p className={styles.answer}>{{ team: 'Backing the club', draw: 'Backing the draw', opponent: 'Backing its opponent' }[filters.side]} in these {fmt(stats.bets)} matches returned {signed(stats.roi)}%. Luck alone would give anything from {signed(luck.luck.low)}% to {signed(luck.luck.high)}%, {luck.luck.position === 'inside' ? 'so luck could explain it' : `so this is ${luck.luck.position} what luck usually explains. It is still a past record, not a forecast`}.</p>}
- <Chart rows={rows}/><div className={`fa-breakdowns ${styles.breakdowns}`}><section><h3>By season</h3><div className="fa-table-wrap"><table><thead><tr><th>Season</th><th>Bets</th><th>Profit</th><th>ROI</th></tr></thead><tbody>{[...new Set(rows.map(r => r.season))].reverse().map(s => { const a = summary(rows.filter(r => r.season === s)); return <tr key={s}><td><button onClick={() => update({ ...filters, season: s })}>{shortSeason(s)}</button></td><td>{a.bets}</td><td className={cls(a.profit)}>{signed(a.profit)}u</td><td className={cls(a.roi)}>{signed(a.roi)}%</td></tr>; })}</tbody></table></div></section><section><h3>By club odds</h3><div className="fa-table-wrap"><table><thead><tr><th>Odds</th><th>Bets</th><th>Profit</th><th>ROI</th></tr></thead><tbody>{bands.map(b => { const a = summary(observations(data.fixtures, team, { ...filters, min: b.min, max: b.max, upperExclusive: true })); return <tr key={b.min}><td><button onClick={() => update({ ...filters, min: b.min, max: b.max, upperExclusive: true })}>{b.label}</button></td><td>{a.bets}</td><td className={cls(a.profit)}>{a.bets ? `${signed(a.profit)}u` : '—'}</td><td className={cls(a.roi)}>{a.bets ? `${signed(a.roi)}%` : '—'}</td></tr>; })}</tbody></table></div></section></div>
- <section className="fa-ledger"><h3>Every bet</h3><p className="fa-filter-note">90-minute results. {sideLabel[filters.side]}, 1u each. Largest winning bet: {signed(stats.largestWin)}u.</p><div className="fa-table-wrap"><table className="fa-match-table"><thead><tr><th>Date / fixture</th><th>Team role</th><th>Team odds</th><th>Selection backed</th><th>Price</th><th>Profit</th></tr></thead><tbody>{rows.slice().reverse().slice(0, limit).map(r => <tr key={r.id}><td className="fa-match-fixture"><small>{r.date} · {shortSeason(r.season)}</small><strong>{r.home} {r.hg}–{r.ag} {r.away}</strong></td><td className="fa-match-role"><span className="fa-cell-label">Team role</span><span className="fa-role-badge">{r.role === 'level' ? 'Equal prices' : r.role}</span></td><td className="fa-match-team-price"><span className="fa-cell-label">Team odds</span>{priceText(r.teamOdds)}</td><td className="fa-match-selection"><span className="fa-cell-label">Selection backed</span>{filters.side === 'draw' ? 'Draw' : filters.side === 'opponent' ? r.opponent : team}</td><td className="fa-match-price"><span className="fa-cell-label">Backed price</span>{priceText(r.price)}<small>{priceBasisLabel(r.basis)}</small></td><td className={`fa-match-profit ${cls(r.profit)}`}><span className="fa-cell-label">Net profit</span>{signed(r.profit, 2)}u<small>{r.won ? 'Won' : 'Lost'}</small></td></tr>)}</tbody></table></div>{rows.length > limit && <button className="fa-more" onClick={() => setLimit(limit + 25)}>Show 25 more matches ({rows.length - limit} remaining)</button>}</section>
- <p className="fa-filter-note">Past results, not a forecast. Clubs share matches, so do not add two records together.</p></div></dialog>;
+ <RecordBody key={JSON.stringify(filters)} subject="club" rows={rows} filters={filters} update={onChange} rowsWith={next => observations(data.fixtures, team, next)} /></div></dialog>;
 }
 
 const minimums = [0, 30, 100, 250];
