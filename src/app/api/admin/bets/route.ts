@@ -17,7 +17,7 @@ import { imageFor, siteIdentities } from "@/lib/identity-images";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const COOKIE_NAME = "admin_session";
-const SHARED_PUBLIC_BET_PATHS = ["/", "/track-record", "/calculator"] as const;
+const SHARED_PUBLIC_BET_PATHS = ["/", "/track-record", "/calculator/returns"] as const;
 
 type RevalidationBet = {
   id: number;

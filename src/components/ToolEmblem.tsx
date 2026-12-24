@@ -3,7 +3,7 @@ import { useId } from "react";
 import { smallMarks } from "./small-marks";
 import "./tool-emblem.css";
 
-export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "managers" | "rules" | "matchup" | "price" | "football-price" | "margin" | "tennis" | "football" | "lab" | "penalty" | "kelly" | "returns" | "guide" | "record" | "closing" | "tools" | "players";
+export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "managers" | "rules" | "matchup" | "price" | "football-price" | "margin" | "tennis" | "football" | "lab" | "penalty" | "kelly" | "returns" | "guide" | "record" | "closing" | "tools" | "players" | "faq" | "contact" | "method" | "safer";
 
 const artwork: Partial<Record<ToolEmblemName, string>> = {
   matchday: "/football-atlas/matchday/mark-v1.svg",
@@ -22,6 +22,10 @@ export function emblemForHref(href: string): ToolEmblemName {
   if (href.includes("football-atlas/fixtures")) return "matchday";
   if (href.includes("manager-atlas")) return "managers";
   if (href.includes("tennis-retirement")) return "rules";
+  if (href === "/faq") return "faq";
+  if (href === "/contact") return "contact";
+  if (href === "/the-edge" || href.includes("odds-value")) return "method";
+  if (href.includes("fair-odds-lab-explained") || href.includes("calculator/no-vig")) return "price";
   if (href.includes("tennis-tips")) return "tennis";
   if (href.includes("player-props")) return "football";
   if (href.includes("fair-odds-lab/aerial")) return "aerial";
@@ -36,8 +40,7 @@ export function emblemForHref(href: string): ToolEmblemName {
   if (href.includes("closing")) return "closing";
   if (href.includes("track-record")) return "record";
   if (href.includes("fair-odds-lab")) return "lab";
-  if (href.includes("tool=returns")) return "returns";
-  if (href.includes("tool=margin") || href === "/calculator/no-vig") return "price";
+  if (href.includes("calculator/returns")) return "returns";
   if (href === "/calculator" || href === "/tools") return "tools";
   return "guide";
 }
@@ -62,14 +65,19 @@ export default function ToolEmblem({ name, className = "", compact = false, smal
       <g strokeLinecap="round" strokeLinejoin="round">{mark?.(mint)}
         {name === "rules" && <><path d="M16 17h60l20 20v66H16Z" fill={white}/><path d="M76 17v20h20" fill={mint}/><path d="M30 36h28M30 50h42M30 64h23" stroke={ink} strokeWidth="5"/><circle cx="82" cy="82" r="25" fill={mint} stroke={ink} strokeWidth="3"/><path d="M67 62c16 9 16 31 0 40M97 62c-16 9-16 31 0 40" stroke={white} strokeWidth="4"/></>}
         {name === "players" && <><rect x="38" y="9" width="66" height="88" rx="12" fill={mint} transform="rotate(8 71 53)" /><rect x="16" y="15" width="70" height="94" rx="12" fill={white} /><rect x="23" y="22" width="56" height="54" rx="7" fill={ink} /><circle cx="51" cy="44" r="12" fill={white} /><path d="M39.500 41q11.500-5 23 0" stroke="#3fbf92" strokeWidth="5" strokeLinecap="butt" /><path d="M29 76c1-20 43-20 44 0Z" fill={mint} /><path d="M27 92h48" stroke="#8aa3a8" strokeWidth="4" /><path d="M37 92h24" stroke={ink} strokeWidth="8" /><circle cx="68" cy="92" r="6.500" fill="#2fae80" stroke="#fff" strokeWidth="2.500" /></>}
-        {name === "price" && <><rect x="14" y="17" width="88" height="87" rx="15" fill={white} /><rect x="23" y="27" width="70" height="24" rx="6" fill={ink} /><path d="M30 41h22m9-7h24m-24 8h16" stroke="#95ebcc" strokeWidth="4" /><rect x="24" y="62" width="68" height="30" rx="7" fill={mint} /><path d="m51 84 16-15" stroke={ink} strokeWidth="4" /><circle cx="48" cy="70" r="4" fill={ink} /><circle cx="70" cy="84" r="4" fill={ink} /></>}
-        {name === "football-price" && <><rect x="10" y="23" width="100" height="75" rx="12" fill={mint} /><rect x="18" y="31" width="84" height="59" rx="6" fill={ink} /><path d="M46 31v59m28-59v59" stroke="#72bfae" strokeWidth="2" /><text x="32" y="69" textAnchor="middle" fontSize="25" fontWeight="700" fill="#f3fff9">1</text><text x="60" y="69" textAnchor="middle" fontSize="23" fontWeight="700" fill="#a4f3d6">X</text><text x="88" y="69" textAnchor="middle" fontSize="25" fontWeight="700" fill="#f3fff9">2</text><path d="M28 105h34m-10-6 10 6-10 6" stroke={white} strokeWidth="4" /></>}
+        {name === "price" && <><path d="M56 64L94.0 48.6A41 41 0 1 1 64.5 23.9Z" fill={white} /><path d="M56 64L94.0 48.6A41 41 0 0 1 36.8 100.2Z" fill={mint} /><path d="M66 52L74.5 11.9A41 41 0 0 1 104.0 36.6Z" fill="#eac77b" /></>}
+        {name === "football-price" && <><rect x="8" y="26" width="32" height="50" rx="9" fill={white} /><rect x="44" y="26" width="32" height="50" rx="9" fill={mint} /><rect x="80" y="26" width="32" height="50" rx="9" fill={white} /><path d="m19 43 6-5v26M53 41l14 20m0-20L53 61M89 45c1-10 15-9 14 1-1 6-8 10-14 17h15" stroke={ink} strokeWidth="5.500" /><path d="M12 88v7h60v-7" stroke="#eac77b" strokeWidth="5" /></>}
         {name === "lab" && <><path d="M47 13h28m-22 0v34L24 91c-5 8 0 16 9 16h54c9 0 14-8 9-16L69 47V13" stroke={white} strokeWidth="7" /><path d="m43 72-13 22c-2 4 0 7 5 7h49c5 0 7-3 5-7L76 72c-13-8-20 9-33 0Z" fill={mint} /><circle cx="55" cy="89" r="5" fill={ink} /><circle cx="69" cy="81" r="3" fill={ink} /><circle cx="60" cy="60" r="4" fill={mint} /><circle cx="86" cy="33" r="5" fill={mint} /></>}
-        {name === "kelly" && <><path d="M60 11 99 27v33c0 23-17 39-39 50C38 99 21 83 21 60V27Z" fill={white} /><path d="m60 22 29 12v26c0 16-11 29-29 39-18-10-29-23-29-39V34Z" fill={ink} /><path d="M43 65h34M43 45h34M43 84h34" stroke="#6b8f94" strokeWidth="4" /><rect x="48" y="37" width="8" height="16" rx="4" fill={mint} /><rect x="64" y="57" width="8" height="16" rx="4" fill={mint} /><rect x="51" y="76" width="8" height="16" rx="4" fill={mint} /></>}
-        {name === "returns" && <><rect x="12" y="19" width="96" height="84" rx="12" fill={white} /><rect x="21" y="28" width="78" height="66" rx="6" fill={ink} /><path d="M29 77 42 51 55 59 69 35 81 54 91 41v44H29Z" fill={mint} opacity=".3" /><path d="m29 77 13-17 13 8 14-22 12 18 10-12" stroke={mint} strokeWidth="5" /><path d="M29 84h62" stroke="#76939f" strokeWidth="2" /></>}
-        {(name === "guide" || name === "record") && <><path d="M18 17h61l20 20v65H18Z" fill={white} /><path d="M79 17v20h20" fill={mint} /><path d="M32 36h29M32 49h43M32 63h27" stroke={ink} strokeWidth="5" />{name === "record" ? <><circle cx="76" cy="81" r="24" fill={mint} stroke={ink} strokeWidth="3" /><path d="m64 81 8 8 16-18" stroke={ink} strokeWidth="5" /></> : <><path d="M31 91V76m14 15V70m14 21V80" stroke="#278f73" strokeWidth="7" /><circle cx="88" cy="80" r="17" fill={mint} stroke={ink} strokeWidth="3" /><path d="m100 94 9 12" stroke={white} strokeWidth="7" /></>}</>}
-        {name === "closing" && <><circle cx="56" cy="60" r="43" fill={white} /><circle cx="56" cy="60" r="33" fill={ink} /><path d="M56 37v25l17 10" stroke={mint} strokeWidth="6" /><path d="m72 95 12-11 10 5 15-19m-15 0h15v15" stroke={mint} strokeWidth="6" /></>}
-        {name === "tools" && <><rect x="16" y="12" width="88" height="96" rx="16" fill={white} /><rect x="27" y="24" width="66" height="25" rx="6" fill={ink} /><path d="M37 37h10m8 0h9m8 0h11" stroke="#a4f3d6" strokeWidth="4" /><rect x="27" y="59" width="27" height="33" rx="6" fill={mint} /><path d="M33 75h15m-7-8v16m25-17h20m-20 10h20m-20 10h20" stroke={ink} strokeWidth="4" /></>}
+        {name === "kelly" && <><g stroke={ink} strokeWidth="3"><path d="M20 88v11c0 8 17 14 38 14s38-6 38-14V88Z" fill={white} /><ellipse cx="58" cy="88" rx="38" ry="14" fill={white} /><path d="M20 72v11c0 8 17 14 38 14s38-6 38-14V72Z" fill={white} /><ellipse cx="58" cy="72" rx="38" ry="14" fill={white} /><path d="M32 23v11c0 8 17 14 38 14s38-6 38-14V23Z" fill={mint} /><ellipse cx="70" cy="23" rx="38" ry="14" fill={mint} /></g><path d="M36 89v10m22-6v11m22-15v10" stroke={ink} strokeWidth="4" /><ellipse cx="70" cy="23" rx="20" ry="6" stroke={ink} strokeWidth="3" /></>}
+        {name === "returns" && <><path d="M12 80 108 14v84Z" fill={mint} opacity=".28" /><path d="M12 80 108 32v46Z" fill={mint} opacity=".55" /><path d="M12 106h96" stroke="#76939f" strokeWidth="4" strokeDasharray="2 9" /><path d="m12 80 17-12 13 5 16-17 14 6 15-16 19-2" stroke={white} strokeWidth="6" /><circle cx="106" cy="44" r="8" fill="#fff" stroke={ink} strokeWidth="3" /></>}
+        {name === "guide" && <><path d="M60 30C46 18 26 16 8 20v72c18-4 38-2 52 10 14-12 34-14 52-10V20c-18-4-38-2-52 10Z" fill={white} /><path d="M60 30v72" stroke={ink} strokeWidth="4" /><path d="M20 40c10-1 19 0 28 4M20 56c10-1 19 0 28 4M72 60c9-4 18-5 28-4" stroke={ink} strokeWidth="5" /><path d="M78 18v32l9-8 9 7V17c-6-1-12-1-18 1Z" fill={mint} /></>}
+        {name === "record" && <><rect x="18" y="14" width="84" height="98" rx="12" fill={white} /><rect x="42" y="6" width="36" height="18" rx="7" fill={mint} stroke={ink} strokeWidth="3" /><path d="M58 45h30M58 68h30M58 91h30" stroke={ink} strokeWidth="6" /><path d="m30 45 6 6 11-13M30 68l6 6 11-13" stroke="#2f9c78" strokeWidth="6" /><path d="m32 85 12 12m0-12L32 97" stroke="#d58a3a" strokeWidth="6" /></>}
+        {name === "closing" && <><path d="M48 10h20v10H48ZM92 25l8 8" stroke={white} strokeWidth="8" /><circle cx="58" cy="66" r="44" fill={white} /><circle cx="58" cy="66" r="33" fill={ink} /><path d="M58 66V33a33 33 0 0 1 28 50Z" fill={mint} /><path d="M58 42v24l18 11" stroke="#fff" strokeWidth="6" /></>}
+        {name === "tools" && <><rect x="20" y="8" width="80" height="104" rx="15" fill={white} /><rect x="30" y="19" width="60" height="24" rx="6" fill={ink} /><path d="M62 31h18" stroke="#a4f3d6" strokeWidth="6" /><g fill="#5d7f88"><rect x="30" y="52" width="16" height="14" rx="4" /><rect x="52" y="52" width="16" height="14" rx="4" /><rect x="30" y="70" width="16" height="14" rx="4" /><rect x="52" y="70" width="16" height="14" rx="4" /><rect x="30" y="88" width="38" height="14" rx="4" /></g><rect x="74" y="52" width="16" height="50" rx="5" fill={mint} /></>}
+        {name === "faq" && <><path d="M62 44h40a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10h-2v14L84 94H62Z" fill={white} /><path d="M18 10h58a12 12 0 0 1 12 12v42a12 12 0 0 1-12 12H40L22 92V76h-4A12 12 0 0 1 6 64V22a12 12 0 0 1 12-12Z" fill={mint} stroke={ink} strokeWidth="3" /><path d="M36 34c0-15 23-14 23 0 0 9-12 9-12 17" stroke={ink} strokeWidth="7" /><circle cx="47" cy="62" r="4.500" fill={ink} /></>}
+        {name === "contact" && <><rect x="8" y="24" width="104" height="76" rx="12" fill={white} /><path d="M12 30 60 68l48-38" fill={mint} stroke={ink} strokeWidth="4" /><path d="m12 94 32-30m64 30L76 64" stroke={ink} strokeWidth="4" /></>}
+        {name === "method" && <><path d="M60 18v82M36 104h48" stroke={white} strokeWidth="9" /><path d="M20 36h80" stroke={white} strokeWidth="8" /><path d="m22 38-14 34h28ZM98 38 84 72h28Z" stroke="#76939f" strokeWidth="3" /><path d="M4 72h36c-2 20-34 20-36 0Z" fill={mint} /><path d="M80 72h36c-2 20-34 20-36 0Z" fill="#eac77b" /><circle cx="60" cy="18" r="9" fill={mint} stroke={ink} strokeWidth="3" /></>}
+        {name === "safer" && <><path d="M60 8 104 24v36c0 26-19 42-44 52C35 102 16 86 16 60V24Z" fill={white} /><path d="M60 21 92 33v27c0 19-13 30-32 39Z" fill={mint} /><path d="m40 60 14 15 27-31" stroke={ink} strokeWidth="9" /></>}
       </g>
     </svg>}
   </span>;

@@ -1,30 +1,31 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import Footer from "@/components/Footer";
-import RelatedLinks from "@/components/RelatedLinks";
-import PageHeading from "@/components/PageHeading";
+import CalculatorPage from "@/components/calculator/CalculatorPage";
 import FootballPrices from "@/components/calculator/FootballPrices";
-import { BASE_URL } from "@/lib/config";
+import { pageMetadata } from "@/lib/page-metadata";
 import "./football-prices.css";
 
 export const dynamic = "force-static";
-const title = "Double Chance & Draw No Bet Fair Odds Calculator";
-const description = "Calculate football double-chance and draw-no-bet fair odds from a 1X2 market. Compare margin-removal methods and test a bookmaker price with draws refunded correctly.";
-export const metadata: Metadata = {
-  title: { absolute: `${title} | Il Margine` }, description, alternates: { canonical: `${BASE_URL}/calculator/football` }, robots: { index: true, follow: true },
-  openGraph: { title, description, url: `${BASE_URL}/calculator/football`, type: "website", images: ["/brand/20260913/social.png"] },
-  twitter: { card: "summary_large_image", title, description, images: ["/brand/20260913/social.png"] },
-};
+// This title already brings Google visits. Do not change it with the page.
+const title = "Double Chance & Draw No Bet Fair Odds Calculator | Il Margine";
+const description = "Free 1X2 odds calculator. Enter home, draw and away odds to get fair odds for double chance and draw no bet, each win chance, and whether a bookmaker’s price is good.";
+export const metadata = pageMetadata({ path: "/calculator/football", title, description });
+
+const faqs = [
+  { question: "What does 1X2 mean in betting?", answer: "It is the full-time result. 1 is a home win, X is a draw and 2 is an away win. It covers 90 minutes plus stoppage time, not extra time or penalties." },
+  { question: "How do you work out double chance odds from 1X2?", answer: "Take the margin out of the three prices to get each chance, then add the two outcomes you want. If a home win is 50% and a draw is 30%, home or draw is 80%, so fair double chance odds are 1 ÷ 0.80 = 1.25." },
+  { question: "How do you work out draw no bet odds?", answer: "The draw gives your stake back, so only the two wins count. Fair odds are the home chance plus the away chance, divided by the chance of the side you back. With 50% home and 20% away: (0.50 + 0.20) ÷ 0.50 = 1.40." },
+  { question: "What do 1X, X2 and 12 mean?", answer: "They are the three double chance bets. 1X wins if the home team wins or draws. X2 wins if the away team wins or draws. 12 wins if either team wins, and loses on a draw." },
+  { question: "Is draw no bet the same as a 0 handicap?", answer: "Yes, when both are for 90 minutes. A 0 handicap (level ball) refunds the draw in the same way. Double chance on a team pays out like a +0.5 handicap. The odds can still differ, so compare both." },
+  { question: "Why are the bookmaker’s odds lower than the fair odds?", answer: "Because the bookmaker adds a margin to every market. Fair odds have none. If you find odds above the fair figure, the price may be good, as long as the 1X2 odds you started from are sound." },
+];
+
 export default function FootballCalculatorPage() {
-  return <div className="calc-page"><main className="site-container">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
-      { "@context": "https://schema.org", "@type": "WebApplication", name: title, description, url: `${BASE_URL}/calculator/football`, applicationCategory: "SportsApplication", operatingSystem: "Web", isAccessibleForFree: true },
-      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: BASE_URL }, { "@type": "ListItem", position: 2, name: "Tools", item: `${BASE_URL}/tools` }, { "@type": "ListItem", position: 3, name: "Football fair odds", item: `${BASE_URL}/calculator/football` }] },
-    ]) }} />
-    <PageHeading eyebrow="Football pricing tools" title="Double chance. Draw no bet. Fair prices." icon="football-price" parent={{href:"/calculator",label:"Calculators"}}><p>See how including or refunding the draw changes a football price. Start with a complete 1X2 market, then compare an available quote with the calculated benchmark.</p></PageHeading>
-    <FootballPrices />
-    <RelatedLinks links={[{href:"/tools",title:"All betting tools",description:"Find the right tool for your question.",icon:"tools"},{href:"/calculator",title:"Returns, Kelly & fair odds",description:"Explore pricing and staking assumptions.",icon:"price"},{href:"/football-atlas",title:"Football Return Atlas",description:"Historical club returns by venue and odds.",icon:"football"}]} />
-    <section className="calc-section"><p className="site-eyebrow">A worked example</p><h2>Same match. Different treatment of the draw.</h2><div className="calc-howto"><article className="site-card"><h3>Double chance: the draw can win</h3><p className="calc-lede">At fair probabilities of 50% home, 30% draw and 20% away, home or draw wins 80% of the time. Its fair decimal price is 1 ÷ 0.80 = <strong>1.25</strong>.</p><p className="calc-note">1X means home or draw. X2 means draw or away. 12 means either team wins; a draw loses.</p></article><article className="site-card"><h3>Draw no bet: the draw is a refund</h3><p className="calc-lede">With those same probabilities, home DNB wins 50%, refunds 30% and loses 20%. Its fair price is (0.50 + 0.20) ÷ 0.50 = <strong>1.40</strong>.</p><p className="calc-note">At offered odds of 1.50, a £10 stake has expected net profit of 0.50 × £5 − 0.20 × £10 = £0.50. The expected value is +5%, with no profit or loss on a draw.</p></article></div></section>
-    <section className="calc-section"><p className="site-eyebrow">Using the answer</p><h2>A benchmark to compare, not a historical quote.</h2><div className="calc-prose"><p>Use home, draw and away prices for the same match, timestamp and settlement rules. This calculator assumes 90 minutes plus stoppage time, excluding extra time and penalties. Margin removal estimates probabilities; it cannot prove that the market is right.</p><p>A team +0.5 handicap and double chance on that team settle alike, as do a zero handicap and draw no bet under matching rules. Their offered prices can differ. Football Return Atlas uses recorded prices for the markets it shows; these calculated odds do not create an executable historical DNB or double-chance record.</p><p><Link className="site-text-link" href="/resources/odds-value-stakes">Work through probability, value and staking →</Link></p></div></section>
-    </main><Footer /></div>;
+  return <CalculatorPage active="football" heading="1X2, double chance and draw no bet calculator" description={description}
+    lede="Enter the home, draw and away odds. You get each result’s chance and the fair odds for double chance and draw no bet, so you can see if a bookmaker is offering a good price."
+    how={{ title: "How to use it", steps: ["Enter the three 1X2 odds from one bookmaker, taken at the same time.", "Read the chances. The bookmaker’s margin has already been taken out.", "Pick the bet you want and enter the odds you can get. Anything above the fair odds shows as a plus."] }}
+    meaning={{ title: "Double chance or draw no bet?", body: <><p><strong>Double chance:</strong> the draw wins. You get smaller odds, and a draw pays you.</p><p><strong>Draw no bet:</strong> the draw is a refund. You get bigger odds, and a draw gives you your stake back.</p><p>Both cover 90 minutes plus stoppage time.</p></> }}
+    faqs={faqs}
+    links={[
+      { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds and chances for every coming match." },
+      { href: "/football-atlas", title: "Club returns", description: "What backing each club has paid since 2012/13." },
+    ]}><FootballPrices /></CalculatorPage>;
 }

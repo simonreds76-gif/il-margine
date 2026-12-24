@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import EditorialIcon from "@/components/EditorialIcon";
 import type { DevigMethod } from "@/lib/calculator/math";
 import { footballExpectedValue, footballFairPrices, type FootballMarket } from "@/lib/calculator/football";
 
@@ -18,7 +17,7 @@ const MARKETS: { key: FootballMarket; label: string; short: string; detail: stri
 ];
 
 export default function FootballPrices() {
-  const [prices, setPrices] = useState(["2.00", "3.60", "4.50"]);
+  const [prices, setPrices] = useState(["1.95", "3.50", "4.20"]);
   const [method, setMethod] = useState<DevigMethod>("proportional");
   const [selection, setSelection] = useState<FootballMarket>("homeDnb");
   const [offered, setOffered] = useState("1.50");
@@ -27,25 +26,24 @@ export default function FootballPrices() {
   const offeredNumber = Number(offered);
   const ev = chosen && Number.isFinite(offeredNumber) && offeredNumber > 1 && offeredNumber <= 1000 ? footballExpectedValue(chosen, offeredNumber) * 100 : null;
   return <div className="calc-panel football-price-tool">
-    <header className="calc-panel-head"><div><p className="site-eyebrow">From three outcomes to one fair price</p><h2>What is the draw worth?</h2><p className="calc-lede">Enter home, draw and away prices from the same full-time market. The tool removes its margin before calculating double chance and draw no bet.</p></div><EditorialIcon name="football" className="h-14 w-14" /></header>
     <div className="football-price-layout">
       <div>
-        <fieldset className="football-inputs"><legend>1. Enter the complete 1X2 market</legend>{["Home win", "Draw", "Away win"].map((label, i) => <label key={label} className="calc-field"><span className="calc-field-label">{label} odds</span><input className="calc-text-input" type="number" inputMode="decimal" min="1.001" max="1000" step="any" value={prices[i]} onChange={event => setPrices(prices.map((price, j) => j === i ? event.target.value : price))} /><small>{Number(prices[i]) > 1 && Number(prices[i]) <= 1000 ? `${(100 / Number(prices[i])).toFixed(2)}% implied before margin removal` : "Enter decimal odds above 1.00, up to 1,000"}</small></label>)}</fieldset>
-        <fieldset className="football-methods"><legend>2. Choose a margin-removal method</legend><div className="calc-chip-row">{METHODS.map(entry => <button key={entry.key} type="button" className={`calc-chip${method === entry.key ? " is-active" : ""}`} aria-pressed={method === entry.key} onClick={() => setMethod(entry.key)}>{entry.label}</button>)}</div><p className="calc-note">Each method estimates probabilities differently. None reveals a certain true price. <Link href="/calculator?tool=margin" className="calc-link">Compare the methods</Link></p></fieldset>
+        <fieldset className="football-inputs"><legend>1. Enter the 1X2 odds</legend>{["Home win", "Draw", "Away win"].map((label, i) => <label key={label} className="calc-field"><span className="calc-field-label">{label} odds</span><input className="calc-text-input" type="number" inputMode="decimal" min="1.001" max="1000" step="any" value={prices[i]} onChange={event => setPrices(prices.map((price, j) => j === i ? event.target.value : price))} /><small>{Number(prices[i]) > 1 && Number(prices[i]) <= 1000 ? `${(100 / Number(prices[i])).toFixed(2)}% before the margin comes out` : "Enter decimal odds above 1.00, up to 1,000"}</small></label>)}</fieldset>
+        <fieldset className="football-methods"><legend>2. How to take out the margin</legend><div className="calc-chip-row">{METHODS.map(entry => <button key={entry.key} type="button" className={`calc-chip${method === entry.key ? " is-active" : ""}`} aria-pressed={method === entry.key} onClick={() => setMethod(entry.key)}>{entry.label}</button>)}</div><p className="calc-note">Leave it on Proportional if you are not sure. <Link href="/calculator/no-vig" className="calc-link">What the methods do</Link></p></fieldset>
       </div>
       <section className="football-price-results" aria-labelledby="football-prices-title" aria-live="polite">
-        <div className="tools-section-head"><div><p className="site-eyebrow">Estimated fair decimal odds</p><h3 id="football-prices-title">The draw, accounted for.</h3></div></div>
+        <h3 id="football-prices-title">Fair odds</h3>
         {result ? <>
           <div className="football-probabilities">{["Home", "Draw", "Away"].map((label, i) => <div key={label}><span>{label}</span><strong>{(result.probabilities[i] * 100).toFixed(1)}%</strong></div>)}</div>
-          <p className="calc-note">Input book overround: {result.overround.toFixed(2)}% · {METHODS.find(entry => entry.key === method)?.label} removal</p>
-          {result.overround < -0.001 && <p className="calc-alert">These prices total less than 100%. Check that they belong to the same market. Normalised estimates are shown; this is not a standard positive-margin book.</p>}
+          <p className="calc-note">Bookmaker margin in these odds: {result.overround.toFixed(2)}%</p>
+          {result.overround < -0.001 && <p className="calc-alert">These odds add up to less than 100%, which a normal bookmaker never offers. Check they are from the same match and bookmaker.</p>}
           <dl className="football-fair-list">{MARKETS.map(market => <div key={market.key}><dt>{market.label}<small>{market.detail}</small></dt><dd>{result.markets[market.key].fairOdds.toFixed(3)}</dd></div>)}</dl>
-        </> : <p className="calc-alert" role="status">Enter all three valid decimal prices to see fair odds. No result is calculated from an incomplete market.</p>}
+        </> : <p className="calc-alert" role="status">Enter all three odds to see the fair odds.</p>}
       </section>
     </div>
-    <section className="calc-subcard football-value" aria-labelledby="football-value-title"><p className="site-eyebrow">3. Check the price you can take</p><h3 id="football-value-title">Is the offered price above your reference?</h3><div className="football-value-inputs"><label className="calc-field"><span className="calc-field-label">Market to compare</span><select className="calc-text-input" value={selection} onChange={event => setSelection(event.target.value as FootballMarket)}>{MARKETS.map(market => <option key={market.key} value={market.key}>{market.label}</option>)}</select></label><label className="calc-field"><span className="calc-field-label">Available bookmaker odds</span><input className="calc-text-input" type="number" min="1.001" max="1000" step="any" inputMode="decimal" value={offered} onChange={event => setOffered(event.target.value)} /></label></div>
-      <div className="football-value-output" aria-live="polite"><div><span>Estimated fair price</span><strong>{chosen ? chosen.fairOdds.toFixed(3) : "—"}</strong></div><div><span>Expected net return per £10 staked</span><strong>{ev === null ? "—" : `${ev >= 0 ? "+" : "−"}£${Math.abs(ev / 10).toFixed(2)}`}</strong></div><div><span>Expected value</span><strong className={ev !== null && ev > 0 ? "gain" : ev !== null && ev < 0 ? "loss" : ""}>{ev === null ? "—" : `${ev > 0 ? "+" : ""}${ev.toFixed(2)}%`}</strong></div></div>
-      <p className="calc-note">{chosen?.refund ? `A draw is a refund: its ${(chosen.refund * 100).toFixed(1)}% estimated probability contributes zero profit or loss. ` : ""}These are expectations against the selected reference, not a promised return. Match the selection and 90-minute settlement rules. The reference itself can be wrong.</p>
+    <section className="calc-subcard football-value" aria-labelledby="football-value-title"><h3 id="football-value-title">3. Are the odds you can get any good?</h3><div className="football-value-inputs"><label className="calc-field"><span className="calc-field-label">Bet</span><select className="calc-text-input" value={selection} onChange={event => setSelection(event.target.value as FootballMarket)}>{MARKETS.map(market => <option key={market.key} value={market.key}>{market.label}</option>)}</select></label><label className="calc-field"><span className="calc-field-label">Odds you can get</span><input className="calc-text-input" type="number" min="1.001" max="1000" step="any" inputMode="decimal" value={offered} onChange={event => setOffered(event.target.value)} /></label></div>
+      <div className="football-value-output" aria-live="polite"><div><span>Fair odds</span><strong>{chosen ? chosen.fairOdds.toFixed(3) : "—"}</strong></div><div><span>Average result per £10</span><strong>{ev === null ? "—" : `${ev >= 0 ? "+" : "−"}£${Math.abs(ev / 10).toFixed(2)}`}</strong></div><div><span>Value</span><strong className={ev !== null && ev > 0 ? "gain" : ev !== null && ev < 0 ? "loss" : ""}>{ev === null ? "—" : `${ev > 0 ? "+" : ""}${ev.toFixed(2)}%`}</strong></div></div>
+      <p className="calc-note">{chosen?.refund ? `The draw (${(chosen.refund * 100).toFixed(1)}% of the time) gives your stake back. ` : ""}This is an average over many bets, and it is only as good as the 1X2 odds above.</p>
     </section>
   </div>;
 }

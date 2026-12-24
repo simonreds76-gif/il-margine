@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { formatMoney } from "./Charts";
 import {
   DevigMethod,
@@ -44,25 +43,10 @@ export default function ClvLab() {
 
   return (
     <div className="calc-panel">
-      <header className="calc-panel-head">
-        <div>
-          <p className="site-eyebrow">Closing line value</p>
-          <h2>Did the market move your way</h2>
-          <p className="calc-lede">
-            Results take hundreds of bets to say anything. The price you took against the price the
-            market closed at says something after one. This tool removes the margin from the closing
-            market first, so you are measured against a fair closing number rather than against a
-            price that still has the book&apos;s cut inside it.
-          </p>
-        </div>
-        <Link href="/resources/closing-line-value" className="calc-link">
-          Read the CLV guide
-        </Link>
-      </header>
 
       <div className="calc-controls calc-controls-three">
         <label className="calc-field">
-          <span className="calc-field-label">Price you took</span>
+          <span className="calc-field-label">Odds you took</span>
           <input
             type="number"
             inputMode="decimal"
@@ -76,7 +60,7 @@ export default function ClvLab() {
           <small>{takenImplied.toFixed(2)}% implied</small>
         </label>
         <label className="calc-field">
-          <span className="calc-field-label">Closing price, same selection</span>
+          <span className="calc-field-label">Closing odds, same bet</span>
           <input
             type="number"
             inputMode="decimal"
@@ -90,7 +74,7 @@ export default function ClvLab() {
           <small>{closingImplied.toFixed(2)}% implied</small>
         </label>
         <label className="calc-field">
-          <span className="calc-field-label">Closing price, other side</span>
+          <span className="calc-field-label">Closing odds, other side</span>
           <input
             type="number"
             inputMode="decimal"
@@ -101,11 +85,11 @@ export default function ClvLab() {
             onFocus={(event) => event.target.select()}
             className="calc-text-input"
           />
-          <small>used to remove the closing margin</small>
+          <small>so the margin can be taken out</small>
         </label>
       </div>
 
-      {!usable && <p role="alert" className="calc-alert">Enter all three decimal prices above 1 to calculate a fair closing comparison.</p>}
+      {!usable && <p role="alert" className="calc-alert">Enter all three odds, each above 1.00, to see the result.</p>}
       <div hidden={!usable}>
       <div className="calc-chip-row">
         {(Object.keys(METHOD_LABEL) as DevigMethod[]).map((key) => (
@@ -122,7 +106,7 @@ export default function ClvLab() {
 
       <div className="calc-clv-visual">
         <div className="calc-clv-row">
-          <span>Your price</span>
+          <span>Your odds</span>
           <div className="calc-clv-track">
             <i style={{ width: `${(takenImplied / scale) * 100}%`, background: "linear-gradient(90deg,#2e947e,#7df4c9)" }} />
           </div>
@@ -136,15 +120,14 @@ export default function ClvLab() {
           <strong>{fairImplied.toFixed(2)}%</strong>
         </div>
         <div className="calc-clv-row">
-          <span>Closing price</span>
+          <span>Closing odds</span>
           <div className="calc-clv-track">
             <i style={{ width: `${(closingImplied / scale) * 100}%`, background: "linear-gradient(90deg,#4a4030,#eac77b)" }} />
           </div>
           <strong>{closingImplied.toFixed(2)}%</strong>
         </div>
         <p className="calc-note">
-          Shorter bar is a better price. If your bar is shorter than the fair close, you bought the
-          selection below what the market finished up thinking it was worth.
+          Each bar is the win chance the odds need. Shorter is better: if yours is shorter than the fair close, you beat the closing line.
         </p>
       </div>
 
@@ -155,10 +138,10 @@ export default function ClvLab() {
             {result.probabilityClvPct >= 0 ? "+" : ""}
             {result.probabilityClvPct.toFixed(2)}%
           </strong>
-          <small>against the de-vigged closing market</small>
+          <small>against the fair closing odds</small>
         </div>
         <div className="calc-metric">
-          <span>Price movement</span>
+          <span>Change in the odds</span>
           <strong className={result.priceClvPct >= 0 ? "gain" : "loss"}>
             {result.priceClvPct >= 0 ? "+" : ""}
             {result.priceClvPct.toFixed(2)}%
@@ -171,7 +154,7 @@ export default function ClvLab() {
             {result.expectedValuePct >= 0 ? "+" : ""}
             {result.expectedValuePct.toFixed(2)}%
           </strong>
-          <small>if the fair close is the true probability</small>
+          <small>if the fair closing chance is right</small>
         </div>
         <div className="calc-metric">
           <span>Over {bets} bets at {formatMoney(stakeValue)}</span>
@@ -179,7 +162,7 @@ export default function ClvLab() {
             {projectedProfit >= 0 ? "+" : ""}
             {formatMoney(projectedProfit)}
           </strong>
-          <small>before variance, before limits</small>
+          <small>on average</small>
         </div>
       </div>
 
@@ -198,7 +181,7 @@ export default function ClvLab() {
         </label>
         <label className="calc-field">
           <span className="calc-field-label">
-            Bets at this CLV <strong>{bets}</strong>
+            Bets like this one <strong>{bets}</strong>
           </span>
           <input
             type="range"
@@ -212,12 +195,6 @@ export default function ClvLab() {
       </div>
 
       </div>
-      <p className="calc-note calc-note-block">
-        Two cautions. Closing line value only means something against a market that is genuinely
-        sharp at the off, which for player props is often a single reference book rather than the
-        whole market. And a consistent positive number against a soft closing line tells you the book
-        was slow, not that your model was right.
-      </p>
     </div>
   );
 }

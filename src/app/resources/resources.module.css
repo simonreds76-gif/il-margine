@@ -1,0 +1,20 @@
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.list a { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 20px; height: 100%; padding: 22px; border: 1px solid #2b3c46; border-radius: 18px; background: #121c24; }
+.list a:hover { border-color: #57d196; background: #14222a; }
+.list a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 3px; }
+:global(.public-site) .list .art { width: 84px; height: 84px; }
+.list h2 { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; color: #f1f5f9; }
+.list p { margin: 9px 0 12px; font-size: 15.5px; line-height: 1.6; color: #bccad4; }
+.list span.time { font-size: 14px; color: #8ce5bd; }
+.list li:first-child { grid-column: 1 / -1; }
+.list li:first-child a { grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 30px; padding: 28px 30px; }
+:global(.public-site) .list li:first-child .art { width: 128px; height: 128px; }
+.list li:first-child h2 { font-size: 27px; }
+.list li:first-child p { max-width: 68ch; font-size: 16.5px; }
+@media (max-width: 860px) {
+  .list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .list a, .list li:first-child a { grid-template-columns: 58px minmax(0, 1fr); align-items: start; gap: 15px; padding: 17px 15px; }
+  :global(.public-site) .list .art, :global(.public-site) .list li:first-child .art { width: 58px; height: 58px; }
+  .list h2, .list li:first-child h2 { font-size: 19px; }
+  .list p, .list li:first-child p { font-size: 15px; }
+}

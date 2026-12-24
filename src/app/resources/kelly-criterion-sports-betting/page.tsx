@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: guide.title, description: guide.description, images: [`${BASE_URL}/brand/20260913/social.png`] },
 };
 export default function GuidePage() {
-  return <ResourceArticlePage eyebrow="Practical betting guide" title={guide.title} description={guide.description} canonicalPath={PATH} datePublished={guide.published} dateModified={GUIDE_REVIEW_DATE} icon={guide.icon} takeaway={guide.takeaway} toc={guide.sections.map(s => ({ id: s.id, label: s.title }))}>
+  return <ResourceArticlePage title={guide.title} description={guide.description} canonicalPath={PATH} datePublished={guide.published} dateModified={GUIDE_REVIEW_DATE} icon={guide.icon} takeaway={guide.takeaway} toc={guide.sections.map(s => ({ id: s.id, label: s.title }))}>
     <GuideBlocks sections={guide.sections} />
   </ResourceArticlePage>;
 }

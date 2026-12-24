@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MIN_REVALIDATE_SECONDS = {
     "src/app/page.tsx": 86_400,
     "src/app/track-record/page.tsx": 86_400,
-    "src/app/calculator/page.tsx": 86_400,
+    "src/app/calculator/returns/page.tsx": 86_400,
     "src/app/player-props/page.tsx": 86_400,
     "src/app/tennis-tips/page.tsx": 86_400,
     "src/app/tips/[slugId]/page.tsx": 86_400,

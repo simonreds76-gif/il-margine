@@ -1,21 +1,44 @@
-import type { Metadata } from "next";
+import Footer from "@/components/Footer";
+import PageHeading from "@/components/PageHeading";
 import RelatedLinks from "@/components/RelatedLinks";
-import InfoPage from "@/components/InfoPage";
-import EditorialIcon from "@/components/EditorialIcon";
+import ToolEmblem, { type ToolEmblemName } from "@/components/ToolEmblem";
 import { BASE_URL } from "@/lib/config";
+import { pageMetadata } from "@/lib/page-metadata";
+import styles from "./contact.module.css";
 
-export const metadata: Metadata = {
-  title: "Contact Il Margine", description: "Report an error, share evidence or get in touch about our independent betting research.", alternates: { canonical: `${BASE_URL}/contact` }, robots: { index: true, follow: true },
-  openGraph: { title: "Contact Il Margine", description: "Report an error, share evidence or get in touch about our independent betting research.", url: `${BASE_URL}/contact`, images: [`${BASE_URL}/brand/20260913/social.png`] },
-};
-export default function Page() {
-  return <InfoPage title={"Contact Il Margine"} intro={"Report an error, share evidence or get in touch about our independent betting research."} icon="about" path="/contact">
-<section className="info-card"><EditorialIcon name="guide" className="h-11 w-11" /><h2>Questions, feedback & corrections</h2><p>Spotted a wrong result, a missing club badge or an unclear explanation? Tell us which page you were reading and what needs checking.</p><div className="guide-actions"><a href="mailto:contact@ilmargine.bet">Email contact@ilmargine.bet ↗</a></div><ul><li>Include the page link and the relevant match or player.</li><li>For a result or price issue, add the market, bookmaker, date and time.</li><li>For penalty hierarchies, link the press conference, report or other evidence and say when it was published.</li></ul><p>Public sources help us assess a correction. Please remove account numbers, balances and other personal details from screenshots.</p></section>
-<section className="info-card"><EditorialIcon name="compare" className="h-11 w-11" /><h2>Editorial & business enquiries</h2><p>For interviews, research references, tool integrations or commercial proposals, explain the idea and the audience it would serve.</p><div className="guide-actions"><a href="mailto:partners@ilmargine.bet">Email partners@ilmargine.bet ↗</a></div><p>Sending a proposal does not secure an endorsement or a link. Editorial references should help readers understand the subject.</p></section>
-<RelatedLinks title="Need an answer now?" links={[
-  { href: "/faq", title: "Find a quick answer", description: "Get help with selections, records and our tools." },
-  { href: "/resources", title: "Explore the guides", description: "Work through odds and betting concepts with examples." },
-]} />
-<section><h2>Privacy requests</h2><p>Email <a href="mailto:contact@ilmargine.bet?subject=Privacy%20request">contact@ilmargine.bet</a> with “Privacy request” in the subject. Describe the information or activity concerned. Do not send identity documents unless we ask for what is needed to verify a request.</p></section>
-</InfoPage>;
+export const dynamic = "force-static";
+const title = "Contact Il Margine";
+const description = "Report a wrong result or penalty taker, ask a question, or talk to us about working together. Email contact@ilmargine.bet or partners@ilmargine.bet.";
+export const metadata = pageMetadata({ path: "/contact", title, description });
+
+const mail = (to: string, subject: string, body = "") => `mailto:${to}@ilmargine.bet?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
+const reasons: { icon: ToolEmblemName; title: string; text: string; action: string; href: string }[] = [
+  { icon: "record", title: "Something is wrong", text: "A result, a penalty taker, a photo or a number that does not look right. The email opens with what we need already laid out.", action: "Report a mistake",
+    href: mail("contact", "Something is wrong on the site", "Page link:\nMatch, club or player:\nWhat is wrong:\nWhere I saw the right answer (link):\n") },
+  { icon: "faq", title: "Ask a question", text: "About a tip, a calculator, a page or anything you cannot find in the questions and answers.", action: "Ask us", href: mail("contact", "A question") },
+  { icon: "contact", title: "Work with us", text: "Interviews, data, links to our research or a business idea. Tell us what it is and who it is for.", action: "Email partners", href: mail("partners", "Working together") },
+];
+
+export default function ContactPage() {
+  return <div>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "ContactPage", name: title, url: `${BASE_URL}/contact`, mainEntity: { "@type": "Organization", name: "Il Margine", url: BASE_URL, email: "contact@ilmargine.bet" } }) }} />
+    <main className="site-container">
+      <PageHeading title="Contact Il Margine" icon="contact"><p>Il Margine is run by one person, a former odds compiler. Email is the best way to reach him.</p></PageHeading>
+      <div className={styles.cards}>{reasons.map(reason => <section key={reason.title} className={styles.card}><ToolEmblem name={reason.icon} className={styles.art} /><h2>{reason.title}</h2><p>{reason.text}</p><a className={styles.button} href={reason.href}>{reason.action}</a></section>)}</div>
+      <div className={styles.other}>
+        <section><h2>What helps us fix it</h2><table className={styles.table}><tbody>
+          <tr><th scope="row">Wrong result</th><td>The match, the bet and a link to the right figure</td></tr>
+          <tr><th scope="row">Wrong odds</th><td>The bookmaker, the bet, the date and the time</td></tr>
+          <tr><th scope="row">Penalty taker</th><td>A press conference, match report or video, and its date</td></tr>
+          <tr><th scope="row">Screenshots</th><td>Cover your account number, balance and name first</td></tr>
+        </tbody></table></section>
+        <section><h2>Your data</h2><p>To ask what we hold about you, or to have it deleted, <a href={mail("contact", "Privacy request")}>email us with “Privacy request”</a> as the subject. Do not send ID unless we ask.</p>
+          <p>Email not opening? Write to <span className={styles.address}>contact@ilmargine.bet</span> or <span className={styles.address}>partners@ilmargine.bet</span>.</p></section>
+      </div>
+      <RelatedLinks title="You may not need to write" links={[
+        { href: "/faq", title: "Betting questions, answered", description: "Odds, bet types, rules and how our pages work." },
+        { href: "/track-record", title: "Track record", description: "Every settled tip and the ROI by month." },
+      ]} />
+    </main><Footer />
+  </div>;
 }

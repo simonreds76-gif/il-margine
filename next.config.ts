@@ -168,6 +168,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/penalty-takers/la-liga/villareal", destination: "/penalty-takers/la-liga/villarreal", permanent: true },
       { source: "/resources/roger", destination: "/return-atlas", permanent: true },
+      // Each calculator has its own page. The old tabs were /calculator?tool=...
+      ...Object.entries({ kelly: "kelly", clv: "closing-line", margin: "no-vig", returns: "returns" }).map(([tool, page]) => ({
+        source: "/calculator", has: [{ type: "query" as const, key: "tool", value: tool }], destination: `/calculator/${page}`, permanent: true,
+      })),
       // Short addresses for posts: ilmargine.bet/players/jannik-sinner
       { source: "/players", destination: "/return-atlas/players", permanent: true },
       // Players who stopped playing have no page. Not permanent: a comeback brings the page back.
