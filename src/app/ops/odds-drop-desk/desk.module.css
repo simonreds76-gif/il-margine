@@ -961,6 +961,10 @@
   font-size: 10.5px;
 }
 /* The paper record: the same tables, full width, with the list of Bets under the totals. */
+/* On a phone the tables scroll sideways inside their box, not the whole page. */
+.record {
+  overflow-x: auto;
+}
 .record .books {
   max-width: none;
 }

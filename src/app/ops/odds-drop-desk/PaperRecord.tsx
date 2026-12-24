@@ -43,11 +43,14 @@ type Bet = {
   score: string | null;
   profit: number | null;
   test: boolean;
+  // Rule v3, the one the desk shows, calls it too. Absent in records from before v3.
+  v3?: boolean;
 };
 type Paper = {
   written: number;
   rule: string;
   test_from: number;
+  v3_from?: number;
   stake: string;
   bets: Bet[];
   totals: { test: Total[]; earlier: Total[] };
@@ -114,6 +117,12 @@ export default function PaperRecord() {
           : "Matches the rule had already seen when it was fixed. They prove nothing and are here for reference."}{" "}
         Each Bet is taken one minute after the move at the best odds then on offer. Not proven.
       </p>
+      {data.v3_from != null && (
+        <p className={s.fine}>
+          This record keeps every rule v2 Bet, 1% or more above fair. The ones marked v3 are 2% or more above fair, the
+          rule the rest of this page uses. The test of rule v3 counts matches from {stamp(data.v3_from)} UK.
+        </p>
+      )}
       {!totals.length ? (
         <p className={s.fine}>No Bets here yet.</p>
       ) : (
@@ -178,7 +187,10 @@ export default function PaperRecord() {
                   <td>
                     {marketTag(b.sport, b.market, b.period)} {selectionLabel(b)}
                   </td>
-                  <td>{b.grade}</td>
+                  <td>
+                    {b.grade}
+                    {b.v3 && <small title="Also a Bet in rule v3: 2% or more above fair"> v3</small>}
+                  </td>
                   <td>{stamp(b.taken)}</td>
                   <td>
                     <b>{odds(b.odds)}</b> <small>{bookName(b.book)}</small>

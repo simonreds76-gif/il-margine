@@ -1,9 +1,9 @@
-// The paper verdict on a consensus move, rule v2. A line by line port of
+// The paper verdict on a consensus move, rule v3. A line by line port of
 // scripts/odds_drop_lab.py and the wave rule in scripts/odds_drop_steam.py at
-// 6b4067f. The rule is registered in docs/research/odds-drop-verdict-v1.md on
-// main, section "Rule v2", and frozen: do not change anything here without a
-// new version there. The desk always passes the scans, which is what makes it
-// v2. Without them the functions are v1, kept by the lab for comparison.
+// 2c86745. The rule is registered in docs/research/odds-drop-verdict-v1.md on
+// main, section "Rule v3", and frozen: do not change anything here without a
+// new version there. The desk always passes the scans and the 2% bar, which is
+// what makes it v3. With the 1% bar it is v2, and without the scans v1.
 // verdict-cases.json holds the Python answers this file must repeat.
 export const GRACE = 420; // a book's odds stand this long after their last receipt
 export const WAIT = 120; // no bets from here to kick-off
@@ -11,7 +11,8 @@ const SIDES: Record<string, number> = { "1x2": 3, asian_handicap: 2, totals: 2 }
 const METHODS = ["proportional", "power", "shin"] as const;
 const MAIN = "power";
 const BAND = [1.5, 4.0];
-const MIN_EDGE = 0.01;
+const MIN_EDGE = 0.01; // rules v1 and v2
+export const V3_EDGE = 0.02; // a Bet needs the best odds this far above fair
 const WINDOW = 15 * 60;
 const MIN_BOOKS = 3;
 const MIN_EACH = 2.0;
@@ -148,10 +149,10 @@ export function opportunity(offers: Offer[]): Opportunity | null {
 }
 
 // Bet, Watch or Skip for one consensus move from what the board shows now.
-export function verdict(opp: Opportunity, period: string, toKickoff: number, moved: number): Verdict {
+export function verdict(opp: Opportunity, period: string, toKickoff: number, moved: number, bar = MIN_EDGE): Verdict {
   const p = opp.p[MAIN];
   const edge = opp.edge[MAIN];
-  const out = { fair: round(1 / p, 3), minimum: round(1.01 / p, 3), edge: round(100 * edge, 1) };
+  const out = { fair: round(1 / p, 3), minimum: round((1 + bar) / p, 3), edge: round(100 * edge, 1) };
   const say = (call: Verdict["verdict"], grade: Verdict["grade"], reason: string): Verdict => ({
     ...out,
     verdict: call,
@@ -167,9 +168,13 @@ export function verdict(opp: Opportunity, period: string, toKickoff: number, mov
       "D",
       `Best odds ${text(opp.odds)} are ${text(-out.edge)}% under fair odds ${text(out.fair)}: the move is already in the odds.`,
     );
-  if (edge < MIN_EDGE || period !== "full_time") {
+  if (edge < bar || period !== "full_time") {
     const why =
-      period !== "full_time" ? "Half-time market: judged on the close only." : "Best odds are within 1% of fair.";
+      period !== "full_time"
+        ? "Half-time market: judged on the close only."
+        : edge < MIN_EDGE
+          ? "Best odds are within 1% of fair."
+          : `Best odds are under ${(100 * bar).toFixed(0)}% above fair.`;
     return say("Watch", "C", `${why} Bet only at ${text(out.minimum)} or better.`);
   }
   const strong = opp.margin < 0.06 && moved >= 4;

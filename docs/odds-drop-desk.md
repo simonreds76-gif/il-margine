@@ -12,10 +12,12 @@
 
 ## Paper verdict
 
-Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The page shows rule v2 only, frozen in `docs/research/odds-drop-verdict-v1.md` on main (section "Rule v2") and judged by the private lab, never by this page.
+Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The page shows rule v3 only, frozen in `docs/research/odds-drop-verdict-v1.md` on main (section "Rule v3") and judged by the private lab, never by this page.
 
-- `verdict.ts` is a port of `fair`, `last_scan`, `standing`, `market_at`, `opportunity` and `verdict` in `scripts/odds_drop_lab.py` and of the wave rule in `scripts/odds_drop_steam.py`, at commit 6b4067f. Do not change it without a new registered version.
+- `verdict.ts` is a port of `fair`, `last_scan`, `standing`, `market_at`, `opportunity` and `verdict` in `scripts/odds_drop_lab.py` and of the wave rule in `scripts/odds_drop_steam.py`, at commit 2c86745. Do not change it without a new registered version.
 - A book counts, as best book or in the fair odds, only if it was received on that line at the match's latest scan at or before the judged moment. The 420 seconds stay as an outer limit. Scans come from every line of the match in the desk's file. The file keeps the times where a run of odds starts or ends, so the latest scan is exact and an earlier one is known when anything in the match started or ended there. An earlier scan where nothing changed is not in the file, as in the lab.
+- A Bet needs the best odds 2% or more above the fair odds, and the minimum odds to take are 1.02 times fair. From 1% under to 2% above is Watch. Rule v2 asked for 1%. The rest is the same.
+- The paper record keeps every v2 Bet and marks the ones v3 also calls.
 - `verdict-cases.json` holds made-up inputs and the Python answers. `verdict.test.mjs` must repeat every one. [How the cases were made](odds-drop-verdict-cases.md).
 - The lab judges a move 60 seconds after it is first seen. The desk judges it on the odds at the last scan, so an older move usually turns to Skip.
 - The desk's file only holds a book on a line where it changed its odds in the last 24 hours. The lab sees every book. A book that never moved can therefore be missing here, and the panel names the ones left out.

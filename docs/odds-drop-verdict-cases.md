@@ -1,6 +1,6 @@
 # How the verdict cases were made
 
-`src/app/ops/odds-drop-desk/verdict-cases.json` was written by the lab's own Python functions at 6b4067f (rule v2, pull request #1023), on made-up odds. It includes the inputs of FairTests, BoardTests, VerdictTests and OnTheLineTests, and the example match of ScoreTests with the slow book on the line and with it gone. Cases with scans are v2. Cases without them are v1, which the lab keeps for comparison.
+`src/app/ops/odds-drop-desk/verdict-cases.json` was written by the lab's own Python functions at 2c86745 (rule v3, pull request #1053), on made-up odds. It includes the inputs of FairTests, BoardTests, VerdictTests and OnTheLineTests, and the example match of ScoreTests with the slow book on the line, with it gone and with it only 1 to 2% above fair. Cases with a 2% bar are v3, the rule on the desk. Those with a 1% bar are v2, or v1 without scans, which the lab keeps for comparison.
 
 To repeat it, take that commit's `scripts/odds_drop*.py` files into an empty folder, save the script below next to `scripts` as `cases.py` and run `python cases.py > verdict-cases.json`. It needs `requests` and `cryptography` installed. It reads no data and makes no calls. It is kept here as text because the collector must know every Python file by name.
 
@@ -128,12 +128,18 @@ for odds, p in ((2.0, 0.40625), (2.0, 0.53125), (2.5, 0.4125), (2.0, 0.49), (3.0
     fixed.append(("rounding halves", opp(odds, p), "full_time", 3600, 4))
 for edge in (-0.01, 0.01):
     fixed.append(("an edge of exactly one percent", dict(opp(2.0, 0.5), edge={m: edge for m in lab.METHODS}), "full_time", 3600, 4))
+for odds in (2.0399, 2.04, 2.0401, 2.03, 2.021):
+    fixed.append(("two percent above fair", opp(odds, 0.5), "full_time", 3600, 4))
+fixed.append(("an edge of exactly two percent", dict(opp(2.0, 0.5), edge={m: 0.02 for m in lab.METHODS}), "full_time", 3600, 4))
+fixed.append(("a half-time market between the bars", opp(2.03, 0.5), "half_time", 3600, 4))
 fixed.append(("a half-time skip", opp(1.9, 0.5), "half_time", 3600, 4))
 for _ in range(150):
     odds = round(rnd.uniform(1.3, 4.6), rnd.choice((2, 3)))
     fixed.append(("random", opp(odds, (1 + rnd.uniform(-0.05, 0.05)) / odds, round(rnd.uniform(0.01, 0.12), 4), rnd.choice(BOOKS)), rnd.choice(("full_time", "full_time", "half_time")), round(rnd.uniform(0, 9000), 1), rnd.randint(3, 6)))
 for name, o, period, seconds, moved in fixed:
-    add("verdict", name, [o, period, seconds, moved], lab.verdict(o, period, seconds, moved))
+    # Rule v3 is what the desk shows. The 1% bar of v1 and v2 is there for comparison.
+    for bar in (lab.V3_EDGE,) if name == "random" else (lab.V3_EDGE, lab.MIN_EDGE):
+        add("verdict", name, [o, period, seconds, moved, bar], lab.verdict(o, period, seconds, moved, bar))
 
 
 # waves(): the collector's own rule, on random runs of moves.
@@ -172,27 +178,30 @@ for number in range(70):
     add("waves", "random", moves, [{"end": w["end"], "detected": w["detected"], "median": w["median"], "leaders": w["leaders"], "books": [[b["book"], b["after"], b["change"], b["price"]] for b in w["books"]]} for w in found])
 
 # The whole way: the board of ScoreTests, three books cut the home side and a
-# fourth is slow. Then the one of OnTheLineTests, where the fourth has left the line.
+# fourth is slow. Then the one of OnTheLineTests, where the fourth has left the line,
+# and one where the fourth is only 1 to 2% above fair: a Bet in v2, a Watch in v3.
 T0 = 1798020000.0
 KICKOFF = T0 + 7200
 old, new, slow, last = ({"home": a, "draw": b, "away": c} for a, b, c in ((2.10, 3.40, 3.60), (2.00, 3.45, 3.85), (2.12, 3.40, 3.55), (1.95, 3.50, 4.00)))
 
 
-def whole(name, board, market, side, period, kickoff, t, moved, scans):
+def whole(name, board, market, side, period, kickoff, t, moved, scans, bar=lab.V3_EDGE):
     o = lab.opportunity(lab.market_at(board, market, side, t, scans=scans))
-    add("board", name, [board, market, side, period, kickoff, t, moved, scans], o and dict(lab.verdict(o, period, kickoff - t, moved), book=o["book"], odds=o["odds"], books=o["books"]))
+    add("board", name, [board, market, side, period, kickoff, t, moved, scans, bar], o and dict(lab.verdict(o, period, kickoff - t, moved, bar), book=o["book"], odds=o["odds"], books=o["books"]))
 
 
-for left in (False, True):
+for board_name in ("ScoreTests", "OnTheLineTests", "ThinTests"):
+    left = board_name == "OnTheLineTests"
+    fourth = dict(slow, home=2.10) if board_name == "ThinTests" else slow
     board = {b: [(T0 - 5000, T0 + 10 * n - 40, old), (T0 + 10 * n, T0 + 3000, new), (T0 + 3040, KICKOFF - 60, last)] for n, b in enumerate(("crown", "sbobet", "nova88"))}
-    board["hkjc"] = [(T0 - 5000, T0 + (15 if left else 200), slow)] + ([] if left else [(T0 + 240, KICKOFF - 60, last)])
+    board["hkjc"] = [(T0 - 5000, T0 + (15 if left else 200), fourth)] + ([] if left else [(T0 + 240, KICKOFF - 60, last)])
     scans = sorted({float(x) for runs in board.values() for s, e, _ in runs for x in (s, e)})
-    for rule in ("v2", "v1"):
+    for rule in ("v3", "v2", "v1"):
         for delay in (0, 20, 60, 300, 7000, 7100):
-            whole(f"{'OnTheLineTests' if left else 'ScoreTests'} {rule}: {delay} seconds after the move", board, "1x2", "home", "full_time", KICKOFF, T0 + delay, 3, scans if rule == "v2" else None)
+            whole(f"{board_name} {rule}: {delay} seconds after the move", board, "1x2", "home", "full_time", KICKOFF, T0 + delay, 3, None if rule == "v1" else scans, lab.V3_EDGE if rule == "v3" else lab.MIN_EDGE)
 for case in [c for c in out["market_at"] if c["name"] == "random"]:
     b, market, side, t, scans = case["in"]
     whole("random", b, market, side, "full_time", 9000, t, 4, scans)
 
-print(json.dumps({"commit": "6b4067f", "code": "scripts/odds_drop_lab.py and scripts/odds_drop_steam.py on main", "python": sys.version.split()[0], **out}, separators=(",", ":")))
+print(json.dumps({"commit": "2c86745", "code": "scripts/odds_drop_lab.py and scripts/odds_drop_steam.py on main", "python": sys.version.split()[0], **out}, separators=(",", ":")))
 ```

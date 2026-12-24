@@ -1558,7 +1558,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </strong>{" "}
             ·{" "}
             {only === "bets"
-              ? `judged one minute after each move, UK time · ${quick} gone within 5 minutes · fair, minimum and edge are from that minute`
+              ? `rule v3, 2% or more above fair · judged one minute after each move, UK time · ${quick} gone within 5 minutes · fair, minimum and edge are from that minute`
               : `${sortNote} · times are when the odds moved, UK time`}
             {view === "steam" &&
               !only &&
