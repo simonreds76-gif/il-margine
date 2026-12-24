@@ -1,10 +1,11 @@
 """Weekly Championship extension collector. Never writes incumbent archives.
 
 Default: replay saved evidence. --capture uses the existing free account only,
-with at most one fixture listing and 36 history downloads per invocation.
+with at most three fixture listings and 36 history downloads per invocation.
 Only independently collected results from 23 October 2026; no historical seed.
 """
 import argparse
+import copy
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import gzip
@@ -22,10 +23,13 @@ if os.environ.get("ATLAS_BASE_SCRIPTS"):
 import football_atlas_weekly as weekly
 from atlas_championship_state import read, encoded, atomic, validate
 FORWARD_START = "2026-10-23"
+PROVENANCE = ('goaloo+fotmob+oddspapi', 'goaloo+football-data+oddspapi')
 
 UTC = timezone.utc
 REGISTRY = ROOT / 'scripts/config/football-atlas-competitions.json'
 CALENDAR_COPY_HOURS = 36
+BACK_DAYS = 42      # how far back a missed match is still collected; results stopped from 23 Nov to 24 Dec 2026
+LISTING_DAYS = 14   # one provider fixture listing covers this many days
 
 
 def goaloo_calendar(api, url, now, folder=None, football_data='env'):
@@ -169,6 +173,47 @@ def verify_result(row, day, config):
     return m['id']
 
 
+def goaloo_words(answer, season, folder):
+    """goaloo's own calendar, before football-data.org updated anything: today's answer, else the copy the PC saved."""
+    if answer is not None:
+        return answer
+    path = Path(folder or '') / season / 's37_en.json'
+    return read(path)['payload'] if folder and path.exists() else None
+
+
+def second_results(own, matches):
+    """goaloo match ID -> (goaloo's own row, the football-data.org match) for every finished match.
+    Teams are matched by who played when, never by name (football_data_overlay)."""
+    fd = weekly.legacy.overlay_module()
+    rows = own['ScheduleList']['sub_87'].values()
+    rows = [r for games in rows for r in games]
+    teams = fd.map_teams(rows, matches)
+    by_pair = {}
+    for m in matches:
+        pair = (teams.get(m['homeTeam']['id']), teams.get(m['awayTeam']['id']))
+        if pair in by_pair:
+            raise ValueError('football-data.org lists a match twice')
+        by_pair[pair] = m
+    return {'champ-goaloo-' + str(r[0]): (r, by_pair[r[4], r[5]]) for r in rows if (r[4], r[5]) in by_pair}
+
+
+def confirm_result(row, found):
+    """Two sources must say the same: goaloo in its own words and football-data.org. Returns the second one's match ID."""
+    if found is None:
+        raise ValueError('result_evidence_missing')
+    own, m = found
+    if m.get('status') != 'FINISHED':
+        raise ValueError('result_not_played')
+    if own[2] != -1:
+        raise ValueError('result_waiting_for_goaloo')
+    full = (m.get('score') or {}).get('fullTime') or {}
+    if not own[6] == f"{full.get('home')}-{full.get('away')}" == f"{row['hg']}-{row['ag']}":
+        raise ValueError('result_score_conflict')
+    if not datetime.fromisoformat(own[3]).replace(tzinfo=UTC) - timedelta(hours=8) == dt(m['utcDate']) == dt(row['kickoff']):
+        raise ValueError('result_kickoff_conflict')
+    return m['id']
+
+
 def price(row, f, raw):
     if raw.get('fixtureId') != f['fixtureId']:
         raise ValueError('price_fixture_mismatch')
@@ -233,10 +278,16 @@ class FreeCapture:
         atomic(self.cache/'quota.json', {k:sub.get(k) for k in ('request_limit','request_count','price','auto_renew')})
 
     def listing(self, start, end):
-        if self.listings >= 1: raise ValueError('Fixture request cap reached')
-        self.account(); self.listings += 1
-        raw=self.get('https://api.oddspapi.io/v4/fixtures', {'tournamentId':self.config['oddsPapi'],'from':start+'T00:00:00Z','to':end+'T23:59:59Z'}, True)
-        atomic(self.cache/'fixtures-current.json',raw)
+        if self.listings: raise ValueError('Fixture request cap reached')
+        self.account(); raw={}
+        first,last=(datetime.fromisoformat(d).date() for d in (start,end))
+        while first<=last:
+            if self.listings*LISTING_DAYS>=BACK_DAYS+1: raise ValueError('Fixture request cap reached')
+            self.listings += 1
+            until=min(last,first+timedelta(days=LISTING_DAYS-1))
+            for f in self.get('https://api.oddspapi.io/v4/fixtures', {'tournamentId':self.config['oddsPapi'],'from':f'{first}T00:00:00Z','to':f'{until}T23:59:59Z'}, True): raw[f['fixtureId']]=f
+            first=until+timedelta(days=1)
+        atomic(self.cache/'fixtures-current.json',list(raw.values()))
 
     def history(self, f):
         signature=hashlib.sha256(encoded(identity(f))).hexdigest()[:20]
@@ -272,13 +323,22 @@ def run(state, evidence_directory, now, capture=False, env=None):
         season=f'{now.year if now.month>=7 else now.year-1}-{now.year+1 if now.month>=7 else now.year}'
         if season != config['validatedSeason']:
             raise ValueError('Championship season registry requires validation; last good checkpoint retained')
+        second={}
         if api:
-            atomic(cache/f'goaloo-{season}.json',goaloo_calendar(api,f'https://football.goaloo.com/jsData/matchResult/json/{season}/s37_en.json',now))
+            answers=[]
+            class Heard:
+                @staticmethod
+                def get(url):
+                    answers.append(api.get(url)); return copy.deepcopy(answers[0])
+            atomic(cache/f'goaloo-{season}.json',goaloo_calendar(Heard,f'https://football.goaloo.com/jsData/matchResult/json/{season}/s37_en.json',now))
+            football_data=weekly.legacy.overlay_module().client_from_env()
+            own=goaloo_words(answers[0] if answers else None,season,os.environ.get('GOALOO_CALENDAR_DIR'))
+            if football_data and own: second=second_results(own,football_data('ELC',int(season[:4]))['matches'])
         rows=[r for r in calendar(evidence.named(f'goaloo-{season}.json'),config,now) if r['date'] >= FORWARD_START]
         pending, candidates, shadowed=[],[],[]
         validate(previous['rows'])
         priced_ids={r['id'] for r in previous['rows'] if r['odds'] is not None}
-        new=[r for r in rows if r['id'] not in priced_ids and r['date'] >= (now-timedelta(days=14)).date().isoformat()]
+        new=[r for r in rows if r['id'] not in priced_ids and r['date'] >= (now-timedelta(days=BACK_DAYS)).date().isoformat()]
         fixtures={}
         for p in evidence.paths('fixtures-*.json'):
             for f in evidence.load(p): fixtures[f['fixtureId']]=f
@@ -286,7 +346,7 @@ def run(state, evidence_directory, now, capture=False, env=None):
             unresolved=[r for r in new if not any(abs(dt(f['startTime'])-dt(r['kickoff']))<=timedelta(minutes=5) and f.get('participant1Id')==config['clubs'][r['home']].get('oddsPapi') for f in fixtures.values())]
             if unresolved:
                 start=min(r['date'] for r in unresolved)
-                if (now.date()-datetime.fromisoformat(start).date()).days>14: raise ValueError('Catch-up exceeds bounded weekly window')
+                if (now.date()-datetime.fromisoformat(start).date()).days>BACK_DAYS: raise ValueError('Catch-up exceeds bounded window')
                 api.listing(start,now.date().isoformat())
                 for f in evidence.named('fixtures-current.json'): fixtures[f['fixtureId']]=f
         histories={}
@@ -299,17 +359,17 @@ def run(state, evidence_directory, now, capture=False, env=None):
             old=next((r for r in previous['rows'] if r['id']==row['id']),None)
             if old and old['odds'] is not None:
                 candidates.append(row);continue
-            if row['date'] < (now-timedelta(days=14)).date().isoformat():
+            if row['date'] < (now-timedelta(days=BACK_DAYS)).date().isoformat():
                 pending.append({'id':row['id'],'fixture':key(row),'state':'manual_catch_up','reason':'outside_bounded_window'});continue
             try:
                 dayname='fotmob-'+row['date'].replace('-','')+'.json'
+                # Days saved before the old results feed was retired still count; since then football-data.org confirms.
                 try:day=evidence.named(dayname)
-                except FileNotFoundError:
-                    raise ValueError('result_evidence_missing')
-                mid=verify_result(row,day,config)
+                except FileNotFoundError:day=None
+                mid=verify_result(row,day,config) if day else confirm_result(row,second.get(row['id']))
             except (ValueError,KeyError) as exc:
                 pending.append({'id':row['id'],'fixture':key(row),'state':'result_review','reason':str(exc)});continue
-            row={**row,'provenance':'goaloo+fotmob+oddspapi','resultEvidence':{'fotmobMatchId':mid,'goalooId':row['id'].removeprefix('champ-goaloo-')},'managerState':'not_integrated'}
+            row={**row,'provenance':PROVENANCE[0 if day else 1],'resultEvidence':{'fotmobMatchId' if day else 'footballDataMatchId':mid,'goalooId':row['id'].removeprefix('champ-goaloo-')},'managerState':'not_integrated'}
             try:
                 f=match_provider(row,list(fixtures.values()),config)
                 old=next((r for r in previous['rows'] if r['id']==row['id']),None)

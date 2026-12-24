@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import requests
 from atlas_championship_state import read, encoded, atomic, validate
-from atlas_championship_weekly import run, ROOT, FORWARD_START
+from atlas_championship_weekly import run, ROOT, FORWARD_START, PROVENANCE
 
 KEY = 'football_atlas_championship_extension_v1'
 TABLE = 'goalscorer_live_snapshot'
@@ -16,7 +16,7 @@ def check(payload):
     if (payload.get('schema'), payload.get('competition'), payload.get('scope'), payload.get('startDate')) != (1, 'championship', 'regular-season', FORWARD_START):
         raise ValueError('Wrong extension checkpoint')
     validate(payload['rows'])
-    if any(r['date'] < FORWARD_START or r.get('provenance') != 'goaloo+fotmob+oddspapi' for r in payload['rows']):
+    if any(r['date'] < FORWARD_START or r.get('provenance') not in PROVENANCE for r in payload['rows']):
         raise ValueError('Only independently collected forward records may be uploaded')
     if 'seedSha256' in payload or 'shadowedSeedRows' in payload:
         raise ValueError('Private seed metadata is not part of this checkpoint')
