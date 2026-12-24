@@ -250,9 +250,9 @@ function example({ from = lab.board[0], leave = [], kickoff, at }) {
   return { sport: "football", threshold: 5, run: { poll: at }, health: { at }, leagues: [], leadIn: [], moves, history };
 }
 test("the lab's example gets the lab's verdict from the desk's own file", () => {
-  // Rule v2, with the slow book on the line and with it gone.
-  const cases = lab.board.filter((x) => x.name.includes("Tests v2") && x.out);
-  assert.deepEqual([cases.length, new Set(cases.map((c) => c.out.books)).size], [10, 2]);
+  // Rule v3: the slow book on the line, gone, and only 1 to 2% above fair.
+  const cases = lab.board.filter((x) => x.name.includes("Tests v3") && x.out);
+  assert.deepEqual([cases.length, new Set(cases.map((c) => c.out.books)).size], [15, 2]);
   for (const c of cases) {
     const [, , , , kickoff, at] = c.in;
     const desk = unpack(wire(buildList(example({ from: c, kickoff, at }), "all", at)));
@@ -379,6 +379,16 @@ test("a book counts only if it was on the line at its match's latest scan, seen 
   // The Bet list judges at 80 seconds, when all were there, and says they went at 100.
   const [bet] = wire(buildList(day([T0 + 110]), "all", now)).bets;
   assert.deepEqual([bet.taken, bet.gone, bet.last], [T0 + 80, 20, undefined]);
+});
+test("1 to 2% above fair is a Watch on the row and never on the Bet list", () => {
+  const [v3, v2] = ["v3", "v2"].map((r) => lab.board.find((c) => c.name === `ThinTests ${r}: 60 seconds after the move`));
+  assert.equal(v2.out.verdict, "Bet");
+  const [, , , , kickoff, now] = v3.in;
+  const list = wire(buildList(example({ from: v3, kickoff, at: now + 60 }), "upcoming", now + 60));
+  assert.equal(list.bets.length, 0);
+  const row = unpack(list).rows.find((r) => r.side === "home" && r.moved);
+  assert.deepEqual([row.verdict, row.minimum], ["Watch", v3.out.minimum]);
+  assert.ok(Math.abs(row.minimum - 1.02 * row.fair) < 0.002);
 });
 test("a Bet still counts the books that moved just before the 24 hours", () => {
   const [, , , , kickoff] = lab.board[2].in;

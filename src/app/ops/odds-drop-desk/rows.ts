@@ -31,6 +31,7 @@ import {
   marketAt,
   opportunity,
   standing,
+  V3_EDGE,
   verdict,
   waves,
   type LineRun,
@@ -322,7 +323,7 @@ export function callOf(m: Move, index: Index, at: number): Call {
   const call: Call = best
     ? {
         moved,
-        ...verdict(best, m.period, m.kickoff - at, moved),
+        ...verdict(best, m.period, m.kickoff - at, moved, V3_EDGE),
         bestBook: best.book,
         bestOdds: best.odds,
         board: offers.map((x) => x.book).join(" "),
