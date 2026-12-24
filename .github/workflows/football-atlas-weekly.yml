@@ -101,6 +101,7 @@ jobs:
       - name: Check collector and archive invariants
         run: |
           python -m unittest discover -s scripts/tests -p test_football_atlas_weekly.py
+          python -m unittest discover -s scripts/tests -p test_football_atlas_save_only.py
           python -m unittest discover -s scripts/tests -p 'test_manager*.py'
           node --experimental-strip-types --test scripts/tests/football-atlas.test.mjs
 

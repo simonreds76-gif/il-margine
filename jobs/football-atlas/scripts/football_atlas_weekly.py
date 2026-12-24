@@ -614,7 +614,7 @@ def recover_fixture_board(state, manifest, report, *, dry_run=False):
         run(['git', 'commit', '-m', 'data: refresh Matchday while retaining validated Atlas history'], ROOT)
         push_release(run, ROOT, report, base, set(board['paths']))
     publish(state, manifest, report)
-    report['fixtureRecovery'] = 'published'
+    report['fixtureRecovery'] = 'saved' if report.get('status') == 'saved' else 'published'
 
 
 def main():
@@ -648,7 +648,7 @@ def main():
             report.update(savedDataCommit=args.saved_commit, through=manifest['through'], version=manifest['version'])
             publish(state,manifest,report)
             legacy.write(state / 'publish-status.json',report)
-            print('Verified publication of the saved Club Atlas release',manifest['version'])
+            print('Club Atlas release', manifest['version'], report.get('status'))
             return
         old = legacy.read(ROOT / 'public' / manifest['indexUrl'].lstrip('/'))
         try:
