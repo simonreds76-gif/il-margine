@@ -97,6 +97,57 @@
 :global(.public-site) .shell .panel a[aria-current="page"] .toolIcon { color: #b2f5d8; }
 :global(.public-site) .shell .panel a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
 
+/* ── Tennis pages: three tool cards, Matchday first ───────────────────────────────────────── */
+:global(.public-site) .shell .tools {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-width: 0;
+}
+:global(.public-site) .shell .tools a {
+  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 68px; padding: 10px 14px;
+  border: 1px solid #2b3c46; border-radius: 13px; background: #121c24;
+  color: #d9e5eb; text-decoration: none;
+}
+:global(.public-site) .shell .tools a:hover { border-color: #8ce5bd; background: #16232b; }
+:global(.public-site) .shell .tools a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+:global(.public-site) .shell .cardMark { flex: none; width: 40px; height: 40px; object-fit: contain; }
+:global(.public-site) .shell .cardText { min-width: 0; }
+:global(.public-site) .shell .tools strong { display: block; color: #f1f5f9; font-size: 15px; font-weight: 700; line-height: 1.3; }
+:global(.public-site) .shell .tools small { display: block; margin-top: 2px; color: #a4b5c3; font-size: 12.5px; line-height: 1.4; }
+/* Matchday is the way to today's matches, so it is the one card that looks like a call to act. */
+:global(.public-site) .shell .tools a.lead { border-color: #3d7a63; background: linear-gradient(120deg, #17362c, #11211c); }
+:global(.public-site) .shell .tools a.lead:hover { border-color: #8ce5bd; }
+:global(.public-site) .shell .cta {
+  flex: none; margin-left: auto; padding: 8px 12px; border-radius: 999px;
+  background: #8ce5bd; color: #0b1512; font-size: 12.5px; font-weight: 750; line-height: 1.2; white-space: nowrap;
+}
+:global(.public-site) .shell .cta::after { content: " →"; }
+/* The page you are on: fill, underline and heavier weight, so it does not rest on colour alone. */
+:global(.public-site) .shell .tools a[aria-current="page"] {
+  border-color: #609780; background: linear-gradient(120deg, #1b352d, #142621); box-shadow: inset 0 -2px #8ce5bd;
+}
+:global(.public-site) .shell .tools a[aria-current="page"] strong { color: #b2f5d8; }
+:global(.public-site) .shell .tools a[aria-current="page"] .cta { display: none; }
+:global(.public-site) .shell .allTools { margin: 6px 2px 0; text-align: right; font-size: 12.5px; line-height: 1.4; }
+:global(.public-site) .shell .allTools a { color: #a4b5c3; text-decoration: underline; text-underline-offset: 3px; }
+:global(.public-site) .shell .allTools a:hover { color: #b2f5d8; }
+:global(.public-site) .shell .allTools a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+@media (max-width: 899px) {
+  :global(.public-site) .shell .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :global(.public-site) .shell .tools a.lead { grid-column: 1 / -1; }
+  :global(.public-site) .shell .tools a { min-height: 60px; padding: 9px 12px; gap: 10px; }
+}
+@media (max-width: 519px) {
+  :global(.public-site) .shell .cardMark { width: 32px; height: 32px; }
+  :global(.public-site) .shell .tools a.lead .cardMark { width: 38px; height: 38px; }
+  :global(.public-site) .shell .tools strong { font-size: 14px; }
+  :global(.public-site) .shell .tools small { font-size: 12px; }
+  :global(.public-site) .shell .cta { padding: 7px 10px; font-size: 12px; }
+  /* "See matches": the card's own line already says today's. */
+  :global(.public-site) .shell .ctaLong { display: none; }
+}
+@media (max-width: 379px) {
+  :global(.public-site) .shell .cta { display: none; }
+}
+
 /*
  * The page description now follows this navigation instead of the title block, so the compact size the
  * three route layers gave it is restated here. This is the only rule that reaches outside the component.
@@ -139,6 +190,7 @@
 /* ── Motion: state feedback only, and none at all when the visitor asks for less ──────────── */
 @media (prefers-reduced-motion: no-preference) {
   :global(.public-site) .shell .editions a,
+  :global(.public-site) .shell .tools a,
   :global(.public-site) .shell .matchday,
   :global(.public-site) .shell .toggle,
   :global(.public-site) .shell .panel a { transition: background-color .15s, border-color .15s, color .15s; }

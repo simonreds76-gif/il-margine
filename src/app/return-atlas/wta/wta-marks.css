@@ -1,0 +1,12 @@
+/* Women's tour buttons: the WTA logo the site already serves, on the same light plate as the men's ATP and Challenger marks. */
+.public-site .return-atlas .tc-mark--wta .tc-mark__plate { width: 58px; padding: 6px 7px; }
+.public-site .return-atlas .tc-mark--wta .tc-mark__plate img { height: 100%; }
+/* WTA 125 has no logo file of its own here: the WTA mark with its number beside it. */
+.public-site .return-atlas .tc-mark--wta .tc-mark__plate--tagged { display: flex; gap: 5px; width: 88px; }
+.public-site .return-atlas .tc-mark--wta .tc-mark__plate--tagged img { flex: 1 1 0; min-width: 0; }
+.public-site .return-atlas .tc-mark__tag { flex: none; color: #2d0046; font-size: 14px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+@media (max-width: 519px) {
+  .public-site .return-atlas .tc-mark--wta .tc-mark__plate { width: 44px; padding: 5px; }
+  .public-site .return-atlas .tc-mark--wta .tc-mark__plate--tagged { width: 70px; gap: 3px; }
+  .public-site .return-atlas .tc-mark__tag { font-size: 12px; }
+}
