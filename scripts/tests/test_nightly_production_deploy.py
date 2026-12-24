@@ -88,6 +88,17 @@ class NightlyDeployTests(unittest.TestCase):
         promote = [i for i, c in enumerate(v.calls) if c[1].endswith('/promote/dpl_new')]
         self.assertEqual(len(promote), 1)
 
+    def test_pages_saved_by_the_data_jobs_are_checked_before_going_live(self):
+        # Those jobs stopped building the site themselves on 24 Dec 2026, so nobody else looks at these pages.
+        for route in ('/penalty-news', '/football-atlas', '/football-atlas/fixtures', '/manager-atlas', '/return-atlas',
+                      '/tennis-matchup', '/tennis-matchday'):
+            with self.subTest(route):
+                v = fake([('dpl_live', 'live')])
+                with self.assertRaisesRegex(nd.Stop, route):
+                    nd.deploy(v, 'head', fetch=lambda u: '<html>broken</html>' if u.endswith('.app' + route) else GOOD_PAGE,
+                              ancestor=ancestor_of(ORDER))
+                self.assertFalse([c for c in v.calls if c[1].endswith('/promote/dpl_new')])
+
     def test_a_failed_build_never_promotes(self):
         v = fake([('dpl_live', 'live')], build_states=('BUILDING', 'ERROR'))
         with self.assertRaisesRegex(nd.Stop, 'ERROR'):

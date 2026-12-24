@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -12,6 +13,14 @@ import time
 
 GOLDEN = 'golden-with-speed-insights'
 GOLDEN_REF = 'refs/heads/' + GOLDEN
+
+
+def deploys_now():
+    """Data jobs save their checked data to golden and leave the build to the 21:00 production deploy.
+
+    Every build is paid for, and golden moves every few minutes, so daytime builds were often thrown away
+    (24 Dec 2026). Set PUBLISHER_DEPLOYS_NOW=1 to build and promote from the job itself again."""
+    return os.environ.get('PUBLISHER_DEPLOYS_NOW') == '1'
 
 
 class GoldenAdvanced(RuntimeError):

@@ -32,7 +32,9 @@ BRANCH = 'golden-with-speed-insights'
 DOMAIN = 'ilmargine.bet'
 API = 'https://api.vercel.com'
 # Public pages that must answer on the new build before it goes live.
-ROUTES = ('/', '/penalty-takers', '/penalty-news', '/tennis-tips', '/player-props', '/fair-odds-lab')
+# The archive pages are here because their data jobs only save to golden and no longer build the site (24 Dec 2026).
+ROUTES = ('/', '/penalty-takers', '/penalty-news', '/tennis-tips', '/player-props', '/fair-odds-lab',
+          '/football-atlas', '/football-atlas/fixtures', '/manager-atlas', '/return-atlas', '/tennis-matchup', '/tennis-matchday')
 BUILD_WAIT_SECONDS = 30 * 60
 PROMOTE_WAIT_SECONDS = 180
 LONDON_HOUR = 21  # 21:00 UK in winter and summer; the triggers fire at 20:00 and 21:00 UTC

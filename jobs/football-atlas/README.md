@@ -10,3 +10,7 @@ marked skip-worktree and new files are excluded, so data commits never carry cod
 
 When this folder was added on 16 Dec 2026, its files were byte-identical to the
 data branch, so the job's behaviour did not change.
+
+Since 24 Dec 2026 the job saves its checked archives to golden and stops there. The
+21:00 UK "Nightly production deploy" publishes them. To make the job build and publish
+the site itself again, set `PUBLISHER_DEPLOYS_NOW: '1'` on its update step.
