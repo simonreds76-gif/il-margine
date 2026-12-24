@@ -73,3 +73,7 @@ test('answers are short, start with the answer and use plain punctuation', () =>
   for (const text of [read('docs/faq-content.md'), JSON.stringify(RESOURCE_GUIDES), JSON.stringify(ODDS_VALUE_GUIDE), ...CALCULATORS.map(tool => read(`src/app${tool.href}/page.tsx`)), read('src/app/contact/page.tsx'), read('src/app/the-edge/page.tsx'), read('src/lib/betting-tools.ts')])
     assert.doesNotMatch(text, /—|luck range|within luck/i);
 });
+
+test('the contact page never talks about accounts or balances: readers have none here', () => {
+  assert.doesNotMatch(read('src/app/contact/page.tsx'), /account number|balance|hold about you|send ID/i);
+});
