@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import ClubFixturePitch from "@/components/fair-odds-lab/ClubFixturePitch";
 import { researchClub, researchSnapshot, researchMetricCatalog, researchClubMetricCatalog } from "@/lib/football-research";
 import { publishedClub } from "@/lib/published-football-research";
+import { slowLabReads } from "@/lib/lab-board-artifact";
+import { clubRefreshSeconds } from "@/lib/club-refresh";
 import { researchCupClub } from "@/lib/football-research-cups";
 import { atlasPortrait, footballArtwork } from "@/lib/football-identity-artwork";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
@@ -48,7 +50,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ClubPage({ params }: Props) {
-  const {club, asOf} = await publishedClub((await params).club);
+  const { club: slug } = await params;
+  const coming = nextMatches(slug);
+  slowLabReads(clubRefreshSeconds(coming.map(match => match.kickoff)));
+  const {club, asOf} = await publishedClub(slug);
   if (!club) notFound();
   const mappedCrest = footballArtwork({kind:"club", name:club.name, league:club.league, size:128});
   const crest = mappedCrest === undefined ? resolveTeamLogoPath(club.name, "all") : mappedCrest;
@@ -57,7 +62,6 @@ export default async function ClubPage({ params }: Props) {
     day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London",
   }).format(new Date(asOf));
   const record = clubRecord(club.slug);
-  const coming = nextMatches(club.slug);
   const cup = researchCupClub(club.slug);
   const team = new Map(club.players.map(p => [p.slug, p]));
   const members = new Map([...club.players, ...(cup?.members ?? [])].map(p => [p.slug, p]));
