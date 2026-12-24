@@ -244,7 +244,8 @@ def close_of(books, market, side, kickoff, now, scans=None):
 
 
 TURN_GAP = 300  # moves on a match closer together than this are one burst, not a turn
-NO_SIDE = {"way": None, "turn": "no team backed", "later": "no team backed"}
+SWING = 3600  # a move the other way this recently means the match is still swinging
+NO_SIDE = {"way": None, "turn": "no team backed", "later": "no team backed", "swing": "no team backed"}
 
 
 def turns(waves):
@@ -268,6 +269,9 @@ def turns(waves):
                 else "2) same way as the last move" if earlier[-1] == way
                 else "3) against the last move",
                 "later": "2) a later move went the other way" if any(w != way for w in later) else "1) no later move the other way",
+                "swing": "2) a move the other way in the last hour"
+                if any(w != way for t, w, _ in seq if at - SWING <= t <= at - TURN_GAP)
+                else "1) no move the other way in the last hour",
             }
     return out
 
@@ -906,6 +910,21 @@ def section(name, rows, full):
     )
     out += table("The same split for the Bets only", split([r for r in sided if r["verdict"] == "Bet"], lambda r: r["turn"]))
     out += table(
+        "Is the match still swinging? The same moves, by a move the other way in the last hour (known at the time)",
+        split(sided, lambda r: r["swing"]),
+    )
+    over = [r for r in in_band[60] if r["edge"][MAIN] >= MIN_EDGE]
+    out += table(
+        "Above fair, odds 1.50 to 4.00, one minute later: the same swing split (all markets on a team)",
+        split([r for r in over if r["way"]], lambda r: r["swing"]),
+    )
+    out += table(
+        "Above fair, odds 1.50 to 4.00, one minute later, by how far above (all markets)",
+        split(over, lambda r: "1) 1 to 2% above" if r["edge"][MAIN] < 0.02 else "2) 2 to 3% above" if r["edge"][MAIN] < 0.03 else "3) 3% or more above"),
+    )
+    out += table("Above fair, odds 1.50 to 4.00, one minute later, by the book with the best odds", split(over, lambda r: r["book"]))
+    out += table("Above fair, odds 1.50 to 4.00, one minute later, by time to kick-off", split(over, lambda r: r["timing"]))
+    out += table(
         "Did a later move go the other way? The same moves (hindsight: shows the cost, cannot be a rule)",
         split(sided, lambda r: r["later"]),
     )
@@ -971,6 +990,8 @@ def bet_alerts(db, sport, now):
         """CREATE TABLE IF NOT EXISTS paper_calls(sport TEXT,event TEXT,market TEXT,period TEXT,line TEXT,side TEXT,
         until REAL,decided REAL,verdict TEXT,PRIMARY KEY(sport,event,market,period,line,side)) WITHOUT ROWID"""
     )
+    # Every announced Bet on a team, so a later Bet on the other team of the match is called a turn.
+    db.execute("CREATE TABLE IF NOT EXISTS paper_bets(sport TEXT,event TEXT,decided REAL,market TEXT,line TEXT,side TEXT)")
     out = []
     for x in steam.waves(db, sport, now - 3600):
         event, kickoff, market, period, handicap, side = x["sel"]
@@ -1002,10 +1023,25 @@ def bet_alerts(db, sport, now):
         home, away, competition, league = tuple(match) if match else ("?", "?", None, None)
         clock = lambda t: datetime.fromtimestamp(t, w.UK)  # noqa: E731
         left = int(kickoff - now)
+        before = None
+        if period == "full_time" and market in ("1x2", "asian_handicap") and side in ("home", "away"):
+            before = db.execute(
+                "SELECT decided,market,line FROM paper_bets WHERE sport=? AND event=? AND side=? ORDER BY decided DESC LIMIT 1",
+                (sport, event, "away" if side == "home" else "home"),
+            ).fetchone()
+            with db:
+                db.execute("INSERT INTO paper_bets VALUES(?,?,?,?,?,?)", (sport, event, now, market, handicap, side))
+        other = "away" if side == "home" else "home"
+        turn = (
+            [f"Market now against the {clock(before[0]):%H:%M} paper Bet: {selection_text(sport, before[1], 'full_time', before[2], other)}"]
+            if before
+            else []
+        )
         out.append(
             "\n".join(
                 [
-                    f"PAPER BET {call['grade']} · {sport.title()}",
+                    f"PAPER {'TURN' if before else 'BET'} {call['grade']} · {sport.title()}",
+                    *turn,
                     f"{home} v {away} · {competition or league or ''}".rstrip(" ·"),
                     f"KO {clock(kickoff):%a %H:%M} UK, in {left // 3600}h {left % 3600 // 60:02d}m",
                     selection_text(sport, market, period, handicap, side),
@@ -1017,6 +1053,7 @@ def bet_alerts(db, sport, now):
         )
     with db:
         db.execute("DELETE FROM paper_calls WHERE decided<?", (now - 2 * 86400,))
+        db.execute("DELETE FROM paper_bets WHERE decided<?", (now - 2 * 86400,))
     return out
 
 
@@ -1041,13 +1078,28 @@ def send_ops(text):
 RECORD = "paper-record-v1.bin"
 
 
+def pairs(picked):
+    """For each Bet: "turn" if an earlier Bet on the match backed the other team, "turned" if a later one did."""
+    out = []
+    for sport, r in picked:
+        mark = None
+        if r["way"]:
+            others = [o for s, o in picked if s == sport and o["match"] == r["match"] and o["way"] and o["way"] != r["way"]]
+            if any(o["taken"] < r["taken"] for o in others):
+                mark = "turn"
+            elif any(o["taken"] > r["taken"] for o in others):
+                mark = "turned"
+        out.append(mark)
+    return out
+
+
 def paper_record(scored, events, now):
     """Every v2 Bet, taken one minute after its move, for the desk: the odds, the close, the score, the profit.
     Totals keep test matches and earlier, already seen matches apart."""
     picked = [(sport, r) for sport, rows in scored.items() for r in rows if r["delay"] == 60 and r["verdict"] == "Bet"]
     picked.sort(key=lambda item: -item[1]["taken"])
     bets = []
-    for sport, r in picked:
+    for (sport, r), pair in zip(picked, pairs(picked)):
         match = events.get(r["match"], {})
         market, period, handicap, side = r["sel"]
         bets.append(
@@ -1073,6 +1125,7 @@ def paper_record(scored, events, now):
                 "score": f"{r['final'][0]}-{r['final'][1]}" if r["final"] else None,
                 "profit": round(r["profit"], 3) if r["profit"] is not None else None,
                 "test": r["test"],
+                "pair": pair,
             }
         )
 

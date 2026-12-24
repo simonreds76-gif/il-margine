@@ -430,6 +430,12 @@ class PaperRecordTests(unittest.TestCase):
         self.assertAlmostEqual(bet["close"], 1 / lab.fair([4.00, 3.50, 1.95], "power")[2], places=3)
         self.assertAlmostEqual(bet["minimum"], 1.01 * bet["fair"], delta=0.002)
 
+    def test_bets_on_both_teams_of_a_match_are_marked_as_a_pair(self):
+        leg = lambda match, way, taken: ("football", {"match": match, "way": way, "taken": taken})  # noqa: E731
+        picked = [leg(1, "home", T0), leg(1, "away", T0 + 3000), leg(2, "home", T0), leg(2, "home", T0 + 900), leg(3, None, T0)]
+        self.assertEqual(lab.pairs(picked), ["turned", "turn", None, None, None])
+        self.assertIsNone(self.record()["bets"][0]["pair"])
+
     def test_totals_are_kept_apart_for_test_and_earlier_matches(self):
         found = self.record()
         self.assertEqual(found["totals"]["test"], [])
@@ -484,6 +490,26 @@ class BetAlertTests(unittest.TestCase):
         self.assertNotIn("quote", text.lower())
         self.assertEqual(lab.bet_alerts(self.db, "football", self.seen + 142), [])
         self.assertEqual(self.db.execute("SELECT verdict FROM paper_calls").fetchall()[0][0], "Bet")
+
+    def earlier_bet(self, side):
+        lab.bet_alerts(self.db, "football", self.seen + 59)  # nothing yet, but the store is ready
+        with self.db:
+            self.db.execute("INSERT INTO paper_bets VALUES('football',?,?,'asian_handicap','0.5',?)", (EVENT, self.seen - 3000, side))
+
+    def test_a_bet_against_an_earlier_bet_on_the_other_team_says_turn(self):
+        self.earlier_bet("away")
+        lines = self.text()[0].splitlines()
+        at = datetime.fromtimestamp(self.seen - 3000, worker.UK).strftime("%H:%M")
+        self.assertEqual(lines[:2], ["PAPER TURN B · Football", f"Market now against the {at} paper Bet: AH Away -0.5"])
+        self.assertEqual(lines[-1], "Paper only. Not proven.")
+
+    def test_a_bet_the_same_way_as_an_earlier_bet_stays_a_plain_bet(self):
+        self.earlier_bet("home")
+        self.assertEqual(self.text()[0].splitlines()[0], "PAPER BET B · Football")
+
+    def test_a_bet_on_a_team_is_remembered_for_the_match(self):
+        self.text()
+        self.assertEqual([tuple(r) for r in self.db.execute("SELECT event,market,side FROM paper_bets")], [(EVENT, "1x2", "home")])
 
     def test_a_book_that_left_the_line_is_not_announced(self):
         self.db.close()
@@ -607,6 +633,16 @@ class TurnTests(unittest.TestCase):
     def test_hindsight_marks_the_moves_a_later_one_went_against(self):
         found = lab.turns([move(1, T0, "1x2", "home"), move(1, T0 + 3000, "asian_handicap", "away")])
         self.assertEqual([found[n]["later"][3:] for n in range(2)], ["a later move went the other way", "no later move the other way"])
+
+    def test_a_move_the_other_way_in_the_last_hour_is_a_swing(self):
+        found = lab.turns([
+            move(1, T0, "1x2", "home"),
+            move(1, T0 + 3000, "asian_handicap", "away"),  # 50 minutes after a home move
+            move(1, T0 + 3000 + 4000, "asian_handicap", "away"),  # the home move is now over an hour old
+        ])
+        self.assertEqual([found[n]["swing"][3:] for n in range(3)], [
+            "no move the other way in the last hour", "a move the other way in the last hour", "no move the other way in the last hour",
+        ])
 
     def test_draws_totals_and_half_time_back_no_team(self):
         found = lab.turns([
