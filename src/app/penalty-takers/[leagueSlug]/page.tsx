@@ -11,11 +11,8 @@ import PageHomeLink from "@/components/PageHomeLink";
 import { BASE_URL } from "@/lib/config";
 import {
   CLUB_LEAGUES,
-  CLUB_PENALTY_PREVIOUS_SEASON,
   CLUB_PENALTY_SEASON,
-  buildClubPenaltyCardSummary,
-  clubPenaltyOrderStatus,
-  clubPenaltyRankLabels,
+  PENALTY_RANK_LABELS,
   formatClubPenaltyDate,
   buildPenaltyDirectory,
   readClubPenaltyData,
@@ -23,6 +20,7 @@ import {
   getClubPenaltyLeague,
   type ClubPenaltyTeam,
 } from "@/lib/club-penalty-takers";
+import { clubSeasonPenalties } from "@/lib/club-season-penalties";
 
 export const revalidate = 43200;
 
@@ -40,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!league) return { title: "League penalty takers" };
 
   const title = `${league.label} Penalty Takers ${CLUB_PENALTY_SEASON}: Every Club's Order`;
-  const description = `${league.label} penalty takers for ${CLUB_PENALTY_SEASON}: first choice, backups, confidence and verification status for every current club.`;
+  const description = `${league.label} penalty takers for ${CLUB_PENALTY_SEASON}: first and second choice at every club, plus every league penalty taken this season.`;
   const url = clubPenaltyLeagueUrl(league.key);
   return {
     title,
@@ -79,16 +77,8 @@ function TeamCrest({ team }: { team: ClubPenaltyTeam }) {
 
 function TeamCard({ team }: { team: ClubPenaltyTeam }) {
   const cardId = `club-${team.slug}`;
-  const labels = clubPenaltyRankLabels(team);
-  const needsContext = clubPenaltyOrderStatus(team) !== "confirmed" || team.hierarchyDepth < 3;
-  const context = needsContext ? buildClubPenaltyCardSummary(team) : "";
-  const changedCopy = team.isCarryover
-    ? `Carryover from ${CLUB_PENALTY_PREVIOUS_SEASON}`
-    : team.lastUpdatedLabel
-      ? team.lastUpdated === team.checkedAt
-        ? "Order updated in this review"
-        : `Order unchanged since ${team.lastUpdatedLabel}`
-      : "Order change awaiting direct evidence";
+  const labels = PENALTY_RANK_LABELS;
+  const penalties = clubSeasonPenalties(penaltyNews.articles, team.relativeUrl);
 
   return (
     <article
@@ -130,19 +120,16 @@ function TeamCard({ team }: { team: ClubPenaltyTeam }) {
         </li>
       </ol>
 
-      {context ? <details className="penalty-context"><summary>Why this order <span aria-hidden="true">⌄</span></summary><p>{context}</p></details> : <div className="min-h-3 flex-1" />}
+      <div className="min-h-3 flex-1" />
 
       <footer className="mt-auto border-t border-slate-800/90 pt-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="text-[11px] leading-5">
-            <div className="font-semibold text-emerald-200">
-              Order reviewed{" "}
-              {team.checkedAt ? <time dateTime={team.checkedAt}>{team.checkedLabel}</time> : "pending"}
-            </div>
-            <div className="text-slate-400">{changedCopy}</div>
+            <div className="font-semibold text-emerald-200">{penalties.length ? `${penalties.length} league ${penalties.length === 1 ? "penalty" : "penalties"} this season` : "No league penalty yet this season"}</div>
+            {penalties[0] ? <div className="text-slate-400">Last: {penalties[0].player}, {formatClubPenaltyDate(penalties[0].date)}</div> : null}
           </div>
           <Link href={team.relativeUrl} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/8 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/45 hover:bg-emerald-400/12 hover:text-emerald-100">
-            Evidence file <span aria-hidden="true">-&gt;</span>
+            Full record <span aria-hidden="true">-&gt;</span>
           </Link>
         </div>
       </footer>
@@ -158,10 +145,8 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
   const url = clubPenaltyLeagueUrl(league.key);
   const title = `${league.label} Penalty Takers ${CLUB_PENALTY_SEASON}`;
   const latestNews = latestDirectoryPenalties(penaltyNews.articles, penaltyNews.coverageStart, league.key);
-  const latestClubReview = league.teams.map(team => team.checkedAt).filter(Boolean).sort().at(-1);
   const fullHierarchyCount = league.teams.filter((team) => team.hierarchyDepth === 3).length;
-  const confirmedCount = league.teams.filter((team) => clubPenaltyOrderStatus(team) === "confirmed").length;
-  const openCallCount = league.teams.length - confirmedCount;
+  const penalties = league.teams.flatMap(team => clubSeasonPenalties(penaltyNews.articles, team.relativeUrl));
   const breadcrumbData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -203,7 +188,7 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-300">{CLUB_PENALTY_SEASON} live hierarchy board</div>
                 <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">{league.label} penalty takers</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">First choice, deputies and current evidence status for every club.</p>
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">First choice, second choice and third choice at every club.</p>
               </div>
               <Link href="#league-board" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-emerald-300/30 bg-emerald-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-200">
                 View all {league.teams.length} clubs <span aria-hidden="true" className="ml-2">&darr;</span>
@@ -217,9 +202,9 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
         <section aria-label={`${league.label} board status`} className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             ["Current clubs", String(league.teams.length)],
-            ["Filed orders", String(fullHierarchyCount)],
-            ["Confirmed", String(confirmedCount)],
-            ["Provisional / under review", String(openCallCount)],
+            ["Full top three", String(fullHierarchyCount)],
+            ["Penalties this season", String(penalties.length)],
+            ["Scored", String(penalties.filter(row => row.outcome === "scored").length)],
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl border border-slate-800 bg-slate-950/65 px-4 py-3">
               <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">{label}</div>
@@ -231,17 +216,15 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
         <section id="league-board" className="scroll-mt-24 mt-8">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div className="font-mono text-xs uppercase tracking-[0.22em] text-emerald-400">Penalty order ledger</div>
+              <div className="font-mono text-xs uppercase tracking-[0.22em] text-emerald-400">Penalty orders</div>
               <h2 className="mt-2 text-2xl font-semibold text-slate-100">All {league.teams.length} clubs</h2>
             </div>
             <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/8 px-3 py-2 text-xs leading-5 text-slate-300">
-              <span className="text-slate-500">Board baseline reviewed</span>{" "}
-              <strong className="text-emerald-200">{league.boardCheckedLabel || "pending"}</strong>
-              {latestClubReview && latestClubReview !== league.boardCheckedAt ? <div><span className="text-slate-500">Latest club review</span> <time dateTime={latestClubReview}>{formatClubPenaltyDate(latestClubReview)}</time></div> : null}
+              <span className="text-slate-500">Penalties recorded to</span>{" "}
+              <strong className="text-emerald-200">{formatClubPenaltyDate(penaltyNews.checkedThrough.slice(0, 10))}</strong>
             </div>
           </div>
           <div className="grid items-stretch gap-4 lg:grid-cols-2">{league.teams.map((team) => <TeamCard key={team.relativeUrl} team={team} />)}</div>
-          <p className="mt-4 text-xs leading-5 text-slate-500">Clubs are reviewed individually after the board baseline. A new match report does not change the hierarchy or its review date.</p>
         </section>
 
         <div className="mt-12">

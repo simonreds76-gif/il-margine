@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { SITE_BRAND_IMAGE } from "@/lib/site-brand-image";
-import { getClubPenaltyTeam, clubPenaltyOrderStatus, clubPenaltyRankLabels } from "@/lib/club-penalty-takers";
+import { getClubPenaltyTeam, PENALTY_RANK_LABELS } from "@/lib/club-penalty-takers";
 
 export const alt = "Club penalty taker hierarchy | Il Margine";
 export const size = { width: 1200, height: 630 };
@@ -12,7 +12,7 @@ export default async function Image({ params }: ImageProps) {
   const { leagueSlug, teamSlug } = await params;
   const team = await getClubPenaltyTeam(leagueSlug, teamSlug);
   if (!team) throw new Error("Club penalty taker not found");
-  const labels = clubPenaltyRankLabels(team);
+  const labels = PENALTY_RANK_LABELS;
 
   return new ImageResponse(
     (
@@ -42,11 +42,11 @@ export default async function Image({ params }: ImageProps) {
             {[
               [labels[0], team.primary],
               [labels[1], team.secondary],
-              ["Status", team.isArchived ? "Archived" : clubPenaltyOrderStatus(team) === "unknown" ? "Not verified" : clubPenaltyOrderStatus(team)],
+              ...(team.tertiary ? [[PENALTY_RANK_LABELS[2], team.tertiary]] : []),
             ].map(([label, value], index) => (
               <div key={label} style={{ flex: 1, display: "flex", flexDirection: "column", padding: "18px 22px", borderRadius: 20, border: "1px solid rgba(148,163,184,.20)", background: "rgba(15,23,42,.65)" }}>
                 <span style={{ color: "#64748b", fontSize: 16, textTransform: "uppercase", letterSpacing: 2 }}>{label}</span>
-                <span style={{ marginTop: 8, color: index === 0 ? "#6ee7b7" : "#e2e8f0", fontSize: 27, fontWeight: 600, textTransform: label === "Status" ? "capitalize" : "none" }}>{value}</span>
+                <span style={{ marginTop: 8, color: index === 0 ? "#6ee7b7" : "#e2e8f0", fontSize: 27, fontWeight: 600 }}>{value}</span>
               </div>
             ))}
           </div>

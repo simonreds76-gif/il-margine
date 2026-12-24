@@ -162,7 +162,7 @@ export const CLUB_LEAGUES: ClubLeagueConfig[] = [
     logoPath: "/league-logos/epl.png",
     accent: "indigo",
     surface: "from-indigo-500/24 via-indigo-400/8 to-slate-950",
-    copy: "Premier League penalty roles can change with transfers, team selection and recent spot-kick evidence. We publish only the order supported by the current file.",
+    copy: "First, second and third choice at every Premier League club, checked against every league penalty taken this season.",
   },
   {
     key: "serie-a",
@@ -173,7 +173,7 @@ export const CLUB_LEAGUES: ClubLeagueConfig[] = [
     logoPath: "/league-logos/serie-a.png",
     accent: "emerald",
     surface: "from-emerald-500/24 via-emerald-400/8 to-slate-950",
-    copy: "Serie A penalty roles can move quickly around transfers, coaching changes and form. Each filed name must be supported by current evidence.",
+    copy: "First, second and third choice at every Serie A club, checked against every league penalty taken this season.",
   },
   {
     key: "la-liga",
@@ -184,7 +184,7 @@ export const CLUB_LEAGUES: ClubLeagueConfig[] = [
     logoPath: "/league-logos/la-liga.png",
     accent: "amber",
     surface: "from-amber-500/24 via-amber-400/8 to-slate-950",
-    copy: "La Liga penalty roles are reviewed against current squad status, match events and specialist reporting. Unverified places are left open rather than guessed.",
+    copy: "First, second and third choice at every La Liga club, checked against every league penalty taken this season.",
   },
   {
     key: "bundesliga",
@@ -195,7 +195,7 @@ export const CLUB_LEAGUES: ClubLeagueConfig[] = [
     logoPath: "/league-logos/bundesliga.png",
     accent: "rose",
     surface: "from-rose-500/24 via-rose-400/8 to-slate-950",
-    copy: "Bundesliga penalty roles can change after a miss, injury, substitution or coaching decision. The page separates verified names from open places.",
+    copy: "First, second and third choice at every Bundesliga club, checked against every league penalty taken this season.",
   },
   {
     key: "ligue-1",
@@ -206,7 +206,7 @@ export const CLUB_LEAGUES: ClubLeagueConfig[] = [
     logoPath: "/league-logos/ligue-1.png",
     accent: "cyan",
     surface: "from-cyan-500/24 via-cyan-400/8 to-slate-950",
-    copy: "Ligue 1 penalty roles need current evidence rather than reputation. The page shows the verified order and leaves unsupported positions open.",
+    copy: "First, second and third choice at every Ligue 1 club, checked against every league penalty taken this season.",
   },
 ];
 
@@ -257,11 +257,6 @@ export function summarizeClubPenaltyText(value?: string, maxLength = 220): strin
 
 export function buildClubPenaltyConditionSummary(team: ClubPenaltyTeam): string {
   return summarizeClubPenaltyText(team.conditionNote);
-}
-
-export function buildClubPenaltyWatchNote(team: ClubPenaltyTeam): string {
-  const match = cleanClubPenaltyText(team.conditionNote).match(/\bConditions?:\s*(.+)$/i);
-  return match?.[1] ? truncateClubPenaltyText(match[1], 180) : "";
 }
 
 export function normalizeClubPenaltyKey(value: string): string {
@@ -571,7 +566,7 @@ export function buildClubPenaltyDescription(team: ClubPenaltyTeam, latest?: Club
   return buildClubPenaltyLead(team, latest);
 }
 
-// Presentation only: never infer a confirmed role from an incomplete record.
+// Internal only (goalscorer pricing and the admin desk). Never shown to readers.
 export function clubPenaltyOrderStatus(team: ClubPenaltyTeam): "confirmed" | "provisional" | "conditional" | "disputed" | "unknown" {
   if (!team.primary || team.hierarchyDepth === 0 || team.hierarchyStatus === "unknown") return "unknown";
   if (team.hierarchyStatus === "disputed" || team.hierarchyStatus === "conditional") return team.hierarchyStatus;
@@ -579,42 +574,33 @@ export function clubPenaltyOrderStatus(team: ClubPenaltyTeam): "confirmed" | "pr
   return "provisional";
 }
 
-export function clubPenaltyRankLabels(team: ClubPenaltyTeam): string[] {
-  return team.isArchived || clubPenaltyOrderStatus(team) === "confirmed"
-    ? ["First choice", "Second choice", "Third choice"]
-    : ["Listed primary", "Listed second", "Listed third"];
-}
+export const PENALTY_RANK_LABELS = ["First choice", "Second choice", "Third choice"];
 
-// Answer first: likely taker, next in line, last recorded penalty, then the honest status.
+// Evidence notes written as working notes stay in the file. Readers get names and penalties, never our filing words.
+const WORKING_NOTE = /provisional|disputed|conditional|unconfirmed|not confirmed|unverified|unresolved|pending|under review|carr(?:y|ied)[ -]?over|preseason|retained|projection|inferred|weak evidence|low confidence/i;
+export const isPublicPenaltyNote = (text?: string) => Boolean(text) && !WORKING_NOTE.test(text!);
+
+// Answer first: who takes them, who is next, and the last one taken. Simone, 23 Dec 2026: no status words on public pages.
 export function buildClubPenaltyLead(team: ClubPenaltyTeam, latest?: ClubLatestPenalty): string {
   if (team.isArchived) {
     return `This is the final archived ${team.seasonLabel} order. ${team.team} is not part of the current ${team.leagueLabel} board.`;
   }
-  const status = clubPenaltyOrderStatus(team);
   // Keep one spelling per player: the record may write Groß where the order says Gross.
   const taker = latest && (team.verifiedNames?.find(name => foldNameText(name).toLowerCase() === foldNameText(latest.player).toLowerCase()) ?? latest.player);
   const last = latest
     ? ` Last league penalty: ${taker}${LATEST_PENALTY_OUTCOME[latest.outcome] ?? ""}, ${formatClubPenaltyDate(latest.date)}.`
     : "";
-  if (!team.primary) return `${team.team}'s penalty taker is unconfirmed.${last}`;
-  if (status === "unknown") return `${team.primary} is listed first for ${team.team}'s penalties, but the order is unconfirmed.${last}`;
+  if (!team.primary) return `We have not named a penalty taker for ${team.team} yet.${last}`;
   const deputy = team.secondary ? `, then ${team.secondary}` : "";
-  if (status === "confirmed") return `${team.primary} is ${team.team}'s first-choice penalty taker${deputy}.${last}`;
-  return `${team.primary} is ${team.team}'s most likely penalty taker${deputy}.${last} Order ${status}.`;
+  return `${team.primary} is ${team.team}'s first-choice penalty taker${deputy}.${last}`;
 }
 
 export function buildClubPenaltyHierarchyNote(team: ClubPenaltyTeam): string {
   if (team.isArchived) return `This page preserves the filed ${team.seasonLabel} order and does not present it as a current-season hierarchy.`;
-  if (clubPenaltyOrderStatus(team) !== "confirmed") {
-    const names = [team.primary, team.secondary, team.tertiary].filter(Boolean);
-    return names.length
-      ? `Listed order: ${names.join(", ")}. This ${clubPenaltyOrderStatus(team) === "unknown" ? "unconfirmed" : clubPenaltyOrderStatus(team)} order is a projection, not a guaranteed sequence. Read the evidence note for the circumstances behind it.`
-      : "No penalty taker is currently filed. The order awaits verified evidence.";
-  }
-  if (team.hierarchyDepth === 3) return `If ${team.primary} is unavailable, ${team.secondary} is the filed second choice and ${team.tertiary} is third.`;
-  if (team.hierarchyDepth === 2) return `If ${team.primary} is unavailable, ${team.secondary} is the filed second choice. No third-choice taker is verified, so the final place remains open.`;
-  if (team.hierarchyDepth === 1) return `No backup is verified behind ${team.primary}. If the primary is unavailable, the next penalty is an open assignment rather than a guessed hierarchy.`;
-  return `No penalty taker is currently filed. The page will be updated only when direct evidence supports a name.`;
+  if (team.hierarchyDepth >= 3) return `${team.secondary} takes them when ${team.primary} is off the pitch, then ${team.tertiary}.`;
+  if (team.hierarchyDepth === 2) return `${team.secondary} takes them when ${team.primary} is off the pitch.`;
+  if (team.hierarchyDepth === 1) return `We have not named a second choice behind ${team.primary}.`;
+  return `We have not named a penalty taker for ${team.team} yet.`;
 }
 
 export type ClubPenaltyFaqItem = { question: string; answer: string };
@@ -647,10 +633,10 @@ export function buildClubPenaltyFaq(team: ClubPenaltyTeam, latest?: ClubLatestPe
   return [
     { question: `Who is ${team.team}'s penalty taker?`, answer: primaryAnswer },
     {
-      question: `Does ${team.team} have a verified backup penalty taker?`,
+      question: `Who takes ${team.team}'s penalties if the first choice is off?`,
       answer: team.hierarchyDepth === 1
-        ? `No backup is listed behind ${team.primary}. ${buildClubPenaltyHierarchyNote(team)}`
-        : `No. Neither a first-choice nor a backup penalty taker is currently verified.`,
+        ? buildClubPenaltyHierarchyNote(team)
+        : `We have not named one yet.`,
     },
   ];
 }
@@ -662,6 +648,6 @@ export function buildClubPenaltyCardSummary(team: ClubPenaltyTeam): string {
 /** Small static search index; no client requests or private evidence payload. */
 export function buildPenaltyDirectory(leagues: ClubPenaltyLeague[]) {
   return leagues.map(league => ({ key: league.key, label: league.label, logoPath: league.logoPath,
-    teams: league.teams.map(team => ({ name: team.team, url: team.relativeUrl, logoPath: team.logoPath, players: team.verifiedNames, portraits: team.portraitUrls, rankLabels: clubPenaltyRankLabels(team), status: clubPenaltyOrderStatus(team) })),
+    teams: league.teams.map(team => ({ name: team.team, url: team.relativeUrl, logoPath: team.logoPath, players: team.verifiedNames, portraits: team.portraitUrls, rankLabels: PENALTY_RANK_LABELS })),
   }));
 }

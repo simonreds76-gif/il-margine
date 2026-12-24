@@ -64,7 +64,7 @@ test('deduplicate events, retain different incidents and latest correction witho
   assert.equal(helpers.recordedClubPenalties(input, '/wrong-club', news.coverageStart).length, 0);
   assert.equal(helpers.recordedClubPenalties([{ ...a, kickoff: 'invalid' }, { ...a, date: '1900-01-01' }], a.clubUrl, news.coverageStart).length, 0);
 });
-test('all real pilot rows retain the exact report URLs, outcomes, timestamps and partial-coverage label', () => {
+test('all real pilot rows retain the exact report URLs, outcomes and timestamps', () => {
   const Component = load('src/components/ClubPenaltyLog.tsx', {
     'next/link': ({ children, prefetch, ...props }) => React.createElement('a', props, children),
     './ToolEmblem': () => null, './FixturePhoto': () => null,
@@ -76,7 +76,7 @@ test('all real pilot rows retain the exact report URLs, outcomes, timestamps and
     const rows = helpers.recordedClubPenalties(news.articles, clubUrl, news.coverageStart);
     assert.ok(rows.length > 0, page);
     const html = renderToStaticMarkup(React.createElement(Component, { clubUrl, club: page }));
-    assert.ok(html.includes('not a complete season total'));
+    assert.doesNotMatch(html, /not a complete season|does not mean/);
     for (const row of rows) {
       assert.ok(html.includes(`/penalty-news/${row.slug}`));
       assert.ok(html.includes(`dateTime="${row.date}"`));
@@ -84,8 +84,7 @@ test('all real pilot rows retain the exact report URLs, outcomes, timestamps and
     }
   }
   const empty = renderToStaticMarkup(React.createElement(Component, { clubUrl: '/no-reports', club: 'Example' }));
-  assert.ok(empty.includes('does not mean the club has taken no penalties'));
-  assert.ok(!empty.includes('<section') && !empty.includes('<dl'));
+  assert.equal(empty, '');
 });
 test('fixture joins require the exact existing league and crest and carry only compact public fields', () => {
   const f = board.fixtures.find(f => f.league === 'premier-league');

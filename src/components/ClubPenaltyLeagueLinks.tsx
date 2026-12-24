@@ -8,7 +8,7 @@ export default function ClubPenaltyLeagueLinks({ compact = false }: { compact?: 
         <div className="font-mono text-xs uppercase tracking-[0.25em] text-emerald-400">Club penalty intelligence</div>
         <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl">Follow the {CLUB_PENALTY_SEASON} club hierarchies</h2>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-400">
-          The same evidence-first format now covers every current club in Europe&apos;s top five leagues, with provisional carryovers clearly labelled during preseason.
+          First, second and third choice at every club in Europe&apos;s top five leagues, with every league penalty taken this season.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {CLUB_LEAGUES.map((league) => (

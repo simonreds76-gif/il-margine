@@ -35,6 +35,6 @@ export default function ClubPenaltyNextFixture({ fixtures, checkedAt, expiresAt,
       <span className={styles.fixtureNames}>{fixture.home} <span className="text-slate-500">vs</span> {fixture.away}</span>
       <span className={styles.fixtureAction}>Explore club H2H ↗</span>
     </Link>
-    <p className={styles.fixtureNote}>League schedule checked {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(checkedAt))}. Starting lineups and penalty duties are not confirmed.</p>
+    <p className={styles.fixtureNote}>League schedule checked {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(checkedAt))}.</p>
   </section>;
 }

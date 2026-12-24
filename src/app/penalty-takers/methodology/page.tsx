@@ -36,7 +36,7 @@ const RULES = [
   },
   {
     title: "No evidence means no confident claim",
-    body: "Promoted clubs and unclear squads remain marked not verified. We would rather publish an honest gap than fill a search page with a speculative name.",
+    body: "If we do not know who is next in line, we leave the place empty. We do not fill it with a guess.",
   },
   {
     title: "Every public change is reviewed",
@@ -80,7 +80,7 @@ export default function ClubPenaltyMethodologyPage() {
             <div className="font-mono text-xs uppercase tracking-[0.26em] text-emerald-400">Evidence policy</div>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-100 sm:text-5xl">How we verify club penalty takers</h1>
             <p className="mt-5 max-w-3xl text-base leading-8 text-slate-300">
-              The {CLUB_PENALTY_SEASON} boards separate direct evidence from inference. These rules determine what can change a hierarchy, what remains provisional and what we refuse to publish automatically.
+              We record every league penalty taken in {CLUB_PENALTY_SEASON}: who took it, whether he scored, and whether the first choice was on the pitch. These are the rules that change an order.
             </p>
           </div>
         </section>
@@ -99,7 +99,6 @@ export default function ClubPenaltyMethodologyPage() {
           <h2 className="text-2xl font-semibold text-slate-100">Freshness and corrections</h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-slate-400">
             <p><strong className="text-slate-200">Last verified</strong> is the date of the strongest reviewed evidence. <strong className="text-slate-200">Public file updated</strong> changes only when the page content or hierarchy changes.</p>
-            <p>During preseason, final {CLUB_PENALTY_SEASON === "2026/27" ? "2025/26" : "prior-season"} orders can appear as labelled carryovers. They are not presented as newly confirmed evidence.</p>
             <p>Corrections are applied to the public record with an explicit reason. Detection tools can produce review candidates, but they cannot publish a new first-choice taker.</p>
           </div>
         </section>
