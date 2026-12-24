@@ -480,7 +480,7 @@ if ($LASTEXITCODE -ne 0) {
 
 Log "=== Step 10/12: Refresh Tennis-Data ATP season file ==="
 
-$tennisDataExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\fetch-tennis-data-atp.py", "--year", "2026") -Label "tennis-data ATP refresh" -TimeoutSeconds $externalFetchTimeoutSeconds
+$tennisDataExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\fetch-tennis-data-atp.py") -Label "tennis-data ATP refresh" -TimeoutSeconds $externalFetchTimeoutSeconds
 
 if ($tennisDataExit -ne 0) {
 
