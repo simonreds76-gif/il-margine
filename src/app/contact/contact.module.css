@@ -16,5 +16,4 @@
 .other p + p { margin-top: 12px; }
 .other a, .address { color: #8ce5bd; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .cards a:focus-visible, .other a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 3px; }
-.reply { margin: 0 0 18px; font-size: 15.5px; color: #a4b5c3; }
 @media (max-width: 900px) { .cards, .other { grid-template-columns: minmax(0, 1fr); } .card { padding: 20px 18px; } .other > section { padding: 20px 18px; } .button { width: 100%; } }

@@ -30,10 +30,8 @@ export default function ContactPage() {
           <tr><th scope="row">Wrong result</th><td>The match, the bet and a link to the right figure</td></tr>
           <tr><th scope="row">Wrong odds</th><td>The bookmaker, the bet, the date and the time</td></tr>
           <tr><th scope="row">Penalty taker</th><td>A press conference, match report or video, and its date</td></tr>
-          <tr><th scope="row">Screenshots</th><td>Cover your account number, balance and name first</td></tr>
         </tbody></table></section>
-        <section><h2>Your data</h2><p>To ask what we hold about you, or to have it deleted, <a href={mail("contact", "Privacy request")}>email us with “Privacy request”</a> as the subject. Do not send ID unless we ask.</p>
-          <p>Email not opening? Write to <span className={styles.address}>contact@ilmargine.bet</span> or <span className={styles.address}>partners@ilmargine.bet</span>.</p></section>
+        <section><h2>Button not opening your email?</h2><p>Mistakes and questions: <span className={styles.address}>contact@ilmargine.bet</span></p><p>Working together: <span className={styles.address}>partners@ilmargine.bet</span></p></section>
       </div>
       <RelatedLinks title="You may not need to write" links={[
         { href: "/faq", title: "Betting questions, answered", description: "Odds, bet types, rules and how our pages work." },
