@@ -793,13 +793,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Konstantinos Tzolakis",
+        "Semi Ajayi",
+        "Nobel Mendy",
+        "John Egan",
+        "Sorba Thomas",
+        "Mohamed Belloumi",
+        "Matt Crooks",
+        "Regan Slater",
+        "Lucas Gourna-Douath",
+        "Brooke Norton-Cuffy",
+        "Ilyas Ansah"
+      ],
+      "away_players": [
+        "Alisson",
+        "Miloš Kerkez",
+        "Ronald Araújo",
+        "Jérémy Jacquet",
+        "Virgil van Dijk",
+        "Dominik Szoboszlai",
+        "Alexis Mac Allister",
+        "Bradley Barcola",
+        "Florian Wirtz",
+        "Víctor Muñoz",
+        "Alexander Isak"
+      ],
+      "home_starters": [
+        {
+          "name": "Konstantinos Tzolakis",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Semi Ajayi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "50767ea2717fc81355f688c4"
+        },
+        {
+          "name": "Nobel Mendy",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "89d42a174e190305b268ac50"
+        },
+        {
+          "name": "John Egan",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "27375d09f74ff4712477f1b9"
+        },
+        {
+          "name": "Sorba Thomas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e4f5637ce0baa673616e36a7"
+        },
+        {
+          "name": "Mohamed Belloumi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1db6d87a22d5b6fd7e9e782b"
+        },
+        {
+          "name": "Matt Crooks",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "45bfdc1cc0b5e4d146a78162"
+        },
+        {
+          "name": "Regan Slater",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "294867cb70518be42fda6019"
+        },
+        {
+          "name": "Lucas Gourna-Douath",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "33621dab793805e1d3e424df"
+        },
+        {
+          "name": "Brooke Norton-Cuffy",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f444e2a833a7f4ab8ddec4d6"
+        },
+        {
+          "name": "Ilyas Ansah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "34dd7159eb1f2c0fd7faf5e4"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Alisson",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Miloš Kerkez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c4d5365b40f8343aeccc992e"
+        },
+        {
+          "name": "Ronald Araújo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "76b1534891f48894e1428e90"
+        },
+        {
+          "name": "Jérémy Jacquet",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "377ec5a66399e2ff7b4d4ff0"
+        },
+        {
+          "name": "Virgil van Dijk",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "60d6c56343b634e4cb746db9"
+        },
+        {
+          "name": "Dominik Szoboszlai",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "20992ab6e0ceaa3c0ce31c39"
+        },
+        {
+          "name": "Alexis Mac Allister",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7597e021c0f0bc632554d657"
+        },
+        {
+          "name": "Bradley Barcola",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "51e2b288a4d1871770029178"
+        },
+        {
+          "name": "Florian Wirtz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e55ae0689329f78778e44105"
+        },
+        {
+          "name": "Víctor Muñoz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "837b1bda9fd878551cc5953b"
+        },
+        {
+          "name": "Alexander Isak",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e2dcdf668e55f5cd15c880e9"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-c23a8e735d3db49a75f60cc7",
@@ -807,8 +1051,10 @@
       "kickoff_utc": "2026-12-26T17:30:00+00:00",
       "home_team": "Hull City",
       "away_team": "Liverpool",
-      "observed_at": "2026-12-23T07:10:25.055838+00:00",
-      "changed_at": "2026-12-23T07:10:25.055838+00:00"
+      "observed_at": "2026-12-24T18:25:26.913111+00:00",
+      "changed_at": "2026-12-24T18:25:26.913111+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
