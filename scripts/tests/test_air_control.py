@@ -88,6 +88,24 @@ class Matches(unittest.TestCase):
         self.assertEqual(row["t"][0], [5, 20, 5, 2, 1])
         self.assertEqual([s[1] for s in row["s"]], [110, 110])
 
+    def test_a_header_cleared_off_the_line_is_on_target(self):
+        row = ac.compact(fixture(1, "2026-12-05"), *documents([shot(110, True, kind="blocked-off-line"), shot(110, True, kind="block")]))
+        self.assertEqual(next(p for p in row["p"] if p[ac.PID] == 110)[ac.HEAD:ac.ON + 1], [2, 1])
+
+    def test_rows_read_under_an_older_rule_are_read_again(self):
+        old = ac.pack(dict(through="2026-12-21", matches=[dict(id=5, d="2026-12-20")], people={"7": dict(n="Kept", cm=190)}, clubs={}))
+        fresh = ac.load_state(type("Held", (), {"get": lambda self, _: old})())
+        self.assertEqual((fresh["through"], fresh["rules"], fresh["people"]["7"]["cm"]), ("2026-11-22", ac.RULES, 190))
+        kept = ac.load_state(type("Held", (), {"get": lambda self, _: ac.pack(dict(fresh, through="2026-12-21"))})())
+        self.assertEqual(kept["through"], "2026-12-21")
+
+    def test_exact_chances_for_the_private_record_match_the_page(self):
+        exact, store = [], Store(FINISHED)
+        board, _ = ac.build(store, store.load, feed, CLUBS, state(), MODEL, NOW, exact)
+        shown = {p["n"]: p["on"] for s in board["matches"][0]["sides"] for p in s["players"] if p.get("on")}
+        self.assertEqual({p["n"]: round(p["p"], 3) for p in exact[0]["players"]}, shown)
+        self.assertEqual(len(exact[0]["names"]), 22)
+
     def test_shots_that_do_not_add_up_are_refused(self):
         stats, people, sheets = documents()
         stats["stats"]["home"]["total_shots"] = 9
