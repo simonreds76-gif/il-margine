@@ -1,0 +1,9 @@
+.next.next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); align-items: center; gap: 14px 30px; margin: 4px 0 20px; padding: 18px 21px; border: 1px solid #2f5e4b; border-radius: 12px; background: linear-gradient(90deg, #14271f, #171a22 60%); }
+.next p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 6px; font-size: 18px; }
+.next p span { display: inline-flex; align-items: center; gap: 9px; }
+.next p i { margin-right: 3px; font-style: normal; color: #a0a7b5; }
+.next p img { width: 30px; height: 30px; object-fit: contain; }
+.next time { font-size: 14px; color: #a4b5c3; }
+.odds { display: grid; gap: 10px; }
+.odds a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: #7fe3b6; }
+@media (max-width: 760px) { .next.next { grid-template-columns: minmax(0, 1fr); padding: 16px; } .next p { font-size: 16px; } }

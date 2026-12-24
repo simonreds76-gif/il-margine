@@ -10,6 +10,9 @@ import { researchCupClub } from "@/lib/football-research-cups";
 import { atlasPortrait, footballArtwork } from "@/lib/football-identity-artwork";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
+import ClubNextMatch, { type NextMatch } from "@/components/football-atlas/ClubNextMatch";
+import fixtureBoard from "@/data/atlas-fixtures.json";
+import { researchClubSlug } from "@/lib/football-research-links";
 import ClubRecordPanel from "@/components/football-atlas/ClubRecordPanel";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { clubRecord, signed } from "@/lib/club-records";
@@ -19,6 +22,13 @@ import styles from "./club.module.css";
 type Props = { params: Promise<{ club: string }> };
 
 export const dynamicParams = false;
+
+type BoardFixture = { id: string; kickoff: string; league: string; home: BoardSide; away: BoardSide };
+type BoardSide = { name: string; crest: string | null; providerId: string };
+/** The club's next few league matches, soonest first. */
+const nextMatches = (slug: string): NextMatch[] => (fixtureBoard.fixtures as unknown as BoardFixture[])
+  .filter(f => [f.home, f.away].some(side => researchClubSlug(f.league, side.name) === slug)).sort((a, b) => a.kickoff.localeCompare(b.kickoff)).slice(0, 4)
+  .map(f => ({ id: f.id, kickoff: f.kickoff, league: f.league, sides: [f.home, f.away].map(side => ({ name: side.name, crest: side.crest, id: side.providerId })) }));
 
 export function generateStaticParams() {
   return researchSnapshot.clubs.map(({ slug }) => ({ club: slug }));
@@ -47,6 +57,7 @@ export default async function ClubPage({ params }: Props) {
     day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London",
   }).format(new Date(asOf));
   const record = clubRecord(club.slug);
+  const coming = nextMatches(club.slug);
   const cup = researchCupClub(club.slug);
   const team = new Map(club.players.map(p => [p.slug, p]));
   const members = new Map([...club.players, ...(cup?.members ?? [])].map(p => [p.slug, p]));
@@ -75,6 +86,7 @@ export default async function ClubPage({ params }: Props) {
         </div>
         <div className={styles.updated}><span>Season record</span><time dateTime={asOf}>Updated {updated}</time></div>
       </header>
+      {coming.length > 0 && <ClubNextMatch matches={coming} />}
       <nav className={styles.jump} aria-label="Club profile sections">
         <a href="#club-lineup">Lineup</a><a href="#players">Player stats</a><a href="#club-form">Club form</a><a href="#results">Results</a>{record && record.bets > 0 && <a href="#betting-record">Betting record</a>}
       </nav>

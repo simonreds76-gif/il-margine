@@ -17,3 +17,8 @@ test('seasons add up to the whole record, and so do favourite, underdog and leve
 test('the chart ends on the final profit and stays short; no verdict under 30 bets',()=>{
  for(const r of records.filter(r=>r.bets)){assert.ok(r.chart.length<=90);assert.ok(Math.abs(r.chart.at(-1)[1]-r.profit)<.06,r.name);assert.equal(r.luck===null,r.bets<30,r.name);}
 });
+test('every coming league match leads to two club pages',()=>{
+ const clubs=read('src/data/football-research-clubs.json');
+ for(const f of read('src/data/atlas-fixtures.json').fixtures)for(const side of [f.home,f.away])
+  assert.equal(clubs.filter(c=>key(c.league)===key(f.league)&&c.aliases.some(a=>key(a)===key(side.name))).length,1,side.name);
+});
