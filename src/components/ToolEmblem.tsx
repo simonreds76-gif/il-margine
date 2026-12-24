@@ -7,7 +7,7 @@ export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "manage
 
 const artwork: Partial<Record<ToolEmblemName, string>> = {
   matchday: "/football-atlas/matchday/mark-v1.svg",
-  "tennis-matchday": "/tennis-matchday/mark.svg",
+  "tennis-matchday": "/tennis-matchday/mark-v2.svg",
   managers: "/manager-atlas/mark-v2.svg",
   aerial: "/aerial/mark.webp",
   matchup: "/tennis-matchup/court-v1.webp",

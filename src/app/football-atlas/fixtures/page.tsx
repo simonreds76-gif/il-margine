@@ -1,6 +1,6 @@
 import "@/app/research-mobile.css";
 import RelatedLinks from "@/components/RelatedLinks";
-import { researchTools } from "@/components/research-tools";
+import { sportTool } from '@/lib/sport-tools.mjs';
 import frame from "@/components/ResearchPage.module.css";
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -48,7 +48,7 @@ export default async function FixturesPage() {
   const used = new Set(applyReviewedFixtureCoaches(snapshot as Board).fixtures.flatMap(f => [f.home.manager?.id, f.away.manager?.id]));
   const credits = Object.entries(portraitCredits).filter(([id]) => used.has(id));
   // Same tool record the shared header reads: its label and existing mark.
-  const tool = researchTools.find(item => item.id === 'matchday')!;
+  const tool = sportTool('matchday');
   return <><main className={`atlas-fixtures ${frame.page}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: matchdayFaqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) }) }} />
     <div className="fm-shell">
@@ -56,11 +56,11 @@ export default async function FixturesPage() {
       <header className="fm-pagehead">
         <nav className="fm-crumbs" aria-label="Breadcrumb">
           <Link href="/" prefetch={false}>Home</Link><span aria-hidden="true">/</span>
-          <Link href="/tools" prefetch={false}>Research tools</Link><span aria-hidden="true">/</span>
-          <span aria-current="page">{tool.label}</span>
+          <Link href="/tools" prefetch={false}>Betting tools</Link><span aria-hidden="true">/</span>
+          <span aria-current="page">{tool.title}</span>
         </nav>
         <div className="fm-brand">
-          <Image className="fm-brandmark" src={tool.image} alt="" width={36} height={36} priority unoptimized />
+          <Image className="fm-brandmark" src={tool.image!} alt="" width={36} height={36} priority unoptimized />
           <h1 className="fm-title">Football <span>Matchday</span></h1>
         </div>
         <p className="fm-lede">Best UK odds for every upcoming match, the win chance behind them, and what happened when these teams met before.</p>

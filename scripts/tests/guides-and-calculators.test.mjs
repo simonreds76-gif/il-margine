@@ -15,6 +15,7 @@ const { CALCULATORS } = await load('src/lib/calculators.ts');
 const { parseFaqMd, questionSlug } = await load('src/lib/parse-faq.ts');
 const { RESOURCE_GUIDES } = await load('src/lib/resource-guides.ts');
 const { ODDS_VALUE_GUIDE } = await load('src/lib/odds-value-guide.ts');
+const { SPORT_TOOLS } = await import('../../src/lib/sport-tools.mjs');
 const math = await load('src/lib/calculator/math.ts');
 const sections = parseFaqMd(read('docs/faq-content.md')), items = sections.flatMap(section => section.items);
 const pageFor = href => { const path = href.split(/[?#]/)[0]; return path === '/' || ['page.tsx', 'route.ts'].some(file => existsSync(new URL(`src/app${path}/${file}`, root))) || /^\/return-atlas\/players\/[a-z-]+$/.test(path); };
@@ -53,7 +54,7 @@ test('the example answers on the calculator cards are the real ones', () => {
 test('every link in the FAQ, the guides and the tools list has a page', () => {
   const guides = [...Object.values(RESOURCE_GUIDES), ODDS_VALUE_GUIDE];
   const links = [...items.flatMap(item => [...item.a.matchAll(/\]\((\/[^)]*)\)/g)].map(match => match[1])), ...guides.flatMap(guide => guide.sections.flatMap(section => section.links ?? [])).map(([, href]) => href).filter(href => href.startsWith('/')),
-    ...[...read('src/lib/betting-tools.ts').matchAll(/href: "([^"]+)"/g)].map(match => match[1])];
+    ...[...read('src/lib/betting-tools.ts').matchAll(/href: "([^"]+)"/g)].map(match => match[1]), ...SPORT_TOOLS.map(tool => tool.href)];
   assert.ok(links.length > 30);
   for (const href of links) assert.ok(pageFor(href), href);
 });
@@ -70,7 +71,7 @@ test('old FAQ links still land on an answer', () => {
 test('answers are short, start with the answer and use plain punctuation', () => {
   assert.ok(items.length >= 40); assert.equal(new Set(items.map(item => item.q)).size, items.length);
   for (const { q, a } of items) { assert.ok(a.split(/\s+/).length <= 95, `${q} ${a.split(/\s+/).length}`); assert.match(q, /\?$/); }
-  for (const text of [read('docs/faq-content.md'), JSON.stringify(RESOURCE_GUIDES), JSON.stringify(ODDS_VALUE_GUIDE), ...CALCULATORS.map(tool => read(`src/app${tool.href}/page.tsx`)), read('src/app/contact/page.tsx'), read('src/app/the-edge/page.tsx'), read('src/lib/betting-tools.ts')])
+  for (const text of [read('docs/faq-content.md'), JSON.stringify(RESOURCE_GUIDES), JSON.stringify(ODDS_VALUE_GUIDE), ...CALCULATORS.map(tool => read(`src/app${tool.href}/page.tsx`)), read('src/app/contact/page.tsx'), read('src/app/the-edge/page.tsx'), read('src/lib/betting-tools.ts'), JSON.stringify(SPORT_TOOLS)])
     assert.doesNotMatch(text, /—|luck range|within luck/i);
 });
 

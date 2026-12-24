@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import PlayerProfitChart from "@/components/return-atlas/PlayerProfitChart";
 import { bookNote } from "@/components/return-atlas/wta-data.mjs";
+import photos from "@/data/wta-portraits.json";
 import { readWtaArchive, WTA_WORDS } from "@/lib/wta-archive.mjs";
 import { pageCopy, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
 import { VARIANCE_RANGE } from "@/lib/variance-range.mjs";
@@ -60,12 +61,16 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
   const found = load((await params).slug);
   if (!found) notFound();
   const { data, page } = found, { player, all } = page, copy = pageCopy(page, WTA_WORDS);
+  // A photo is shown only when one is saved under this exact women's id.
+  const portrait = (photos.players as Record<string, { url: string }>)[player.id];
   const scores = data.details(), record = `/return-atlas/wta?player=${player.id}`, url = `https://ilmargine.bet${base}/${page.slug}`;
   return <>
     <main className={styles.page}>
       <BreadcrumbSchema crumbs={[{ name: "Return Atlas", url: "https://ilmargine.bet/return-atlas" }, { name: "Women", url: "https://ilmargine.bet/return-atlas/wta" }, { name: "Players", url: `https://ilmargine.bet${base}` }, { name: player.name, url }]} />
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/return-atlas" prefetch={false}>Return Atlas</Link><span aria-hidden="true">/</span><Link href="/return-atlas/wta" prefetch={false}>Women</Link><span aria-hidden="true">/</span><Link href={base} prefetch={false}>Players</Link><span aria-hidden="true">/</span><span>{player.name}</span></nav>
       <header className={styles.hero}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {portrait?.url && <img src={portrait.url} alt={player.name} width={96} height={96} referrerPolicy="no-referrer" />}
         <div><h1>{player.name} <span>betting record</span></h1><p>WTA main draw · {player.country} · {day(page.first)} to {day(page.last)}</p></div>
       </header>
       <dl className={styles.stats}>

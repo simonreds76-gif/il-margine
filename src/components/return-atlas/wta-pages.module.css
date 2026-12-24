@@ -1,8 +1,13 @@
 /* Women's Return Atlas pages. Shares the look of the men's player pages. */
 .tours { display: inline-flex; gap: 4px; margin: 12px 0 4px; padding: 4px; border: 1px solid #2b3c46; border-radius: 12px; background: #121c24; }
-.tours a, .tours span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 8px; color: #b5c8d5; font-size: 14px; font-weight: 600; text-decoration: none; }
-.tours span { background: #1c3a30; color: #adf5d8; }
-.tours a:hover { background: #18262e; color: #f1f5f9; }
+.tours .tour { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px 0 8px; border-radius: 8px; color: #b5c8d5; font-size: 15px; font-weight: 650; text-decoration: none; }
+.tours span.tour { background: #1c3a30; color: #adf5d8; box-shadow: inset 0 0 0 1px #3d7a63; }
+.tours a.tour:hover { background: #18262e; color: #f1f5f9; }
+/* The tour's own logo on a light plate, as on the tour buttons below. */
+.plate { display: grid; place-items: center; flex: none; width: 58px; height: 32px; padding: 4px 6px; border: 1px solid #c8d4d0; border-radius: 7px; background: #f3f6f4; }
+.plate img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.plate[data-tour="WTA"] { padding: 6px 7px; }
+.tours span.tour .plate { border-color: #75dbb0; }
 .tours a:focus-visible, .pages a:focus-visible, .family summary:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
 .pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
 .pages a { display: block; padding: 18px; border: 1px solid #2b3c46; border-radius: 14px; background: #121c24; color: #f1f5f9; text-decoration: none; }

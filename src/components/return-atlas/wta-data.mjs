@@ -3,6 +3,12 @@
 // Keys are words on purpose: a number-like key would sort first and put WTA 1000 above the Grand Slams.
 export const WTA_TIERS = {slam:'Grand Slams', w1000:'WTA 1000', finals:'WTA Finals', tour:'WTA 250 and 500'};
 export const WTA_BOOKS = ['pinnacle', 'bet365'];
+// Both samples carry the WTA logo the site already serves. WTA 125 adds its number, as there is no separate file for it.
+const WTA_LOGO = '/icons/drop-shot-desk/wta-tour.svg';
+export const WTA_TOURS = [
+  {id:'main', label:'WTA Tour', note:'Main tour & Slams', logo:WTA_LOGO},
+  {id:'125', label:'WTA 125', note:'Second tier, like the men’s Challenger Tour', logo:WTA_LOGO, tag:'125'},
+];
 const BET365_SOURCE = 'Bet365 closing price (Tennis-Data, no clock time)';
 const day = value => new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(value + 'T12:00:00Z'));
 
@@ -13,9 +19,10 @@ export function bookNote(book) {
 
 /**
  * `checkedAt` comes from the release pointer: the data file changes only when the data does.
- * @param {any} index @param {string} [book] @param {string|null} [checkedAt]
+ * `photos` is the saved women's list, keyed by exact women's id. Only players in this file are kept.
+ * @param {any} index @param {string} [book] @param {string|null} [checkedAt] @param {Record<string,{url:string}>} [photos]
  */
-export function decodeWta(index, book = 'pinnacle', checkedAt = null) {
+export function decodeWta(index, book = 'pinnacle', checkedAt = null, photos = {}) {
   if (index.schema !== 1 || !Array.isArray(index.matches) || index.matches.length !== index.metadata.matches) throw new Error('Invalid women’s release');
   if (!WTA_BOOKS.includes(book) || !index.metadata.books[book]) throw new Error('This file holds no prices for the book asked for');
   const {players, surfaces, editions, scores, sources} = index, main = index.tour === 'WTA';
@@ -40,7 +47,8 @@ export function decodeWta(index, book = 'pinnacle', checkedAt = null) {
   const coverage = Object.fromEntries(Object.entries(index.metadata.coverage).map(([year, c]) => [year, {
     accepted:c[book], archive_completed_main_draw_matches:c.completed, archive_supplement:book === 'pinnacle' ? c.pinnacleArchive : 0,
     void:c.void, first:spans[year]?.first ?? null, last:spans[year]?.last ?? null}]));
-  return {players, matches, portraits:{}, scope:index.tour, book:index.metadata.books[book], events,
+  const portraits = Object.fromEntries(players.filter(player => photos[player.id]?.url).map(player => [player.id, {url:photos[player.id].url}]));
+  return {players, matches, portraits, scope:index.tour, book:index.metadata.books[book], events,
     metadata:{matches:matches.length, players:seen.size, years:index.metadata.years, coverage,
       through:matches.reduce((last, m) => m.date > last ? m.date : last, ''), checkedAt},
     eligibleRecords:index.eligible.map(([p, year, s, n]) => [players[p].id, String(year), surfaces[s], n])};
