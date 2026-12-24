@@ -72,6 +72,6 @@ export function drawShareCard(canvas, content, rows, {logo, family = 'sans-serif
   });
   c.strokeStyle = COLOURS.line; c.lineWidth = 1; c.beginPath(); c.moveTo(pad, 622); c.lineTo(width - pad, 622); c.stroke();
   text(content.footer, pad, 652, {size:19, fill:COLOURS.muted, max:760});
-  text('ilmargine.bet/return-atlas', width - pad, 652, {weight:600, size:20, align:'right', max:320});
+  text(content.link ?? 'ilmargine.bet/return-atlas', width - pad, 652, {weight:600, size:20, align:'right', max:320});
   return canvas;
 }
