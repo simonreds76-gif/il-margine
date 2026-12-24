@@ -1,5 +1,6 @@
 import { mountProfitChart } from './profit-chart.mjs';
 import { resolveAtlasPortraitFallback } from '../../lib/tennis-portrait.mjs';
+import { countryFlag } from '../../lib/country-flag.mjs';
 
 // `byName` is the men's editorial fallback. The women's pages turn it off: a photo is shown for an exact id only.
 export function atlasPlayerPortrait(player, portraits, byName = true) {
@@ -97,7 +98,9 @@ const tone=value=>value===null?'':value>=0?'positive':'negative';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleName=role=>role==='all'?'All matches':role==='favourite'?'Favourite':'Underdog';
 const portraitFor=player=>opt.portraits?atlasPlayerPortrait(player,portraits,opt.portraitByName!==false):null;
-const avatar=player=>`<span class="avatar tone-${player.index%3} ${portraitFor(player)?'has-portrait':''}" aria-hidden="true"><span>${player.initials}</span>${portraitFor(player)?`<img src="${escape(portraitFor(player).url)}" alt="" width="96" height="96" loading="lazy" decoding="async" data-portrait>`:''}</span>`;
+// Women's pages: her country's flag in the corner, with or without a photo.
+const flagFor=player=>{const flag=opt.flags?countryFlag(player.country):null;return flag?`<img class="avatar-flag" src="${flag}" alt="" width="20" height="15" loading="lazy" decoding="async">`:'';};
+const avatar=player=>`<span class="avatar tone-${player.index%3} ${portraitFor(player)?'has-portrait':''}" aria-hidden="true"><span>${player.initials}</span>${portraitFor(player)?`<img src="${escape(portraitFor(player).url)}" alt="" width="96" height="96" loading="lazy" decoding="async" data-portrait>`:''}${flagFor(player)}</span>`;
 function researchPanel(active){
  if(!research.ids.length)return research.missing?'<p class="research-notice" role="status">The linked player is not in this archive. Search the available records below.</p>':'';
  return `<section class="research-handoff" aria-label="Selected players"><div><span class="research-eyebrow">SELECTED PLAYERS</span><p>${escape(viewText({...RECORD_DEFAULTS,...start.record}))}</p></div><div class="research-player-links">${research.ids.map(id=>`<button type="button" data-research-player="${escape(id)}" aria-pressed="${id===active}">${avatar(byId[id])}<span>${escape(byId[id].name)}<small>${id===active?'Viewing returns':'View betting returns'}</small></span><span aria-hidden="true">↗</span></button>`).join('')}</div>${research.missing?'<p role="status">One linked player is not available in this archive.</p>':''}</section>`;

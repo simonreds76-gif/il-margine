@@ -5,6 +5,7 @@ import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { bookNote } from "@/components/return-atlas/wta-data.mjs";
 import { readWtaArchive } from "@/lib/wta-archive.mjs";
 import { PAGE_MINIMUM, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
+import { countryFlag } from "@/lib/country-flag.mjs";
 import { VARIANCE_RANGE } from "@/lib/variance-range.mjs";
 import styles from "@/components/return-atlas/player-pages.module.css";
 import wta from "@/components/return-atlas/wta-pages.module.css";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 
 export default function WomensPlayersPage() {
   const data = readWtaArchive();
+  const countries = new Map((data.players as { id: string; country?: string }[]).map(player => [player.id, player.country]));
   const letters = Map.groupBy(playerDirectory(data), player => player.name.normalize("NFKD")[0].toUpperCase());
   return <>
     <main className={styles.page}>
@@ -35,8 +37,9 @@ export default function WomensPlayersPage() {
         <h2>{letter}</h2>
         <table aria-label={`Players starting with ${letter}`}><thead><tr><th scope="col">Player</th><th scope="col">Matches</th><th scope="col" className={styles.wide}>Won–lost</th><th scope="col">Wins vs expected</th><th scope="col">ROI</th></tr></thead>
           <tbody>{players.map(player => {
-            const { all } = playerPage(data, player.id);
-            return <tr key={player.slug}><th scope="row"><Link href={`/return-atlas/wta/players/${player.slug}`} prefetch={false}>{player.name}</Link></th><td>{all.bets}</td><td className={styles.wide}>{all.wins}–{all.losses}</td><td>{signed(all.winsAbove)}</td><td data-tone={all.profit >= 0 ? "up" : "down"}>{signed(all.roi!)}%</td></tr>;
+            const { all } = playerPage(data, player.id), flag = countryFlag(countries.get(player.id));
+            return <tr key={player.slug}><th scope="row"><span className={wta.named}>{/* eslint-disable-next-line @next/next/no-img-element */}
+              {flag ? <img className={wta.flag} src={flag} alt="" width={24} height={18} loading="lazy" /> : <i />}<Link href={`/return-atlas/wta/players/${player.slug}`} prefetch={false}>{player.name}</Link></span></th><td>{all.bets}</td><td className={styles.wide}>{all.wins}–{all.losses}</td><td>{signed(all.winsAbove)}</td><td data-tone={all.profit >= 0 ? "up" : "down"}>{signed(all.roi!)}%</td></tr>;
           })}</tbody></table>
       </section>)}
       <p className={styles.note}>1 unit on the player in every finished match at the recorded price. Retirements and walkovers are void. Past results, not a forecast. 18+</p>

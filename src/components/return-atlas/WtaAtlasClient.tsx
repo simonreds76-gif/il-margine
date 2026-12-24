@@ -77,7 +77,7 @@ export default function WtaAtlasClient({ tours, pages, checkedAt }: Props) {
       const data = decodeWta(cache.current.get(url), book, checkedAt, photos.players);
       const note = bookNote(data.book);
       dispose = mountAtlas(node, data, async () => [], filters.current, async () => data.events, {
-        tiers: WTA_TIERS, tourShort: "WTA", portraits: true, portraitByName: false, hideLevel: tour === "125",
+        tiers: WTA_TIERS, tourShort: "WTA", portraits: true, portraitByName: false, flags: true, hideLevel: tour === "125",
         playerPage: (id: string) => tour === "main" && book === "pinnacle" && pages[id] ? `/return-atlas/wta/players/${pages[id]}` : undefined,
         levelLabel: () => data.scope,
         sourceLabel: (row: { source: string }) => row.source,
