@@ -1,5 +1,5 @@
 import PenaltyDirectory from "@/components/PenaltyDirectory";
-import { buildPenaltyDirectory, clubPenaltyOrderStatus, formatClubPenaltyDate } from "@/lib/club-penalty-takers";
+import { buildPenaltyDirectory } from "@/lib/club-penalty-takers";
 import Link from "next/link";
 import ClubPenaltyLatestUpdates from "@/components/ClubPenaltyLatestUpdates";
 import Footer from "@/components/Footer";
@@ -37,7 +37,6 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
     .filter((team): team is ClubPenaltyLeague["teams"][number] => Boolean(team));
   const unverified = league.teams.filter((team) => team.hierarchyStatus === "unknown").length;
   const isLive = league.phase === "live";
-  const latestClubReview = league.teams.map(team => team.checkedAt).filter(Boolean).sort().at(-1);
 
   return (
     <article className="group relative overflow-hidden rounded-[28px] border border-slate-800/80 bg-slate-900/70 p-5 shadow-[0_18px_55px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-slate-700 sm:p-6">
@@ -57,11 +56,6 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
         </div>
 
         <p className="mt-4 text-sm leading-6 text-slate-400">{league.copy}</p>
-        <p className="mt-3 text-xs text-slate-300">
-          <span className="text-slate-500">Board baseline reviewed</span>{" "}
-          <span className="font-medium text-emerald-200">{league.boardCheckedLabel || "pending"}</span>
-          {latestClubReview && latestClubReview !== league.boardCheckedAt ? <span className="mt-1 block text-slate-400">Latest club review <time dateTime={latestClubReview}>{formatClubPenaltyDate(latestClubReview)}</time></span> : null}
-        </p>
 
         <div className="mt-5 grid grid-cols-3 gap-2">
           <div className="rounded-2xl border border-slate-800 bg-slate-950/65 p-3">
@@ -84,7 +78,7 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
               <Crest src={team.logoPath} label={team.team} fallback={team.initials} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-slate-100">{team.team}</span>
-                <span className="block truncate text-xs text-slate-500">{team.primary}{clubPenaltyOrderStatus(team) !== "confirmed" ? ` · ${clubPenaltyOrderStatus(team)}` : ""}</span>
+                <span className="block truncate text-xs text-slate-500">{team.primary}</span>
               </span>
               <span className="text-slate-600" aria-hidden="true">-&gt;</span>
             </Link>
@@ -130,9 +124,9 @@ export default function PenaltyTakersClient({ leagues, totalTeams, season, lates
 
         <section className="mt-10 grid gap-4 md:grid-cols-3">
           {[
-            ["Carryover is labelled", `A ${season.previous_label} order is not presented as fresh ${season.label} evidence.`],
-            ["Real events move the order", "Penalties, misses, who was on the pitch and explicit hierarchy comments matter more than reputation."],
-            ["No automatic claims", "Promoted clubs remain unverified until the evidence supports a public hierarchy."],
+            ["Every penalty is on the page", `Each club page lists all its ${season.label} league penalties: who took them and what happened.`],
+            ["Real events move the order", "Who took it, and whether the first choice was on the pitch, matters more than reputation."],
+            ["A person decides", "A new penalty is checked before an order changes. One penalty with the first choice off the pitch changes nothing."],
           ].map(([title, body]) => (
             <div key={title} className="rounded-2xl border border-slate-800 bg-slate-900/55 p-5">
               <h2 className="font-semibold text-slate-100">{title}</h2>
@@ -141,7 +135,7 @@ export default function PenaltyTakersClient({ leagues, totalTeams, season, lates
           ))}
         </section>
         <section className="mt-8 rounded-3xl border border-emerald-400/18 bg-emerald-400/6 p-5 sm:p-6">
-          <h2 className="text-xl font-semibold text-slate-100">How these orders are verified</h2>
+          <h2 className="text-xl font-semibold text-slate-100">How we set these orders</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">Read the rules for in-match penalties, absences, shootouts, misses, corrections and human approval.</p>
           <Link href="/penalty-takers/methodology" className="mt-4 inline-flex text-sm font-semibold text-emerald-300 hover:text-emerald-200">Read the methodology -&gt;</Link>
         </section>

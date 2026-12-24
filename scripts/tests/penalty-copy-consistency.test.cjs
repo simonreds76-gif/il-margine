@@ -30,42 +30,55 @@ const api = load('src/lib/club-penalty-takers.ts', clubImports);
 const news = load('src/lib/penalty-news.ts');
 const articles = require('../../data/penalty-news/articles.json').articles;
 
-test('every current club has the same confidence in metadata, lead, first FAQ and directory labels', async () => {
+const HEDGE = /provisional|disputed|conditional|unconfirmed|not confirmed|not verified|under review|most likely|pending|carryover|listed (?:first|primary|second)/i;
+
+test('no current club is described with a status word, and every place says the same thing', async () => {
   const leagues = await api.readClubPenaltyData();
   assert.equal(leagues.length, 5);
   let clubs = 0;
   for (const league of leagues) for (const team of league.teams) {
     const before = JSON.stringify(team);
-    const status = api.clubPenaltyOrderStatus(team);
     const latest = news.latestClubPenaltyReport(articles, team.relativeUrl);
-    const lead = api.buildClubPenaltyLead(team, latest);
+    const lead = api.buildClubPenaltyLead(team, latest), faq = api.buildClubPenaltyFaq(team, latest);
     assert.equal(api.buildClubPenaltyDescription(team, latest), lead);
-    assert.equal(api.buildClubPenaltyFaq(team, latest)[0].answer, lead);
-    assert.equal(api.buildClubPenaltyCardSummary(team), api.buildClubPenaltyLead(team));
-    if (status !== 'confirmed') {
-      assert.match(lead, /provisional|conditional|disputed|unconfirmed/);
-      assert.ok(api.clubPenaltyRankLabels(team).every(s => !/choice/.test(s)));
-      assert.doesNotMatch(api.buildClubPenaltyHierarchyNote(team), /^If .* is unavailable/);
-    }
+    assert.equal(faq[0].answer, lead);
     const directory = api.buildPenaltyDirectory([league])[0].teams.find(t => t.url === team.relativeUrl);
-    assert.equal(directory.status, status);
-    assert.equal(JSON.stringify(directory.rankLabels), JSON.stringify(api.clubPenaltyRankLabels(team)));
+    assert.equal(directory.status, undefined);
+    assert.deepEqual([...directory.rankLabels], ['First choice', 'Second choice', 'Third choice']);
+    assert.doesNotMatch([lead, api.buildClubPenaltyHierarchyNote(team), ...faq.flatMap(f => [f.question, f.answer]), ...directory.rankLabels].join(' '), HEDGE, team.team);
     assert.equal(JSON.stringify(team), before, 'copy must not mutate any saved hierarchy or date');
     clubs++;
   }
   assert.ok(clubs >= 90);
 });
 
-test('missing, weak and carried-over evidence cannot become confirmed by default', () => {
+test('working notes with filing words are never shown to readers', () => {
+  assert.equal(api.isPublicPenaltyNote('Mateta scored his last four penalties for Palace.'), true);
+  for (const note of ['', undefined, 'Musiala is retained third pending a direct assignment.', 'The order is disputed.', 'Provisional carryover']) assert.equal(api.isPublicPenaltyNote(note), false);
+  for (const file of ['src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx', 'src/app/penalty-takers/[leagueSlug]/page.tsx', 'src/app/penalty-takers/PenaltyTakersClient.tsx', 'src/components/PenaltyDirectory.tsx',
+    'src/app/penalty-takers/[leagueSlug]/[teamSlug]/opengraph-image.tsx', 'src/components/ClubPenaltyLeagueLinks.tsx', 'src/components/ClubPenaltyLog.tsx'])
+    assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /clubPenaltyOrderStatus|[Pp]rovisional|[Dd]isputed|[Uu]nconfirmed|[Uu]nder review|not a complete season/, file);
+});
+
+test('the season record holds every league penalty once, in order, for clubs that exist', async () => {
+  const opening = require('../../data/goalscorer/club-penalties-2026-27-opening.json');
+  const season = load('src/lib/club-season-penalties.ts', { '../../data/goalscorer/club-penalties-2026-27-opening.json': opening });
+  const urls = new Set((await api.readClubPenaltyData()).flatMap(l => l.teams.map(t => t.relativeUrl)));
+  for (const row of opening.penalties) { assert.ok(urls.has(row.clubUrl), row.clubUrl); assert.ok(row.date >= opening.from && row.date <= opening.to); assert.match(row.outcome, /^(scored|missed)$/); }
+  const all = [...urls].flatMap(url => season.clubSeasonPenalties(articles, url));
+  assert.equal(all.length, opening.penalties.length + articles.filter(a => a.date > opening.to && urls.has(a.clubUrl)).length);
+  const madrid = season.clubSeasonPenalties(articles, '/penalty-takers/la-liga/real-madrid');
+  assert.ok(madrid.length >= 7 && madrid.every(p => /Mbapp/.test(p.player)));
+  assert.deepEqual(madrid.map(p => p.date), madrid.map(p => p.date).sort().reverse());
+  assert.equal(season.clubSeasonPenalties([], '/penalty-takers/epl/liverpool')[0].player, 'Dominik Szoboszlai');
+  assert.equal(season.clubSeasonPenalties([], '/missing').length, 0);
+});
+
+test('missing, weak and carried-over evidence still cannot count as confirmed for pricing', () => {
   const team = { team: 'Example', primary: 'Player A', secondary: 'Player B', tertiary: 'Player C', hierarchyDepth: 3 };
   assert.equal(api.clubPenaltyOrderStatus(team), 'provisional');
   for (const flags of [{ weakEvidence: true }, { isCarryover: true }, { primaryConfidence: 'low' }]) {
     assert.equal(api.clubPenaltyOrderStatus({ ...team, hierarchyStatus: 'confirmed', ...flags }), 'provisional');
-  }
-  for (const status of ['disputed', 'conditional']) {
-    const t = { ...team, hierarchyStatus: status };
-    assert.match(api.buildClubPenaltyFaq(t)[1].answer, new RegExp(status));
-    assert.doesNotMatch(api.buildClubPenaltyFaq(t)[1].answer, /is second choice/);
   }
 });
 
@@ -125,7 +138,7 @@ const example = { team: 'Example', primary: 'Player A', secondary: 'Player B', t
   hierarchyStatus: 'confirmed', primaryConfidence: 'high' };
 const penalty = { player: 'Player D', outcome: 'scored', date: '2026-11-08' };
 
-test('every named club opens with the listed first taker, then the next, the last recorded penalty and the status', async () => {
+test('every named club opens with the listed first taker, then the next and the last recorded penalty', async () => {
   let withPenalty = 0;
   for (const league of await api.readClubPenaltyData()) for (const team of league.teams) {
     if (!team.primary) continue;
@@ -144,8 +157,6 @@ test('every named club opens with the listed first taker, then the next, the las
       at = last;
       withPenalty++;
     } else assert.doesNotMatch(lead, /Last league penalty/);
-    const status = api.clubPenaltyOrderStatus(team);
-    if (status !== 'confirmed') assert.ok(lead.lastIndexOf(`Order ${status}.`) > at, `${team.team}: ${lead}`);
     assert.doesNotMatch(lead, /undefined|null|\.\./);
     assert.ok(lead.length <= 170, `${lead.length}: ${lead}`);
   }
@@ -155,18 +166,15 @@ test('every named club opens with the listed first taker, then the next, the las
 test('opening line wording for each status and penalty outcome', () => {
   assert.equal(api.buildClubPenaltyLead(example, penalty),
     "Player A is Example's first-choice penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026.");
-  for (const status of ['disputed', 'conditional']) assert.equal(
+  for (const status of ['disputed', 'conditional', 'probable', 'unknown']) assert.equal(
     api.buildClubPenaltyLead({ ...example, hierarchyStatus: status }, penalty),
-    `Player A is Example's most likely penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026. Order ${status}.`);
-  assert.equal(api.buildClubPenaltyLead({ ...example, hierarchyStatus: 'probable', secondary: '' }),
-    "Player A is Example's most likely penalty taker. Order provisional.");
+    "Player A is Example's first-choice penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026.");
   const said = outcome => api.buildClubPenaltyLead(example, { ...penalty, outcome });
   assert.match(said('missed'), /Player D missed, 8 Nov 2026\./);
   assert.match(said('saved'), /Player D had it saved, 8 Nov 2026\./);
   assert.match(said('woodwork'), /Player D hit the woodwork, 8 Nov 2026\./);
   assert.match(said('retaken'), /Player D, 8 Nov 2026\./);
-  assert.match(api.buildClubPenaltyLead({ ...example, primary: '', hierarchyDepth: 0 }, penalty), /^Example's penalty taker is unconfirmed\. Last league penalty: Player D scored/);
-  assert.match(api.buildClubPenaltyLead({ ...example, hierarchyStatus: 'unknown' }), /^Player A is listed first for Example's penalties, but the order is unconfirmed\./);
+  assert.match(api.buildClubPenaltyLead({ ...example, primary: '', hierarchyDepth: 0 }, penalty), /^We have not named a penalty taker for Example yet\. Last league penalty: Player D scored/);
 });
 
 test('current titles lead with the club, use the searched singular and fit a phone with the brand', async () => {
@@ -184,9 +192,9 @@ test('current titles lead with the club, use the searched singular and fit a pho
 
 test('the club page feeds the same last penalty to its description, opening line and FAQ, with no title cohort left', () => {
   const page = fs.readFileSync(path.join(root, 'src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx'), 'utf8');
-  assert.equal(page.match(/buildClubPenaltyDescription\(team, latestPenalty\)/g).length, 2);
-  assert.match(page, /buildClubPenaltyLead\(team, latestPenalty\)/);
-  assert.match(page, /buildClubPenaltyFaq\(team, latestPenalty\)/);
+  assert.equal(page.match(/buildClubPenaltyDescription\(team, penalties\[0\]\)/g).length, 2);
+  assert.match(page, /buildClubPenaltyLead\(team, penalties\[0\]\)/);
+  assert.match(page, /buildClubPenaltyFaq\(team, penalties\[0\]\)/);
   assert.doesNotMatch(page, /unbrandedTitlePages/);
 });
 
