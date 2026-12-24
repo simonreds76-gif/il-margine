@@ -1321,13 +1321,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Lukáš Horníček",
+        "Lewis Hall",
+        "Malick Thiaw",
+        "Dan Burn",
+        "Amar Dedić",
+        "Lewis Miley",
+        "Nico González",
+        "Harvey Barnes",
+        "Joe Willock",
+        "Jacob Murphy",
+        "William Osula"
+      ],
+      "away_players": [
+        "Gianluigi Donnarumma",
+        "Joško Gvardiol",
+        "Marc Guéhi",
+        "Abdukodir Khusanov",
+        "Matheus Nunes",
+        "Elliot Anderson",
+        "Enzo Fernández",
+        "Jérémy Doku",
+        "Rayan Cherki",
+        "Iliman Ndiaye",
+        "Erling Haaland"
+      ],
+      "home_starters": [
+        {
+          "name": "Lukáš Horníček",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Lewis Hall",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "dc54dcc1fe9bc297243b2891"
+        },
+        {
+          "name": "Malick Thiaw",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d4b21cf221ef207f96e911be"
+        },
+        {
+          "name": "Dan Burn",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "71a65d6ce35efafb74bc324e"
+        },
+        {
+          "name": "Amar Dedić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ecf85c5eaecc8f0b9debdead"
+        },
+        {
+          "name": "Lewis Miley",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "86024e88baf9bb5e2657b52b"
+        },
+        {
+          "name": "Nico González",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bad35ac8ccdebdd5c6a1720d"
+        },
+        {
+          "name": "Harvey Barnes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "726e3344386247840c947445"
+        },
+        {
+          "name": "Joe Willock",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "29c91834e19ed9d85c82d631"
+        },
+        {
+          "name": "Jacob Murphy",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ddd2102c36eac1b0e50b8974"
+        },
+        {
+          "name": "William Osula",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fdfd8e02193b118161e29195"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Gianluigi Donnarumma",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Joško Gvardiol",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7e2c0a553917e5f6755986b7"
+        },
+        {
+          "name": "Marc Guéhi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6cfdeb3479aa562f506f371f"
+        },
+        {
+          "name": "Abdukodir Khusanov",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5f094bef58853edca1329503"
+        },
+        {
+          "name": "Matheus Nunes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "74e72fc92c0773d26d678694"
+        },
+        {
+          "name": "Elliot Anderson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4c4fb3eec9fd0237f84ebe2a"
+        },
+        {
+          "name": "Enzo Fernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "30cd576cf74f8c9b88ffd67b"
+        },
+        {
+          "name": "Jérémy Doku",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cb851d6300c89f4867977601"
+        },
+        {
+          "name": "Rayan Cherki",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fcb9a56e4372380814d98a36"
+        },
+        {
+          "name": "Iliman Ndiaye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "545a27e169112feefd2156ce"
+        },
+        {
+          "name": "Erling Haaland",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "901db608d9298f567297f029"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-24254f3e1ef26c5d6045c02f",
@@ -1335,8 +1579,10 @@
       "kickoff_utc": "2026-12-26T20:00:00+00:00",
       "home_team": "Newcastle United",
       "away_team": "Manchester City",
-      "observed_at": "2026-12-23T07:10:25.055838+00:00",
-      "changed_at": "2026-12-23T07:10:25.055838+00:00"
+      "observed_at": "2026-12-24T20:22:03.559180+00:00",
+      "changed_at": "2026-12-24T20:22:03.559180+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
