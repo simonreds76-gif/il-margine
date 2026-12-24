@@ -1,22 +1,31 @@
 name: OddsPapi extra bookmaker
-run-name: OddsPapi extra bookmaker (${{ inputs.book }}, ${{ inputs.mode }})
+run-name: OddsPapi extra bookmaker (${{ inputs.book }}, ${{ inputs.set }}, ${{ inputs.mode }})
 # Player props history of one more bookmaker after Simone swaps it into the paid OddsPapi plan. Started by hand:
 # "check" reads five matches and says what the book has; "full" pulls every match the props backfill listed, saves about
 # every 10 minutes and starts itself again until nothing is left. Private archive, prices/oddspapi-extra/<bookmaker>.
+# "auto" is the check, then the full run if the check found prices, then the next bookmaker in the list.
+# Set "main" is shots, fouls, tackles and saves; "more" is scorer, cards and assists; "topup" is all of them for matches
+# from 22 December on (six metered calls a day for the match lists).
 # Shares its queue with the other OddsPapi pulls, so two never call at once. Logs show counts only.
 on:
   workflow_dispatch:
     inputs:
       book:
-        description: Bookmaker as OddsPapi names it, for example williamhill
+        description: Bookmaker as OddsPapi names it, for example williamhill (auto takes several, with commas)
         required: true
         type: string
       mode:
-        description: check or full
+        description: check, full or auto
         required: true
         default: check
         type: choice
-        options: [check, full]
+        options: [check, full, auto]
+      set:
+        description: Player markets to pull
+        required: true
+        default: main
+        type: choice
+        options: [main, more, topup]
 permissions:
   contents: read
   actions: write
@@ -59,9 +68,11 @@ jobs:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
           MODE: ${{ inputs.mode }}
-          BOOK: ${{ inputs.book }}
+          BOOKS: ${{ inputs.book }}
+          SET: ${{ inputs.set }}
         run: |
           set -u
+          BOOK="${BOOKS%%,*}"
           git -C archive-copy config user.name "github-actions[bot]"
           git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
           OUT=archive-copy/prices/oddspapi-extra
@@ -75,12 +86,13 @@ jobs:
             done
             echo "::error::Could not push to the private archive after 4 tries."; return 1
           }
-          left=0; code=0; end=$((SECONDS + 320 * 60))
+          started="$(mktemp)"; left=0; code=0; end=$((SECONDS + 320 * 60))
           while [ $SECONDS -lt $end ]; do
             code=0
-            python scripts/oddspapi_extra_book.py --props archive-copy/prices/oddspapi-props --out "$OUT" --book "$BOOK" --mode "$MODE" --minutes 10 || code=$?
+            python scripts/oddspapi_extra_book.py --props archive-copy/prices/oddspapi-props --out "$OUT" --book "$BOOK" --mode "$MODE" --set "$SET" --minutes 10 || code=$?
             if [ "$MODE" = "check" ]; then save; break; fi
-            progress="$(ls -t "$OUT"/*/progress.json 2>/dev/null | head -1)"
+            progress="$(find "$OUT" -name progress.json -newer "$started" -printf '%T@ %p\n' | sort -rn | head -1 | cut -d' ' -f2-)"
+            left=0
             if [ -n "$progress" ]; then
               python scripts/oddspapi_backfill_notify.py "$(dirname "$progress")" || true
               left=$(python -c "import json,sys;print(sum(v['pending'] for v in json.load(open(sys.argv[1]))['batches'].values()))" "$progress")
@@ -90,9 +102,19 @@ jobs:
           done
           echo "remaining=$left" >> "$GITHUB_OUTPUT"
           if [ "$code" != "0" ]; then echo "::error::The pull stopped; see the step log."; exit 1; fi
-      - name: Start again while matches are left (full mode)
-        if: inputs.mode == 'full' && steps.pull.outputs.remaining != '0'
+      - name: Start again while matches are left, then the next bookmaker in the list
+        if: inputs.mode != 'check'
         env:
           GH_TOKEN: ${{ github.token }}
-          BOOK: ${{ inputs.book }}
-        run: gh workflow run oddspapi-extra-book.yml --ref main --repo "$GITHUB_REPOSITORY" -f mode=full -f book="$BOOK"
+          BOOKS: ${{ inputs.book }}
+          MODE: ${{ inputs.mode }}
+          SET: ${{ inputs.set }}
+          LEFT: ${{ steps.pull.outputs.remaining }}
+        run: |
+          set -u
+          next="$BOOKS"
+          if [ "$LEFT" = "0" ]; then
+            case "$BOOKS" in *,*) next="${BOOKS#*,}" ;; *) next="" ;; esac
+          fi
+          if [ -z "$next" ]; then exit 0; fi
+          gh workflow run oddspapi-extra-book.yml --ref main --repo "$GITHUB_REPOSITORY" -f mode="$MODE" -f set="$SET" -f book="$next"
