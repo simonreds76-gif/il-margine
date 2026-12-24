@@ -2,7 +2,8 @@ name: Air Control
 run-name: Air Control
 # Headed-shot chances, heights, duels and delivery for the Air Control page, top five leagues, next eight days.
 # Publishes one small public file; no site release is needed. Hourly, and every 15 minutes while line-ups come out.
-# The tennis capture supplies the 15-minute clock, so there is no cron. No odds are read.
+# The tennis capture supplies the 15-minute clock, so there is no cron. No odds are bought or published: the private
+# paper record reads the Bet365 odds other jobs have already saved.
 on:
   workflow_run:
     workflows: ['Private tennis price moves']
@@ -17,7 +18,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -32,9 +33,32 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet requests vercel-blob==0.5.0 vercel-internal-core==0.2.2 vercel-oidc==0.10.0 vercel-headers==0.7.2
       - name: Read line-ups and publish
+        id: publish
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-        run: python scripts/air_control.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: |
+          python scripts/air_control.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }} --exact "$RUNNER_TEMP/exact.json"
+          echo "due=$([ -s "$RUNNER_TEMP/exact.json" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+          # The private odds of today and the three days before: older reads are never used.
+          { echo "days<<END"; for back in 0 1 2 3; do echo "/prices/moviodds-bet365-props/$(date -u -d "-$back day" +%F)/"; done; echo END; } >> "$GITHUB_OUTPUT"
+      # Private paper record of the same chances against Bet365's saved headed shots on target odds. No stakes.
+      - name: Open the saved Bet365 odds
+        if: steps.publish.outputs.due == 'yes'
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          persist-credentials: false
+          path: odds
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ steps.publish.outputs.days }}
+      - name: Write the paper record
+        if: steps.publish.outputs.due == 'yes'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/air_control_paper.py "$RUNNER_TEMP/exact.json" odds/prices/moviodds-bet365-props

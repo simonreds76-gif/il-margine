@@ -30,6 +30,9 @@ DAYS, LAST, HEIGHTS_PER_RUN = 8, 6, 40
 # Player row: [player, side, minutes, started, goalkeeper, headed shots, on target, duels won, duels lost, width]
 PID, SIDE, MINS, START, GK, HEAD, ON, WON, LOST, WIDTH = range(10)
 # Team row: [corners, crosses, accurate crosses, headed shots, headed shots from corners and set pieces]
+# Goals, saves and shots cleared off the line count as on target: the feed's own totals do the same.
+ON_TARGET = {"goal", "save", "blocked-off-line"}
+RULES = 2                            # raise when a stored match row must be read again
 SET_PIECES = {"corner", "set-piece", "free-kick", "throw-in-set-piece"}
 
 
@@ -136,7 +139,7 @@ def compact(fixture, stats, player_stats, lineups):
     count, on = defaultdict(int), defaultdict(int)
     for s in heads:
         count[s["player_id"]] += 1
-        on[s["player_id"]] += s["type"] in ("goal", "save")
+        on[s["player_id"]] += s["type"] in ON_TARGET
     players = [[p["player_id"], sides[p["team_id"]], p["minutes_played"], int(p["player_id"] in starters),
                 int(starters.get(p["player_id"]) == "G" or bool(p.get("saves")) and p["player_id"] not in starters),
                 count[p["player_id"]], on[p["player_id"]], p["aerial_won"], p["aerial_lost"],
@@ -251,7 +254,7 @@ def fill_heights(get, state, wanted):
 
 # ---- the public file ----
 
-def club_side(history, club, eleven, opponent, opposing, day, model, names):
+def club_side(history, club, eleven, opponent, opposing, day, model, names, exact=None):
     players = []
     total = 0.0
     for pid in eleven:
@@ -262,6 +265,8 @@ def club_side(history, club, eleven, opponent, opposing, day, model, names):
             f = history.features(pid, club, opponent, opposing, day)
             expected = expect(f, model)
             total += expected
+            if exact is not None and f["known"]:
+                exact.append(dict(id=pid, n=person.get("n"), club=club, p=round(chance(expected * f["on"], model["spread"]), 5), minutes=round(f["expected"], 1)))
             row.update(c=round(chance(expected, model["spread"]), 3) if f["known"] else None, on=round(chance(expected * f["on"], model["spread"]), 3) if f["known"] else None,
                        r=round(f["heads"] / f["minutes"] * 90, 2) if f["minutes"] >= 180 else None, m=f["matches"], won=f["won"], met=f["met"],
                        last=[[m["d"], names.get(str(m["ha"[1 - p[SIDE]]]), "?"), p[MINS], p[HEAD], p[WON], (p[WON] + p[LOST]) if p[WON] is not None else None]
@@ -288,7 +293,7 @@ def averages(history):
     return [round(sum(r[i] for r in rows if r[i] is not None) / max(1, sum(r[i] is not None for r in rows)), 2) for i in range(5)]
 
 
-def build(store, load, get, clubs, state, model, now):
+def build(store, load, get, clubs, state, model, now, exact=None):
     report = dict(catch_up(store, load, state, now), matches=0, expected=0, last_eleven=0, no_eleven=0, leagues_failed=0, soon_without_line_up=0)
     history = History(state["people"])
     for m in state["matches"]:
@@ -319,8 +324,12 @@ def build(store, load, get, clubs, state, model, now):
         report["last_eleven" if status == "last" else "expected"] += 1
         report["soon_without_line_up"] += status == "last" and kickoff - now < timedelta(hours=20)
         day = kickoff.date().toordinal()
-        sides = [dict(club=club["name"], shape=shape, **club_side(history, x, mine, y, theirs, day, model, state["clubs"]))
+        players = []
+        sides = [dict(club=club["name"], shape=shape, **club_side(history, x, mine, y, theirs, day, model, state["clubs"], players))
                  for club, shape, x, y, mine, theirs in ((home, shapes[0], h, a, ids[0], ids[1]), (away, shapes[1], a, h, ids[1], ids[0]))]
+        if exact is not None:
+            exact.append(dict(id=event, league=name, kickoff=stamp(kickoff), status=status, home=home["name"], away=away["name"],
+                              names=[(state["people"].get(str(p)) or {}).get("n") or "" for side in ids for p in side], players=players))
         matches.append(dict(id=event, league=name, kickoff=stamp(kickoff), status=status, seen=stamp(instant(at)) if at else None, sides=sides))
     return dict(schema=2, checkedAt=stamp(now), through=state["through"], average=averages(history), matches=matches), report
 
@@ -347,8 +356,11 @@ def load_state(store):
     seed = json.loads(gzip.decompress(SEED.read_bytes()))
     saved = store.get(STATE)
     if not saved:
-        return seed
+        return dict(seed, rules=RULES)
     state = json.loads(gzip.decompress(base64.b64decode(saved["body"])))
+    if state.get("rules") != RULES:
+        # Rows read under an older rule are dropped and read again; the starting data stays.
+        state.update(matches=seed["matches"], through=seed["through"], rules=RULES)
     for pid, person in seed["people"].items():
         state["people"].setdefault(pid, {}).update({k: v for k, v in person.items() if v is not None})
     state["clubs"] = {**state["clubs"], **seed["clubs"]}
@@ -383,7 +395,8 @@ def main(argv):
         return 0
     store = PrivateStore()
     state = load_state(store)
-    board, report = build(store, load_payload, client(), json.loads(CLUBS.read_text(encoding="utf-8")), state, json.loads(MODEL.read_text()), now)
+    exact = []
+    board, report = build(store, load_payload, client(), json.loads(CLUBS.read_text(encoding="utf-8")), state, json.loads(MODEL.read_text()), now, exact)
     print("Air Control:", json.dumps(report))
     problem = failed(board, report)
     if board["matches"] or not report["matches"] and report["leagues_failed"] == 0:
@@ -397,6 +410,9 @@ def main(argv):
             return 1
         from vercel import blob
         blob.sync.put_blob(PATHNAME, body, access="public", content_type="application/json", allow_overwrite=True, add_random_suffix=False, cache_control_max_age=60)
+        if "--exact" in argv:
+            # For the private paper record in the next step. Never published.
+            Path(argv[argv.index("--exact") + 1]).write_text(json.dumps(dict(at=stamp(now), matches=exact), ensure_ascii=False), encoding="utf-8")
     if problem:
         print(f"::error::{problem}.")
         return 1
