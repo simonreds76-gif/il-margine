@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {compare,findPlayer,RIVALRIES,VIEW,viewFromQuery,viewToQuery} from '../../src/app/tennis-matchup/runtime/view.mjs';
+import {compare,countryName,findPlayer,RIVALRIES,VIEW,viewFromQuery,viewToQuery} from '../../src/app/tennis-matchup/runtime/view.mjs';
 import {decodeAtlas} from '../../src/components/return-atlas/decode.mjs';
 import {observations,summarise} from '../../src/components/return-atlas/returns-core.mjs';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),release=read('src/data/tennis-matchup-release.json'),base='public'+release.indexUrl.replace('index.json',''),index=read(base+'index.json');
@@ -33,3 +33,4 @@ test('links keep every choice, survive nonsense and still open the older kind',(
  assert.equal(viewFromQuery('?player=nobody&compare=x',index).ids,null);assert.equal(viewFromQuery('?player=nobody&compare=x',index).missing,true);
  assert.equal(findPlayer(index.players,'jannik sinner (ITA)').name,'Jannik Sinner');assert.equal(findPlayer(index.players,'Sinner'),null);
 });
+test('every country in the filter has its full name',()=>{for(const c of index.countries)assert.notEqual(countryName(c),c.code,c.code);});

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { researchClubSlug } from '@/lib/football-research-links';
 import extension from '@/data/covered-leagues-release.json';
 import baseRelease from '@/data/football-atlas-release.json';
-import { Choices, cls, CopyLink, Curve, fmt, LeagueMark, LuckCell, OddsFilter, periodText, RecordBody, shareImage, signed, venueText } from './ReturnsKit';
+import { Choices, cls, CopyLink, Curve, fmt, LeagueMark, LuckCell, OddsFilter, periodText, RecordBody, searchFromQuery, shareImage, signed, venueText, withSearch } from './ReturnsKit';
 import FootballSeasonFilter from './FootballSeasonFilter';
 import { priceBases, defaults, eligible, clubViewFromQuery, clubViewToQuery, hasPrices, leagues, luckSummary, RANKING, type Ranking as RankingView, type Sort, observations, summary, type Fixture, type Filters } from './football-core';
 // Route-scoped presentation layer for the Atlas consistency pass. The live football-atlas.css is untouched.
@@ -78,9 +78,9 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
     const [ready, setReady] = useState(false), [search, setSearch] = useState(''), [limit, setLimit] = useState(30);
     const { filters, ranking, club } = view;
     const championship = filters.league === 'championship', available = extension.footballVersion === baseRelease.version;
-    useEffect(() => { const timer = setTimeout(() => { setView(clubViewFromQuery(window.location.search)); setReady(true); }, 0); return () => clearTimeout(timer); }, []);
+    useEffect(() => { const timer = setTimeout(() => { setView(clubViewFromQuery(window.location.search)); setSearch(searchFromQuery(window.location.search)); setReady(true); }, 0); return () => clearTimeout(timer); }, []);
     // The address always describes what is on screen, so it can be shared or bookmarked.
-    useEffect(() => { if (!ready) return; const query = clubViewToQuery(view).toString(); window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`); }, [view, ready]);
+    useEffect(() => { if (!ready) return; const query = withSearch(clubViewToQuery(view), search).toString(); window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`); }, [view, search, ready]);
     useEffect(() => {
         const controller = new AbortController();
         fetch(indexUrl, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]) }).then(r => { if (!r.ok) throw Error(); return r.json(); }).then((p: Packed) => {

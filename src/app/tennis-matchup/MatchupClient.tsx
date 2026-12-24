@@ -6,7 +6,7 @@ import { atlasResearchHref } from "@/components/return-atlas/research-links.mjs"
 import { playerReturns, signedRoi } from "@/lib/atlas-player-links.mjs";
 import { resolveTennisPortrait } from "@/lib/tennis-portrait.mjs";
 import { recordedCount } from "./runtime/core.mjs";
-import { compare, findPlayer, HISTORY, RIVALRIES, VIEW, viewFromQuery, viewToQuery } from "./runtime/view.mjs";
+import { compare, countryName, findPlayer, HISTORY, RIVALRIES, VIEW, viewFromQuery, viewToQuery } from "./runtime/view.mjs";
 import styles from "./Matchup.module.css";
 
 type Player = { id: string; name: string; country: string; initials: string; index: number };
@@ -112,8 +112,8 @@ export default function MatchupClient({ indexUrl }: { indexUrl: string }) {
   const choose = (slot: 0 | 1, id: string) => pick(id === state.ids[1 - slot] ? [state.ids[1], state.ids[0]] : slot ? [state.ids[0], id] : [id, state.ids[1]]);
   const next = upcoming.find(f => f.pair.includes(pair[0].index) && f.pair.includes(pair[1].index)), quote = next?.quote && (next.pair[0] === pair[0].index ? next.quote.odds : [...next.quote.odds].reverse());
   const suggestions = (upcoming.length ? upcoming.map(f => f.pair.map(i => index.players[i])) : RIVALRIES.map(names => names.map(name => findPlayer(index.players, name)))).filter((p): p is [Player, Player] => Boolean(p[0] && p[1]));
-  const h2h = view.record === "h2h", regions = [...new Set(index.countries.map(c => c.region))].sort(), countries = index.countries.filter(c => view.region === "all" || c.region === view.region).sort((a, b) => a.name.localeCompare(b.name));
-  const where = view.country !== "all" ? index.countries.find(c => c.code === view.country)?.name : view.region === "all" ? "anywhere" : view.region;
+  const h2h = view.record === "h2h", regions = [...new Set(index.countries.map(c => c.region))].sort(), countries = index.countries.map(c => ({ ...c, name: countryName(c) })).filter(c => view.region === "all" || c.region === view.region).sort((a, b) => a.name.localeCompare(b.name));
+  const where = view.country !== "all" ? countries.find(c => c.code === view.country)?.name : view.region === "all" ? "anywhere" : view.region;
   const score = result?.h2h, lead = score && score.won !== score.lost ? pair[score.won > score.lost ? 0 : 1] : null;
 
   return <section className={styles.tool} aria-label="Player comparison">

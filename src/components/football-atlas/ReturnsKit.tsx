@@ -42,6 +42,9 @@ export async function shareImage({ title, subject, path, filters, rows, league }
     if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${title}: ${signed(stats.roi)}% ROI over ${stats.bets} bets`, url: window.location.href }); return; }
     const link = document.createElement('a'); link.href = URL.createObjectURL(file); link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
+/** The name typed in the search box travels with the link too. */
+export function withSearch(query: URLSearchParams, search: string) { if (search.trim()) query.set('find', search.trim().slice(0, 60)); return query; }
+export const searchFromQuery = (search: string) => (new URLSearchParams(search).get('find') ?? '').slice(0, 60);
 export function CopyLink() {
     const [copied, setCopied] = useState(false);
     return <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); }}>{copied ? 'Link copied' : 'Copy link'}</button>;
