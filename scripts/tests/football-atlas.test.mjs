@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {underwater,unitScale} from '../../src/components/football-atlas/chart-math.ts';
-import {defaults,observations,summary,eligible,bands,uniqueDrawPortfolio,seasonMatches} from '../../src/components/football-atlas/football-core.ts';
+import {defaults,observations,summary,eligible,bands,uniqueDrawPortfolio,seasonMatches,fairChances,luckBand,luckSummary,clubViewFromQuery,clubViewToQuery,RANKING} from '../../src/components/football-atlas/football-core.ts';
 const match=(patch={})=>({id:'one',league:'premier-league',season:'2025-2026',date:'2026-01-01',home:'A',away:'B',hg:1,ag:1,odds:[2.3,3.2,3.4],basis:'closing',...patch});
 test('underwater chart measures from running peak, including initial losses and recovery',()=>{
  assert.deepEqual(underwater([0,-1,-2,3,2,0,4]),[0,-1,-2,0,-1,-3,0]);
@@ -48,4 +48,28 @@ test('custom season bounds are inclusive and combine profit, not average season 
  const f={...defaults,season:'range:2023-2024:2024-2025'};
  assert.equal(eligible(fixtures,'A',f).length,4);const s=summary(observations(fixtures,'A',f));assert.equal(s.bets,3);assert.equal(s.profit,0);assert.equal(s.roi,0);
  assert.equal(seasonMatches('2025-2026',f.season,'2026-2027'),false);
+});
+
+test('fair chances add up to one and take most of the margin from the outsider',()=>{
+ const fair=fairChances(match({odds:[1.25,6,12]}));
+ assert.ok(Math.abs(fair[0]+fair[1]+fair[2]-1)<1e-6);
+ const raw=[1/1.25,1/6,1/12];assert.ok(raw[0]/fair[0]<raw[2]/fair[2]);
+ const m=match({odds:[2,3.4,4.2]}),pick=(team,side)=>observations([m],team,{...defaults,side})[0].fair;
+ assert.equal(pick('A','team'),pick('B','opponent'));assert.equal(pick('A','draw'),pick('B','draw'));
+ assert.ok(Math.abs(pick('A','team')+pick('A','draw')+pick('A','opponent')-1)<1e-6);
+});
+test('luck range is held back under 30 bets, never worse than losing every bet, and judges the ROI',()=>{
+ const rows=(n,won)=>observations(Array.from({length:n},(_,i)=>match({id:`m${i}`,date:`2026-01-${String(1+i%28).padStart(2,'0')}`,hg:won(i)?2:0,ag:won(i)?0:1,odds:[2,3.6,3.9]})),'A',defaults);
+ assert.equal(luckSummary(rows(29,()=>true)).luck,null);
+ assert.equal(luckSummary(rows(40,()=>true)).luck.position,'above');
+ assert.equal(luckSummary(rows(40,()=>false)).luck.position,'below');
+ const even=luckSummary(rows(40,i=>i%2===0));assert.equal(even.luck.position,'inside');assert.ok(Math.abs(even.expected+even.wonAbove-20)<1e-9);
+ assert.equal(luckBand(rows(3,()=>true))[0].low,-1);
+});
+test('club links survive a round trip, ignore nonsense and open old Championship links',()=>{
+ const view={filters:{...defaults,league:'serie-a',side:'draw',role:'underdog',season:'range:2020-2021:2022-2023',venue:'away',min:2,max:2.5,upperExclusive:false},ranking:{minimum:100,clubs:'all',sort:'profit',up:true},club:'AC Milan'};
+ assert.deepEqual(clubViewFromQuery(`?${clubViewToQuery(view)}`),view);
+ assert.equal(clubViewToQuery({filters:defaults,ranking:RANKING,club:null}).toString(),'');
+ assert.deepEqual(clubViewFromQuery('?league=mars&bet=x&season=1&odds=a~b&min=7&sort=zzz&clubs=q'),{filters:defaults,ranking:RANKING,club:null});
+ assert.equal(clubViewFromQuery('?scope=covered').filters.league,'championship');
 });

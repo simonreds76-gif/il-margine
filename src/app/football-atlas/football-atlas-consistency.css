@@ -152,3 +152,9 @@
 @media (max-width: 360px) {
   .public-site .football-atlas .fa-breakdown-stats > div:nth-child(4) dd strong { font-size: 15px; letter-spacing: -.03em; }
 }
+
+/* Season marks under the profit curve and the luck range key. */
+.public-site .football-atlas .fa-season-axis { position: relative; height: 20px; margin: 8px 0 0 var(--fa-axis, 0); font-size: 12px; color: #8ba0ae; }
+.public-site .football-atlas .fa-season-axis span { position: absolute; top: 0; }
+.public-site .football-atlas .fa-season-axis span[data-minor=true] { display: none; }
+.public-site .football-atlas .fa-key-luck { background: #8ea3b54d; width: 16px; height: 10px; border-radius: 3px; }

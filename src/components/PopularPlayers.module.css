@@ -28,6 +28,7 @@
 .luck .zero { top: 0; width: 1px; height: 14px; background: #7f97a3; }
 .luck .dot { top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #eef6f4; box-shadow: 0 0 0 2px #17232c; }
 .luck[data-outside=true] .dot { background: #7fe3b6; }
+.luck[data-below=true] .dot { background: #f0a5a5; }
 .verdict { color: #a4b5c3; font-size: 12px; }
 .verdict[data-luck=above] { color: #7fe3b6; font-weight: 650; }
 .verdict[data-luck=below] { color: #f0a5a5; font-weight: 650; }
