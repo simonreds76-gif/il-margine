@@ -14,7 +14,7 @@
       "events_with_observed_save_markets": 0,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "status": "SOURCE_CHECK_INCOMPLETE",
+      "status": "NO_SAVE_MARKETS",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
@@ -38,10 +38,8 @@
       "unnamed_or_team_lines": 0
     }
   },
-  "capture_errors": [
-    "MOVIODDS_MAIN_LINES_ONLY"
-  ],
-  "capture_mode": "close",
+  "capture_errors": [],
+  "capture_mode": "publication",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -71,13 +69,13 @@
   "events_selected": 0,
   "events_supported": 0,
   "events_with_lines": 0,
-  "generated_at": "2026-12-23T21:54:06Z",
+  "generated_at": "2026-12-24T09:57:54Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-23T09:57:57Z",
+  "last_publication_at": "2026-12-24T09:57:54Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -103,17 +101,13 @@
   "market_inventory_rows_added": 0,
   "market_names_observed": [],
   "moviodds_source": {
-    "errors": [
-      "MOVIODDS_MAIN_LINES_ONLY"
-    ],
-    "failing_since": "2026-12-21T21:54:11Z",
-    "http_status": 200,
+    "errors": [],
+    "failing_since": null,
     "market_count": 0,
-    "received_at": "2026-12-23T21:54:07.972678+00:00",
-    "requests": 1,
+    "requests": 0,
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "SOURCE_FAILED"
+    "status": "NO_TARGETS"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
@@ -122,6 +116,6 @@
   "rows_added": 0,
   "rows_observed": 0,
   "selected_events": [],
-  "status": "PARTIAL_CAPTURE_FAILURE",
+  "status": "NO_GOALKEEPER_SAVE_LINES",
   "three_way_events": 0
 }
