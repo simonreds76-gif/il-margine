@@ -1,0 +1,414 @@
+{
+ "season": "2026/27",
+ "leagues": {
+  "premier-league": {
+   "id": 1,
+   "clubs": {
+    "1": {
+     "name": "Liverpool",
+     "club": "c-4520d1c67d64ceacd09ccae1"
+    },
+    "2": {
+     "name": "Bournemouth",
+     "club": "c-b16fc95e99fd212e454b3588"
+    },
+    "3": {
+     "name": "Aston Villa",
+     "club": "c-a098c78ac26f103a99383695"
+    },
+    "4": {
+     "name": "Newcastle United",
+     "club": "c-57656f8a27e6b257ab1286d0"
+    },
+    "5": {
+     "name": "Brighton & Hove Albion",
+     "club": "c-c0256e29ae0940577b31a3ec"
+    },
+    "6": {
+     "name": "Fulham",
+     "club": "c-afe5b8e65e5d80f76bd43fcc"
+    },
+    "7": {
+     "name": "Sunderland",
+     "club": "c-12010f4f638d46272a3414c8"
+    },
+    "9": {
+     "name": "Tottenham Hotspur",
+     "club": "c-9ef0dede6e1014db1cba6b1d"
+    },
+    "12": {
+     "name": "Manchester City",
+     "club": "c-d457b3eab759bd481914b7bf"
+    },
+    "13": {
+     "name": "Chelsea",
+     "club": "c-2eab0b6bab7f69edf1a3a3eb"
+    },
+    "14": {
+     "name": "Crystal Palace",
+     "club": "c-16062bb21b8d06ef036a677f"
+    },
+    "15": {
+     "name": "Nottingham Forest",
+     "club": "c-d186dafd2b2768460b7b0bec"
+    },
+    "16": {
+     "name": "Brentford",
+     "club": "c-8f2bd958d945df6dbb0a7f90"
+    },
+    "17": {
+     "name": "Manchester United",
+     "club": "c-e73597fe1605591cd256d6bf"
+    },
+    "18": {
+     "name": "Arsenal",
+     "club": "c-bf67834f04bb30788f3b3200"
+    },
+    "19": {
+     "name": "Leeds United",
+     "club": "c-ef0c054453344ace01f9ce67"
+    },
+    "20": {
+     "name": "Everton",
+     "club": "c-01d4e8a268661002e77fc39e"
+    },
+    "200": {
+     "name": "Ipswich",
+     "club": "c-b7391d07d03577618695a71f"
+    },
+    "203": {
+     "name": "Coventry City",
+     "club": "c-39820fd14e131b57ff36c954"
+    },
+    "204": {
+     "name": "Hull City",
+     "club": "c-ef7befe6d1e59ab3fe091ab4"
+    }
+   }
+  },
+  "la-liga": {
+   "id": 3,
+   "clubs": {
+    "40": {
+     "name": "Rayo Vallecano",
+     "club": "c-c9719c2ecf8427aa67d1eb35"
+    },
+    "41": {
+     "name": "Villarreal",
+     "club": "c-c81d3713d49208550df54812"
+    },
+    "44": {
+     "name": "Barcelona",
+     "club": "c-01877a556a29e30eea106d9b"
+    },
+    "45": {
+     "name": "Alaves",
+     "club": "c-d4f54b41898ba3df3c6df7f9"
+    },
+    "46": {
+     "name": "Levante",
+     "club": "c-1c9a2eca1cb9bb633e426b3e"
+    },
+    "47": {
+     "name": "Valencia",
+     "club": "c-c63747b1eeece2971c2da60c"
+    },
+    "48": {
+     "name": "Real Sociedad",
+     "club": "c-5d012f740af09b89a52bde1f"
+    },
+    "49": {
+     "name": "Celta Vigo",
+     "club": "c-c56303fedcfba2ebdd5ed52c"
+    },
+    "50": {
+     "name": "Getafe",
+     "club": "c-2e5b401bef067b58f42b03e5"
+    },
+    "51": {
+     "name": "Athletic Club",
+     "club": "c-81f994adaa3ee8ca131e9642"
+    },
+    "52": {
+     "name": "Sevilla",
+     "club": "c-5695672a3a0382768fa6d1fb"
+    },
+    "53": {
+     "name": "Espanyol",
+     "club": "c-22ff1d9ceedb9a1d5b3020ff"
+    },
+    "54": {
+     "name": "Atlético Madrid",
+     "club": "c-05019f460c5857b207cc530d"
+    },
+    "55": {
+     "name": "Elche",
+     "club": "c-7e0ead14df14e489cea40f96"
+    },
+    "56": {
+     "name": "Real Betis",
+     "club": "c-e0f8587c8b3bfa7e9106bbb8"
+    },
+    "57": {
+     "name": "Real Madrid",
+     "club": "c-3d86348fb2eb8b3db0853386"
+    },
+    "58": {
+     "name": "Osasuna",
+     "club": "c-b8f5192b96e4371b62e1c611"
+    },
+    "1259": {
+     "name": "Malaga",
+     "club": "c-3be4b132ecc457a161f044fb"
+    },
+    "1260": {
+     "name": "Deportivo La Coruña",
+     "club": "c-a8cada3b284e4bde263577f9"
+    },
+    "1400": {
+     "name": "Racing Santander",
+     "club": "c-179df2f7eb58005d02f6765c"
+    }
+   }
+  },
+  "serie-a": {
+   "id": 4,
+   "clubs": {
+    "59": {
+     "name": "Genoa",
+     "club": "c-7f013696b77ea6d2842ce71a"
+    },
+    "60": {
+     "name": "Lecce",
+     "club": "c-c5bd8343566832382368b2e4"
+    },
+    "61": {
+     "name": "Sassuolo",
+     "club": "c-0384fabac676cf770b38e34d"
+    },
+    "62": {
+     "name": "Napoli",
+     "club": "c-18d45c6c41082bb6cf46fc10"
+    },
+    "63": {
+     "name": "AC Milan",
+     "club": "c-1f98c17cb1f05371ab2e1280"
+    },
+    "65": {
+     "name": "Roma",
+     "club": "c-912c6de9971e9f71f09ef02c"
+    },
+    "66": {
+     "name": "Bologna",
+     "club": "c-f03272efdb01d2b4f6f958d2"
+    },
+    "67": {
+     "name": "Cagliari",
+     "club": "c-3dc8f9bd2a3b1207fc741644"
+    },
+    "68": {
+     "name": "Fiorentina",
+     "club": "c-0ee25a63d2fd4d2b50b5315d"
+    },
+    "69": {
+     "name": "Como",
+     "club": "c-47467bd587ebcfbe10160a3b"
+    },
+    "70": {
+     "name": "Lazio",
+     "club": "c-1b42dddc57b6ddb020e2ee3e"
+    },
+    "71": {
+     "name": "Atalanta",
+     "club": "c-db255c73e570b63ad738bbe4"
+    },
+    "73": {
+     "name": "Juventus",
+     "club": "c-4e4a0292829b54a5b108eb04"
+    },
+    "74": {
+     "name": "Parma",
+     "club": "c-738f991ba5faf47748c4b8b0"
+    },
+    "75": {
+     "name": "Udinese",
+     "club": "c-2bb094ba6f00d316c632e321"
+    },
+    "77": {
+     "name": "Inter Milan",
+     "club": "c-d791d63832d864ce26386dc3"
+    },
+    "78": {
+     "name": "Torino",
+     "club": "c-0991c1b394027e949c9f5cc7"
+    },
+    "1277": {
+     "name": "Frosinone",
+     "club": "c-b4fabdbc51793f43e36bad7e"
+    },
+    "1285": {
+     "name": "Venezia",
+     "club": "c-57d31eb722b54f8fa2c723cf"
+    },
+    "1286": {
+     "name": "Monza",
+     "club": "c-7914078ecf06a216eeb87672"
+    }
+   }
+  },
+  "bundesliga": {
+   "id": 5,
+   "clubs": {
+    "79": {
+     "name": "Bayern Munich",
+     "club": "c-ab5442731ab29d9e9f26cf1b"
+    },
+    "80": {
+     "name": "RB Leipzig",
+     "club": "c-4ad1f52627ece3d87589e53a"
+    },
+    "83": {
+     "name": "Union Berlin",
+     "club": "c-0396a620caa76166a3d0163c"
+    },
+    "84": {
+     "name": "VfB Stuttgart",
+     "club": "c-2c941f93ecaa01b15ff141cc"
+    },
+    "85": {
+     "name": "Bayer Leverkusen",
+     "club": "c-5d26ee70320860e92ef51742"
+    },
+    "86": {
+     "name": "Hoffenheim",
+     "club": "c-c0d4d5daa05f34d51e393a76"
+    },
+    "87": {
+     "name": "Eintracht Frankfurt",
+     "club": "c-8c203f860a9b40687a89b646"
+    },
+    "88": {
+     "name": "Werder Bremen",
+     "club": "c-e68fe414c98081b6cf7dc500"
+    },
+    "89": {
+     "name": "Freiburg",
+     "club": "c-fa54865e6e4b9d7322a44b3f"
+    },
+    "90": {
+     "name": "Augsburg",
+     "club": "c-b93fa49433c8fc39cd6378d6"
+    },
+    "92": {
+     "name": "Borussia Dortmund",
+     "club": "c-ad66d362c3d7f77a7c5376a0"
+    },
+    "93": {
+     "name": "Mainz 05",
+     "club": "c-ecf1846bdaf73f71765d0ff9"
+    },
+    "94": {
+     "name": "FC Köln",
+     "club": "c-fe1ee2c4eaa018889cbb310e"
+    },
+    "95": {
+     "name": "Borussia Mönchengladbach",
+     "club": "c-74f98c8b420e0bd53d93c4ba"
+    },
+    "96": {
+     "name": "Hamburger SV",
+     "club": "c-72c707d60d12933d949dea98"
+    },
+    "1290": {
+     "name": "Schalke 04",
+     "club": "c-721edb8b269a720d59740412"
+    },
+    "1293": {
+     "name": "Paderborn",
+     "club": "c-6d3d571bf432a026bca38e5d"
+    },
+    "1833": {
+     "name": "Elversberg",
+     "club": "c-df4bcd90d41fb2894f0068c4"
+    }
+   }
+  },
+  "ligue-1": {
+   "id": 6,
+   "clubs": {
+    "97": {
+     "name": "Rennes",
+     "club": "c-d2f3d8e9f5f61b8e5927ef43"
+    },
+    "98": {
+     "name": "Marseille",
+     "club": "c-60c08b9945d789f6f20f937f"
+    },
+    "99": {
+     "name": "Lens",
+     "club": "c-67029d465feda20e0910243f"
+    },
+    "100": {
+     "name": "Lyon",
+     "club": "c-3bb7a5a4318d5cea43e049f6"
+    },
+    "101": {
+     "name": "Monaco",
+     "club": "c-b2b9db4e40eeef5a013834ef"
+    },
+    "102": {
+     "name": "Le Havre",
+     "club": "c-25d221c0fd0be6ba0aba1a3d"
+    },
+    "103": {
+     "name": "Nice",
+     "club": "c-a70d57009cbb76a3abd7b86d"
+    },
+    "104": {
+     "name": "Toulouse",
+     "club": "c-dfb2af41133f0ede5b8e47db"
+    },
+    "105": {
+     "name": "Brest",
+     "club": "c-1c9947a1838ac91d2ea47279"
+    },
+    "106": {
+     "name": "Lille",
+     "club": "c-94e33ac318696e42f039795c"
+    },
+    "107": {
+     "name": "Angers",
+     "club": "c-63ae0788e4cb58f385cc16ae"
+    },
+    "108": {
+     "name": "Paris FC",
+     "club": "c-49acc4036d32414e1df6d9f1"
+    },
+    "109": {
+     "name": "Auxerre",
+     "club": "c-e493bce2bc057bd351d7e8ea"
+    },
+    "110": {
+     "name": "Lorient",
+     "club": "c-9c792e1d5f507675075623b3"
+    },
+    "112": {
+     "name": "Strasbourg",
+     "club": "c-f6525773493eeefd1b59273a"
+    },
+    "114": {
+     "name": "Paris Saint-Germain",
+     "club": "c-23f9a1e2cb488d8c46a4f044"
+    },
+    "1303": {
+     "name": "Troyes",
+     "club": "c-64ba13b82bd5fbe141feb873"
+    },
+    "1619": {
+     "name": "Le Mans",
+     "club": "c-b0a8c3c43f89cdb5712a4607"
+    }
+   }
+  }
+ }
+}
