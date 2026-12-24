@@ -5,6 +5,7 @@ import frame from "@/components/ResearchPage.module.css";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
+import ClubPageLinks from '@/components/football-atlas/ClubPageLinks';
 import FootballAtlasClient from '@/components/football-atlas/FootballAtlasClient';
 import about from '@/components/football-atlas/ClubReturns.module.css';
 import championship from '@/data/covered-leagues-release.json';
@@ -24,6 +25,7 @@ export default function FootballAtlasPage() {
     const held = (release as typeof release & { historyHolds?: { held?: number } }).historyHolds?.held ?? 0;
     return <div className="min-h-screen bg-[#0f1117] text-slate-100"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', '@id': `${url}#application`, name: 'Return Atlas Football', url, description, applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, publisher: { '@type': 'Organization', name: 'Il Margine', url: 'https://ilmargine.bet' } }) }} /><main className={`football-atlas ${frame.page}`}><AtlasPageHeader edition="football" description="What 1u on every match would have returned, club by club, and whether luck explains it." />
     <FootballAtlasClient indexUrl={release.indexUrl} />
+    <ClubPageLinks />
     <section className={about.about} id="football-method">
       <h2>How club returns work</h2>
       <p>Each bet risks 1u at the recorded odds, on the club, the draw or its opponent. A win at 2.50 makes 1.50u; a loss costs 1u. A draw loses a bet on either club. Results are settled after 90 minutes plus stoppage time.</p>

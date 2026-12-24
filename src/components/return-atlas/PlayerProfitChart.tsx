@@ -4,7 +4,7 @@ import styles from "./player-pages.module.css";
 type Point = { low: number; high: number };
 
 /** The profit curve as a plain picture: no script, readable by everyone. */
-export default function PlayerProfitChart({ name, curve, band, dates }: { name: string; curve: number[]; band: Point[]; dates: { date: string }[] }) {
+export default function PlayerProfitChart({ name, curve, band, dates, matches = curve.length }: { name: string; curve: number[]; band: Point[]; dates: { date: string }[]; matches?: number }) {
   const width = 1000, height = 260, values = [0, ...curve, ...band.flatMap(point => [point.low, point.high])];
   const rough = (Math.max(...values) - Math.min(...values)) / 4, scale = 10 ** Math.floor(Math.log10(rough)), unit = rough / scale;
   const step = (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * scale;
@@ -13,7 +13,7 @@ export default function PlayerProfitChart({ name, curve, band, dates }: { name: 
   const lines = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step), last = curve.at(-1)!;
   return <figure className={styles.chart}>
     <div className={styles.plot}>
-      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`Running profit from backing ${name}, ending at ${last.toFixed(1)} units after ${curve.length} matches`}>
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`Running profit from backing ${name}, ending at ${last.toFixed(1)} units after ${matches} matches`}>
         {lines.map(value => <line key={value} x1="0" x2={width} y1={y(value)} y2={y(value)} className={Math.abs(value) < step / 2 ? styles.zero : styles.rule} />)}
         <polygon className={styles.band} points={`0,${y(0)} ${band.map((point, i) => `${x(i)},${y(point.high)}`).join(" ")} ${band.map((point, i) => `${x(i)},${y(point.low)}`).reverse().join(" ")}`} />
         <polyline className={last >= 0 ? styles.up : styles.down} points={`0,${y(0)} ${curve.map((value, i) => `${x(i)},${y(value)}`).join(" ")}`} />

@@ -33,7 +33,8 @@
 .page:has([id="club-lineup"]:target) .jump [href="#club-lineup"],
 .page:has([id="players"]:target) .jump [href="#players"],
 .page:has([id="club-form"]:target) .jump [href="#club-form"],
-.page:has([id="results"]:target) .jump [href="#results"] { color: var(--mint); box-shadow: inset 0 -2px var(--mint); }
+.page:has([id="results"]:target) .jump [href="#results"],
+.page:has([id="betting-record"]:target) .jump [href="#betting-record"] { color: var(--mint); box-shadow: inset 0 -2px var(--mint); }
 .form { margin: 29px 0 22px; }
 .sectionHead { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .sectionHead p, .playerTitle p { margin-top: 5px; font-size: .86rem; }
