@@ -1,11 +1,12 @@
 {
- "version": "20261220-022ad1ed75eb",
+ "version": "20261220-08ff18477d1f",
  "checkedAt": "2026-12-24",
  "resultsVerifiedAt": "2026-12-24T10:07:19.989464+00:00",
+ "heldForReview": 0,
  "tours": {
   "main": {
-   "indexUrl": "/return-atlas/wta/data/20261220-022ad1ed75eb/main.json",
-   "bytes": 1226496,
+   "indexUrl": "/return-atlas/wta/data/20261220-08ff18477d1f/main.json",
+   "bytes": 1226690,
    "tour": "WTA",
    "matches": 11841,
    "players": 576,
@@ -18,29 +19,28 @@
    ],
    "through": "2026-11-15",
    "resultsThrough": "2026-11-15",
-   "checkedAt": "2026-12-24",
    "coverage": {
     "2022": {
      "completed": 2254,
      "pinnacle": 2230,
-     "pinnacleClose": 1718,
-     "pinnacleArchive": 512,
+     "pinnacleClose": 1772,
+     "pinnacleArchive": 458,
      "bet365": 2216,
      "void": 88
     },
     "2023": {
      "completed": 2400,
      "pinnacle": 2388,
-     "pinnacleClose": 2308,
-     "pinnacleArchive": 80,
+     "pinnacleClose": 2337,
+     "pinnacleArchive": 51,
      "bet365": 2362,
      "void": 77
     },
     "2024": {
      "completed": 2418,
      "pinnacle": 2397,
-     "pinnacleClose": 1860,
-     "pinnacleArchive": 537,
+     "pinnacleClose": 1889,
+     "pinnacleArchive": 508,
      "bet365": 2396,
      "void": 86
     },
@@ -81,11 +81,11 @@
    }
   },
   "125": {
-   "indexUrl": "/return-atlas/wta/data/20261220-022ad1ed75eb/wta125.json",
-   "bytes": 680770,
+   "indexUrl": "/return-atlas/wta/data/20261220-08ff18477d1f/wta125.json",
+   "bytes": 683518,
    "tour": "WTA 125",
-   "matches": 5626,
-   "players": 775,
+   "matches": 5655,
+   "players": 777,
    "years": [
     2022,
     2023,
@@ -95,7 +95,6 @@
    ],
    "through": "2026-12-20",
    "resultsThrough": "2026-12-20",
-   "checkedAt": "2026-12-24",
    "coverage": {
     "2022": {
      "completed": 724,
@@ -107,8 +106,8 @@
     },
     "2023": {
      "completed": 920,
-     "pinnacle": 767,
-     "pinnacleClose": 767,
+     "pinnacle": 796,
+     "pinnacleClose": 796,
      "pinnacleArchive": 0,
      "bet365": 0,
      "void": 27
@@ -145,7 +144,7 @@
      "source": "Valuebetennis",
      "first": "2022-03-28",
      "last": "2026-12-20",
-     "matches": 5626
+     "matches": 5655
     }
    }
   }

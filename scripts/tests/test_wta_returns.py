@@ -147,6 +147,41 @@ class ArchiveJoinTest(unittest.TestCase):
         self.assertEqual(len(prices), 1)
         self.assertEqual(rejects['note_surface_label_differs'], 1)
 
+    def long_event(self):
+        name = 'Grand Prix De SAR La Princesse Lalla Meryem - Rabat'
+        tours = TOURS + [{'id': '30', 'name': name, 'court_id': '1', 'date': '2024-03-19', 'rank': '2', 'country': 'MAR'}]
+        return name, tours
+
+    def test_event_name_cut_short_by_the_price_source_joins_its_one_event(self):
+        name, tours = self.long_event()
+        found = m.read_results([game('10', '11', tour='30')], tours, PLAYERS, first_day='2022-01-01', as_of='2024-12-31')
+        cut = name[:m.SOURCE_NAME_LIMIT]
+        self.assertEqual(cut, 'Grand Prix De SAR La Princesse Lalla Meryem -')
+        prices, rejects = m.join_archive([archive('a1', 'Aryna Sabalenka', 'Iga Swiatek', 'Aryna Sabalenka', event=cut)], found)
+        self.assertEqual(len(prices), 1)
+        self.assertEqual(rejects['note_event_name_cut_short'], 1)
+
+    def test_cut_name_that_fits_two_events_is_left_out(self):
+        name, tours = self.long_event()
+        tours = tours + [{'id': '31', 'name': name[:m.SOURCE_NAME_LIMIT] + ' Marrakech', 'court_id': '1', 'date': '2024-03-19', 'rank': '2', 'country': 'MAR'}]
+        games = [game('10', '11', tour='30'), game('14', '12', tour='31')]
+        found = m.read_results(games, tours, PLAYERS, first_day='2022-01-01', as_of='2024-12-31')
+        prices, _ = m.join_archive([archive('a1', 'Aryna Sabalenka', 'Iga Swiatek', 'Aryna Sabalenka', event=name[:m.SOURCE_NAME_LIMIT])], found)
+        self.assertEqual(prices, {})
+
+    def test_shorter_name_is_never_matched_as_a_prefix(self):
+        found = results([game('10', '11')])
+        prices, _ = m.join_archive([archive('a1', 'Aryna Sabalenka', 'Iga Swiatek', 'Aryna Sabalenka', event='Miami Open')], found)
+        self.assertEqual(prices, {})
+
+    def test_reviewed_other_name_for_the_same_event_joins(self):
+        tours = TOURS + [{'id': '30', 'name': 'Jiangxi Open - Jiujiang', 'court_id': '1', 'date': '2024-03-19', 'rank': '2', 'country': 'CHN'}]
+        found = m.read_results([game('10', '11', tour='30')], tours, PLAYERS, first_day='2022-01-01', as_of='2024-12-31')
+        row = archive('a1', 'Aryna Sabalenka', 'Iga Swiatek', 'Aryna Sabalenka', event='Jiangxi Open - Nanchang')
+        self.assertEqual(m.join_archive([row], found)[0], {})
+        prices, _ = m.join_archive([row], found, {'Jiangxi Open - Nanchang': ['Jiangxi Open - Jiujiang']})
+        self.assertEqual(len(prices), 1)
+
     def test_qualifying_rows_are_out(self):
         found = results([game('10', '11')])
         prices, rejects = m.join_archive([archive('a1', 'Aryna Sabalenka', 'Iga Swiatek', 'Aryna Sabalenka', round_id='3')], found)
@@ -270,6 +305,183 @@ class IndexTest(unittest.TestCase):
         edition = self.index['editions'][0]
         self.assertEqual(edition['completed'], 2)
         self.assertEqual(edition['id'], '1')
+
+
+def flat(index):
+    return m.published_matches(index)
+
+
+class PublishedHistoryTest(unittest.TestCase):
+    """A daily run may add matches. It may not quietly rewrite a price or a result that is already public."""
+    GAMES = [game('11', '10', result='6-4 6-4'), game('14', '12', day='2024-03-23')]
+
+    def first(self):
+        return built(self.GAMES, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)], b365=(None, None))])
+
+    def again(self, previous, games=None, rows=(), sheets=(), **extra):
+        found = results(games or self.GAMES)
+        closing, _ = m.join_archive(list(rows), found)
+        book, _ = m.join_workbook(list(sheets), found)
+        return m.build_index('main', found, closing, book, PLAYERS, '2024-12-31', published=flat(previous), **extra)
+
+    def test_match_id_does_not_change_when_the_results_file_moves_the_date(self):
+        moved = [game('11', '10', result='6-4 6-4', day='2024-03-23'), self.GAMES[1]]
+        index = self.again(self.first(), games=moved, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)], day='2024-03-23')])
+        self.assertEqual(index['matches'][0][0], self.first()['matches'][0][0])
+        self.assertEqual(index['matches'][0][1], '2024-03-23')
+
+    def test_a_public_price_is_kept_when_the_source_later_differs(self):
+        later = self.again(self.first(), rows=[archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek', close=('1.40', '3.10'))])
+        row = later['matches'][0]
+        self.assertEqual(row[8:10], [2.7, 1.52])
+        self.assertEqual(later['sources'][row[14]], 'Pinnacle archived price (Tennis-Data, no clock time)')
+        self.assertEqual(later['run']['heldForReview'], 1)
+
+    def test_a_public_price_the_source_file_cannot_match_today_is_not_a_changed_price(self):
+        # The PC keeps older copies of past seasons where some final scores were still unfinished ("6-3 5-4").
+        closing = [archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek')]
+        first = built(self.GAMES, rows=closing, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
+        unfinished = [archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek', score='6-4 5-4')]
+        for sheets in ([], [sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])]):
+            later = self.again(first, rows=unfinished, sheets=sheets)
+            self.assertEqual(later['matches'], first['matches'])
+            self.assertEqual((later['run']['heldForReview'], later['run']['notFoundAtSource']), (0, 1))
+
+    def test_an_unchanged_price_is_neither_held_nor_missing(self):
+        sheets = [sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])]
+        first = built(self.GAMES, sheets=sheets)
+        self.assertEqual([self.again(first, sheets=sheets)['run'][k] for k in ('heldForReview', 'notFoundAtSource')], [0, 0])
+
+    def test_a_changed_bet365_price_is_held(self):
+        first = built(self.GAMES, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
+        later = self.again(first, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)], b365=(3.0, 1.4))])
+        self.assertEqual(later['matches'], first['matches'])
+        self.assertEqual(later['run']['heldForReview'], 1)
+
+    def test_a_price_that_was_missing_can_be_added(self):
+        later = self.again(self.first(), sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
+        self.assertEqual(later['matches'][0][12:14], [2.6, 1.5])
+        self.assertEqual(later['run']['heldForReview'], 0)
+
+    def test_new_match_is_added_and_counted(self):
+        later = self.again(self.first(), rows=[archive('a2', 'Coco Gauff', 'Karolina Pliskova', 'Coco Gauff', day='2024-03-23 12:00:00')])
+        self.assertEqual(len(later['matches']), 2)
+        self.assertEqual(later['run']['newMatches'], 1)
+
+    def test_a_public_match_that_left_the_results_file_stops_the_run(self):
+        with self.assertRaisesRegex(ValueError, 'no longer'):
+            self.again(self.first(), games=[self.GAMES[1]])
+
+    def test_a_changed_winner_stops_the_run(self):
+        with self.assertRaisesRegex(ValueError, 'winner'):
+            self.again(self.first(), games=[game('10', '11', result='6-4 6-4'), self.GAMES[1]])
+
+    def test_a_large_backfill_stops_the_run_until_reviewed(self):
+        rows = [archive('a2', 'Coco Gauff', 'Karolina Pliskova', 'Coco Gauff', day='2024-03-23 12:00:00')]
+        with self.assertRaisesRegex(ValueError, 'review'):
+            self.again(self.first(), rows=rows, new_limit=0)
+
+    def test_the_check_day_is_not_inside_the_data_file(self):
+        self.assertNotIn('checkedAt', self.first()['metadata'])
+
+
+class ReleaseTest(unittest.TestCase):
+    """The whole build on small files: what the daily run writes, and what it refuses."""
+
+    def setUp(self):
+        import csv, hashlib, json, tempfile
+        self.root = Path(tempfile.mkdtemp())
+        self.oncourt, self.archive, self.site = self.root / 'oncourt', self.root / 'archive', self.root / 'site'
+        for folder in (self.oncourt, self.archive, self.site):
+            folder.mkdir()
+        self.games = [game('11', '10', result='6-4 6-4')]
+        self.rows = [archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek')]
+        self.write()
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.root)
+
+    def table(self, path, rows, delimiter=','):
+        import csv
+        with path.open('w', encoding='utf-8', newline='') as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]), delimiter=delimiter)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def write(self, verified=True):
+        import hashlib, json
+        self.table(self.oncourt / 'games_wta.csv', self.games)
+        self.table(self.oncourt / 'tours_wta.csv', TOURS)
+        self.table(self.oncourt / 'players_wta.csv', PLAYERS)
+        self.table(self.archive / '2024.csv', self.rows, ';')
+        names = ('games_wta.csv', 'tours_wta.csv', 'players_wta.csv')
+        receipt = {'state': 'VERIFIED' if verified else 'EXTRACTING', 'completed_at': '2024-12-30T10:07:00+00:00',
+                   'exports': {name: {'sha256': hashlib.sha256((self.oncourt / name).read_bytes()).hexdigest()} for name in names}}
+        (self.oncourt / 'extraction-status.json').write_text(json.dumps(receipt), encoding='utf-8')
+
+    def run_build(self, as_of='2024-12-30', **extra):
+        return m.build_release(self.oncourt, [self.archive / '2024.csv'], [], self.site, as_of, **extra)
+
+    def pointer(self):
+        import json
+        return json.loads((self.site / 'src/data/wta-atlas-release.json').read_text(encoding='utf-8'))
+
+    def test_first_run_writes_the_pointer_and_one_file_per_tour(self):
+        report = self.run_build()
+        pointer = self.pointer()
+        self.assertEqual(pointer['checkedAt'], '2024-12-30')
+        self.assertRegex(pointer['version'], r'^\d{8}-[a-f0-9]{12}$')
+        for kind in ('main', '125'):
+            self.assertTrue((self.site / 'public' / pointer['tours'][kind]['indexUrl'].lstrip('/')).is_file())
+        self.assertTrue(report['changed'])
+
+    def test_next_day_with_nothing_new_keeps_the_version_and_moves_only_the_check_day(self):
+        first = self.run_build()
+        second = self.run_build(as_of='2024-12-31')
+        self.assertEqual(first['version'], second['version'])
+        self.assertFalse(second['changed'])
+        self.assertEqual(self.pointer()['checkedAt'], '2024-12-31')
+        self.assertEqual(len(list((self.site / 'public/return-atlas/wta/data').iterdir())), 1)
+
+    def test_new_match_gives_a_new_version_and_leaves_the_old_folder_for_the_publisher(self):
+        first = self.run_build()
+        self.games.append(game('14', '12', day='2024-03-23'))
+        self.rows.append(archive('a2', 'Coco Gauff', 'Karolina Pliskova', 'Coco Gauff', day='2024-03-23 12:00:00'))
+        self.write()
+        second = self.run_build(as_of='2024-12-31')
+        self.assertNotEqual(first['version'], second['version'])
+        self.assertEqual((second['previousVersion'], second['newMatches']), (first['version'], 1))
+        self.assertEqual(len(list((self.site / 'public/return-atlas/wta/data').iterdir())), 2)
+
+    def test_published_price_survives_a_later_change_at_the_source(self):
+        self.run_build()
+        self.rows[0] = archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek', close=('1.40', '3.10'))
+        self.write()
+        report = self.run_build(as_of='2024-12-31')
+        self.assertEqual(report['heldForReview'], 1)
+        self.assertFalse(report['changed'])
+
+    def test_rebuild_is_the_reviewed_way_to_take_the_new_price(self):
+        self.run_build()
+        self.rows[0] = archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek', close=('1.40', '3.10'))
+        self.write()
+        self.assertTrue(self.run_build(as_of='2024-12-31', rebuild=True)['changed'])
+
+    def test_unverified_or_altered_results_stop_the_run(self):
+        self.write(verified=False)
+        with self.assertRaisesRegex(ValueError, 'not verified'):
+            self.run_build()
+        self.write()
+        (self.oncourt / 'games_wta.csv').write_text('winner_id,loser_id,tour_id,round_id,result,date\n', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'changed since'):
+            self.run_build()
+
+    def test_mens_file_is_refused(self):
+        mens = self.archive / 'atp-2024.csv'
+        mens.write_text((self.archive / '2024.csv').read_text(encoding='utf-8'), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'refused'):
+            m.build_release(self.oncourt, [mens], [], self.site, '2024-12-30')
 
 
 class SeasonTest(unittest.TestCase):

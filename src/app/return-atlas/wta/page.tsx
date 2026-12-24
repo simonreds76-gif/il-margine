@@ -43,7 +43,7 @@ export default function WomensReturnAtlasPage() {
           <p>WTA Tour and WTA 125 are two separate samples. They are never added together. Results checked {day(release.checkedAt)}.</p>
           <a href="#coverage">See the books, dates and cover ↓</a></details>
       </AtlasPageHeader>
-      <WtaAtlasClient tours={{ main: { indexUrl: main.indexUrl, books: main.books }, "125": { indexUrl: lower.indexUrl, books: lower.books } }} pages={links} />
+      <WtaAtlasClient tours={{ main: { indexUrl: main.indexUrl, books: main.books }, "125": { indexUrl: lower.indexUrl, books: lower.books } }} pages={links} checkedAt={release.checkedAt} />
       <nav className={styles.pages} aria-label="More women’s returns">
         <Link href="/return-atlas/wta/players" prefetch={false}><strong>Players A to Z →</strong><small>One page for each active player with {PAGE_MINIMUM} or more priced main-tour matches.</small></Link>
         <Link href="/return-atlas/wta/tournaments" prefetch={false}><strong>Tournaments →</strong><small>Favourites against underdogs at each event, over its last three and five editions.</small></Link>

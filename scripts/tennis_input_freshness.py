@@ -217,6 +217,9 @@ PUBLIC = (
     ('challenger_atlas', 'Return Atlas (Challenger)', 'src/data/challenger-atlas-release.json', 'checkedAt', 30, False),
     ('matchup_lab', 'Matchup Lab', 'src/data/tennis-matchup-release.json', 'checkedAt', 30, False),
     ('tennis_matchday', 'Tennis Matchday', 'public/tennis-matchday/context.json', 'sourceUpdatedAt', 30, False),
+    # Women's pages: the same morning run stamps checkedAt each day, new matches or not. The freshness workflow on
+    # main must list this file in its sparse checkout, or the row reads MISSING.
+    ('wta_atlas', 'Return Atlas (WTA)', 'src/data/wta-atlas-release.json', 'checkedAt', 30, False),
 )
 PUBLIC_FILES = tuple(item[2] for item in PUBLIC)
 

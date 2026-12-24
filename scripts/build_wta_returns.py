@@ -23,6 +23,8 @@ COURTS = {'1': 'outdoor-hard', '2': 'clay', '3': 'indoor-hard', '5': 'grass'}
 LEVELS = ['slam', 'w1000', 'finals', 'tour', '125']
 MAIN_ROUNDS = {4, 5, 6, 7, 8, 9, 10, 12}
 FINAL_ROUND = 12
+# The price source cuts event names at 45 characters: 'Grand Prix De SAR La Princesse Lalla Meryem -'.
+SOURCE_NAME_LIMIT = 45
 OUT = re.compile(r'united cup|billie jean king|fed cup|olympic|exhibition|juniors|hopman', re.I)
 ITF = re.compile(r'^\s*(W\d+\b|\$?\d+K\b|ITF\b)', re.I)
 ARCHIVE_SURFACES = {'dur': 'outdoor-hard', 'terre battue': 'clay', 'gazon': 'grass'}
@@ -91,7 +93,7 @@ def read_results(games, tours, players, first_day, as_of):
     fixtures, editions = {}, {}
     counts = defaultdict(lambda: defaultdict(Counter))
     by_names, by_day = defaultdict(list), defaultdict(list)
-    event_names = set()
+    event_names, event_titles = set(), set()
     for g in games:
         tour, kind = kinds.get(g['tour_id'], (None, None))
         if not kind or not first_day <= g['date'] <= as_of or int(g['round_id']) not in MAIN_ROUNDS:
@@ -108,6 +110,7 @@ def read_results(games, tours, players, first_day, as_of):
             tally['unknown_surface'] += 1
             continue
         event_names.add(norm(tour['name']))
+        event_titles.add(tour['name'])
         edition = editions.setdefault(g['tour_id'], {
             'id': g['tour_id'], 'event': tour['name'], 'kind': kind, 'level': level(tour), 'surface': surface,
             'year': int(tour['date'][:4]), 'first': g['date'], 'last': g['date'], 'completed': 0, 'void': 0, 'finalPlayed': False})
@@ -129,7 +132,7 @@ def read_results(games, tours, players, first_day, as_of):
         by_names[(norm(tour['name']), g['round_id'], norm(singles[winner]['name']), norm(singles[loser]['name']))].append(fixture)
         by_day[g['date']].append(fixture)
     return SimpleNamespace(fixtures=fixtures, editions=editions, counts=counts, players=singles,
-                           by_names=by_names, by_day=by_day, event_names=event_names)
+                           by_names=by_names, by_day=by_day, event_names=event_names, event_titles=event_titles)
 
 
 def pair(first, second):
@@ -153,12 +156,29 @@ def near(day, other, days=3):
     return abs((date.fromisoformat(day) - date.fromisoformat(other)).days) <= days
 
 
-def join_archive(rows, found):
+def event_keys(name, found, other_names):
+    """The results-file events a price row's event name may stand for. Exact names only, never a near match."""
+    names = [name, *other_names.get(name, ())]
+    cut = False
+    if len(name) == SOURCE_NAME_LIMIT and norm(name) not in found.event_names:
+        whole = [title for title in found.event_titles if title.startswith(name)]
+        if len(whole) == 1:
+            names, cut = whole, True
+    return [key for key in dict.fromkeys(norm(n) for n in names) if key in found.event_names], cut
+
+
+def join_archive(rows, found, other_names=None):
     """Pinnacle prices for women's rows only, joined to one exact result each."""
     rejects, joined = Counter(), []
     source_to_player, player_to_source = defaultdict(set), defaultdict(set)
+    known = {}
     for r in rows:
-        if r['genre'] != 'wta' or norm(r['tournoi']) not in found.event_names:
+        if r['genre'] != 'wta':
+            continue
+        if r['tournoi'] not in known:
+            known[r['tournoi']] = event_keys(r['tournoi'], found, other_names or {})
+        events, cut = known[r['tournoi']]
+        if not events:
             continue
         if int(r['tour']) < 4:
             rejects['qualifying'] += 1
@@ -172,12 +192,14 @@ def join_archive(rows, found):
         played = sets(r['score'])
         other_way = tuple((y, x) for x, y in played) if played else None
         day = r['date'][:10]
-        hits = [f for f in found.by_names.get((norm(r['tournoi']), r['tour'], norm(winner), norm(loser)), ())
+        hits = [f for event in events for f in found.by_names.get((event, r['tour'], norm(winner), norm(loser)), ())
                 if near(f['date'], day) and f['sets'] in (played, other_way)]
         if len(hits) != 1:
             rejects['no_exact_result' if not hits else 'unclear_fixture'] += 1
             continue
         fixture = hits[0]
+        if cut:
+            rejects['note_event_name_cut_short'] += 1
         surface = 'indoor-hard' if r['surface'].startswith('dur int') else ARCHIVE_SURFACES.get(r['surface'])
         if surface != fixture['surface']:
             # The surface shown is always the results file's. The price row's label is never used.
@@ -273,9 +295,31 @@ def slug(value):
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in text if not unicodedata.combining(c))).strip('-')
 
 
-def build_index(kind, found, closing, book, players, as_of, families=None):
-    """One public file for one tour. Only priced matches are listed; every completed match is counted."""
+NEW_MATCH_LIMIT = 400
+
+
+def match_id(fixture):
+    """Event, round and the two players. Not the date: the results file sometimes moves a match by a day."""
+    pair_ids = sorted((fixture['winner'], fixture['loser']), key=int)
+    return 'w-' + hashlib.sha256(json.dumps([fixture['tour_id'], fixture['round'], *pair_ids]).encode()).hexdigest()[:16]
+
+
+def published_matches(index):
+    """What one public file already says about each match: winner, prices and where each price came from."""
+    players = index['players']
+    return {row[0]: {'winner': players[row[2] if row[4] == 0 else row[3]]['id'], 'pinnacle': row[8:10] if row[8] is not None else None,
+                     'open': row[10:12] if row[10] is not None else None, 'bet365': row[12:14] if row[12] is not None else None,
+                     'source': row[14]} for row in index['matches']}
+
+
+def build_index(kind, found, closing, book, players, as_of, families=None, published=None, new_limit=NEW_MATCH_LIMIT):
+    """One public file for one tour. Only priced matches are listed; every completed match is counted.
+
+    With `published`, a price or a winner that is already public is never rewritten here. A price that
+    differs at the source is kept as published and counted for review. A missing price may be added.
+    """
     families = families or {}
+    waiting = dict(published or {})
     country = {p['id']: p.get('country', '') for p in players}
     edition_rows, edition_index = [], {}
     for edition in sorted((e for e in found.editions.values() if e['kind'] == kind), key=lambda e: (e['first'], e['id'])):
@@ -288,6 +332,7 @@ def build_index(kind, found, closing, book, players, as_of, families=None):
     coverage = defaultdict(Counter)
     spans = defaultdict(list)
     eligible = Counter()
+    held = missing = added = 0
 
     def player(pid):
         if pid not in player_index:
@@ -297,18 +342,39 @@ def build_index(kind, found, closing, book, players, as_of, families=None):
                            'initials': ''.join(part[0] for part in name.split()[:2])})
         return player_index[pid]
 
-    listed = []
     for key, f in sorted(found.fixtures.items(), key=lambda item: (item[1]['date'], item[0])):
         if f['kind'] != kind:
             continue
         year = f['date'][:4]
         coverage[year]['completed'] += 1
         first, second = sorted((f['winner'], f['loser']), key=int)
+        take = lambda prices: [prices[first], prices[second]] if prices else None
         archive, sheet = closing.get(key), book.get(key, {})
-        pinnacle, source = (archive['close'], 0) if archive else (sheet.get('pinnacle'), 1)
-        bet365, opening = sheet.get('bet365'), (archive or {}).get('open')
+        pinnacle, source = (take(archive['close']), 0) if archive else (take(sheet.get('pinnacle')), 1)
+        bet365, opening = take(sheet.get('bet365')), take((archive or {}).get('open'))
+        source = source if pinnacle else None
+        mid = match_id(f)
+        old = waiting.pop(mid, None)
+        if old:
+            if old['winner'] != 'wta-' + f['winner']:
+                raise ValueError('A published winner changed in the results file; review before anything is published: ' + mid)
+            differs = gone = False
+            if old['pinnacle']:
+                # Review only a price the source really shows: another price, or a better kind of price. A row that
+                # cannot be matched today (an older copy with an unfinished score) says nothing about the price.
+                gone = not pinnacle or source > old['source']
+                differs = not gone and (pinnacle, source) != (old['pinnacle'], old['source'])
+                # An opening price is only ever shown beside the closing price it came with.
+                opening = old['open'] or (opening if old['source'] == 0 and pinnacle == old['pinnacle'] else None)
+                pinnacle, source = old['pinnacle'], old['source']
+            if old['bet365']:
+                differs = differs or (bet365 is not None and bet365 != old['bet365'])
+                bet365 = old['bet365']
+            held += differs
+            missing += gone
         if not pinnacle and not bet365:
             continue
+        added += old is None
         if pinnacle:
             coverage[year]['pinnacle'] += 1
             coverage[year]['pinnacleArchive' if source else 'pinnacleClose'] += 1
@@ -316,11 +382,13 @@ def build_index(kind, found, closing, book, players, as_of, families=None):
         if bet365:
             coverage[year]['bet365'] += 1
             spans['bet365'].append(f['date'])
-        listed.append((f, first, second))
-        take = lambda prices: [prices[first], prices[second]] if prices else [None, None]
-        matches.append(['w-' + hashlib.sha256(json.dumps(key).encode()).hexdigest()[:16], f['date'], player(first), player(second),
-                        0 if f['winner'] == first else 1, edition_index[f['tour_id']], f['round'], scores.setdefault(f['result'], len(scores)),
-                        *take(pinnacle), *take(opening), *take(bet365), source if pinnacle else None])
+        both = lambda prices: prices or [None, None]
+        matches.append([mid, f['date'], player(first), player(second), 0 if f['winner'] == first else 1, edition_index[f['tour_id']], f['round'],
+                        scores.setdefault(f['result'], len(scores)), *both(pinnacle), *both(opening if pinnacle else None), *both(bet365), source])
+    if waiting:
+        raise ValueError(f'{len(waiting)} published match(es) are no longer in the results file as finished matches; review before anything is published')
+    if published is not None and added > new_limit:
+        raise ValueError(f'{added} new matches in one run; review the backfill before it is published')
     for f in found.fixtures.values():
         if f['kind'] == kind:
             for pid in (f['winner'], f['loser']):
@@ -334,13 +402,16 @@ def build_index(kind, found, closing, book, players, as_of, families=None):
     void = {year: found.counts[kind][year]['void'] for year in coverage}
     metadata = {'tour': 'WTA' if kind == 'main' else 'WTA 125', 'matches': len(matches), 'players': len(roster),
                 'years': sorted(int(y) for y in coverage), 'through': max((m[1] for m in matches), default=None),
-                'resultsThrough': max((f['date'] for f in found.fixtures.values() if f['kind'] == kind), default=None), 'checkedAt': as_of,
+                'resultsThrough': max((f['date'] for f in found.fixtures.values() if f['kind'] == kind), default=None),
                 'coverage': {y: {'completed': c['completed'], 'pinnacle': c['pinnacle'], 'pinnacleClose': c['pinnacleClose'],
                                  'pinnacleArchive': c['pinnacleArchive'], 'bet365': c['bet365'], 'void': void[y]} for y, c in sorted(coverage.items())},
                 'books': books}
     return {'schema': 1, 'tour': metadata['tour'], 'metadata': metadata, 'players': roster, 'surfaces': SURFACES, 'levels': LEVELS,
             'sources': SOURCES, 'editions': edition_rows, 'scores': list(scores), 'matches': matches,
-            'eligible': [[p, int(y), s, n] for (p, y, s), n in sorted(eligible.items())]}
+            'eligible': [[p, int(y), s, n] for (p, y, s), n in sorted(eligible.items())],
+            # Facts about this run, not about the data: build_release moves them to the pointer file.
+            'run': {'newMatches': added if published is not None else 0, 'heldForReview': held,
+                    'notFoundAtSource': missing}}
 
 
 def check_public_text(text, banned=BANNED):
@@ -378,55 +449,108 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('oncourt', 'archive', 'workbooks', 'site-root', 'audit-dir', 'as-of'):
-        parser.add_argument('--' + name, required=True)
-    parser.add_argument('--first-day', default='2022-01-01')
-    args = parser.parse_args()
-    oncourt, site, audit_dir = Path(args.oncourt), Path(args.site_root), Path(args.audit_dir)
+POINTER = Path('src/data/wta-atlas-release.json')
+DATA = Path('public/return-atlas/wta/data')
+FILES = {'main': 'main.json', '125': 'wta125.json'}
+FAMILIES = Path('config/wta-tournament-families.json')
+
+
+def read_published(site):
+    """The release this folder already holds, or None. Read from the files, never guessed."""
+    pointer_path = site / POINTER
+    if not pointer_path.exists():
+        return None
+    pointer = json.loads(pointer_path.read_text(encoding='utf-8'))
+    indexes = {kind: json.loads((site / 'public' / pointer['tours'][kind]['indexUrl'].lstrip('/')).read_text(encoding='utf-8')) for kind in FILES}
+    return pointer, indexes
+
+
+def build_release(oncourt, archive_files, workbook_files, site, as_of, first_day='2022-01-01', audit_dir=None, rebuild=False,
+                  new_limit=NEW_MATCH_LIMIT):
+    """Build both tours into `site` and say what changed. Used by hand and by the daily run.
+
+    Without `rebuild`, anything already published in `site` is protected: see build_index.
+    """
+    oncourt, site = Path(oncourt), Path(site)
     receipt = json.loads((oncourt / 'extraction-status.json').read_text(encoding='utf-8'))
-    if receipt['state'] != 'VERIFIED':
+    if receipt.get('state') != 'VERIFIED':
         raise ValueError('Results export is not verified')
     files = [oncourt / name for name in ('games_wta.csv', 'tours_wta.csv', 'players_wta.csv')]
     for path in files:
         if sha(path) != receipt['exports'][path.name]['sha256']:
             raise ValueError('Results export changed since it was verified: ' + path.name)
+    previous = None if rebuild else read_published(site)
     players = list(read_csv(files[2]))
-    found = read_results(read_csv(files[0]), list(read_csv(files[1])), players, args.first_day, args.as_of)
-    years = range(int(args.first_day[:4]), int(args.as_of[:4]) + 1)
-    archives = [Path(args.archive) / f'{year}.csv' for year in years]
-    closing, archive_rejects = join_archive((r for path in archives for r in read_csv(path, ';') if r['date'][:10] <= args.as_of), found)
-    workbooks = [Path(args.workbooks) / f'wta-{year}.xlsx' for year in years]
-    book, workbook_rejects = join_workbook((r for path in workbooks if path.exists() for r in read_workbook(path)), found)
-    families_path = site / 'config/wta-tournament-families.json'
-    families = {alias: (group['id'], group['name']) for group in json.loads(families_path.read_text(encoding='utf-8'))['groups']
-                for alias in group['events']} if families_path.exists() else {}
-    indexes = {kind: build_index(kind, found, closing, book, players, args.as_of, families) for kind in ('main', '125')}
+    found = read_results(read_csv(files[0]), list(read_csv(files[1])), players, first_day, as_of)
+    reviewed = json.loads((site / FAMILIES).read_text(encoding='utf-8')) if (site / FAMILIES).exists() else {'groups': []}
+    families = {alias: (group['id'], group['name']) for group in reviewed['groups'] for alias in group['events']}
+    closing, archive_rejects = join_archive((r for path in archive_files for r in read_csv(Path(path), ';') if r['date'][:10] <= as_of), found,
+                                            reviewed.get('priceSourceNames', {}))
+    book, workbook_rejects = join_workbook((r for path in workbook_files for r in read_workbook(Path(path))), found)
+    indexes = {kind: build_index(kind, found, closing, book, players, as_of, families,
+                                 published_matches(previous[1][kind]) if previous else None, new_limit) for kind in FILES}
+    runs = {kind: index.pop('run') for kind, index in indexes.items()}
     contents = {kind: compact(index) for kind, index in indexes.items()}
     for content in contents.values():
         check_public_text(content.decode())
-    through = max(index['metadata']['through'] for index in indexes.values())
+    through = max((index['metadata']['through'] for index in indexes.values() if index['metadata']['through']), default=as_of)
     version = through.replace('-', '') + '-' + hashlib.sha256(contents['main'] + contents['125']).hexdigest()[:12]
     base = f'/return-atlas/wta/data/{version}'
     out = site / 'public' / base.lstrip('/')
     out.mkdir(parents=True, exist_ok=True)
-    names = {'main': 'main.json', '125': 'wta125.json'}
     for kind, content in contents.items():
-        (out / names[kind]).write_bytes(content)
-    pointer = {'version': version, 'checkedAt': args.as_of, 'resultsVerifiedAt': receipt['completed_at'],
-               'tours': {kind: {'indexUrl': f'{base}/{names[kind]}', 'bytes': len(contents[kind]), **indexes[kind]['metadata']} for kind in indexes}}
-    (site / 'src/data').mkdir(parents=True, exist_ok=True)
-    (site / 'src/data/wta-atlas-release.json').write_text(json.dumps(pointer, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    audit_dir.mkdir(parents=True, exist_ok=True)
-    audit = {'inputs': {str(p): sha(p) for p in [*files, *archives, *(w for w in workbooks if w.exists())]}, 'version': version,
-             'archiveRejects': dict(archive_rejects), 'workbookRejects': dict(workbook_rejects),
-             'results': {kind: {year: dict(c) for year, c in sorted(found.counts[kind].items())} for kind in found.counts},
-             'outputs': {names[kind]: hashlib.sha256(contents[kind]).hexdigest() for kind in contents}}
-    (audit_dir / 'wta-returns-audit.json').write_text(json.dumps(audit, indent=1) + '\n', encoding='utf-8')
-    print(json.dumps({'version': version, **{kind: {'matches': i['metadata']['matches'], 'players': i['metadata']['players'],
-                                                   'coverage': i['metadata']['coverage']} for kind, i in indexes.items()},
-                      'archiveRejects': dict(archive_rejects), 'workbookRejects': dict(workbook_rejects)}, indent=1))
+        target = out / FILES[kind]
+        if target.exists() and target.read_bytes() != content:
+            raise ValueError('A published version folder would change; nothing written')
+        target.write_bytes(content)
+    pointer = {'version': version, 'checkedAt': as_of, 'resultsVerifiedAt': receipt['completed_at'],
+               'heldForReview': sum(r['heldForReview'] for r in runs.values()),
+               'tours': {kind: {'indexUrl': f'{base}/{FILES[kind]}', 'bytes': len(contents[kind]), **indexes[kind]['metadata']} for kind in indexes}}
+    (site / POINTER).parent.mkdir(parents=True, exist_ok=True)
+    # Bytes, not text: the PC must write the same file as any other machine, with no changed line endings.
+    (site / POINTER).write_bytes((json.dumps(pointer, ensure_ascii=False, indent=1) + '\n').encode('utf-8'))
+    report = {'version': version, 'previousVersion': previous[0]['version'] if previous else None,
+              'changed': not previous or previous[0]['version'] != version, 'checkedAt': as_of, 'through': through,
+              'newMatches': sum(r['newMatches'] for r in runs.values()),
+              'heldForReview': sum(r['heldForReview'] for r in runs.values()),
+              'notFoundAtSource': sum(r['notFoundAtSource'] for r in runs.values()),
+              'tours': {kind: {'matches': i['metadata']['matches'], 'players': i['metadata']['players'], 'coverage': i['metadata']['coverage']}
+                        for kind, i in indexes.items()},
+              'archiveRejects': dict(archive_rejects), 'workbookRejects': dict(workbook_rejects)}
+    if audit_dir:
+        Path(audit_dir).mkdir(parents=True, exist_ok=True)
+        audit = {'inputs': {str(path): sha(Path(path)) for path in [*files, *archive_files, *workbook_files]}, **report,
+                 'results': {kind: {year: dict(c) for year, c in sorted(found.counts[kind].items())} for kind in found.counts},
+                 'outputs': {FILES[kind]: hashlib.sha256(contents[kind]).hexdigest() for kind in contents}}
+        (Path(audit_dir) / 'wta-returns-audit.json').write_text(json.dumps(audit, indent=1) + '\n', encoding='utf-8')
+    return report
+
+
+def season_files(folder, name, first_year, last_year, need_all=True):
+    """One file per season. A missing past season stops the run; the newest season may not exist yet."""
+    paths = []
+    for year in range(first_year, last_year + 1):
+        path = Path(folder) / name.format(year=year)
+        if path.exists():
+            paths.append(path)
+        elif need_all and year < last_year:
+            raise ValueError('Season file missing: ' + path.name)
+    return paths
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('oncourt', 'archive', 'workbooks', 'site-root', 'audit-dir', 'as-of'):
+        parser.add_argument('--' + name, required=True)
+    parser.add_argument('--first-day', default='2022-01-01')
+    parser.add_argument('--archive-name', default='{year}.csv', help='File name of one season in --archive')
+    parser.add_argument('--rebuild', action='store_true', help='Reviewed rebuild: do not protect what is already published')
+    args = parser.parse_args()
+    first, last = int(args.first_day[:4]), int(args.as_of[:4])
+    report = build_release(args.oncourt, season_files(args.archive, args.archive_name, first, last),
+                           season_files(args.workbooks, 'wta-{year}.xlsx', first, last, need_all=False),
+                           args.site_root, args.as_of, args.first_day, args.audit_dir, args.rebuild)
+    print(json.dumps(report, indent=1))
 
 
 if __name__ == '__main__':
