@@ -337,6 +337,27 @@ class PublishedHistoryTest(unittest.TestCase):
         self.assertEqual(later['sources'][row[14]], 'Pinnacle archived price (Tennis-Data, no clock time)')
         self.assertEqual(later['run']['heldForReview'], 1)
 
+    def test_a_public_price_the_source_file_cannot_match_today_is_not_a_changed_price(self):
+        # The PC keeps older copies of past seasons where some final scores were still unfinished ("6-3 5-4").
+        closing = [archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek')]
+        first = built(self.GAMES, rows=closing, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
+        unfinished = [archive('a1', 'Iga Swiatek', 'Aryna Sabalenka', 'Iga Swiatek', score='6-4 5-4')]
+        for sheets in ([], [sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])]):
+            later = self.again(first, rows=unfinished, sheets=sheets)
+            self.assertEqual(later['matches'], first['matches'])
+            self.assertEqual((later['run']['heldForReview'], later['run']['notFoundAtSource']), (0, 1))
+
+    def test_an_unchanged_price_is_neither_held_nor_missing(self):
+        sheets = [sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])]
+        first = built(self.GAMES, sheets=sheets)
+        self.assertEqual([self.again(first, sheets=sheets)['run'][k] for k in ('heldForReview', 'notFoundAtSource')], [0, 0])
+
+    def test_a_changed_bet365_price_is_held(self):
+        first = built(self.GAMES, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
+        later = self.again(first, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)], b365=(3.0, 1.4))])
+        self.assertEqual(later['matches'], first['matches'])
+        self.assertEqual(later['run']['heldForReview'], 1)
+
     def test_a_price_that_was_missing_can_be_added(self):
         later = self.again(self.first(), sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
         self.assertEqual(later['matches'][0][12:14], [2.6, 1.5])

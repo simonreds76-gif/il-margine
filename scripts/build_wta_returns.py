@@ -332,7 +332,7 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
     coverage = defaultdict(Counter)
     spans = defaultdict(list)
     eligible = Counter()
-    held = added = 0
+    held = missing = added = 0
 
     def player(pid):
         if pid not in player_index:
@@ -358,9 +358,12 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
         if old:
             if old['winner'] != 'wta-' + f['winner']:
                 raise ValueError('A published winner changed in the results file; review before anything is published: ' + mid)
-            differs = False
+            differs = gone = False
             if old['pinnacle']:
-                differs = (pinnacle, source) != (old['pinnacle'], old['source'])
+                # Review only a price the source really shows: another price, or a better kind of price. A row that
+                # cannot be matched today (an older copy with an unfinished score) says nothing about the price.
+                gone = not pinnacle or source > old['source']
+                differs = not gone and (pinnacle, source) != (old['pinnacle'], old['source'])
                 # An opening price is only ever shown beside the closing price it came with.
                 opening = old['open'] or (opening if old['source'] == 0 and pinnacle == old['pinnacle'] else None)
                 pinnacle, source = old['pinnacle'], old['source']
@@ -368,6 +371,7 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
                 differs = differs or (bet365 is not None and bet365 != old['bet365'])
                 bet365 = old['bet365']
             held += differs
+            missing += gone
         if not pinnacle and not bet365:
             continue
         added += old is None
@@ -406,7 +410,8 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
             'sources': SOURCES, 'editions': edition_rows, 'scores': list(scores), 'matches': matches,
             'eligible': [[p, int(y), s, n] for (p, y, s), n in sorted(eligible.items())],
             # Facts about this run, not about the data: build_release moves them to the pointer file.
-            'run': {'newMatches': added if published is not None else 0, 'heldForReview': held}}
+            'run': {'newMatches': added if published is not None else 0, 'heldForReview': held,
+                    'notFoundAtSource': missing}}
 
 
 def check_public_text(text, banned=BANNED):
@@ -508,6 +513,7 @@ def build_release(oncourt, archive_files, workbook_files, site, as_of, first_day
               'changed': not previous or previous[0]['version'] != version, 'checkedAt': as_of, 'through': through,
               'newMatches': sum(r['newMatches'] for r in runs.values()),
               'heldForReview': sum(r['heldForReview'] for r in runs.values()),
+              'notFoundAtSource': sum(r['notFoundAtSource'] for r in runs.values()),
               'tours': {kind: {'matches': i['metadata']['matches'], 'players': i['metadata']['players'], 'coverage': i['metadata']['coverage']}
                         for kind, i in indexes.items()},
               'archiveRejects': dict(archive_rejects), 'workbookRejects': dict(workbook_rejects)}

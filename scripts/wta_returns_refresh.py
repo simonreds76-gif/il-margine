@@ -171,7 +171,7 @@ def refresh(*, run, release, state, oncourt, live_sha=None, today=None, fetch=do
         keep = {report['version'], report['previousVersion'], production_version(run, release, live_sha)}
         removed = trim(run, release, keep)
         paths = [Path(WOMEN_PATHS[0]), Path(WOMEN_PATHS[1]) / report['version']]
-        summary = {key: report[key] for key in ('version', 'previousVersion', 'changed', 'checkedAt', 'through', 'newMatches', 'heldForReview', 'tours', 'workbook')}
+        summary = {key: report[key] for key in ('version', 'previousVersion', 'changed', 'checkedAt', 'through', 'newMatches', 'heldForReview', 'notFoundAtSource', 'tours', 'workbook')}
         return paths, removed, {'status': 'built', **summary}
     except Exception as exc:
         restore(run, release)
@@ -197,7 +197,7 @@ def check(*, release, state, oncourt, today=None, fetch=download, clock=None):
         try:
             report = build(release=copy, state=state, oncourt=oncourt, today=today or date.today().isoformat(), fetch=fetch,
                            clock=clock or datetime.now(timezone.utc), workbooks=books, audit=False)
-            return {'status': 'built', **{key: report[key] for key in ('version', 'previousVersion', 'changed', 'newMatches', 'heldForReview', 'tours', 'workbook')}}
+            return {'status': 'built', **{key: report[key] for key in ('version', 'previousVersion', 'changed', 'newMatches', 'heldForReview', 'notFoundAtSource', 'tours', 'workbook')}}
         except Exception as exc:
             return {'status': 'failed', 'error': f'{type(exc).__name__}: {str(exc)[:300]}'}
 
