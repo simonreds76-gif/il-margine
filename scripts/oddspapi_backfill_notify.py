@@ -10,16 +10,17 @@ from pathlib import Path
 
 import requests
 
-LABELS = {"atp": "ATP", "football": "Football", "challenger": "Challenger"}
+LABELS = {"atp": "ATP", "football": "Football", "challenger": "Challenger", "wta": "WTA", "wta-125": "WTA 125"}
 DONE_NOTE = {"atp": " Tennis data is in: Astra can start the Drop Shot Desk replay.",
              "football": " Football is in: Step 2 scoring can start.",
-             "challenger": " Backfill complete."}
+             "challenger": " Men's tennis is complete."}
 
 
 def settings(progress):
     """Labels, done notes and title: the progress file's own "telegram" block when it has one (props backfill)."""
     t = progress.get("telegram") or {}
-    return t.get("labels") or LABELS, t.get("done_notes") or DONE_NOTE, t.get("title") or "OddsPapi backfill"
+    labels = t.get("labels") or {b: name for b, name in LABELS.items() if b in progress["batches"]}
+    return labels, t.get("done_notes") or DONE_NOTE, t.get("title") or "OddsPapi backfill"
 
 
 def line(progress):

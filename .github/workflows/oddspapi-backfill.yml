@@ -5,7 +5,8 @@ run-name: OddsPapi history backfill
 # archive about every 10 minutes, runs up to about 5.5 hours, then starts itself again until nothing is
 # left. The schedule below is only a safety net if a restart is missed. Logs show counts only.
 # Progress goes to the private ops Telegram chat hourly, and once when each batch is finished.
-# Backfill finished on 18 Dec 2026: the safety-net schedule is removed. Start by hand if ever needed.
+# Men's tennis and football finished on 18 Dec 2026: the safety-net schedule is removed. WTA singles were added on
+# 24 Dec 2026 from the match lists already saved (no metered calls). Start by hand.
 on:
   workflow_dispatch:
 permissions:
