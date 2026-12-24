@@ -7,21 +7,15 @@ import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import SportIcon from "./SportIcon";
 import ToolEmblem from "./ToolEmblem";
+import { ATLAS_LINKS as atlasLinks, MATCHDAY_LINKS } from "./nav-links.mjs";
+
+const ATLAS_LINKS = atlasLinks as { href: string; label: string; description: string; sport: "football" | "tennis"; heading: string }[];
 
 const TIP_LINKS = [{ href: "/tennis-tips", label: "Tennis tips" }, { href: "/player-props", label: "Player props" }];
-const MATCHDAY = { href: "/football-atlas/fixtures", label: "Matchday" };
 const PRIMARY_LINKS = [
   { href: "/penalty-takers", label: "Penalty takers" },
   { href: "/fair-odds-lab", label: "Fair Odds Lab" },
   { href: "/track-record", label: "Track record" },
-];
-const ATLAS_LINKS = [
-  { href: "/football-atlas", label: "Club returns", description: "Club ROI & results", sport: "football" as const, heading: "Football" },
-  { href: "/manager-atlas", label: "Manager returns", description: "Manager ROI & H2H", sport: "football" as const, heading: "" },
-  { href: "/return-atlas", label: "Player returns", description: "Player ROI & results", sport: "tennis" as const, heading: "Tennis" },
-  { href: "/return-atlas/players", label: "Players A to Z", description: "A betting record each", sport: "tennis" as const, heading: "" },
-  { href: "/tennis-matchday", label: "Tennis Matchday", description: "Upcoming matches & H2H", sport: "tennis" as const, heading: "" },
-  { href: "/tennis-matchup", label: "Matchup Lab", description: "Head-to-head & player stats", sport: "tennis" as const, heading: "" },
 ];
 const RESOURCE_LINKS = [
   { href: "/tools", label: "All betting tools" },
@@ -40,14 +34,22 @@ function Chevron() {
   return <svg aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="m6 9 6 6 6-6" /></svg>;
 }
 
-function MatchdayMark() {
-  return <Image src="/football-atlas/matchday/mark-v1.svg" width={28} height={28} alt="" className="h-7 w-7 shrink-0" unoptimized />;
+// Matchday covers two sports, so its menu button shows both tickets and each link shows its own.
+function MatchdayMarks() {
+  return <span className="flex shrink-0 items-center" aria-hidden="true">{MATCHDAY_LINKS.map((link, index) =>
+    <Image key={link.href} src={link.image} width={24} height={24} alt="" className={`h-6 w-6 ${index ? "-ml-2" : ""}`} unoptimized />)}</span>;
+}
+function MatchdayLinks({ onPick, current, compact }: { onPick: () => void; current: (href: string) => "page" | "location" | undefined; compact?: boolean }) {
+  return <>{MATCHDAY_LINKS.map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={onPick} aria-current={current(link.href)}
+    className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${current(link.href) ? "border-emerald-300/40 bg-emerald-300/15 text-emerald-100" : "border-emerald-300/20 bg-emerald-300/5 text-slate-100 hover:border-emerald-300/40 hover:bg-emerald-300/10"} ${compact ? "min-h-14" : "min-h-16"}`}>
+    <Image src={link.image} width={36} height={36} alt="" className="h-9 w-9 shrink-0" unoptimized />
+    <span className="min-w-0 text-sm font-semibold">{link.label}<small className="block text-xs font-normal text-slate-300">{link.description}</small></span>
+    <span className="ml-auto text-emerald-300" aria-hidden="true">→</span>
+  </Link>)}</>;
 }
 
 function AtlasIcon({ href, sport }: { href: string; sport: "football" | "tennis" }) {
-  return href === "/tennis-matchday"
-    ? <Image src="/tennis-matchday/mark.svg" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
-    : href === "/manager-atlas"
+  return href === "/manager-atlas"
     ? <Image src="/manager-atlas/mark-v2.svg" width={32} height={32} alt="" className="h-8 w-8 shrink-0 object-contain" unoptimized />
     : href === "/return-atlas/players"
     ? <ToolEmblem name="players" className="nav-emblem" />
@@ -62,7 +64,7 @@ export default function GlobalNav() {
   const showMonitorLink = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ENABLE_MODEL_MONITOR === "1";
   const resources = showMonitorLink ? [...RESOURCE_LINKS, { href: "/model-monitor", label: "Model monitor" }] : RESOURCE_LINKS;
   const closeMenus = () => nav.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((menu) => { menu.open = false; });
-  const activeHref = [MATCHDAY, ...TIP_LINKS, ...PRIMARY_LINKS, ...ATLAS_LINKS, ...resources]
+  const activeHref = [...MATCHDAY_LINKS, ...TIP_LINKS, ...PRIMARY_LINKS, ...ATLAS_LINKS, ...resources]
     .reduce<string | undefined>((best, { href }) =>
       (pathname === href || pathname.startsWith(href + "/")) && href.length > (best?.length ?? 0) ? href : best,
     undefined);
@@ -99,7 +101,10 @@ export default function GlobalNav() {
           <div className="absolute left-0 top-full mt-2 w-48 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{TIP_LINKS.map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full ${linkClass(link.href)}`}>{link.label}</Link>)}</div>
         </details>
         {PRIMARY_LINKS.slice(0, 2).map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={linkClass(link.href)}>{link.label}</Link>)}
-        <Link prefetch={false} href={MATCHDAY.href} onClick={closeMenus} aria-current={current(MATCHDAY.href)} className={`gap-1.5 ${linkClass(MATCHDAY.href)}`}><MatchdayMark />{MATCHDAY.label}</Link>
+        <details name="desktop-site-navigation" onBlur={closeWhenFocusLeaves} className="group relative">
+          <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${MATCHDAY_LINKS.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}><MatchdayMarks />Matchday <Chevron /></summary>
+          <div className="absolute left-0 top-full mt-2 grid w-80 gap-2 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30"><MatchdayLinks onPick={closeMenus} current={current} compact /></div>
+        </details>
         <details name="desktop-site-navigation" onBlur={closeWhenFocusLeaves} className="group relative">
           <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${ATLAS_LINKS.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}>Return Atlas <Chevron /></summary>
           <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{ATLAS_LINKS.map((link) => <div key={link.href}>
@@ -119,7 +124,8 @@ export default function GlobalNav() {
         </summary>
         <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-72px)] overflow-y-auto border-b border-slate-700 bg-[#0f1117] shadow-xl shadow-black/30">
           <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-            <Link prefetch={false} href={MATCHDAY.href} onClick={closeMenus} aria-current={current(MATCHDAY.href)} className="flex min-h-16 items-center gap-3 rounded-xl border border-emerald-300/25 bg-emerald-300/10 px-4 py-3 text-emerald-200"><MatchdayMark /><span className="text-base font-semibold">{MATCHDAY.label}<small className="block text-xs font-normal text-slate-300">Upcoming fixtures &amp; H2H returns</small></span><span className="ml-auto" aria-hidden="true">↗</span></Link>
+            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Matchday</p>
+            <div className="grid gap-2 sm:grid-cols-2"><MatchdayLinks onPick={closeMenus} current={current} /></div>
           </div>
           <div className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             {[{ label: "Tips", links: TIP_LINKS }, { label: "Explore", links: PRIMARY_LINKS }, { label: "Return Atlas", links: ATLAS_LINKS }, { label: "Tools & guides", links: resources }].map((group) => <div key={group.label}>

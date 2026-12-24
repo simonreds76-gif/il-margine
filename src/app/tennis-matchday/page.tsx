@@ -45,7 +45,7 @@ export default async function TennisMatchdayPage() {
           <span aria-current="page">Tennis Matchday</span>
         </nav>
         <div className={styles.brand}>
-          <Image className={styles.brandMark} src="/tennis-matchday/mark.svg" alt="" width={36} height={36} priority unoptimized />
+          <Image className={styles.brandMark} src="/tennis-matchday/mark-v2.svg" alt="" width={36} height={36} priority unoptimized />
           <h1 className={styles.title}>Tennis <span>Matchday</span></h1>
         </div>
         <p className={styles.lede}>Today’s matches and the latest results, by tournament. Open a match for recent form and head-to-head.</p>
