@@ -10,7 +10,12 @@ Each run saves, for ATP and Challenger singles not yet started:
 Every row has the capture time, the scheduled start and, where one OnCourt
 singles player matches the name exactly, his OnCourt id (else blank, never guessed).
 
-Files: <out>/YYYY/MM/DD/HHMM-prices.csv.gz and HHMM-raw.json.gz (all original
+WTA and WTA 125 singles go to their own file, HHMM-women.csv.gz (24 Dec, for the women's
+model). Women's and men's OnCourt ids overlap, so they are never mixed with the men's rows.
+Bet365 needs no extra call; the other two get at most 5 more calls, after the men's.
+Bet365 labels WTA 125 events plain "WTA", so tour "WTA" there means level not stated.
+
+Files: <out>/YYYY/MM/DD/HHMM-prices.csv.gz, HHMM-women.csv.gz and HHMM-raw.json.gz (all original
 responses). Run it through the shared provider meter so GK saves keep priority.
 
   python scripts/tennis_softbook_capture.py --out <folder> [--players data/oncourt/players_atp.csv]
@@ -34,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ODDS_API = 'https://api.odds-api.io/v3'
 BOOKS = 'Paddy Power,Ladbrokes'
 MAX_MULTI_CALLS = 10          # at most 100 matches per run from odds-api.io
+MAX_WOMEN_CALLS = 5           # and at most 50 women's matches, asked for after the men's
 DAYS_AHEAD = 2
 FIELDS = ('captured_at', 'source', 'bookmaker', 'event_id', 'league', 'tour', 'kickoff_utc', 'home', 'away',
           'home_oncourt_id', 'away_oncourt_id', 'market', 'group_id', 'group_name', 'side', 'line', 'handicap',
@@ -58,6 +64,18 @@ def tour_of(league):
     return ''
 
 
+def women_tour_of(league):
+    """WTA or WTA 125 from a league label, else '' (ITF, UTR, juniors, men, team events)."""
+    text = re.sub(r'\s+', ' ', str(league or '')).strip().lower()
+    if re.search(r'\b(junior|juniors|girls|wheelchair)\b', text):
+        return ''
+    if re.match(r'wta\b', text):
+        return 'WTA 125' if re.search(r'\b125k?\b', text) else 'WTA'
+    if re.match(r'(australian open|french open|roland garros|wimbledon|us open)\b.*\bwomen', text):
+        return 'WTA'
+    return ''
+
+
 def is_doubles(*values):
     text = ' '.join(str(v or '') for v in values)
     return '/' in text or bool(re.search(r'\b(doubles|md|wd|xd)\b', text.lower()))
@@ -74,7 +92,7 @@ def market_of(group_name):
     return 'other'
 
 
-def normalize_bet365(data, now):
+def normalize_bet365(data, now, tour_of=tour_of):
     rows, skipped = [], Counter()
     for m in (data or {}).get('matches') or []:
         if not isinstance(m, dict) or m.get('sport', 'tennis') != 'tennis':
@@ -111,7 +129,7 @@ def league_name(event):
     return league.get('name', '') if isinstance(league, dict) else str(league or '')
 
 
-def select_events(events, now, days_ahead=DAYS_AHEAD):
+def select_events(events, now, days_ahead=DAYS_AHEAD, tour_of=tour_of):
     kept, skipped = [], Counter()
     for e in events or []:
         if not isinstance(e, dict) or not e.get('id'):
@@ -138,7 +156,7 @@ def person(name):
     return text
 
 
-def normalize_odds_api(events, payload, now):
+def normalize_odds_api(events, payload, now, tour_of=tour_of):
     by_id = {str(e['id']): e for e in events}
     rows = []
     for item in payload or []:
@@ -216,34 +234,57 @@ def _gzip_bytes(text):
     return buffer.getvalue()
 
 
+def _csv_bytes(rows):
+    text = io.StringIO()
+    writer = csv.DictWriter(text, fieldnames=FIELDS, extrasaction='ignore', lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(rows)
+    return _gzip_bytes(text.getvalue())
+
+
 def _status(exc):
     # The shared provider meter refuses calls to keep GK saves and scorer reservations: a skip, not a fault.
     return 'METER_SKIPPED' if type(exc).__name__ == 'Denied' else 'FAILED'
 
 
 def failed_sources(receipt):
-    return [s for s in ('bet365', 'odds_api') if receipt[s]['status'] == 'FAILED']
+    return [s for s in ('bet365', 'odds_api', 'women') if receipt[s]['status'] == 'FAILED']
 
 
-def map_folder(folder, players):
-    """Fill OnCourt ids into saved price files (run where players_atp.csv exists). Returns files changed."""
+def map_folder(folder, players, pattern='*-prices.csv.gz'):
+    """Fill OnCourt ids into saved price files (run where the player file exists). Returns files changed."""
     index, changed = player_index(players), 0
-    for path in sorted(Path(folder).rglob('*-prices.csv.gz')):
+    for path in sorted(Path(folder).rglob(pattern)):
         with gzip.open(path, 'rt', encoding='utf-8') as handle:
             rows = list(csv.DictReader(handle))
         before = [(r.get('home_oncourt_id'), r.get('away_oncourt_id')) for r in rows]
         add_oncourt_ids(rows, index)
         if before == [(r['home_oncourt_id'], r['away_oncourt_id']) for r in rows]:
             continue
-        text = io.StringIO()
-        writer = csv.DictWriter(text, fieldnames=FIELDS, extrasaction='ignore', lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
         temp = path.with_name(path.name + '.tmp')
-        temp.write_bytes(_gzip_bytes(text.getvalue()))
+        temp.write_bytes(_csv_bytes(rows))
         temp.replace(path)
         changed += 1
     return changed
+
+
+def capture_women(board, events, now, odds_get):
+    """Women's rows, receipt and raw odds from the board and events list already read for the men."""
+    receipt, rows, payload, chosen = {'status': 'OK', 'requests': 0}, [], [], []
+    try:
+        rows += normalize_bet365(board, now, women_tour_of)[0]
+        found, _ = select_events(events if isinstance(events, list) else [], now, tour_of=women_tour_of)
+        chosen = found[:10 * MAX_WOMEN_CALLS]
+        receipt.update(events=len(found), events_skipped_by_cap=len(found) - len(chosen))
+        for i in range(0, len(chosen), 10):
+            receipt['requests'] += 1
+            part = odds_get('odds/multi', {'eventIds': ','.join(str(e['id']) for e in chosen[i:i + 10]), 'bookmakers': BOOKS})
+            payload += part if isinstance(part, list) else []
+    except Exception as exc:  # never stops or changes the men's files
+        receipt.update(status=_status(exc), error=type(exc).__name__)
+    rows += normalize_odds_api(chosen, payload, now, women_tour_of)
+    receipt['rows'] = len(rows)
+    return rows, receipt, payload
 
 
 def capture(out, now, *, movi_get, odds_get, players):
@@ -282,14 +323,12 @@ def capture(out, now, *, movi_get, odds_get, players):
     add_oncourt_ids(rows, player_index(players))
     receipt['rows'] = len(rows)
     receipt['rows_with_both_ids'] = sum(bool(r['home_oncourt_id'] and r['away_oncourt_id']) for r in rows)
+    women, receipt['women'], raw['odds_api_multi_women'] = capture_women(raw.get('moviodds_board'), raw.get('odds_api_events'), now, odds_get)
     folder = Path(out) / now.strftime('%Y/%m/%d')
     folder.mkdir(parents=True, exist_ok=True)
     stem = now.strftime('%H%M')
-    text = io.StringIO()
-    writer = csv.DictWriter(text, fieldnames=FIELDS, extrasaction='ignore', lineterminator='\n')
-    writer.writeheader()
-    writer.writerows(rows)
-    (folder / f'{stem}-prices.csv.gz').write_bytes(_gzip_bytes(text.getvalue()))
+    (folder / f'{stem}-prices.csv.gz').write_bytes(_csv_bytes(rows))
+    (folder / f'{stem}-women.csv.gz').write_bytes(_csv_bytes(women))
     (folder / f'{stem}-raw.json.gz').write_bytes(_gzip_bytes(json.dumps({'receipt': receipt, **raw}, default=str)))
     return receipt
 
@@ -343,11 +382,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--players', type=Path, default=ROOT / 'data/oncourt/players_atp.csv')
+    parser.add_argument('--players-wta', type=Path, default=ROOT / 'data/oncourt/players_wta.csv')
     parser.add_argument('--map-only', action='store_true', help='Only fill OnCourt ids into saved files under --out')
     parser.add_argument('--due-in', type=Path, help='Backup clock: capture only if a UK slot is due and not saved in this archive folder')
     args = parser.parse_args(argv)
     if args.map_only:
         print(f'Files updated with OnCourt ids: {map_folder(args.out, load_players(args.players))}')
+        print(f"Women's files updated with OnCourt ids: {map_folder(args.out, load_players(args.players_wta), '*-women.csv.gz')}")
         return 0
     now = _now()
     if args.due_in is not None:
