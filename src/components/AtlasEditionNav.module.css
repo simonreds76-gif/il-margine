@@ -1,91 +1,38 @@
 /*
- * Tool cards under the title of an Atlas page. Used only by AtlasEditionNav, which AtlasPageHeader renders on the
- * club, manager and tennis Return Atlas pages and on Matchup Lab.
- * Every rule starts at .public-site .shell so the pages' older element rules (for a, p, img) cannot restyle it,
- * whatever the bundle order.
+ * The tool strip under an Atlas title: the calculator strip's tiles, with Matchday first and wider.
+ * Rules start at .public-site .strip so the pages' older element rules cannot restyle it.
  */
+:global(.public-site) .strip { display: grid; grid-template-columns: minmax(0, 2.5fr) repeat(5, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 14px 0 0; }
+:global(.public-site) .strip[data-count="4"] { grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); }
+:global(.public-site) .strip a { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 62px; padding: 8px 12px; border: 1px solid #2b3c46; border-radius: 13px; background: #121c24; color: #c4d2db; font-size: 14.5px; font-weight: 600; line-height: 1.25; text-decoration: none; }
+:global(.public-site) .strip a:hover { border-color: #57d196; color: #eef6f3; }
+:global(.public-site) .strip a[aria-current] { border-color: #57d196; background: #173229; color: #fff; }
+:global(.public-site) .strip a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 3px; }
+:global(.public-site) .strip .mark { width: 36px; height: 36px; flex: none; }
+:global(.public-site) .strip .name { min-width: 0; }
+/* Matchday: what is on now. The only tile with a second line and a button. */
+:global(.public-site) .strip a.lead { border-color: #3d7a63; background: #14291f; color: #f1f5f9; }
+:global(.public-site) .strip a.lead:hover { border-color: #8ce5bd; }
+:global(.public-site) .strip .lead .mark { width: 42px; height: 42px; }
+:global(.public-site) .strip .lead .name { font-size: 16px; font-weight: 700; }
+:global(.public-site) .strip .lead small { display: block; margin-top: 2px; color: #b3c3ce; font-size: 13px; font-weight: 500; line-height: 1.35; }
+:global(.public-site) .strip .go { flex: none; margin-left: auto; padding: 9px 13px; border-radius: 999px; background: #8ce5bd; color: #0b1512; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+/* The description follows the strip, not the title: keep it close and in the compact size. */
+:global(.public-site) main .strip + p[class] { margin: 14px 0 10px; font-size: 15px; line-height: 1.55; }
 
-:global(.public-site) .shell { min-width: 0; margin: 10px 0 0; }
-
-/* ── The row: Matchday first and wider, then the sport's other tools ──────────────────────── */
-:global(.public-site) .shell .tools {
-  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-width: 0;
+@media (max-width: 1120px) {
+  :global(.public-site) .strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  :global(.public-site) .strip[data-count="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :global(.public-site) .strip a.lead { grid-column: 1 / -1; }
 }
-:global(.public-site) .shell .tools[data-count="4"] { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); }
-:global(.public-site) .shell .tools a {
-  display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 68px; padding: 10px 14px;
-  border: 1px solid #2b3c46; border-radius: 13px; background: #121c24;
-  color: #d9e5eb; text-decoration: none;
-}
-:global(.public-site) .shell .tools a:hover { border-color: #8ce5bd; background: #16232b; }
-:global(.public-site) .shell .tools a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
-:global(.public-site) .shell .cardMark { flex: none; width: 40px; height: 40px; object-fit: contain; }
-:global(.public-site) .shell .cardText { min-width: 0; }
-:global(.public-site) .shell .tools strong { display: block; color: #f1f5f9; font-size: 15px; font-weight: 700; line-height: 1.3; }
-:global(.public-site) .shell .tools small { display: block; margin-top: 2px; color: #a4b5c3; font-size: 12.5px; line-height: 1.4; }
-
-/* Matchday is the way to what is on, so it is the one card that looks like a call to act. */
-:global(.public-site) .shell .tools a.lead { border-color: #3d7a63; background: linear-gradient(120deg, #17362c, #11211c); }
-:global(.public-site) .shell .tools a.lead:hover { border-color: #8ce5bd; }
-:global(.public-site) .shell .cta {
-  flex: none; margin-left: auto; padding: 8px 12px; border-radius: 999px;
-  background: #8ce5bd; color: #0b1512; font-size: 12.5px; font-weight: 750; line-height: 1.2; white-space: nowrap;
-}
-:global(.public-site) .shell .cta::after { content: " →"; }
-
-/* The page you are on: fill, underline and heavier weight, so it does not rest on colour alone. */
-:global(.public-site) .shell .tools a[aria-current="page"] {
-  border-color: #609780; background: linear-gradient(120deg, #1b352d, #142621); box-shadow: inset 0 -2px #8ce5bd;
-}
-:global(.public-site) .shell .tools a[aria-current="page"] strong { color: #b2f5d8; }
-
-:global(.public-site) .shell .allTools { margin: 6px 2px 0; text-align: right; font-size: 12.5px; line-height: 1.4; }
-:global(.public-site) .shell .allTools a { color: #a4b5c3; text-decoration: underline; text-underline-offset: 3px; }
-:global(.public-site) .shell .allTools a:hover { color: #b2f5d8; }
-:global(.public-site) .shell .allTools a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
-
-/*
- * The page description follows these cards instead of the title block, so the compact size the
- * route layers gave it is restated here. This is the only rule that reaches outside the component.
- */
-:global(.public-site) main .shell + p[class] { margin: 10px 0 9px; font-size: 14px; line-height: 1.5; }
-
-/* ── Tablet: Matchday takes the first line, the other tools share the second ──────────────── */
-@media (max-width: 1099px) {
-  :global(.public-site) .shell .tools[data-count="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  :global(.public-site) .shell .tools[data-count="4"] a.lead { grid-column: 1 / -1; }
-}
-@media (max-width: 899px) {
-  :global(.public-site) .shell .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  :global(.public-site) .shell .tools a.lead { grid-column: 1 / -1; }
-  :global(.public-site) .shell .tools a { min-height: 60px; padding: 9px 12px; gap: 10px; }
-}
-
-/* ── Phone: nothing scrolls sideways ──────────────────────────────────────────────────────── */
-@media (max-width: 639px) {
-  :global(.public-site) .shell { margin-top: 8px; }
-  :global(.public-site) main .shell + p[class] { margin: 8px 0; font-size: 13px; }
-}
-@media (max-width: 519px) {
-  :global(.public-site) .shell .cardMark { width: 32px; height: 32px; }
-  :global(.public-site) .shell .tools a.lead .cardMark { width: 38px; height: 38px; }
-  :global(.public-site) .shell .tools strong { font-size: 14px; }
-  :global(.public-site) .shell .tools small { font-size: 12px; }
-  :global(.public-site) .shell .cta { padding: 7px 10px; font-size: 12px; }
-  /* Three tools side by side: picture over name, and the name alone. */
-  :global(.public-site) .shell .tools[data-count="4"] a:not(.lead) {
-    flex-direction: column; justify-content: center; gap: 6px; min-height: 76px; padding: 9px 6px; text-align: center;
-  }
-  :global(.public-site) .shell .tools[data-count="4"] a:not(.lead) strong { font-size: 13px; }
-  :global(.public-site) .shell .tools[data-count="4"] a:not(.lead) small {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
+@media (max-width: 860px) {
+  :global(.public-site) .strip, :global(.public-site) .strip[data-count="4"] { gap: 6px; margin-top: 10px; }
+  :global(.public-site) .strip a:not(.lead) { flex-direction: column; justify-content: center; gap: 5px; min-height: 76px; padding: 8px 2px; font-size: 12px; text-align: center; }
+  :global(.public-site) .strip a:not(.lead) .mark { width: 32px; height: 32px; }
+  :global(.public-site) .strip[data-count="4"] a:not(.lead) { min-height: 70px; font-size: 13px; }
+  :global(.public-site) main .strip + p[class] { margin: 12px 0 8px; font-size: 14px; }
 }
 @media (max-width: 359px) {
-  :global(.public-site) .shell .cta { display: none; }
-}
-
-/* ── Motion: state feedback only, and none at all when the visitor asks for less ──────────── */
-@media (prefers-reduced-motion: no-preference) {
-  :global(.public-site) .shell .tools a { transition: background-color .15s, border-color .15s, color .15s; }
+  :global(.public-site) .strip a:not(.lead) { font-size: 11px; }
+  :global(.public-site) .strip .go { display: none; }
 }

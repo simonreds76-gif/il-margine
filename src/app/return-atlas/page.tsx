@@ -8,7 +8,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import ReturnAtlasClient from "@/components/return-atlas/ReturnAtlasClient";
-import MatchdayPromo from "@/components/MatchdayPromo";
 import challenger from "@/data/challenger-atlas-release.json";
 import opening from "@/data/return-atlas-opening.json";
 import release from "@/data/return-atlas-release.json";
@@ -43,18 +42,17 @@ export default function ReturnAtlasPage() {
       publisher: { '@type': 'Organization', name: 'Il Margine', url: 'https://ilmargine.bet' },
     }) }} />
     <main className={`return-atlas ${frame.page}`} data-look="ledger">
-      <AtlasPageHeader edition="tennis" description="Compare player returns on the ATP Tour, the Challenger Tour or both. Explore each record by season, surface and odds.">
+      <AtlasPageHeader edition="tennis" description="What 1u on every match would have returned, player by player, on the ATP and Challenger tours.">
         <AtlasTourLinks current="men" />
         <details className={frame.help}><summary>How it works &amp; coverage</summary><p>Completed main-draw singles with odds for both players. One unit per match. Eligible results are completed men’s main-draw singles. Qualifiers, retirements and walkovers are excluded. ATP through {date(release.through)}. Challenger through {date(challenger.through)}.</p><p>Challenger odds cover {challenger.matches.toLocaleString("en-GB")} of {challengerTotal.toLocaleString("en-GB")} eligible results ({(100*challenger.matches/challengerTotal).toFixed(1)}%). In {latestChallengerYear[0]}, {latestChallengerYear[1].accepted.toLocaleString("en-GB")} of {latestChallengerYear[1].archive_completed_main_draw_matches.toLocaleString("en-GB")} have verified paired odds. Only priced matches enter the ROI.</p><p>Choose a player or explore the rankings. Open a record to inspect its matches and profit curve. For serve, return and head to head statistics, <Link href="/tennis-matchup" prefetch={false}>open Matchup Lab</Link>.</p><a href="#how-it-works">Read the full guide ↓</a></details>
       </AtlasPageHeader>
       <ReturnAtlasClient indexUrl={release.indexUrl} detailsBase={release.detailsBase} version={release.version} checkedAt={release.checkedAt} />
       <TennisMatchdayPromo />
-      <MatchdayPromo compact />
       <PlayerPageLinks />
       <section className="atlas-about" aria-label="About Return Atlas">
         <p className="about-eyebrow">THE RECORD BEHIND THE RETURNS</p>
         <h2>Tennis betting history by tour</h2>
-        <p className="about-intro">See how backing a player—or their opponent—would have performed at recorded odds. Compare seasons, surfaces and results as favourite or underdog across ATP and Challenger main-draw singles, including the Grand Slams in the ATP view.</p>
+        <p className="about-intro">See how backing a player, or their opponent, would have performed at recorded odds. Compare seasons, surfaces and results as favourite or underdog across ATP and Challenger main-draw singles, including the Grand Slams in the ATP view.</p>
         <dl className="about-numbers">
           <div><dt>ATP matches with odds</dt><dd>{release.matches.toLocaleString("en-GB")}</dd></div>
           <div><dt>Challenger matches with odds</dt><dd>{challenger.matches.toLocaleString("en-GB")}</dd></div>

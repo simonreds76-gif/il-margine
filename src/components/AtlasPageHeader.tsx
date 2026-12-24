@@ -4,32 +4,26 @@ import type { ReactNode } from "react";
 import styles from "./ResearchPage.module.css";
 import "@/app/research-mobile.css";
 
-import AtlasEditionNav from './AtlasEditionNav';
-import { researchTools as editions } from './research-tools';
+import { sportTool } from "@/lib/sport-tools.mjs";
+import AtlasEditionNav, { type AtlasEdition } from "./AtlasEditionNav";
 
-export default function AtlasPageHeader({ edition, description, children, showNavigation = true }: {
-  edition: typeof editions[number]["id"];
-  description: string;
-  children?: ReactNode;
-  showNavigation?: boolean;
-}) {
-  const current = editions.find(item => item.id === edition)!;
-  const matchday = edition === 'matchday' || edition === 'tennis-matchday';
-  // The three Return Atlas editions and Matchup Lab take the edition switcher under the title. Every other page, and any
-  // page that passes showNavigation={false}, renders exactly as before.
-  const atlasEdition = showNavigation && (edition === 'football' || edition === 'managers' || edition === 'tennis' || edition === 'matchup') ? edition : null;
-  return <header className={`${styles.header}${matchday ? ` ${styles.matchdayHeader}` : ''}`}>
+// The words after "Return Atlas". Four pages share that name, so the title says which one this is.
+const RECORDS: Partial<Record<AtlasEdition, string>> = { football: "Clubs", managers: "Managers", tennis: "Men’s tennis", wta: "Women’s tennis" };
+
+/** Title, tool strip and description of the four Return Atlas pages and Matchup Lab. */
+export default function AtlasPageHeader({ edition, description, children }: { edition: AtlasEdition; description: string; children?: ReactNode }) {
+  const tool = sportTool(edition), record = RECORDS[edition];
+  return <header className={styles.header}>
     <nav className={styles.breadcrumb} aria-label="Breadcrumb">
       <Link href="/" prefetch={false}>Home</Link><span aria-hidden="true">/</span>
-      <Link href="/tools" prefetch={false}>Research tools</Link><span aria-hidden="true">/</span>
-      <span aria-current="page">{current.label}</span>
+      <Link href="/tools" prefetch={false}>Betting tools</Link><span aria-hidden="true">/</span>
+      <span aria-current="page">{tool.title}</span>
     </nav>
     <div className={styles.identity}>
-      <Image className={styles.mark} src={current.image} alt="" width={72} height={72} priority unoptimized />
-      <div><h1 className={styles.title}>{matchday ? <>{edition === 'matchday' ? 'Football' : 'Tennis'} <span>Matchday</span></> : edition === "matchup" ? <>Matchup <span>Lab</span></> : <>Return <span>Atlas</span></>}{!matchday && <span className="sr-only">{edition === "matchup" ? ": Tennis H2H & player statistics" : `: ${current.label}`}</span>}</h1>
-        {!atlasEdition && <p className={styles.edition}>{matchday ? 'Return Atlas · previous meetings' : edition === "matchup" ? "Tennis" : current.label}</p>}</div>
+      <Image className={styles.mark} src={tool.image!} alt="" width={72} height={72} priority unoptimized />
+      <h1 className={styles.title}>{record ? <>Return <span>Atlas</span> <em>{record}</em></> : <>Matchup <span>Lab</span></>}</h1>
     </div>
-    {atlasEdition && <AtlasEditionNav current={atlasEdition}/>}
+    <AtlasEditionNav current={edition} />
     <p className={styles.description}>{description}</p>
     {children}
   </header>;

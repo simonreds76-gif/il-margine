@@ -26,7 +26,7 @@ function TourMark({ logo, tag }: { logo: string; tag?: string }) {
 }
 // The shared control is laid out for three choices in one grid cell. These have two, and the bookmaker gets its own row.
 const two = { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" };
-const bookChoices = [{ id: "pinnacle", label: "Pinnacle" }, { id: "bet365", label: "Bet365" }] as const;
+const bookChoices = [{ id: "pinnacle", label: "Pinnacle", logo: "/bookmakers/pinnacle.png" }, { id: "bet365", label: "Bet365", logo: "/bookmakers/bet365.svg" }] as const;
 
 function parse(search: string): { tour: Tour; book: Book } {
   const query = new URLSearchParams(search);
@@ -104,7 +104,9 @@ export default function WtaAtlasClient({ tours, pages, checkedAt }: Props) {
     {tour === "main" && <fieldset className="tc-seg tc-seg--tour" style={{ ...two, gridArea: "auto / 1 / auto / -1" }}><legend className="sr-only">Bookmaker</legend>
       {bookChoices.filter(choice => tours.main.books[choice.id]).map(choice => <label key={choice.id} className="tc-seg__option" data-tour={choice.id}>
         <input className="tc-seg__input" type="radio" name="wta-book" value={choice.id} checked={book === choice.id} onChange={() => change({ tour, book: choice.id })} />
-        <span>{choice.label} prices</span>
+        <span>{choice.label} odds</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <span className="tc-mark tc-mark--book" data-book={choice.id} aria-hidden="true"><img src={choice.logo} alt="" width={66} height={28} decoding="async" draggable={false} /></span>
       </label>)}</fieldset>}
     <p className="tc-sample" role="status"><strong className="tc-sample__tour">{tourLabel.label}</strong>
       <span className="tc-sample__detail"> · {error ? "Archive unavailable" : summary?.text || "Loading records…"}</span>{summary && <span className="tc-players">{summary.players.toLocaleString("en-GB")} players</span>}</p>

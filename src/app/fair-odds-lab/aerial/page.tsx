@@ -6,7 +6,7 @@ import AirBoard from '@/components/air-control/AirBoard';
 import AirGuide from '@/components/air-control/AirGuide';
 import Footer from '@/components/Footer';
 import RelatedLinks from '@/components/RelatedLinks';
-import { researchTools } from '@/components/research-tools';
+import { sportTool } from '@/lib/sport-tools.mjs';
 import frame from '@/components/ResearchPage.module.css';
 import { airControlFaqs } from '@/data/air-control-faq';
 import board from '@/data/atlas-fixtures.json';
@@ -29,13 +29,13 @@ function clubCrests() {
 }
 
 export default function AirControlPage() {
-  const tool = researchTools.find(item => item.id === 'aerial')!;
+  const tool = sportTool('aerial');
   return <><main className={`atlas-fixtures air-control ${frame.page}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: airControlFaqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) }) }} />
     <div className="fm-shell">
       <header className="fm-pagehead">
-        <nav className="fm-crumbs" aria-label="Breadcrumb"><Link href="/" prefetch={false}>Home</Link><span aria-hidden="true">/</span><Link href="/tools" prefetch={false}>Research tools</Link><span aria-hidden="true">/</span><span aria-current="page">{tool.label}</span></nav>
-        <div className="fm-brand"><Image className="fm-brandmark" src={tool.image} alt="" width={36} height={36} priority unoptimized /><h1 className="fm-title">Air <span>Control</span></h1></div>
+        <nav className="fm-crumbs" aria-label="Breadcrumb"><Link href="/" prefetch={false}>Home</Link><span aria-hidden="true">/</span><Link href="/tools" prefetch={false}>Betting tools</Link><span aria-hidden="true">/</span><span aria-current="page">{tool.title}</span></nav>
+        <div className="fm-brand"><Image className="fm-brandmark" src={tool.image!} alt="" width={36} height={36} priority unoptimized /><h1 className="fm-title">Air <span>Control</span></h1></div>
         <p className="fm-lede">Who is most likely to head a shot in every upcoming match, and why: height, aerial duels, crosses and what the opponent allows.</p>
       </header>
       <AirBoard crests={clubCrests()} />

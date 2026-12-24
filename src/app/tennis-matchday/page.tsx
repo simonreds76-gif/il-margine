@@ -41,7 +41,7 @@ export default async function TennisMatchdayPage() {
       <header className={styles.pageHead}>
         <nav className={styles.crumbs} aria-label="Breadcrumb">
           <Link href="/" prefetch={false}>Home</Link><span aria-hidden="true">/</span>
-          <Link href="/tools" prefetch={false}>Research tools</Link><span aria-hidden="true">/</span>
+          <Link href="/tools" prefetch={false}>Betting tools</Link><span aria-hidden="true">/</span>
           <span aria-current="page">Tennis Matchday</span>
         </nav>
         <div className={styles.brand}>

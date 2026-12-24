@@ -1,12 +1,11 @@
-// Atlas pages: each sport's own tool cards under the title with Matchday first, the top menu's two Matchdays,
-// tour logos on every tennis switch, and the women's photo slot.
+// One list of tools (src/lib/sport-tools.mjs) feeds the strip under an Atlas title, the top menu, the tools page and the
+// page headers. Also: tour logos on every tennis switch, and the women's photo slot.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { toolRow, sportOf } from '../../src/components/sport-tools.mjs';
-import { MATCHDAY_LINKS, ATLAS_LINKS } from '../../src/components/nav-links.mjs';
+import { SPORT_TOOLS, MATCHDAY_TOOLS, ATLAS_TOOLS, sportTool, toolStrip } from '../../src/lib/sport-tools.mjs';
 import { TOUR_LINKS } from '../../src/components/return-atlas/tour-links.mjs';
 import { decodeWta, WTA_TOURS } from '../../src/components/return-atlas/wta-data.mjs';
 import { atlasPlayerPortrait } from '../../src/components/return-atlas/atlas-ui.mjs';
@@ -14,71 +13,61 @@ import { atlasPlayerPortrait } from '../../src/components/return-atlas/atlas-ui.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const text = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
 const onSite = url => fs.existsSync(path.join(root, 'public', url));
-// research-tools.ts is the one list of tools. Read it as text: the test runner does not load TypeScript.
-const tools = Object.fromEntries([...text('src/components/research-tools.ts').matchAll(/\{ id: '([^']+)', href: '([^']+)', label: '([^']+)', description: '([^']+)', image: '([^']+)'/g)]
-  .map(([, id, href, label, description, image]) => [id, {href, label, description, image}]));
 
-const ROWS = {
-  football: {editions:['football', 'managers'], ids:['matchday', 'football', 'managers', 'aerial'], href:/^\/(football-atlas|manager-atlas|fair-odds-lab)(\/|$)/},
-  tennis: {editions:['tennis', 'matchup'], ids:['tennis-matchday', 'tennis', 'matchup'], href:/^\/(tennis-matchday|return-atlas|tennis-matchup)$/},
-};
-
-test('every Atlas page shows its own sport\'s tools and no other sport\'s', () => {
-  assert.equal(Object.keys(tools).length, 7, 'every tool in research-tools.ts is read');
-  for (const [sport, expected] of Object.entries(ROWS)) for (const edition of expected.editions) {
-    const row = toolRow(edition);
-    assert.equal(sportOf(edition), sport);
-    assert.deepEqual(row.map(item => item.id), expected.ids);
-    assert.ok(row.some(item => item.id === edition), edition + ' is one of its own cards');
-    for (const item of row) {
-      assert.match(tools[item.id].href, expected.href);
-      assert.ok(item.label.length > 3 && item.label.length <= 16);
-      assert.ok(onSite(tools[item.id].image), tools[item.id].image);
-    }
+test('each tool is listed once, with a real page, a mark and short lines', () => {
+  for (const key of ['id', 'href', 'title']) assert.equal(new Set(SPORT_TOOLS.map(tool => tool[key])).size, SPORT_TOOLS.length, key);
+  for (const tool of SPORT_TOOLS) {
+    assert.ok(fs.existsSync(path.join(root, 'src/app', tool.href, 'page.tsx')), tool.href);
+    assert.ok(tool.line.length <= 32, tool.line);
+    assert.match(text('src/components/ToolEmblem.tsx'), new RegExp(`"${tool.mark}"`));
+    if (tool.image) assert.ok(onSite(tool.image), tool.image);
   }
-  assert.equal(toolRow('aerial'), null);
 });
 
-test('Matchday leads each row and says what it shows', () => {
-  for (const edition of ['football', 'tennis']) {
-    const [first, ...rest] = toolRow(edition);
-    assert.equal(first.label, 'Matchday');
-    assert.equal(first.lead, true);
-    assert.ok(rest.every(item => !item.lead));
+test('the strip shows the page\'s own sport only, Matchday first and alone in the lead', () => {
+  assert.deepEqual(toolStrip('football').map(item => item.tool.id), ['matchday', 'lab', 'aerial', 'penalties', 'football', 'managers']);
+  assert.deepEqual(toolStrip('matchup').map(item => item.tool.id), ['tennis-matchday', 'matchup', 'tennis', 'players']);
+  for (const id of ['football', 'managers', 'tennis', 'wta', 'matchup']) {
+    const strip = toolStrip(id);
+    assert.ok(strip.every(item => item.tool.sport === sportTool(id).sport));
+    assert.deepEqual(strip.map(item => item.lead), strip.map((_, i) => i === 0));
+    assert.equal(strip[0].label, 'Matchday');
   }
-  assert.match(tools['tennis-matchday'].description, /match/i);
-  assert.match(tools['tennis-matchday'].description, /stats/i);
-  assert.match(tools.matchday.description, /fixtures/i);
+});
+
+test('the marked tile is the page you are on, women\'s page included', () => {
+  for (const id of ['football', 'managers', 'tennis', 'wta', 'matchup']) {
+    const here = toolStrip(id).filter(item => item.here);
+    assert.deepEqual(here.map(item => item.href), [sportTool(id).href]);
+  }
 });
 
 test('the two Matchdays share one mark, a ticket, each with its own ball', () => {
-  assert.notEqual(tools.matchday.image, tools['tennis-matchday'].image);
-  for (const id of ['matchday', 'tennis-matchday']) {
-    const svg = text('public', tools[id].image);
-    assert.match(svg, /id="ticket"/, id + ' is drawn on the ticket');
+  const [football, tennis] = MATCHDAY_TOOLS;
+  assert.deepEqual([football.title, tennis.title], ['Football Matchday', 'Tennis Matchday']);
+  assert.notEqual(football.image, tennis.image);
+  for (const tool of MATCHDAY_TOOLS) {
+    const svg = text('public', tool.image);
+    assert.match(svg, /id="ticket"/, tool.id);
     assert.ok(!/<(script|image|foreignObject)|href=/i.test(svg), 'plain shapes only');
   }
 });
 
-test('the top menu keeps the two Matchdays together and apart from the returns archives', () => {
-  assert.deepEqual(MATCHDAY_LINKS.map(link => [link.href, link.label]), [[tools.matchday.href, 'Football Matchday'], [tools['tennis-matchday'].href, 'Tennis Matchday']]);
-  for (const link of MATCHDAY_LINKS) { assert.ok(link.description.length > 10); assert.ok(onSite(link.image), link.image); }
-  const matchdays = new Set(MATCHDAY_LINKS.map(link => link.href));
-  assert.ok(ATLAS_LINKS.every(link => !matchdays.has(link.href)), 'no Matchday inside the Return Atlas menu');
-  assert.ok(ATLAS_LINKS.every(link => link.sport === 'football' || link.sport === 'tennis'));
-  const hrefs = [...MATCHDAY_LINKS, ...ATLAS_LINKS].map(link => link.href);
-  assert.equal(new Set(hrefs).size, hrefs.length, 'no page is listed twice');
+test('the Return Atlas menu holds returns only, with the women\'s pages next to the men\'s', () => {
+  const ids = ATLAS_TOOLS.map(tool => tool.id);
+  assert.ok(MATCHDAY_TOOLS.every(tool => !ids.includes(tool.id)));
+  assert.equal(ids.indexOf('wta'), ids.indexOf('tennis') + 1);
 });
 
-test('the women\'s pages are in the top menu, next to the men\'s', () => {
-  const tennis = ATLAS_LINKS.filter(link => link.sport === 'tennis').map(link => link.href);
-  assert.ok(tennis.indexOf('/return-atlas/wta') === tennis.indexOf('/return-atlas') + 1);
+test('the menu, the tools page and the headers write no tool address of their own', () => {
+  assert.doesNotMatch(text('src/components/GlobalNav.tsx'), /["']\/(tennis-matchday|football-atlas|manager-atlas|return-atlas|tennis-matchup)/);
+  assert.doesNotMatch(text('src/lib/betting-tools.ts'), /["']\/(tennis-matchday|football-atlas|manager-atlas|return-atlas|tennis-matchup|fair-odds-lab|penalty-takers)/);
+  for (const file of ['src/components/AtlasEditionNav.tsx', 'src/components/AtlasPageHeader.tsx', 'src/components/GlobalNav.tsx', 'src/lib/betting-tools.ts']) assert.match(text(file), /sport-tools\.mjs/);
 });
 
-test('the menu component reads its links from the one list', () => {
-  const source = text('src/components/GlobalNav.tsx');
-  assert.match(source, /from "\.\/nav-links\.mjs"/);
-  assert.ok(!/["']\/(tennis-matchday|football-atlas\/fixtures)["']/.test(source), 'no Matchday address is written in the component');
+test('tennis research pages carry no football links in the page', () => {
+  for (const file of ['src/app/return-atlas/page.tsx', 'src/app/return-atlas/wta/page.tsx', 'src/app/tennis-matchup/page.tsx', 'src/app/tennis-matchday/page.tsx'])
+    assert.doesNotMatch(text(file), /href[:=] ?\{?["']\/(football-atlas|manager-atlas|fair-odds-lab|penalty-takers|player-props)|<MatchdayPromo/, file);
 });
 
 test('men and women are told apart by the tour logos the site already has', () => {

@@ -36,7 +36,7 @@ export default function WomensReturnAtlasPage() {
       applicationCategory: "SportsApplication", operatingSystem: "Web", isAccessibleForFree: true, publisher: { "@type": "Organization", name: "Il Margine", url: "https://ilmargine.bet" },
     }) }} />
     <main className={`return-atlas ${frame.page}`} data-look="ledger">
-      <AtlasPageHeader edition="tennis" description="Women’s tennis. Compare player returns on the WTA Tour or at WTA 125 events, at real closing prices. No model is used.">
+      <AtlasPageHeader edition="wta" description="What 1u on every match would have returned, player by player, on the WTA Tour or at WTA 125 events.">
         <AtlasTourLinks current="women" />
         <details className={frame.help}><summary>How it works &amp; coverage</summary>
           <p>Finished main-draw singles with a price for both players. One unit per match. Retirements and walkovers are void. Qualifying, United Cup, Billie Jean King Cup, the Olympics and ITF events are left out.</p>
