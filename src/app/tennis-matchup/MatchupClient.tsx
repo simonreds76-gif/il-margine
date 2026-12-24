@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import LuckBar from "@/components/LuckBar";
+import { rangeLabel } from "@/lib/variance-range.mjs";
 import { atlasResearchHref } from "@/components/return-atlas/research-links.mjs";
 import { playerReturns, signedRoi } from "@/lib/atlas-player-links.mjs";
 import { resolveTennisPortrait } from "@/lib/tennis-portrait.mjs";
@@ -26,7 +27,6 @@ type State = { ids: [string, string]; view: View };
 
 const date = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
 const lastName = (name: string) => name.split(" ").slice(1).join(" ") || name;
-const words: Record<Luck["position"], string> = { above: "Above luck", inside: "Within luck", below: "Below luck" };
 const surfaces: [string, string][] = [["all", "All"], ["outdoor-hard", "Hard"], ["indoor-hard", "Indoor"], ["clay", "Clay"], ["grass", "Grass"]];
 const place = (row: Meeting) => `${row.event.replace(/\s+[–—-]\s+/g, ", ")}${row.competition ? `, ${row.competition}` : ""}`;
 
@@ -149,7 +149,7 @@ export default function MatchupClient({ indexUrl }: { indexUrl: string }) {
       <table className={styles.table}><caption className="sr-only">{pair[0].name} and {pair[1].name} side by side</caption>
         <thead><tr><th scope="col">{pair[0].name}</th><th scope="col"><span className="sr-only">Measure</span></th><th scope="col">{pair[1].name}</th></tr></thead>
         {result.groups.map(group => <tbody key={group.title}><tr className={styles.group}><th scope="colgroup" colSpan={3}>{group.title}</th></tr>
-          {group.rows.map(row => { const cell = (i: 0 | 1) => { const v = row.values[i], none = v.value === null || v.value === undefined; return <td data-lead={row.lead === i || undefined} data-none={none || undefined} data-tone={row.tone && !none ? (v.value! >= 0 ? "up" : "down") : undefined}><b>{v.text}</b>{row.luck?.[i] && <LuckBar low={row.luck[i]!.low} high={row.luck[i]!.high} roi={v.value!} />}{row.bets ? <small>{row.luck?.[i] ? `${words[row.luck[i]!.position]}, ${row.bets[i]} bets` : row.bets[i] ? `Only ${row.bets[i]} bets` : ""}</small> : v.small && <small>{v.small}</small>}</td>; };
+          {group.rows.map(row => { const cell = (i: 0 | 1) => { const v = row.values[i], none = v.value === null || v.value === undefined; return <td data-lead={row.lead === i || undefined} data-none={none || undefined} data-tone={row.tone && !none ? (v.value! >= 0 ? "up" : "down") : undefined}><b>{v.text}</b>{row.luck?.[i] && <LuckBar low={row.luck[i]!.low} high={row.luck[i]!.high} roi={v.value!} />}{row.bets ? <small>{row.luck?.[i] ? `${rangeLabel[row.luck[i]!.position]}, ${row.bets[i]} bets` : row.bets[i] ? `Only ${row.bets[i]} bets` : ""}</small> : v.small && <small>{v.small}</small>}</td>; };
             return <tr key={row.label}>{cell(0)}<th scope="row">{row.label}</th>{cell(1)}</tr>; })}</tbody>)}
       </table>
 

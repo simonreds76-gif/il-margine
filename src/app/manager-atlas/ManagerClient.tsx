@@ -6,6 +6,7 @@ import { defaults, leagues, luckSummary, RANKING, summary, type Filters, type Fi
 import styles from '@/components/football-atlas/ClubReturns.module.css';
 import { clubRecords, fixturesByManager, inCharge, managerHistory, managerRows, managerViewFromQuery, managerViewToQuery, opponentRecords, resultRecord } from './runtime/core.mjs';
 import own from './Manager.module.css';
+import { VARIANCE_RANGE } from '@/lib/variance-range.mjs';
 
 type ManagerFixture = Fixture & { homeManager: string; awayManager: string };
 type Archive = { byManager: Map<string, ManagerFixture[]>; names: Map<string, string>; managers: { id: string; name: string }[]; now: Map<string, string>; lastClub: Map<string, string>; seasons: string[]; latest: string; photos: Record<string, { file: string }> };
@@ -97,12 +98,12 @@ export default function ManagerClient({ indexUrl }: { indexUrl: string }) {
         {!data ? !error && <p className={styles.loading} role="status">Loading manager records…</p> : <>
             <div className={styles.bar}>
                 <label><span className="sr-only">Find a manager or club</span><input type="search" placeholder="Find a manager or club" value={search} onChange={e => { setSearch(e.target.value); setLimit(30); }} /></label>
-                <p aria-live="polite"><strong>{visible.length}</strong> manager{visible.length === 1 ? '' : 's'}{judged.length > 0 && !search && <> · {above} returned more than luck explains, {below} less. Chance alone would give about {chance} of each.</>}</p>
+                <p aria-live="polite"><strong>{visible.length}</strong> manager{visible.length === 1 ? '' : 's'}{judged.length > 0 && !search && <> · {above} finished above variance, {below} below. Chance alone would give about {chance} of each.</>}</p>
                 <span className={styles.actions}><CopyLink /><button type="button" onClick={() => { setView(START); setSearch(''); setLimit(30); }}>Reset</button></span>
                 <label className={styles.sort}>Sort<select value={ranking.sort} onChange={e => rank({ sort: e.target.value as Sort, up: false })}>{heads.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
             </div>
             {visible.length > 0 && <table className={styles.table}><caption className="sr-only">Manager betting returns</caption>
-                <thead><tr><th scope="col" aria-sort={sorted('name')}>{head('name', 'Manager')}</th><th scope="col" aria-sort={sorted('roi')}>{head('roi', 'ROI')}</th><th scope="col">Luck range</th><th scope="col" aria-sort={sorted('won')}>{head('won', 'Won vs expected')}</th><th scope="col" aria-sort={sorted('profit')}>{head('profit', 'Profit')}</th><th scope="col" aria-sort={sorted('bets')}>{head('bets', 'Bets')}</th><th scope="col">Profit curve</th></tr></thead>
+                <thead><tr><th scope="col" aria-sort={sorted('name')}>{head('name', 'Manager')}</th><th scope="col" aria-sort={sorted('roi')}>{head('roi', 'ROI')}</th><th scope="col">Variance range</th><th scope="col" aria-sort={sorted('won')}>{head('won', 'Won vs expected')}</th><th scope="col" aria-sort={sorted('profit')}>{head('profit', 'Profit')}</th><th scope="col" aria-sort={sorted('bets')}>{head('bets', 'Bets')}</th><th scope="col">Profit curve</th></tr></thead>
                 <tbody>{visible.slice(0, limit).map((r, i) => <tr key={r.id} onClick={e => { if (!(e.target as HTMLElement).closest('button')) open(r.id); }}>
                     <th scope="row"><span className={styles.rank}>{i + 1}</span><Face id={r.id} name={r.name} photos={data.photos} /><button type="button" onClick={() => open(r.id)}>{r.name}<small>{data.now.get(r.id) ?? data.lastClub.get(r.id)}</small><span className="sr-only">: open the full record</span></button></th>
                     <td className={styles.roi} data-up={r.roi >= 0}>{signed(r.roi)}%</td>
@@ -114,7 +115,7 @@ export default function ManagerClient({ indexUrl }: { indexUrl: string }) {
                 </tr>)}</tbody></table>}
             {!visible.length && <p className={styles.loading}>{elsewhere.length ? <>Not in this table, but we have a record: {elsewhere.map(m => <button type="button" className={own.found} key={m.id} onClick={() => open(m.id)}>{m.name}</button>)}</> : 'No managers match. Try fewer bets or more seasons.'}</p>}
             {visible.length > limit && <button type="button" className={styles.more} onClick={() => setLimit(limit + 40)}>Show {Math.min(40, visible.length - limit)} more managers</button>}
-            <p className={styles.note}>1u on {filters.side === 'team' ? 'his team to win' : filters.side === 'draw' ? 'the draw' : 'the other team to win'} in every league match with recorded odds{filters.role === 'all' ? '' : ` when his team was the ${filters.role}`}. The luck range is where 95 in 100 such records would finish if every price was fair. Managers share matches, so do not add their profits together. Past results, not a forecast.</p>
+            <p className={styles.note}>1u on {filters.side === 'team' ? 'his team to win' : filters.side === 'draw' ? 'the draw' : 'the other team to win'} in every league match with recorded odds{filters.role === 'all' ? '' : ` when his team was the ${filters.role}`}. {VARIANCE_RANGE} Managers share matches, so do not add their profits together. Past results, not a forecast.</p>
         </>}
         {data && view.manager && data.names.has(view.manager) && <Record key={view.manager} data={data} view={view as View & { manager: string }} onChange={patch} />}
     </section>;

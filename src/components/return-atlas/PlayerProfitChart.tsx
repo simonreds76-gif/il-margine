@@ -21,6 +21,6 @@ export default function PlayerProfitChart({ name, curve, band, dates, matches = 
       {lines.map(value => <span key={value} className={styles.unit} style={{ top: `${100 * (high - value) / (high - low)}%` }}>{Number(value.toFixed(1))}u</span>)}
       {timeTicks(dates).map(tick => <span key={tick.index} className={styles.year} style={{ left: `${100 * tick.index / curve.length}%` }}>{tick.label}</span>)}
     </div>
-    <figcaption>Profit after each match, in date order. Shaded: where luck alone usually leaves the same bets.</figcaption>
+    <figcaption>Profit after each match, in date order. Shaded: the variance range.</figcaption>
   </figure>;
 }

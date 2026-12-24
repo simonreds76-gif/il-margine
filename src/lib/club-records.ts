@@ -17,9 +17,9 @@ export const leagueNames: Record<string, string> = { "premier-league": "Premier 
 /** The answer in words, or an honest "too few". */
 export function clubRecordAnswer(record: ClubRecord, name: string) {
   const start = `1u on ${name} to win every top-division match since ${record.first?.slice(0, 4)} returned ${signed(record.roi)}% over ${record.bets} bets, ${signed(record.profit)}u in all.`;
-  if (!record.luck) return `${start} That is too few bets to tell skill from luck.`;
-  const { low, high, position } = record.luck, range = `Luck alone would give anything from ${signed(low)}% to ${signed(high)}%`;
-  return `${start} ${range}, ${position === "inside" ? "so luck could explain it" : `so this is ${position} what luck usually explains`}.`;
+  if (!record.luck) return `${start} That is too few bets to judge.`;
+  const { low, high, position } = record.luck, range = `Variance alone would give anything from ${signed(low)}% to ${signed(high)}%`;
+  return `${start} ${range}, ${position === "inside" ? "so variance would explain it" : `so this is ${position} variance`}.`;
 }
 
 /** Dates for the chart's year marks: over a long record, one mark every three years so they never touch. */

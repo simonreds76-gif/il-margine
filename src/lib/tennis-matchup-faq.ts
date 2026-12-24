@@ -1,11 +1,13 @@
+import { VARIANCE_RANGE } from "./variance-range.mjs";
+
 export const MATCHUP_FAQS = [
   {
     question: "What does “won vs expected” mean?",
     answer: "The odds before each match imply a chance of winning. We take the bookmaker margin out, add those chances up, and compare them with the matches actually won. 8 wins when the odds expected 6 is +2. It is the same number as on the Tennis Return Atlas.",
   },
   {
-    question: "What is the luck range on ROI?",
-    answer: "Where 95 in 100 such records would finish if every price was fair. A return inside the range is no stronger than luck can explain. We give no verdict under 30 bets.",
+    question: "What is the variance range on ROI?",
+    answer: `${VARIANCE_RANGE} A return inside it is no stronger than variance alone would explain. We give no verdict under 30 bets.`,
   },
   {
     question: "Is this the full head to head record?",

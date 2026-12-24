@@ -46,12 +46,12 @@ test('a single match names its own round', () => {
   assert.deepEqual([...new Set(page.latest.map(m => m.round))].sort(), ['Final', 'Fourth round', 'Quarter-final', 'Semi-final', 'Third round']);
 });
 
-test('the text states the result, the expectation and what luck can explain', () => {
+test('the text states the result, the expectation and the variance range', () => {
   const copy = pageCopy(playerPage(small(many(30)), 'p'));
   assert.equal(copy.title, 'Jannik Sinner betting record: ROI and odds');
   assert.match(copy.answer, /^Backing Jannik Sinner with the same stake in all 30 ATP main-draw matches/);
   assert.match(copy.answer, /broke even/);
-  assert.match(copy.luck, /inside the range luck alone would explain/);
+  assert.match(copy.luck, /within variance for these odds/);
   assert.ok(copy.description.length <= 160, String(copy.description.length));
   assert.doesNotMatch(Object.values(copy).join(' '), /—|undefined|NaN|null/);
 });

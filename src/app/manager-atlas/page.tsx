@@ -17,7 +17,7 @@ export const dynamic = "force-static";
 export const revalidate = false;
 const url = "https://ilmargine.bet/manager-atlas";
 const title = "Football Manager Betting Returns and Head to Head";
-const description = "What a level bet on every manager's team would have returned since 2012: ROI, wins against the odds, whether luck explains it, and every head to head.";
+const description = "What a level bet on every manager's team would have returned since 2012: ROI, wins against the odds, whether variance explains it, and every head to head.";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url }, robots: { index: true, follow: true, "max-image-preview": "large" },
   ...studioMetadata("manager"),
