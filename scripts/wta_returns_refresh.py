@@ -14,23 +14,25 @@ Check the PC's inputs without writing anything:
       --state D:/IlMargine/return-atlas-automation --oncourt D:/IlMargine/il-margine/data/oncourt
 """
 import argparse
-import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import tempfile
 import types
-import urllib.request
 from datetime import date, datetime, timezone
+from functools import partial
 from pathlib import Path
 
 FIRST_YEAR = 2022
 MAX_RESULT_AGE_HOURS = 30
 ARCHIVE_NAME = 'valuebetennis-{year}.csv'
 WORKBOOK_NAME = 'wta-{year}.xlsx'
-WORKBOOK_URL = 'http://www.tennis-data.co.uk/{year}w/{year}.xlsx'
-WORKBOOK_COLUMNS = {'Date', 'Winner', 'Loser', 'Comment', 'B365W', 'B365L'}
+# Bet365 prices from 2027: our own recordings, saved three times a day in the private store by
+# tennis-softbook-capture.yml. The PC keeps a small copy of the women's files only.
+RECORDINGS_URL = 'https://github.com/simonreds76-gif/il-margine-match-archive.git'
+RECORDINGS = 'prices/tennis-softbook'
 VERSION = re.compile(r'\d{8}-[a-f0-9]{12}')
 WOMEN_PATHS = ('src/data/wta-atlas-release.json', 'public/return-atlas/wta/data')
 
@@ -44,58 +46,46 @@ def load_builder(release):
     return module
 
 
-def download(url, timeout=60):
-    request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        data = response.read(8_000_001)
-    if len(data) > 8_000_000:
-        raise ValueError('Workbook is larger than expected')
-    return data
+def sync_recordings(folder, url=RECORDINGS_URL):
+    """Bring this PC's copy of the women's Bet365 recordings up to date. Read-only on the store's side."""
+    folder = Path(folder)
+    # Never wait for a sign-in window in a scheduled run: fail, and let the run go on without new recordings.
+    env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GCM_INTERACTIVE': 'never'}
+    if not (folder / '.git').is_dir():
+        if folder.exists():
+            shutil.rmtree(folder)
+        git_run(['git', 'init', '-q', folder], env=env)
+        git_run(['git', 'remote', 'add', 'origin', url], folder, env)
+        git_run(['git', 'config', 'core.autocrlf', 'false'], folder, env)
+        git_run(['git', 'sparse-checkout', 'set', '--no-cone', f'/{RECORDINGS}/**/*-women.csv.gz'], folder, env)
+    git_run(['git', 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', 'main'], folder, env, timeout=300)
+    git_run(['git', 'checkout', '-q', '--force', '--detach', 'FETCH_HEAD'], folder, env, timeout=300)
 
 
-def workbook_rows(data):
-    """Number of result rows in a season workbook, after checking it is the file we expect."""
-    import openpyxl
-    book = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-    rows = iter(book.active.values)
-    head = set(next(rows, ()) or ())
-    if not WORKBOOK_COLUMNS <= head:
-        raise ValueError('Workbook columns are not the expected ones')
-    count = sum(1 for row in rows if row and row[0] is not None)
-    book.close()
-    return count
+def recording_files(folder):
+    return sorted((Path(folder) / RECORDINGS).glob('*/*/*/*-women.csv.gz'))
 
 
-def prepare_workbooks(folder, seed, year, today, fetch, write=True):
-    """Season workbooks for the Bet365 price. Kept in the publisher's own folder, never in the research data.
+def recorded_to(files):
+    """When the newest recording was taken (UTC), read from its path. None without one."""
+    if not files:
+        return None
+    year, month, day, name = files[-1].parts[-4:]
+    return f'{year}-{month}-{day}T{name[:2]}:{name[2:4]}:00+00:00'
 
-    Past seasons are copied once from the PC's saved files. This season's file is asked for once a day.
-    A failed or shorter download changes nothing and is only noted.
-    """
+
+def saved_workbooks(folder, seed, year):
+    """Season workbooks already on this PC, for the older Bet365 prices. Copied once; nothing is downloaded."""
     folder, seed = Path(folder), Path(seed)
     folder.mkdir(parents=True, exist_ok=True)
+    found = []
     for season in range(FIRST_YEAR, year + 1):
-        target, saved = folder / WORKBOOK_NAME.format(year=season), seed / WORKBOOK_NAME.format(year=season)
-        if not target.exists() and saved.exists():
-            shutil.copy2(saved, target)
-    target, stamp = folder / WORKBOOK_NAME.format(year=year), folder / f'{year}-checked.txt'
-    note = 'checked earlier today'
-    if not stamp.exists() or stamp.read_text(encoding='utf-8') != today:
-        try:
-            data = fetch(WORKBOOK_URL.format(year=year))
-            rows = workbook_rows(data)
-            if target.exists() and rows < workbook_rows(target.read_bytes()):
-                raise ValueError('Download has fewer rows than the saved workbook')
-            if write:
-                temporary = target.with_suffix('.tmp')
-                temporary.write_bytes(data)
-                temporary.replace(target)
-                stamp.write_text(today, encoding='utf-8')
-            note = 'updated'
-        except Exception as exc:  # the Bet365 price waits a day; Pinnacle prices are not affected
-            note = f'not updated ({type(exc).__name__}: {str(exc)[:120]})'
-    return [folder / WORKBOOK_NAME.format(year=season) for season in range(FIRST_YEAR, year + 1)
-            if (folder / WORKBOOK_NAME.format(year=season)).exists()], note
+        name = WORKBOOK_NAME.format(year=season)
+        if not (folder / name).exists() and (seed / name).exists():
+            shutil.copy2(seed / name, folder / name)
+        if (folder / name).exists():
+            found.append(folder / name)
+    return found
 
 
 def check_results_age(oncourt, clock):
@@ -151,34 +141,42 @@ def trim(run, release, keep):
     return removed
 
 
-def build(*, release, state, oncourt, today, fetch, clock, workbooks=None, write_workbooks=True, audit=True):
+def build(*, release, state, oncourt, today, sync, clock, workbooks=None, recordings=None, audit=True):
     release, state, oncourt = Path(release), Path(state), Path(oncourt)
     builder = load_builder(release)
     check_results_age(oncourt, clock)
     year = int(today[:4])
     archive = builder.season_files(state / 'source-cache', ARCHIVE_NAME, FIRST_YEAR, year)
-    files, note = prepare_workbooks(workbooks or state / 'wta-workbooks', oncourt.parent / 'backtest', year, today, fetch, write_workbooks)
-    report = builder.build_release(oncourt, archive, files, release, today, audit_dir=state / 'wta-returns' if audit else None)
-    return report | {'workbook': note}
+    files = saved_workbooks(workbooks or state / 'wta-workbooks', oncourt.parent / 'backtest', year)
+    recordings, problem = recordings or state / 'wta-recordings', None
+    try:
+        sync(recordings)
+    except Exception as exc:  # new Bet365 prices wait a day; published ones and Pinnacle prices are not affected
+        problem = f'{type(exc).__name__}: {str(exc)[:200]}'
+    recorded = recording_files(recordings)
+    newest = recorded_to(recorded)
+    report = builder.build_release(oncourt, archive, files, release, today, audit_dir=state / 'wta-returns' if audit else None,
+                                   recording_files=recorded, recorded_to=newest)
+    return report | {'recordings': f'not updated ({problem})' if problem else f'read to {newest}'}
 
 
-def refresh(*, run, release, state, oncourt, live_sha=None, today=None, fetch=download, clock=None):
+def refresh(*, run, release, state, oncourt, live_sha=None, today=None, sync=sync_recordings, clock=None):
     """Returns (paths to save, version folders removed, report). Never raises: a failure restores the release."""
     release = Path(release)
     today = today or date.today().isoformat()
     try:
-        report = build(release=release, state=state, oncourt=oncourt, today=today, fetch=fetch, clock=clock or datetime.now(timezone.utc))
+        report = build(release=release, state=state, oncourt=oncourt, today=today, sync=sync, clock=clock or datetime.now(timezone.utc))
         keep = {report['version'], report['previousVersion'], production_version(run, release, live_sha)}
         removed = trim(run, release, keep)
         paths = [Path(WOMEN_PATHS[0]), Path(WOMEN_PATHS[1]) / report['version']]
-        summary = {key: report[key] for key in ('version', 'previousVersion', 'changed', 'checkedAt', 'through', 'newMatches', 'heldForReview', 'notFoundAtSource', 'tours', 'workbook')}
+        summary = {key: report[key] for key in ('version', 'previousVersion', 'changed', 'checkedAt', 'through', 'newMatches', 'heldForReview', 'notFoundAtSource', 'tours', 'recordings', 'recordingRejects')}
         return paths, removed, {'status': 'built', **summary}
     except Exception as exc:
         restore(run, release)
         return [], [], {'status': 'failed', 'error': f'{type(exc).__name__}: {str(exc)[:300]}'}
 
 
-def check(*, release, state, oncourt, today=None, fetch=download, clock=None):
+def check(*, release, state, oncourt, today=None, sync=sync_recordings, clock=None):
     """The same build in a throwaway copy. Nothing in the release or the state folder changes."""
     release = Path(release)
     with tempfile.TemporaryDirectory() as scratch:
@@ -195,9 +193,9 @@ def check(*, release, state, oncourt, today=None, fetch=download, clock=None):
         if saved.is_dir():
             shutil.copytree(saved, books)
         try:
-            report = build(release=copy, state=state, oncourt=oncourt, today=today or date.today().isoformat(), fetch=fetch,
-                           clock=clock or datetime.now(timezone.utc), workbooks=books, audit=False)
-            return {'status': 'built', **{key: report[key] for key in ('version', 'previousVersion', 'changed', 'newMatches', 'heldForReview', 'notFoundAtSource', 'tours', 'workbook')}}
+            report = build(release=copy, state=state, oncourt=oncourt, today=today or date.today().isoformat(), sync=sync,
+                           clock=clock or datetime.now(timezone.utc), workbooks=books, recordings=Path(scratch) / 'recordings', audit=False)
+            return {'status': 'built', **{key: report[key] for key in ('version', 'previousVersion', 'changed', 'newMatches', 'heldForReview', 'notFoundAtSource', 'tours', 'recordings', 'recordingRejects')}}
         except Exception as exc:
             return {'status': 'failed', 'error': f'{type(exc).__name__}: {str(exc)[:300]}'}
 
@@ -223,13 +221,15 @@ def main():
         parser.add_argument('--' + name, required=True)
     parser.add_argument('--live-sha', default=None, help='The commit the live site serves, so its version folder is kept')
     parser.add_argument('--today', default=None)
+    parser.add_argument('--recordings-url', default=RECORDINGS_URL, help='Where the women\'s Bet365 recordings are kept')
     args = parser.parse_args()
+    sync = partial(sync_recordings, url=args.recordings_url)
     if args.check:
-        report = check(release=args.release, state=args.state, oncourt=args.oncourt, today=args.today)
+        report = check(release=args.release, state=args.state, oncourt=args.oncourt, today=args.today, sync=sync)
         print(json.dumps(report, indent=1))
         raise SystemExit(0 if report['status'] == 'built' else 1)
     paths, removed, report = refresh(run=git_run, release=args.release, state=args.state, oncourt=args.oncourt,
-                                     live_sha=args.live_sha, today=args.today)
+                                     live_sha=args.live_sha, today=args.today, sync=sync)
     # One line for the publisher to read. A failed refresh is a normal answer here, not a crash.
     print(RESULT_MARKER + json.dumps({'paths': [p.as_posix() for p in paths], 'removed': [p.as_posix() for p in removed], 'report': report}))
 

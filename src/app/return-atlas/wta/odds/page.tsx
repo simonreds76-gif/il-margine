@@ -14,7 +14,7 @@ export const revalidate = false;
 
 const url = "https://ilmargine.bet/return-atlas/wta/odds";
 const title = "WTA betting returns by price band";
-const description = "What 1 unit on every WTA player in each price band returned at real Pinnacle and Bet365 closing prices, by season, surface, level and round.";
+const description = "What 1 unit on every WTA player in each price band returned at real Pinnacle and Bet365 prices, by season, surface, level and round.";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url }, robots: { index: true, follow: true },
   openGraph: { title, description, url, siteName: "Il Margine", locale: "en_GB", type: "website", images: ["https://ilmargine.bet/social/share-v3/tennis-atlas.png"] },

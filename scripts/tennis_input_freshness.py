@@ -38,9 +38,6 @@ SNAPSHOT_KEY = 'tennis_input_freshness_v1'
 EVIDENCE_KEY = 'tennis_evidence_v1'
 GOOD = 'CURRENT'
 PROBLEMS = ('STALE', 'FAILED', 'MISSING', 'NO_WRITER', 'GAP', 'INVALID')
-# tennis-data.co.uk stopped publishing Pinnacle closing odds after this day (Bet365, Max and Avg continue).
-# Our own Pinnacle captures cover from 1 Mar 2026. A gap that opens later still alarms.
-PINNACLE_STOPPED_AT_SOURCE = '2026-01-13'
 
 ALL = ('Match odds', 'Handicaps', 'Totals', 'Challenger')
 DAILY = 'Twice daily (IlMargine-Daily-AM 10:05, IlMargine-Daily 22:30)'
@@ -56,7 +53,7 @@ class Input:
     writer: str | None
     cadence: str
     max_age_hours: float
-    kind: str                       # json_time | file_mtime | glob_latest | sackmann | tennis_data | none
+    kind: str                       # json_time | file_mtime | glob_latest | sackmann | none
     path: str = ''
     time_field: str = ''
     state_field: str = ''
@@ -139,9 +136,10 @@ INPUTS: tuple[Input, ...] = (
           frozen_since='2026-06-01',
           frozen_reason=('upstream stopped: newest tournament 1 Jun 2026 (main tour 25 May). OnCourt covers ATP and '
                          'Challenger main draws since then, 99.4% with serve stats')),
-    Input('tennis_data_closes', 'tennis-data.co.uk Pinnacle closing odds', ('Research', 'Backtests'),
-          'tennis-data.co.uk', 'fetch-tennis-data-atp.py', WEEKLY, 8 * 24, 'tennis_data',
-          'data/backtest/tennis-data-atp-refresh.txt'),
+    Input('tennis_data_closes', 'Tennis-Data Pinnacle closing odds', ('Research', 'Backtests'),
+          'Tennis-Data', None, 'Stopped', 8 * 24, 'none', frozen_since='2026-12-25',
+          frozen_reason=('the site asks for no automated downloads, and it stopped publishing Pinnacle closes on 13 Jan 2026. '
+                         'Saved files stay. Our own Pinnacle captures cover from 1 Mar 2026')),
     Input('pinnacle_close', 'Pinnacle close capture', ALL + ('CLV',),
           'Pinnacle', 'pinnacle-close-capture.ps1', 'Every few minutes', 2, 'json_time',
           'data/pinnacle-close-capture-heartbeat.json', 'utc_time', 'state', ('ok', 'skipped_locked'),
@@ -221,6 +219,8 @@ PUBLIC = (
     # main must list this file in its sparse checkout, or the row reads MISSING.
     ('wta_atlas', 'Return Atlas (WTA)', 'src/data/wta-atlas-release.json', 'checkedAt', 30, False),
 )
+# Recordings are taken three times a day and read by the morning run.
+BET365_RECORDING_HOURS = 48
 PUBLIC_FILES = tuple(item[2] for item in PUBLIC)
 
 # The PC morning run starts at 10:05 UK and usually publishes these by 10:30 to 10:55. On a slow
@@ -312,16 +312,6 @@ def newest_sackmann(folder):
     return newest
 
 
-def tennis_data(path):
-    """Return (file time, last result day, last Pinnacle close day) from the refresh report."""
-    text = path.read_text(encoding='utf-8-sig')
-    ranges = {}
-    for label, key in (('All-date range', 'all'), ('PSW/PSL date range', 'pinnacle')):
-        match = re.search(re.escape(label) + r':\s*(\d{4}-\d{2}-\d{2})\s*->\s*(\d{4}-\d{2}-\d{2})', text)
-        ranges[key] = match.group(2) if match else None
-    return mtime(path), ranges['all'], ranges['pinnacle']
-
-
 EMPTY_SLATE_RECEIPT = 'data/backtest/masters-qualifying-coverage.json'
 IMPORT_RECEIPT = 'data/oncourt/recent-history-sync-status.json'
 
@@ -386,24 +376,6 @@ def _check_input(root, item, now):
         result = judge(item, newest, now, item.note)
         if item.frozen_since and result['state'] == 'STALE' and newest and newest <= parse_time(item.frozen_since):
             result.update(state='FROZEN', detail=f'Frozen on purpose since {item.frozen_since}: {item.frozen_reason}')
-        return result
-    if item.kind == 'tennis_data':
-        if not path.is_file():
-            return row(item, 'MISSING', None, now, 'Refresh report missing')
-        last, results_end, closes_end = tennis_data(path)
-        result = judge(item, last, now)
-        if result['state'] == GOOD:
-            a, b = parse_time(results_end), parse_time(closes_end)
-            stopped = parse_time(PINNACLE_STOPPED_AT_SOURCE)
-            # A season file that starts after the stop has no Pinnacle prices at all: the same known state.
-            known = (b is not None and b <= stopped) or (b is None and a is not None and a > stopped)
-            if known:
-                result['detail'] = (f'Results to {results_end}. Pinnacle closes stopped at source on 13 Jan 2026 '
-                                    f'(known; our own Pinnacle captures cover from 1 Mar 2026)')
-            elif a and (b is None or a - b > timedelta(days=14)):
-                result.update(state='GAP', detail=f'Results to {results_end}, Pinnacle closes only to {closes_end}')
-            else:
-                result['detail'] = f'Results to {results_end}, Pinnacle closes to {closes_end}'
         return result
     raise ValueError('unknown_check_kind')
 
@@ -495,6 +467,10 @@ def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
         result = judge(holder, parse_time(data.get(field)), now, f'{field} {data.get(field)}')
         if atp_only and season == 'OFF_SEASON' and result['state'] in PROBLEMS:
             result.update(state='PAUSED', detail=f"Off-season: no ATP main-tour results (results through {data.get(field)}).")
+        if key == 'wta_atlas' and result['state'] == GOOD and 'bet365RecordedTo' in data:
+            newest = parse_time(data['bet365RecordedTo'])
+            if newest is None or now - newest > timedelta(hours=BET365_RECORDING_HOURS):
+                result.update(state='STALE', detail=f"Pages checked, but the newest Bet365 recording they could read is {data['bet365RecordedTo'] or 'none'}")
         inputs.append(result)
     report = summarise(inputs, now)
     report['db_newest_rows'] = {t: db_newest.get(t) for t in DB_TABLES if t in db_newest}

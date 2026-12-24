@@ -15,7 +15,7 @@ export const revalidate = false;
 
 const url = "https://ilmargine.bet/return-atlas/wta/tournaments";
 const title = "WTA tournament betting returns: favourites vs underdogs";
-const description = "What backing every favourite or every underdog returned at each WTA and WTA 125 tournament, at real closing prices, over its last three and five editions.";
+const description = "What backing every favourite or every underdog returned at each WTA and WTA 125 tournament, at real bookmaker prices, over its last three and five editions.";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url }, robots: { index: true, follow: true },
   openGraph: { title, description, url, siteName: "Il Margine", locale: "en_GB", type: "website", images: ["https://ilmargine.bet/social/share-v3/tennis-atlas.png"] },

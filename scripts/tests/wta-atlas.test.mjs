@@ -67,6 +67,21 @@ test('Bet365 view uses Bet365 prices only and never borrows a Pinnacle one', () 
   assert.ok(data.matches.every(m => m.open1 === undefined && m.source.startsWith('Bet365')));
 });
 
+test('a Bet365 price we recorded ourselves is never called a closing price', () => {
+  const index = sample();
+  index.matches[2].push(1);
+  const [old, ours] = decodeWta(index, 'bet365').matches;
+  assert.equal(old.source, 'Bet365 closing price (Tennis-Data, no clock time)');
+  assert.equal(ours.source, 'Last Bet365 odds we recorded before the match');
+});
+
+test('no women’s page promises Bet365 closing prices', () => {
+  for (const file of ['page.tsx', 'odds/page.tsx', 'tournaments/page.tsx']) {
+    const source = fs.readFileSync(path.join(root, 'src/app/return-atlas/wta', file), 'utf8');
+    assert.doesNotMatch(source, /Bet365 closing|at real closing prices/, file);
+  }
+});
+
 test('cover per season counts priced matches against every finished match', () => {
   const cover = decodeWta(sample(), 'pinnacle').metadata.coverage;
   assert.deepEqual([cover[2024].accepted, cover[2024].archive_completed_main_draw_matches, cover[2024].archive_supplement], [2, 2, 1]);

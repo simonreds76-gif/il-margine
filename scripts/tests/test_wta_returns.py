@@ -256,6 +256,80 @@ class WorkbookJoinTest(unittest.TestCase):
         self.assertIn('pinnacle', prices[key])
 
 
+def recording(home='Iga Swiatek', away='Aryna Sabalenka', prices=(1.44, 2.75), captured='2024-03-22T08:15:00+00:00',
+              kickoff='2024-03-22T18:00:00Z', event='e1', league='WTA Miami', book='Bet365', market='ML', suspended=''):
+    base = {'captured_at': captured, 'bookmaker': book, 'event_id': event, 'league': league, 'tour': 'WTA', 'kickoff_utc': kickoff,
+            'home': home, 'away': away, 'market': market, 'suspended': suspended}
+    return [{**base, 'side': name, 'price': str(price)} for name, price in zip((home, away), prices)]
+
+
+class RecordingJoinTest(unittest.TestCase):
+    """Our own Bet365 recordings: the last price saved before the match, one exact result each."""
+
+    def join(self, *rows, games=None):
+        self.found = results(games or [game('11', '10')])
+        return m.join_recordings([r for part in rows for r in part], self.found)
+
+    def only(self, prices):
+        self.assertEqual(len(prices), 1)
+        return next(iter(prices.values()))
+
+    def test_the_last_recording_before_the_start_is_used(self):
+        prices, rejects = self.join(recording(prices=(1.5, 2.6), captured='2024-03-21T20:15:00+00:00'),
+                                    recording(prices=(1.44, 2.75), captured='2024-03-22T14:15:00+00:00'),
+                                    recording(prices=(1.47, 2.7), captured='2024-03-22T08:15:00+00:00'))
+        self.assertEqual(self.only(prices), {'11': 1.44, '10': 2.75})
+        self.assertEqual(sum(rejects.values()), 0)
+
+    def test_prices_follow_the_player_not_the_side_of_the_board(self):
+        prices, _ = self.join(recording(home='Aryna Sabalenka', away='Iga Swiatek', prices=(2.75, 1.44)))
+        self.assertEqual(self.only(prices), {'11': 1.44, '10': 2.75})
+
+    def test_a_price_saved_after_the_listed_start_is_never_used(self):
+        self.assertEqual(self.join(recording(captured='2024-03-22T18:00:00+00:00'))[0], {})
+
+    def test_a_price_saved_after_an_earlier_listed_start_is_not_used(self):
+        # A match that began, stopped for rain and is listed again for later must not lend its half-played price.
+        prices, _ = self.join(recording(prices=(1.5, 2.6), captured='2024-03-22T08:15:00+00:00', kickoff='2024-03-22T13:00:00Z'),
+                              recording(prices=(1.05, 9.0), captured='2024-03-22T20:15:00+00:00', kickoff='2024-03-23T13:00:00Z'))
+        self.assertEqual(self.only(prices), {'11': 1.5, '10': 2.6})
+
+    def test_a_price_older_than_a_day_is_left_out(self):
+        prices, rejects = self.join(recording(captured='2024-03-20T14:15:00+00:00'))
+        self.assertEqual((prices, rejects['recorded_too_early']), ({}, 1))
+
+    def test_only_bet365_match_winner_prices_count(self):
+        for part in (recording(book='Paddy Power'), recording(market='total'), recording(suspended='True'), recording(suspended='true')):
+            self.assertEqual(self.join(part)[0], {})
+
+    def test_one_side_or_an_impossible_pair_is_left_out(self):
+        self.assertEqual(self.join(recording()[:1])[0], {})
+        self.assertEqual(self.join(recording(prices=(1.05, 1.05)))[0], {})
+        self.assertEqual(self.join(recording(prices=(2.4, 2.4)))[0], {})
+        self.assertEqual(self.join(recording(), recording(prices=(1.4, 2.9)))[0], {})  # two answers in one recording
+
+    def test_both_names_must_be_exact(self):
+        self.assertEqual(self.join(recording(home='I Swiatek'))[1]['no_fixture'], 1)
+        self.assertEqual(self.join(recording(home='Swiatek Iga', away='Aryna SABALENKA'))[1]['no_fixture'], 0)
+
+    def test_the_result_may_carry_the_day_before_or_after_but_no_further(self):
+        self.assertEqual(len(self.join(recording(captured='2024-03-23T08:15:00+00:00', kickoff='2024-03-23T01:00:00Z'))[0]), 0)
+        self.assertEqual(len(self.join(recording(captured='2024-03-22T20:15:00+00:00', kickoff='2024-03-23T01:00:00Z'))[0]), 1)
+        self.assertEqual(len(self.join(recording(captured='2024-03-24T08:15:00+00:00', kickoff='2024-03-24T18:00:00Z'))[0]), 0)
+
+    def test_two_listings_for_one_result_are_not_guessed(self):
+        prices, rejects = self.join(recording(), recording(event='e2', prices=(1.6, 2.3)))
+        self.assertEqual((prices, rejects['duplicate_fixture']), ({}, 2))
+
+    def test_players_who_also_met_in_qualifying_that_week_are_left_out(self):
+        games = [game('11', '10'), game('10', '11', round_id='3', day='2024-03-21')]
+        prices, rejects = self.join(recording(), games=games)
+        self.assertEqual((prices, rejects['also_met_in_qualifying']), ({}, 1))
+
+    def test_wta_125_results_take_no_bet365_price(self):
+        self.assertEqual(self.join(recording(), games=[game('11', '10', tour='2')])[0], {})
+
+
 def built(games, rows=(), sheets=(), as_of='2024-12-31'):
     found = results(games, as_of)
     closing, _ = m.join_archive(list(rows), found)
@@ -357,6 +431,42 @@ class PublishedHistoryTest(unittest.TestCase):
         later = self.again(first, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)], b365=(3.0, 1.4))])
         self.assertEqual(later['matches'], first['matches'])
         self.assertEqual(later['run']['heldForReview'], 1)
+
+    RECORDED = {'11': 1.44, '10': 2.75}
+
+    def key(self):
+        return next(k for k, f in results(self.GAMES).fixtures.items() if f['winner'] == '11')
+
+    def test_a_recorded_price_says_so_and_the_older_rows_do_not_change(self):
+        plain = built(self.GAMES, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
+        self.assertEqual(self.again(plain, recorded={})['matches'], plain['matches'])
+        self.assertEqual(len(plain['matches'][0]), 15)
+        index = self.again(self.first(), recorded={self.key(): self.RECORDED})
+        self.assertEqual(index['matches'][0][12:], [2.75, 1.44, 1, 1])
+        note = index['metadata']['books']['bet365']
+        self.assertIn('last odds we recorded before the match', note['kind'])
+        self.assertIn('our own recordings', note['source'])
+
+    def test_both_kinds_of_bet365_price_are_dated_in_the_note(self):
+        games = [*self.GAMES[:1], game('14', '12', day='2024-04-02')]
+        key = next(k for k, f in results(games).fixtures.items() if f['winner'] == '14')
+        index = self.again(self.first(), games=games, sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])], recorded={key: {'14': 1.3, '12': 3.5}})
+        kind = index['metadata']['books']['bet365']['kind']
+        self.assertIn('To 22 March 2024', kind)
+        self.assertIn('From 2 April 2024', kind)
+
+    def test_a_saved_file_price_comes_before_a_recorded_one(self):
+        index = self.again(self.first(), sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])], recorded={self.key(): self.RECORDED})
+        self.assertEqual(index['matches'][0][12:], [2.6, 1.5, 1])
+
+    def test_a_published_recorded_price_is_kept(self):
+        first = self.again(self.first(), recorded={self.key(): self.RECORDED})
+        same = self.again(first, recorded={self.key(): self.RECORDED})
+        gone = self.again(first)
+        other = self.again(first, recorded={self.key(): {'11': 1.5, '10': 2.6}})
+        for later in (same, gone, other):
+            self.assertEqual(later['matches'], first['matches'])
+        self.assertEqual([x['run']['heldForReview'] for x in (same, gone, other)], [0, 0, 1])
 
     def test_a_price_that_was_missing_can_be_added(self):
         later = self.again(self.first(), sheets=[sheet('Swiatek I.', 'Sabalenka A.', [(6, 4), (6, 4)])])
