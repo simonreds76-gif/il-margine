@@ -643,6 +643,20 @@ def day_done(day, now):
     return now > datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp() + 28 * 3600
 
 
+def freshness(rows, now):
+    """Per book: [records, minutes since its newest record]. Shows how fresh a timed history is before kick-off."""
+    count, newest = {}, {}
+    for r in rows:
+        try:
+            at = datetime.fromisoformat(str(r["updated_at"]).replace("Z", "+00:00")).timestamp()
+        except (KeyError, ValueError, TypeError):
+            continue
+        book = r["bookmaker_slug"]
+        count[book] = count.get(book, 0) + 1
+        newest[book] = max(newest.get(book, 0), at)
+    return {book: [count[book], round((now - newest[book]) / 60, 1)] for book in sorted(count)}
+
+
 def timed_history(target, catalogue_file, now):
     """Returns pull(our matches) -> (rows, fixtures) from the paid feed's free, timed odds history.
     Fixture lists are metered: one per finished day, kept for good. Histories are kept too, so nothing is asked twice."""
@@ -734,6 +748,41 @@ def timed_history(target, catalogue_file, now):
                     kept, _ = bf.trim(merged, cuts.get(number), set(known))
                     bf.write_gz(file, {"fixtureId": number, "bookmakers": kept["bookmakers"]})
                     pulled += 1
+            # One look, asked for on 24 Dec 2026: does the history answer before kick-off, and how fresh is it?
+            # Needed before any soft-book odds go into an alert. One metered call, once; counts and ages only.
+            probe_file = root / "probe-prematch.json"
+            soon = {e: v for e, v in ours.items() if v.get("kickoff") and now + 900 < v["kickoff"] < now + 12 * 3600}
+            if books and soon and not halted and not probe_file.exists() and left is not None and bf.can_spend(left - read, 1):
+                first = datetime.fromtimestamp(now, timezone.utc)
+                try:
+                    listing, body = client.get(
+                        "/fixtures", bf.GAP_LIST, sportId=bf.FOOTBALL_SPORT,
+                        **{"from": f"{first:%Y-%m-%dT%H}:00:00Z", "to": f"{first + timedelta(hours=13):%Y-%m-%dT%H}:00:00Z"},
+                    )
+                except bf.Stop as stop:
+                    listing, body = str(stop), None
+                read += 1
+                listed = {}
+                for r in bf.as_rows(body) if listing == 200 else []:
+                    try:
+                        listed[r["fixtureId"]] = (str(r["participant1Name"]), str(r["participant2Name"]), bf.when(r["startTime"]).timestamp())
+                    except (KeyError, TypeError, ValueError, AttributeError):
+                        continue
+                joined = link(soon, listed)
+                asked = []
+                for event, number in sorted(joined.items())[:5]:
+                    status, got = ask(number, books)
+                    asked.append(
+                        {
+                            "minutes_to_kickoff": round((soon[event]["kickoff"] - now) / 60),
+                            "status": status,
+                            "books": freshness(history_rows({"fixtureId": number, "bookmakers": got}, known), now),
+                        }
+                    )
+                found = {"at": now, "matches": len(soon), "list": listing, "listed": len(listed), "joined": len(joined), "asked": asked}
+                probe_file.parent.mkdir(parents=True, exist_ok=True)
+                probe_file.write_text(json.dumps(found), encoding="utf8")
+                print("Pre-match probe of the timed history: " + json.dumps(found), flush=True)
             rows = []
             for number in sorted(set(linked.values())):
                 file = root / "raw" / f"{number}.json.gz"

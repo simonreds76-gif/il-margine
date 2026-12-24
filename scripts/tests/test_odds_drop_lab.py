@@ -316,6 +316,16 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(self.known["1068"], {"market": "asian_handicap", "line": -0.75, "sides": {"1068": "home", "1069": "away"}})
         self.assertEqual(self.known["101"]["sides"], {"101": "home", "102": "draw", "103": "away"})
 
+    def test_freshness_counts_records_and_the_age_of_the_newest_per_book(self):
+        rows = [
+            {"bookmaker_slug": "bet365", "updated_at": datetime.fromtimestamp(T0 - 600, worker.UK).isoformat()},
+            {"bookmaker_slug": "bet365", "updated_at": datetime.fromtimestamp(T0 - 120, worker.UK).isoformat()},
+            {"bookmaker_slug": "unibet", "updated_at": datetime.fromtimestamp(T0 - 5400, worker.UK).isoformat()},
+            {"bookmaker_slug": "unibet", "updated_at": None},
+        ]
+        self.assertEqual(lab.freshness(rows, T0), {"bet365": [2, 2.0], "unibet": [1, 90.0]})
+        self.assertEqual(lab.freshness([], T0), {})
+
     def test_history_becomes_the_same_lines_as_the_other_feed(self):
         doc = {"fixtureId": "id9", "bookmakers": {"bet365": {"markets": {
             "101": {"outcomes": {"101": {"players": {"0": [tick(T0 - 500, 2.2), tick(T0 + 400, 1.98)]}}}},
