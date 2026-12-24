@@ -104,5 +104,53 @@ class ChampionshipCloudTests(unittest.TestCase):
     def test_no_active_football_plan_stops(self):
         for sub in ({'is_active':False,'sport_ids':[10],'request_limit':250,'request_count':0},{'is_active':True,'sport_ids':[12],'request_limit':250,'request_count':0}):
             with self.assertRaisesRegex(ValueError,'No active football plan'):self.account(sub)
+    def second(self,**changes):
+        '''goaloo's saved calendar and a football-data.org answer for the same finished matches.'''
+        rows=[r for games in self.calendar['ScheduleList']['sub_87'].values() for r in games if r[2]==-1]
+        matches=[]
+        for r in rows:
+            h,a=map(int,r[6].split('-'))
+            m={'id':900000+r[0],'status':'FINISHED','utcDate':(datetime.fromisoformat(r[3])-timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+               'homeTeam':{'id':5000+r[4]},'awayTeam':{'id':5000+r[5]},'score':{'fullTime':{'home':h,'away':a}}}
+            if 'champ-goaloo-'+str(r[0])==self.row['id']:m={**m,**changes}
+            matches.append(m)
+        with patch.object(p.weekly.legacy.overlay_module(),'map_teams',return_value={5000+t[0]:t[0] for t in self.calendar['TeamInfo']}):
+            return p.second_results(self.calendar,matches)
+    def test_football_data_confirms_a_result(self):
+        '''The old results feed was switched off and no match after 22 Nov 2026 could pass.'''
+        number=int(self.row['id'].removeprefix('champ-goaloo-'))
+        self.assertEqual(p.confirm_result(self.row,self.second()[self.row['id']]),900000+number)
+    def test_a_result_the_two_sources_disagree_on_is_held(self):
+        for changes,why in (({'score':{'fullTime':{'home':9,'away':9}}},'score_conflict'),({'utcDate':'2026-10-01T12:00:00Z'},'kickoff_conflict'),({'status':'AWARDED'},'not_played'),({'status':'POSTPONED'},'not_played')):
+            with self.assertRaisesRegex(ValueError,why):p.confirm_result(self.row,self.second(**changes)[self.row['id']])
+        with self.assertRaisesRegex(ValueError,'evidence_missing'):p.confirm_result(self.row,None)
+    def test_football_data_alone_is_not_two_sources(self):
+        own,m=self.second()[self.row['id']]
+        with self.assertRaisesRegex(ValueError,'waiting_for_goaloo'):p.confirm_result(self.row,([*own[:2],0,*own[3:]],m))
+    def test_own_words_come_before_the_updated_calendar(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(p.goaloo_words(None,'2026-2027',d));self.assertIsNone(p.goaloo_words(None,'2026-2027',None))
+            (Path(d)/'2026-2027').mkdir();(Path(d)/'2026-2027/s37_en.json').write_text(json.dumps({'savedAt':'x','payload':{'a':1}}))
+            self.assertEqual(p.goaloo_words(None,'2026-2027',d),{'a':1});self.assertEqual(p.goaloo_words({'b':2},'2026-2027',d),{'b':2})
+    def test_catch_up_lists_fixtures_in_parts_and_stops_at_the_cap(self):
+        import tempfile
+        api=object.__new__(p.FreeCapture);api.config=self.config;api.listings=0;asked=[]
+        def get(url,params=None,provider=False):
+            asked.append((params['from'][:10],params['to'][:10]))
+            if params['from'][:10]=='2026-12-22':raise ValueError('source_http_404')
+            return [{'fixtureId':params['from'][:10]},{'fixtureId':'same'}]
+        with tempfile.TemporaryDirectory() as d,patch.object(api,'get',side_effect=get),patch.object(api,'account'):
+            api.cache=Path(d);api.listing('2026-11-24','2026-12-24')
+            self.assertEqual(asked,[('2026-11-24','2026-12-07'),('2026-12-08','2026-12-21'),('2026-12-22','2026-12-24')])
+            self.assertEqual(len(read(Path(d)/'fixtures-current.json')),3)
+            with self.assertRaisesRegex(ValueError,'cap'):api.listing('2026-12-24','2026-12-24')
+    def test_football_data_is_read_once_and_asked_again_when_empty(self):
+        answers=[{'matches':[]},{'matches':[1]},{'matches':[2]}];get=p.one_reading(lambda code,year:answers.pop(0))
+        self.assertEqual(get('ELC',2026),{'matches':[1]});self.assertEqual(get('ELC',2026),{'matches':[1]})
+    def test_checkpoint_accepts_both_second_sources_only(self):
+        good=copy.deepcopy(self.bootstrap);good['rows'][0]['provenance']='goaloo+football-data+oddspapi';cloud.check(good)
+        good['rows'][0]['provenance']='football-data+oddspapi'
+        with self.assertRaises(ValueError):cloud.check(good)
 
 if __name__=='__main__':unittest.main()

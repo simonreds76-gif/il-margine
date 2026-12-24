@@ -19,6 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASES = {1: 'closing', 2: 'last-pre-match', 3: 'bet365-last-pre-match',
          4: 'bet365-closing', 5: 'bet365-pre-match', 6: 'pinnacle-pre-match'}
+# Two result sources and one price source for every forward match; football-data.org took over on 24 Dec 2026.
+FORWARD_SOURCES = ('goaloo+fotmob+oddspapi', 'goaloo+football-data+oddspapi')
 COLUMNS = ['id', 'date', 'league', 'season', 'home', 'away', 'hg', 'ag', 'odds', 'basis']
 
 
@@ -106,7 +108,7 @@ def sync_forward_checkpoint():
         if candidate.get(key) != previous.get(key):
             raise ValueError('Forward checkpoint identity changed')
     validate(candidate['rows'])
-    if candidate.get('conflicts') or any(r.get('provenance') != 'goaloo+fotmob+oddspapi' or r['date'] < previous['startDate'] for r in candidate['rows']):
+    if candidate.get('conflicts') or any(r.get('provenance') not in FORWARD_SOURCES or r['date'] < previous['startDate'] for r in candidate['rows']):
         raise ValueError('Forward checkpoint contains unresolved evidence')
     by_id = {r['id']: r for r in candidate['rows']}
     for row in previous['rows']:
@@ -242,7 +244,7 @@ def refresh(state, *, offline=False, now=None, extension_state=None):
     if ledger.get('conflicts'):
         raise ValueError('Forward checkpoint has unresolved conflicts')
     validate(ledger['rows'])
-    if any(r['date'] < ledger['startDate'] or r.get('provenance') != 'goaloo+fotmob+oddspapi' for r in ledger['rows']):
+    if any(r['date'] < ledger['startDate'] or r.get('provenance') not in FORWARD_SOURCES for r in ledger['rows']):
         raise ValueError('Forward checkpoint lacks verified provenance')
     keys = {(r['date'], r['home'], r['away']): r for r in rows}
     new_rows = []
