@@ -22,7 +22,7 @@ import unicodedata
 import urllib.request
 
 from atlas_production_release import (
-    GOLDEN, GoldenAdvanced, deployment_request, production_commit, request_publisher_ops_alert,
+    GOLDEN, GoldenAdvanced, deployment_request, deploys_now, production_commit, request_publisher_ops_alert,
     require_golden_head, retry_golden_release, stage_football, verify_golden_deployment,
 )
 
@@ -498,6 +498,11 @@ def publish_once(config, helper, version, path, status):
         checkout, state, live, run, validate=helper.check_static_budget)
     status.update(productionBaseSha=production_commit(live), goldenBaseSha=base,
                   releaseBranch=release_branch, releaseSha=sha)
+    if not deploys_now():
+        status.update(status='saved', savedAt=datetime.now(UTC).isoformat())
+        write(state / 'publish-status.json', status)
+        print('Checked archives saved to golden; the 21:00 deploy publishes them', flush=True)
+        return
     (checkout / '.vercel').mkdir(exist_ok=True)
     write(checkout / '.vercel/project.json',
           {'projectId': helper.PROJECT, 'orgId': helper.TEAM, 'projectName': 'il-margine'})

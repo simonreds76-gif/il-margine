@@ -308,7 +308,7 @@ class PublicationLiveTree(unittest.TestCase):
             self.assertEqual(git("show", tree + ":" + archive), git("show", source + ":" + publisher.DATA))
             self.assertEqual(git("ls-tree", tree, "--", publisher.DATA), "")
 
-    def run_current_news(self, capture=None):
+    def run_current_news(self, capture=None, live_version='same'):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as tmp:
             root=Path(tmp);(root/'config').mkdir();(root/'config/penalty-news-publication.json').write_text('{"enabled":true,"lookbackDays":8}')
             (root/publisher.DATA).parent.mkdir(parents=True);(root/publisher.DATA).write_text('{"generatedAt":"same","articles":[]}')
@@ -326,7 +326,7 @@ class PublicationLiveTree(unittest.TestCase):
                 if args[:2]==('vercel','api'):
                     if '/aliases/' in args[2]:return '{"deploymentId":"live"}'
                     return '{"id":"live","url":"live.vercel.app","meta":{"githubCommitSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}'
-                if args[:2]==('vercel','curl'):return '<main data-news-version="same">current articles</main>'
+                if args[:2]==('vercel','curl'):return f'<main data-news-version="{live_version}">current articles</main>'
                 raise AssertionError('Unexpected command '+str(args))
             def api_read(path):
                 return json.loads(command('vercel','api',path))
@@ -336,6 +336,21 @@ class PublicationLiveTree(unittest.TestCase):
 
     def test_current_news_needs_no_ancestry_check_or_deployment(self):
         self.assertEqual(self.run_current_news()['status'], 'already_current')
+
+    def test_new_news_is_saved_to_golden_and_left_for_the_nightly_deploy(self):
+        with patch.dict(publisher.os.environ), patch.object(publisher, 'publication_candidate', return_value=('b' * 40, publisher.GOLDEN)) as save:
+            publisher.os.environ.pop('PUBLISHER_DEPLOYS_NOW', None)
+            receipt = self.run_current_news(live_version='older')
+        save.assert_called_once()
+        self.assertEqual((receipt['status'], receipt['sha'], receipt['version']), ('saved', 'b' * 40, 'same'))
+        self.assertTrue(receipt['savedAt'])
+        self.assertNotIn('deploymentId', receipt)
+
+    def test_saved_news_still_fails_when_fixtures_are_unresolved(self):
+        with patch.dict(publisher.os.environ), patch.object(publisher, 'publication_candidate', return_value=('b' * 40, publisher.GOLDEN)):
+            publisher.os.environ.pop('PUBLISHER_DEPLOYS_NOW', None)
+            with self.assertRaisesRegex(RuntimeError, 'unresolved fixtures saved for retry'):
+                self.run_current_news({'errors': [{'matchId': '123', 'reason': 'Final data overdue'}]}, live_version='older')
 
     def test_final_data_wait_is_visible_without_failing_or_building(self):
         waiting = [{'matchId': '123', 'pendingSince': '2026-10-28T21:00:00+00:00'}]

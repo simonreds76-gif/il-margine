@@ -16,7 +16,7 @@ import time
 import requests
 
 from atlas_production_release import (
-    GOLDEN, deployment_request, golden_base, production_commit, require_golden_head, save_golden,
+    GOLDEN, deployment_request, deploys_now, golden_base, production_commit, require_golden_head, save_golden,
     verify_golden_deployment,
 )
 
@@ -319,6 +319,14 @@ def main():
             raise RuntimeError('Capture incomplete; unresolved fixtures saved for retry')
         return
     sha, _ = publication_candidate(live_sha, source_sha, args.state)
+    if not deploys_now():
+        (args.state / 'publication.json').write_text(json.dumps({'status': 'saved', 'sha': sha, 'sourceSha': source_sha, 'version': version,
+            'articles': len(data['articles']), 'savedAt': datetime.now(timezone.utc).isoformat(),
+            'pendingMatchIds': capture.get('pendingMatchIds', []), 'waitingForFinalData': waiting}, indent=2))
+        print(f"Saved {len(data['articles'])} verified reports to golden; the 21:00 deploy publishes them")
+        if capture['errors'] or capture['excluded']:
+            raise RuntimeError('Verified articles saved; unresolved fixtures saved for retry')
+        return
     require_golden_head(release_git, ROOT, sha)
     request = args.state / 'deployment-request.json'
     request.write_text(json.dumps(deployment_request(PROJECT, sha)))

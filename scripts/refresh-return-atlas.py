@@ -35,7 +35,7 @@ from opening_odds_refresh import refresh as refresh_opening_odds
 from vercel_publisher_auth import PublicationAuthRequired, prepare_environment
 import challenger_publication as challenger
 from atlas_production_release import (
-    GOLDEN, deployment_request, golden_base, production_commit, require_golden_head,
+    GOLDEN, deployment_request, deploys_now, golden_base, production_commit, require_golden_head,
     release_checkout, request_publisher_ops_alert, retry_golden_release, save_golden,
     verify_golden_deployment,
 )
@@ -485,6 +485,12 @@ def publish_once(checkout, version, status, save):
     write_json(checkout / '.vercel/project.json', {'projectId': PROJECT, 'orgId': TEAM, 'projectName': 'il-margine'})
     reusable = status.get('releaseBranch') == GOLDEN and status.get('deploymentSha') == sha
     status.update(productionBaseSha=production_commit(production), goldenBaseSha=base, releaseBranch=release_branch)
+    if not deploys_now():
+        # publishedVersion and publicVerification keep describing what the site serves until the 21:00 deploy.
+        status.update(status='saved', savedVersion=version, releaseSha=sha, savedAt=datetime.now(timezone.utc).isoformat())
+        save()
+        print('Checked archives saved to golden; the 21:00 deploy publishes them', flush=True)
+        return
     require_golden_head(run, checkout, sha)
     if reusable and status.get('deploymentId'):
         deployment_id = status['deploymentId']
@@ -572,6 +578,30 @@ def publish_once(checkout, version, status, save):
     status['publicVerification'] = {**verification, 'verifiedAt': datetime.now(timezone.utc).isoformat()}
     status.update(status='published', publishedVersion=version, publishedAt=datetime.now(timezone.utc).isoformat(), deploymentUrl=url)
     save()
+
+
+def record_live_receipts(status, state, checkout, challenger_manifest, recovered, captures, capture_hash, fingerprint, save):
+    if status['status'] == 'saved':
+        return  # Not on the site yet, so there is nothing seen live to receipt.
+    # The candidate's content hash was verified on the live domain above.
+    # Record the exact recovered fixture fingerprint for this scheduled run.
+    eligible = sum(y['archive_completed_main_draw_matches'] for y in challenger_manifest['coverage'].values())
+    status['challengerPublished'] = {**status['challenger'], 'verifiedAt': datetime.now(timezone.utc).isoformat(),
+        'eligible': eligible, 'unpriced': eligible-challenger_manifest['matches'], 'verifiedRecovery':len(recovered),
+        'verifiedPrematchCaptures':len(captures), 'verifiedPrematchCaptureHash':capture_hash,
+        'verifiedRecoveryHash':fingerprint, 'refreshStartedAt':status['startedAt'],
+        'tennisRunId':os.environ.get('TENNIS_RUNTIME_RUN_ID')}
+    receipts = state / 'challenger-coverage'
+    receipts.mkdir(exist_ok=True)
+    stamp = datetime.fromisoformat(status['startedAt']).strftime('%Y-%m-%dT%H%M%SZ')
+    receipt_path = receipts / (stamp+'.json')
+    write_json(receipt_path, status['challengerPublished'])
+    if read_json(receipt_path) != status['challengerPublished']:
+        raise RuntimeError('Saved Challenger verification does not match the published archive')
+    save()
+    if tournament_returns_version(checkout):
+        status['tournamentReturnsPublished'] = {'version': tournament_returns_version(checkout), 'verifiedAt': datetime.now(timezone.utc).isoformat()}
+        save()
 
 
 def refresh(config, dry_run=False):
@@ -753,25 +783,7 @@ def refresh(config, dry_run=False):
         else:
             status.update(status='unchanged', publishedVersion=new_manifest['version'])
             save()
-        # The candidate's content hash was verified on the live domain above.
-        # Record the exact recovered fixture fingerprint for this scheduled run.
-        eligible = sum(y['archive_completed_main_draw_matches'] for y in challenger_manifest['coverage'].values())
-        status['challengerPublished'] = {**status['challenger'], 'verifiedAt': datetime.now(timezone.utc).isoformat(),
-            'eligible': eligible, 'unpriced': eligible-challenger_manifest['matches'], 'verifiedRecovery':len(recovered),
-            'verifiedPrematchCaptures':len(captures), 'verifiedPrematchCaptureHash':capture_hash,
-            'verifiedRecoveryHash':fingerprint, 'refreshStartedAt':status['startedAt'],
-            'tennisRunId':os.environ.get('TENNIS_RUNTIME_RUN_ID')}
-        receipts = state / 'challenger-coverage'
-        receipts.mkdir(exist_ok=True)
-        stamp = datetime.fromisoformat(status['startedAt']).strftime('%Y-%m-%dT%H%M%SZ')
-        receipt_path = receipts / (stamp+'.json')
-        write_json(receipt_path, status['challengerPublished'])
-        if read_json(receipt_path) != status['challengerPublished']:
-            raise RuntimeError('Saved Challenger verification does not match the published archive')
-        save()
-        if tournament_returns_version(checkout):
-            status['tournamentReturnsPublished'] = {'version': tournament_returns_version(checkout), 'verifiedAt': datetime.now(timezone.utc).isoformat()}
-            save()
+        record_live_receipts(status, state, checkout, challenger_manifest, recovered, captures, capture_hash, fingerprint, save)
         return status
     except Exception as exc:
         status.update(status='failed', error=str(exc), errorType=type(exc).__name__,
