@@ -15,6 +15,9 @@ import { playerDirectory, playerPage, pageCopy } from '../../src/lib/atlas-playe
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (...parts) => JSON.parse(fs.readFileSync(path.join(root, ...parts), 'utf8'));
 
+const release = read('src/data/wta-atlas-release.json');
+const published = Object.fromEntries(Object.entries(release.tours).map(([kind, tour]) => [kind, read('public', tour.indexUrl)]));
+
 const edition = (id, year, extra = {}) => ({id, event:'Miami Open - Miami', name:'Miami Open - Miami', family:'miami-open-miami--outdoor-hard', year,
   surface:'outdoor-hard', level:'w1000', first:`${year}-03-19`, last:`${year}-03-30`, completed:2, void:0, finalPlayed:true, ...extra});
 // id, date, p1, p2, winner, edition, round, score, ps1, ps2, open1, open2, b1, b2, source
@@ -29,7 +32,7 @@ const sample = () => ({
     ['w-c', '2025-03-22', 0, 1, 1, 1, 12, 0, null, null, null, null, 1.9, 1.9, null],
   ],
   eligible:[[0, 2024, 0, 2], [1, 2024, 0, 2], [0, 2025, 0, 1], [1, 2025, 0, 1]],
-  metadata:{tour:'WTA', matches:3, players:2, years:[2024, 2025], through:'2025-03-22', resultsThrough:'2025-03-22', checkedAt:'2025-12-31',
+  metadata:{tour:'WTA', matches:3, players:2, years:[2024, 2025], through:'2025-03-22', resultsThrough:'2025-03-22',
     coverage:{2024:{completed:2, pinnacle:2, pinnacleClose:1, pinnacleArchive:1, bet365:1, void:0}, 2025:{completed:2, pinnacle:0, pinnacleClose:0, pinnacleArchive:0, bet365:1, void:1}},
     books:{pinnacle:{label:'Pinnacle', kind:'Closing price', source:'Valuebetennis', first:'2024-03-22', last:'2024-03-24', matches:2},
       bet365:{label:'Bet365', kind:'Closing price, with no clock time on the row', source:'Tennis-Data', first:'2024-03-22', last:'2025-03-22', matches:2}}},
@@ -43,6 +46,12 @@ test('Pinnacle view keeps only matches with a Pinnacle price and reads them in p
   assert.deepEqual([first.level, first.tier, first.round, first.surface, first.score], ['WTA-main', 'w1000', 5, 'outdoor-hard', '6-4 6-4']);
   assert.equal(data.metadata.matches, 2);
   assert.equal(data.scope, 'WTA');
+});
+
+test('the check day comes from the release pointer, not from the data file', () => {
+  assert.equal(decodeWta(sample(), 'pinnacle', '2025-12-31').metadata.checkedAt, '2025-12-31');
+  assert.equal(published.main.metadata.checkedAt, undefined);
+  assert.match(release.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
 });
 
 test('opening prices ride only with a closing price from the same source', () => {
@@ -171,8 +180,6 @@ test('page copy for a short record makes no claim about variance', () => {
 });
 
 // The published files themselves.
-const release = read('src/data/wta-atlas-release.json');
-const published = Object.fromEntries(Object.entries(release.tours).map(([kind, tour]) => [kind, read('public', tour.indexUrl)]));
 
 test('published: every player id is a women’s id and none is shared with the men’s files', () => {
   const mens = read('src/data/return-atlas-release.json'), lower = read('src/data/challenger-atlas-release.json');

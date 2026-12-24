@@ -11,7 +11,11 @@ export function bookNote(book) {
   return `${book.label}. ${book.kind}. Source: ${book.source}. ${day(book.first)} to ${day(book.last)}.`;
 }
 
-export function decodeWta(index, book = 'pinnacle') {
+/**
+ * `checkedAt` comes from the release pointer: the data file changes only when the data does.
+ * @param {any} index @param {string} [book] @param {string|null} [checkedAt]
+ */
+export function decodeWta(index, book = 'pinnacle', checkedAt = null) {
   if (index.schema !== 1 || !Array.isArray(index.matches) || index.matches.length !== index.metadata.matches) throw new Error('Invalid women’s release');
   if (!WTA_BOOKS.includes(book) || !index.metadata.books[book]) throw new Error('This file holds no prices for the book asked for');
   const {players, surfaces, editions, scores, sources} = index, main = index.tour === 'WTA';
@@ -38,6 +42,6 @@ export function decodeWta(index, book = 'pinnacle') {
     void:c.void, first:spans[year]?.first ?? null, last:spans[year]?.last ?? null}]));
   return {players, matches, portraits:{}, scope:index.tour, book:index.metadata.books[book], events,
     metadata:{matches:matches.length, players:seen.size, years:index.metadata.years, coverage,
-      through:matches.reduce((last, m) => m.date > last ? m.date : last, ''), checkedAt:index.metadata.checkedAt},
+      through:matches.reduce((last, m) => m.date > last ? m.date : last, ''), checkedAt},
     eligibleRecords:index.eligible.map(([p, year, s, n]) => [players[p].id, String(year), surfaces[s], n])};
 }

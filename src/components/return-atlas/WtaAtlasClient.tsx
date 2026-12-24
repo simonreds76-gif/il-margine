@@ -11,7 +11,7 @@ import "@/app/return-atlas/atlas-record.css";
 type Tour = "main" | "125";
 type Book = "pinnacle" | "bet365";
 type BookInfo = { label: string; kind: string; source: string; first: string; last: string; matches: number };
-type Props = { tours: Record<Tour, { indexUrl: string; books: Partial<Record<Book, BookInfo>> }>; pages: Record<string, string> };
+type Props = { tours: Record<Tour, { indexUrl: string; books: Partial<Record<Book, BookInfo>> }>; pages: Record<string, string>; checkedAt: string };
 
 const tourChoices = [{ id: "main", label: "WTA Tour", note: "Main tour & Slams" }, { id: "125", label: "WTA 125", note: "WTA 125 events" }] as const;
 // The shared control is laid out for three choices in one grid cell. These have two, and the bookmaker gets its own row.
@@ -34,7 +34,7 @@ function subscribe(changed: () => void) {
 type Loaded = { key: string; error: boolean; text: string; share: number; players: number; note: string };
 
 /** The women's records. Main tour and WTA 125 are two separate samples and are never added together. */
-export default function WtaAtlasClient({ tours, pages }: Props) {
+export default function WtaAtlasClient({ tours, pages, checkedAt }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const cache = useRef(new Map<string, unknown>());
   const filters = useRef({});
@@ -64,7 +64,7 @@ export default function WtaAtlasClient({ tours, pages }: Props) {
         cache.current.set(url, await response.json());
       }
       if (controller.signal.aborted || !node) return;
-      const data = decodeWta(cache.current.get(url), book);
+      const data = decodeWta(cache.current.get(url), book, checkedAt);
       const note = bookNote(data.book);
       dispose = mountAtlas(node, data, async () => [], filters.current, async () => data.events, {
         tiers: WTA_TIERS, tourShort: "WTA", portraits: false, hideLevel: tour === "125",
@@ -81,7 +81,7 @@ export default function WtaAtlasClient({ tours, pages }: Props) {
     }
     void load().catch(() => { if (!controller.signal.aborted) setLoaded({ key, error: true, text: "", share: 0, players: 0, note: "" }); });
     return () => { controller.abort(); dispose?.(); };
-  }, [tour, book, ready, key, tours, pages]);
+  }, [tour, book, ready, key, tours, pages, checkedAt]);
   const tourLabel = tourChoices.find(choice => choice.id === tour)!;
   return <section data-tour-sample={tour} className="ra-scope"><div data-tc-route="return-atlas" data-tour={tour}>
     <p className="ra-eyebrow"><span aria-hidden="true">Tour sample</span><span className="ra-eyebrow__note">{tourLabel.note}</span></p>
