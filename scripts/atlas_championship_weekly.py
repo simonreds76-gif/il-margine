@@ -181,6 +181,21 @@ def goaloo_words(answer, season, folder):
     return read(path)['payload'] if folder and path.exists() else None
 
 
+def one_reading(client):
+    """football-data.org read once a run, asked again if the first answer lists no matches."""
+    held = {}
+
+    def get(code, year):
+        if (code, year) not in held:
+            answer = client(code, year)
+            if not answer.get('matches'):
+                print(f'football-data.org listed no {code} matches; asking once more')
+                answer = client(code, year)
+            held[code, year] = answer
+        return held[code, year]
+    return get
+
+
 def second_results(own, matches):
     """goaloo match ID -> (goaloo's own row, the football-data.org match) for every finished match.
     Teams are matched by who played when, never by name (football_data_overlay)."""
@@ -285,8 +300,13 @@ class FreeCapture:
             if self.listings*LISTING_DAYS>=BACK_DAYS+1: raise ValueError('Fixture request cap reached')
             self.listings += 1
             until=min(last,first+timedelta(days=LISTING_DAYS-1))
-            for f in self.get('https://api.oddspapi.io/v4/fixtures', {'tournamentId':self.config['oddsPapi'],'from':f'{first}T00:00:00Z','to':f'{until}T23:59:59Z'}, True): raw[f['fixtureId']]=f
+            try:
+                for f in self.get('https://api.oddspapi.io/v4/fixtures', {'tournamentId':self.config['oddsPapi'],'from':f'{first}T00:00:00Z','to':f'{until}T23:59:59Z'}, True): raw[f['fixtureId']]=f
+            except ValueError as exc:
+                if str(exc)!='source_http_404': raise  # The provider answers 404 for days without a match.
             first=until+timedelta(days=1)
+        print(f'Fixture listing {start} to {end}: {len(raw)} matches in {self.listings} parts')
+        if not raw: raise ValueError('Provider lists no Championship fixtures')
         atomic(self.cache/'fixtures-current.json',list(raw.values()))
 
     def history(self, f):
@@ -330,10 +350,14 @@ def run(state, evidence_directory, now, capture=False, env=None):
                 @staticmethod
                 def get(url):
                     answers.append(api.get(url)); return copy.deepcopy(answers[0])
-            atomic(cache/f'goaloo-{season}.json',goaloo_calendar(Heard,f'https://football.goaloo.com/jsData/matchResult/json/{season}/s37_en.json',now))
             football_data=weekly.legacy.overlay_module().client_from_env()
+            if football_data: football_data=one_reading(football_data)
+            atomic(cache/f'goaloo-{season}.json',goaloo_calendar(Heard,f'https://football.goaloo.com/jsData/matchResult/json/{season}/s37_en.json',now,football_data=football_data))
             own=goaloo_words(answers[0] if answers else None,season,os.environ.get('GOALOO_CALENDAR_DIR'))
-            if football_data and own: second=second_results(own,football_data('ELC',int(season[:4]))['matches'])
+            if football_data and own:
+                try: second=second_results(own,football_data('ELC',int(season[:4])).get('matches') or [])
+                except Exception as exc: print(f'football-data.org could not confirm results ({type(exc).__name__}: {exc})')
+            print(f'Second result source covers {len(second)} matches')
         rows=[r for r in calendar(evidence.named(f'goaloo-{season}.json'),config,now) if r['date'] >= FORWARD_START]
         pending, candidates, shadowed=[],[],[]
         validate(previous['rows'])

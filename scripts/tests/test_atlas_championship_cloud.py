@@ -137,12 +137,17 @@ class ChampionshipCloudTests(unittest.TestCase):
         import tempfile
         api=object.__new__(p.FreeCapture);api.config=self.config;api.listings=0;asked=[]
         def get(url,params=None,provider=False):
-            asked.append((params['from'][:10],params['to'][:10]));return [{'fixtureId':params['from'][:10]},{'fixtureId':'same'}]
+            asked.append((params['from'][:10],params['to'][:10]))
+            if params['from'][:10]=='2026-12-22':raise ValueError('source_http_404')
+            return [{'fixtureId':params['from'][:10]},{'fixtureId':'same'}]
         with tempfile.TemporaryDirectory() as d,patch.object(api,'get',side_effect=get),patch.object(api,'account'):
             api.cache=Path(d);api.listing('2026-11-24','2026-12-24')
             self.assertEqual(asked,[('2026-11-24','2026-12-07'),('2026-12-08','2026-12-21'),('2026-12-22','2026-12-24')])
-            self.assertEqual(len(read(Path(d)/'fixtures-current.json')),4)
+            self.assertEqual(len(read(Path(d)/'fixtures-current.json')),3)
             with self.assertRaisesRegex(ValueError,'cap'):api.listing('2026-12-24','2026-12-24')
+    def test_football_data_is_read_once_and_asked_again_when_empty(self):
+        answers=[{'matches':[]},{'matches':[1]},{'matches':[2]}];get=p.one_reading(lambda code,year:answers.pop(0))
+        self.assertEqual(get('ELC',2026),{'matches':[1]});self.assertEqual(get('ELC',2026),{'matches':[1]})
     def test_checkpoint_accepts_both_second_sources_only(self):
         good=copy.deepcopy(self.bootstrap);good['rows'][0]['provenance']='goaloo+football-data+oddspapi';cloud.check(good)
         good['rows'][0]['provenance']='football-data+oddspapi'
