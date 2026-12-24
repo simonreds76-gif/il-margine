@@ -9,7 +9,7 @@ export default function MatchdayPromo({ compact = false }: { compact?: boolean }
     <span className="matchday-promo-copy">
       <small>Return Atlas · Upcoming football</small>
       <strong>Matchday<span>.</span></strong>
-      <span>See the next fixtures through their manager and club history. Compare what backing a win or draw returned in previous meetings.</span>
+      <span>The best UK odds for every upcoming match, the win chance behind them, and what happened when the teams met before.</span>
     </span>
     <span className="matchday-promo-action">
       {!compact && <span className="matchday-promo-outcomes" aria-hidden="true"><span><b>1</b>Home</span><span><b>×</b>Draw</span><span><b>2</b>Away</span></span>}

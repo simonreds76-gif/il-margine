@@ -1,6 +1,6 @@
 /* Football Matchday. One calm column in the Tennis Matchday language:
-   leagues, dates and filters in thin lines, then one aligned row per fixture.
-   Past ROI is on the surface: three-way in every row, in full when opened.
+   leagues, dates and filters in thin lines, then one aligned row per fixture:
+   best odds, chance and last meetings. Everything else is in the opened tabs.
    "fm-" class names throughout; the three "af-history-*" rules style markup
    owned by FixtureHistoryBoard.
 
@@ -19,7 +19,7 @@
 }
 .atlas-fixtures [data-side="0"] { --side: var(--home); }
 .atlas-fixtures [data-side="2"] { --side: var(--away); }
-.fm-shell { max-width: 1040px; margin: 0 auto; }
+.fm-shell { max-width: 1152px; margin: 0 auto; }
 .atlas-fixtures button:focus-visible, .atlas-fixtures a:focus-visible, .atlas-fixtures summary:focus-visible,
 .atlas-fixtures select:focus-visible, .atlas-fixtures input[type=date]:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .fm-shell button { cursor: pointer; }
@@ -71,8 +71,12 @@
 .fm-custom input, .fm-select select { min-height: 38px; max-width: 100%; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; color: var(--ink); color-scheme: dark; }
 
 .fm-options { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 0; border-top: 1px solid var(--soft); font-size: 12.5px; color: var(--ink3); }
-.fm-filter-toggle { display: none; }
-.fm-optionset { display: contents; }
+.fm-sort { display: inline-flex; gap: 2px; }
+.fm-filter-toggle { order: 1; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; font-size: 12.5px; color: var(--ink2); }
+.fm-filter-toggle svg { width: 15px; height: 15px; }
+.fm-filter-toggle[aria-expanded=true] { color: var(--mint); }
+.fm-optionset { display: none; }
+.fm-options[data-open=true] .fm-optionset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; flex: 1 1 100%; order: 3; padding-bottom: 6px; }
 .fm-past { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px; }
 .fm-past > span { margin-right: 6px; }
 .fm-opt { min-height: 34px; padding: 0 9px; border-radius: 6px; font-size: 12.5px; color: var(--ink2); }
@@ -96,7 +100,7 @@
 .atlas-fixtures .af-history-status { margin: 0 0 12px; line-height: 1.6; }
 .atlas-fixtures .af-history-status button { padding: 6px 12px; border: 1px solid #2f5546; border-radius: 6px; color: var(--mint); }
 
-.fm-status { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink3); }
+.fm-status { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink3); }
 .fm-status b { font-weight: 600; color: var(--ink2); }
 .fm-scope-key { margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink2); }
 .fm-scope-key b { font-weight: 650; color: var(--ink); }
@@ -109,62 +113,62 @@
 .fm-day > h2 small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--ink3); }
 .fm-group { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
 
-.fm-colhead, .fm-rowgrid { display: grid; grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr) 192px 192px 18px; column-gap: 14px; align-items: center; }
-.fm-colhead { padding: 9px 16px; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.35; color: var(--ink3); }
-.fm-colhead span:nth-child(4), .fm-colhead span:nth-child(5) { color: var(--ink2); font-weight: 600; }
-.fm-colhead small { display: block; font-size: 12px; font-weight: 400; color: #6f8390; }
-.fm-col-then { display: none; }
-
+.fm-colhead, .fm-rowgrid { display: grid; grid-template-columns: 56px minmax(0, 1fr) 282px 168px 172px 18px; column-gap: 20px; align-items: center; }
+.fm-colhead { padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink3); }
 .fm-row + .fm-row { border-top: 1px solid var(--soft); }
 .fm-row > details > summary { display: block; }
 .fm-row > details > summary:hover, .fm-row > details[open] > summary { background: var(--lift); }
 .atlas-fixtures .fm-row > details > summary:focus-visible { outline-offset: -2px; }
-.fm-rowgrid { position: relative; grid-template-areas: "when home away club mgr chev"; padding: 12px 16px; }
+.fm-rowgrid { position: relative; grid-template-areas: "when sides odds chance last chev"; padding: 13px 18px; }
 .fm-when { grid-area: when; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.fm-when time { font-size: 14px; font-weight: 650; }
+.fm-when time { font-size: 15.5px; font-weight: 700; }
+.fm-date { font-size: 12.5px; color: var(--ink2); white-space: nowrap; }
 .fm-comp { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink3); }
 .fm-comp img { width: 16px; height: 16px; border-radius: 3px; background: #f3f6f7; object-fit: contain; }
-.fm-home { grid-area: home; }
-.fm-away { grid-area: away; }
-.fm-away + .fm-brief { grid-area: club; }
-.fm-away + .fm-brief + .fm-brief { grid-area: mgr; }
+.fm-sides { grid-area: sides; display: grid; gap: 9px; min-width: 0; }
+.fm-side { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.fm-side strong { min-width: 0; font-size: 15.5px; font-weight: 620; line-height: 1.25; overflow-wrap: anywhere; }
+.atlas-fixtures .fm-crest { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: var(--ink3); flex: none; }
+.atlas-fixtures .fm-crest img { width: 100%; height: 100%; object-fit: contain; }
+.fm-odds { grid-area: odds; min-width: 0; }
+.fm-chance { grid-area: chance; min-width: 0; }
+.fm-last { grid-area: last; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fm-last small { font-size: 12.5px; line-height: 1.4; color: var(--ink3); }
 .fm-rowgrid > .fm-chev { grid-area: chev; justify-self: end; }
 .fm-chev { line-height: 0; color: var(--ink3); }
 .fm-chev svg { width: 16px; height: 16px; }
 .fm-row > details[open] > summary .fm-chev svg { transform: rotate(180deg); }
 
-/* Wide rows: crest, portrait, then names, so each portrait sits beside its own manager. */
-.fm-team { display: grid; grid-template-columns: 34px 42px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; }
-.atlas-fixtures .fm-team .fm-crest { grid-column: 1; grid-row: 1; }
-.atlas-fixtures .fm-team .fm-face { grid-column: 2; grid-row: 1; }
-.fm-team .fm-names { grid-column: 3; grid-row: 1; }
-.atlas-fixtures .fm-crest { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: var(--ink3); }
-.atlas-fixtures .fm-crest img { width: 100%; height: 100%; object-fit: contain; }
-.atlas-fixtures .fm-face { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #1c2b33; color: #6f8591; }
-.atlas-fixtures .fm-face img { width: 100%; height: 100%; object-fit: cover; }
-.fm-home .fm-face { box-shadow: 0 0 0 1.5px var(--home); }
-.fm-away .fm-face { box-shadow: 0 0 0 1.5px var(--away); }
-.fm-names { min-width: 0; }
-.fm-names strong { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.fm-names > span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--ink2); overflow-wrap: anywhere; }
-.fm-names small { display: block; font-size: 12px; color: var(--warn); }
-
-/* Row brief: three past returns for one record, then the sample they come from. */
-.fm-brief { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.fm-roi3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fm-roi3 > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0 0 0 7px; border-left: 1px solid var(--soft); }
-.fm-roi3 > span:first-child { padding-left: 0; border-left: 0; }
-.fm-roi3 i { font-style: normal; font-size: 12px; line-height: 1.3; color: var(--ink3); white-space: nowrap; }
-.fm-roi3 b { font-size: 12.5px; font-weight: 650; line-height: 1.3; color: var(--ink2); white-space: nowrap; }
-.fm-roi3 > span[data-positive=true] b { color: var(--gain); }
-.fm-brief-head { order: 2; display: flex; flex-wrap: wrap; gap: 0 8px; }
-.fm-brief-head em { display: none; font-style: normal; }
-.fm-brief small { font-size: 12px; line-height: 1.4; color: var(--ink3); white-space: nowrap; }
-.fm-brief small[data-short=true] { color: var(--warn); }
-.fm-brief-none > small { font-size: 12px; }
-
 /* ---------- opened fixture ---------- */
-.fm-panel { padding: 16px; background: var(--deep); border-top: 1px solid var(--soft); }
+.fm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.fm-tabs button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; color: var(--ink2); }
+.fm-tabs button[aria-pressed=true] { border-color: #36634f; background: var(--mintbg); color: #c9f3e0; }
+.fm-panel h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--ink); }
+.fm-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.fm-offers > div { min-width: 0; padding: 12px 14px 6px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+.fm-offers h3 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; }
+.fm-offers ol { margin: 8px 0 0; padding: 0; list-style: none; }
+.fm-offers li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; border-top: 1px solid var(--soft); font-size: 13.5px; color: var(--ink2); }
+.fm-offers li b { font-size: 15px; font-weight: 650; color: var(--ink2); }
+.fm-offers li[data-best=true] b { font-size: 17px; font-weight: 750; color: #a8f0d2; }
+.fm-goals { margin: 0 0 16px; font-size: 13.5px; color: var(--ink2); }
+.fm-goals b { font-weight: 650; color: var(--ink); }
+.fm-compare { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.fm-compare td, .fm-compare thead th { width: 32%; padding: 10px 8px; text-align: center; font-weight: 600; color: var(--ink); }
+.fm-compare tbody th { padding: 10px 4px; font-size: 13px; font-weight: 400; color: var(--ink3); text-align: center; }
+.fm-compare tbody tr { border-top: 1px solid var(--soft); }
+.fm-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fm-players section { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+.fm-players dl, .fm-players dd { margin: 0; }
+.fm-players dl > div { margin: 10px 0 0; }
+.fm-players dt { font-size: 12.5px; color: var(--ink3); }
+.fm-players dd { margin-top: 3px; font-size: 14.5px; color: var(--ink); }
+.fm-players dd a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.fm-players dd small { margin-left: 8px; font-size: 13px; color: var(--ink3); }
+.fm-players ul { margin: 0; padding: 0; list-style: none; }
+.fm-players li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--soft); }
+.fm-players li:first-child { border-top: 0; }
+.fm-panel { padding: 16px 18px 18px; background: var(--deep); border-top: 1px solid var(--soft); }
 .fm-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .fm-record { min-width: 0; }
 .fm-record-head { display: flex; align-items: center; gap: 8px; color: var(--ink3); }
@@ -268,20 +272,12 @@
 .fm-photo-credits ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 12px; color: var(--ink3); }
 .fm-photo-credits li small { display: block; margin-top: 4px; font-size: 12px; }
 
-/* ---------- tablet: home above away, the two ROI blocks beside them ---------- */
-@media (max-width: 999px) {
+/* ---------- tablet: chance and meetings under the odds ---------- */
+@media (max-width: 1079px) {
   .fm-leagues { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .fm-lede { max-width: 620px; }
-  .fm-colhead, .fm-rowgrid { grid-template-columns: 60px minmax(0, 1fr) 172px 172px 18px; column-gap: 12px; }
-  .fm-rowgrid { grid-template-areas: "when home club mgr chev" "when away club mgr chev"; row-gap: 8px; }
+  .fm-colhead { display: none; }
+  .fm-rowgrid { grid-template-columns: 56px minmax(0, 1fr) 300px 18px; grid-template-areas: "when sides odds chev" "when last chance chev"; row-gap: 12px; }
   .fm-when { align-self: start; padding-top: 4px; }
-  .fm-col-away { display: none; }
-  .fm-col-then { display: inline; }
-  /* Stacked sides: names in the middle, portrait at the right, as approved. */
-  .fm-team { grid-template-columns: 34px minmax(0, 1fr) 42px; }
-  .fm-team .fm-names { grid-column: 2; }
-  .atlas-fixtures .fm-team .fm-face { grid-column: 3; }
-  .fm-roi3 b { font-size: 12px; }
   .fm-guide-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
 
@@ -309,33 +305,22 @@
   .fm-search input, .fm-custom input, .fm-select select { font-size: 16px; }
 
   .fm-options { gap: 0 12px; padding-top: 2px; }
-  .fm-filter-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font-size: 12.5px; color: var(--ink2); }
-  .fm-filter-toggle svg { width: 15px; height: 15px; }
-  .fm-filter-toggle[aria-expanded=true] { color: var(--mint); }
-  .fm-optionset { display: none; }
-  .fm-options[data-open=true] .fm-optionset { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; flex: 1 1 100%; order: 3; padding-bottom: 6px; }
   .fm-opt, .fm-clear { min-height: 40px; }
   .fm-count { padding: 0; }
   .fm-status { margin-top: 4px; }
 
   .fm-day > h2 { margin: 16px 0 8px; }
   .fm-group { border-radius: 10px; }
-  .fm-colhead { display: none; }
-  .fm-rowgrid { grid-template-columns: 44px minmax(0, 1fr) 16px; grid-template-areas: "when home chev" "when away chev" "club club club" "mgr mgr mgr"; gap: 8px 10px; padding: 12px; }
-  .fm-when { padding-top: 12px; }
-  .fm-rowgrid > .fm-chev { align-self: start; padding-top: 14px; }
-  .fm-team { grid-template-columns: 30px minmax(0, 1fr) 40px; gap: 9px; }
-  .atlas-fixtures .fm-crest { width: 30px; height: 30px; }
-  .atlas-fixtures .fm-face { width: 40px; height: 40px; }
-  .fm-names strong { font-size: 14px; }
-
-  .fm-brief { flex-direction: row; align-items: center; gap: 10px; padding: 7px 0 0; border-top: 1px solid var(--soft); }
-  .fm-brief-head { order: 0; flex: 0 0 76px; flex-direction: column; flex-wrap: nowrap; gap: 1px; }
-  .fm-brief-head em { display: block; font-size: 12px; font-weight: 650; line-height: 1.3; color: var(--ink2); }
-  .fm-wdw { display: none; }
-  .fm-roi3 { flex: 1; min-width: 0; }
-  .fm-roi3 b { font-size: 12.5px; }
-  .fm-brief-none { justify-content: flex-start; }
+  .fm-rowgrid { grid-template-columns: 48px minmax(0, 1fr) 16px; grid-template-areas: "when sides chev" "odds odds odds" "chance chance chance" "last last last"; gap: 12px 10px; padding: 14px 12px; }
+  .fm-when { padding-top: 3px; }
+  .fm-rowgrid > .fm-chev { align-self: start; padding-top: 6px; }
+  .fm-side strong { font-size: 15px; }
+  .fm-last { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+  .fm-tabs { flex-wrap: nowrap; margin: 0 -12px 14px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+  .fm-tabs::-webkit-scrollbar { display: none; }
+  .fm-tabs button { flex: none; min-height: 44px; }
+  .fm-offers, .fm-players { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fm-compare td, .fm-compare thead th { padding: 10px 2px; font-size: 13.5px; }
 
   .fm-panel { padding: 14px 12px; }
   .fm-records { grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -351,24 +336,10 @@
   .fm-links a { flex: 1 1 100%; justify-content: center; }
 }
 @media (max-width: 359px) {
-  .fm-rowgrid { grid-template-columns: 40px minmax(0, 1fr) 14px; column-gap: 8px; padding: 12px 10px; }
-  .fm-team { grid-template-columns: 26px minmax(0, 1fr) 40px; gap: 8px; }
-  .atlas-fixtures .fm-crest { width: 26px; height: 26px; }
-  .fm-when time { font-size: 13px; }
-  .fm-brief { gap: 8px; }
-  .fm-brief-head { flex-basis: 70px; }
-  .fm-roi3 > span { padding-left: 5px; }
-  .fm-roi3 b { font-size: 12px; }
+  .fm-rowgrid { padding: 13px 10px; column-gap: 8px; }
   .fm-seg button { font-size: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .fm-chev svg { transition: transform .15s; }
 }
-@media (max-width: 359px) {
-  .fm-brief { flex-direction: column; align-items: stretch; gap: 4px; }
-  .fm-brief-head { flex: none; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-}
 .fm-method a { white-space: nowrap; }
-.fm-row .fm-club-profile { color: inherit; text-decoration: underline; text-decoration-color: #58736d; text-underline-offset: .21em; }
-.fm-row .fm-club-profile > span { color: #82d4b4; font-size: .72em; }
-.fm-row .fm-club-profile:hover, .fm-row .fm-club-profile:focus-visible { color: #a3edce; outline-offset: 3px; }

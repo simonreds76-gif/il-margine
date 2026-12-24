@@ -202,9 +202,11 @@ In the UK, [GamCare](https://www.gamcare.org.uk/) provides gambling support and 
 
 ## SECTION 9: Return Atlas
 
-### Q: How do I use Return Atlas Matchday?
+### Q: How do I use Football Matchday?
 
-**A:** Open [Return Atlas Matchday](/football-atlas/fixtures), then choose a league or search for a team to find an upcoming fixture. Each card shows two records: previous meetings between the managers, including at other clubs, and previous meetings between the clubs. Compare the historical returns for a home win, draw or away win, then open the card to see the matches, results and recorded odds behind each figure. Every calculation uses the same stake per match.
+**A:** Open [Football Matchday](/football-atlas/fixtures), then choose a league or search for a team. Each row shows the best odds among 11 UK bookmakers for a home win, the draw and an away win, how the market has moved since opening, the win chances with the bookmaker margin removed, and the last five meetings.
+
+Open a match to see the three best offers per outcome, every past meeting with its odds and return, each club's season so far, and who takes the penalties. Past returns describe what happened, not what will happen.
 
 ### Q: What does Both positive mean?
 
