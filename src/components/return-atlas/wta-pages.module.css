@@ -1,0 +1,40 @@
+/* Women's Return Atlas pages. Shares the look of the men's player pages. */
+.tours { display: inline-flex; gap: 4px; margin: 12px 0 4px; padding: 4px; border: 1px solid #2b3c46; border-radius: 12px; background: #121c24; }
+.tours a, .tours span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 8px; color: #b5c8d5; font-size: 14px; font-weight: 600; text-decoration: none; }
+.tours span { background: #1c3a30; color: #adf5d8; }
+.tours a:hover { background: #18262e; color: #f1f5f9; }
+.tours a:focus-visible, .pages a:focus-visible, .family summary:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+.pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.pages a { display: block; padding: 18px; border: 1px solid #2b3c46; border-radius: 14px; background: #121c24; color: #f1f5f9; text-decoration: none; }
+.pages a:hover { border-color: #36534f; background: #15242b; }
+.pages strong { display: block; font-size: 16px; }
+.pages small { display: block; margin-top: 6px; color: #a4b5c3; font-size: 13px; line-height: 1.5; }
+.price { margin-top: 12px; padding: 12px 14px; border-left: 3px solid #36534f; border-radius: 0 10px 10px 0; background: #101920; color: #c2d0d9; font-size: 14px; line-height: 1.6; }
+.price strong { color: #f1f5f9; }
+.scroll { overflow-x: auto; }
+.tourTitle { margin-top: 36px; font-size: 1.6rem !important; }
+.levelTitle { margin: 24px 0 8px; color: #a4b5c3 !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: .08em !important; text-transform: uppercase; }
+.family { border-top: 1px solid #1f2d36; }
+.family summary { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)) 20px; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; cursor: pointer; list-style: none; font-size: 14px; }
+.family summary::-webkit-details-marker { display: none; }
+.family summary::after { content: "+"; color: #a4b5c3; text-align: right; }
+.family[open] summary::after { content: "–"; }
+.family summary b { font-weight: 600; }
+.family summary small { display: block; color: #a4b5c3; font-size: 12px; font-weight: 400; }
+.family summary span { text-align: right; }
+.familyHead { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)) 20px; gap: 12px; padding: 8px 0; color: #a4b5c3; font-size: 12px; }
+.familyHead span:not(:first-child) { text-align: right; }
+.familyBody { padding: 0 0 18px; }
+.familyBody h4 { margin-top: 14px; color: #a4b5c3; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.quiet { color: #a4b5c3; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 4px; }
+.controls label { display: grid; gap: 6px; color: #a4b5c3; font-size: 12px; }
+.controls select { min-height: 44px; min-width: 180px; padding: 0 12px; border: 1px solid #2b3c46; border-radius: 10px; background: #121c24; color: #f1f5f9; font-size: 14px; }
+.controls select:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+.cover td, .cover th { white-space: nowrap; }
+@media (max-width: 640px) {
+  .pages { grid-template-columns: 1fr; }
+  .family summary, .familyHead { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) 16px; }
+  .family summary span:nth-child(2), .familyHead span:nth-child(2) { display: none; }
+  .controls label, .controls select { width: 100%; }
+}

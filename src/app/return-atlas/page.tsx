@@ -13,6 +13,7 @@ import challenger from "@/data/challenger-atlas-release.json";
 import opening from "@/data/return-atlas-opening.json";
 import release from "@/data/return-atlas-release.json";
 import PlayerPageLinks from "@/components/return-atlas/PlayerPageLinks";
+import AtlasTourLinks from "@/components/return-atlas/AtlasTourLinks";
 import "./return-atlas.css";
 import "./profit-chart.css";
 
@@ -43,6 +44,7 @@ export default function ReturnAtlasPage() {
     }) }} />
     <main className={`return-atlas ${frame.page}`} data-look="ledger">
       <AtlasPageHeader edition="tennis" description="Compare player returns on the ATP Tour, the Challenger Tour or both. Explore each record by season, surface and odds.">
+        <AtlasTourLinks current="men" />
         <details className={frame.help}><summary>How it works &amp; coverage</summary><p>Completed main-draw singles with odds for both players. One unit per match. Eligible results are completed men’s main-draw singles. Qualifiers, retirements and walkovers are excluded. ATP through {date(release.through)}. Challenger through {date(challenger.through)}.</p><p>Challenger odds cover {challenger.matches.toLocaleString("en-GB")} of {challengerTotal.toLocaleString("en-GB")} eligible results ({(100*challenger.matches/challengerTotal).toFixed(1)}%). In {latestChallengerYear[0]}, {latestChallengerYear[1].accepted.toLocaleString("en-GB")} of {latestChallengerYear[1].archive_completed_main_draw_matches.toLocaleString("en-GB")} have verified paired odds. Only priced matches enter the ROI.</p><p>Choose a player or explore the rankings. Open a record to inspect its matches and profit curve. For serve, return and head to head statistics, <Link href="/tennis-matchup" prefetch={false}>open Matchup Lab</Link>.</p><a href="#how-it-works">Read the full guide ↓</a></details>
       </AtlasPageHeader>
       <ReturnAtlasClient indexUrl={release.indexUrl} detailsBase={release.detailsBase} version={release.version} checkedAt={release.checkedAt} />

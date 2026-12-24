@@ -1,0 +1,153 @@
+{
+ "version": "20261220-022ad1ed75eb",
+ "checkedAt": "2026-12-24",
+ "resultsVerifiedAt": "2026-12-24T10:07:19.989464+00:00",
+ "tours": {
+  "main": {
+   "indexUrl": "/return-atlas/wta/data/20261220-022ad1ed75eb/main.json",
+   "bytes": 1226496,
+   "tour": "WTA",
+   "matches": 11841,
+   "players": 576,
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "through": "2026-11-15",
+   "resultsThrough": "2026-11-15",
+   "checkedAt": "2026-12-24",
+   "coverage": {
+    "2022": {
+     "completed": 2254,
+     "pinnacle": 2230,
+     "pinnacleClose": 1718,
+     "pinnacleArchive": 512,
+     "bet365": 2216,
+     "void": 88
+    },
+    "2023": {
+     "completed": 2400,
+     "pinnacle": 2388,
+     "pinnacleClose": 2308,
+     "pinnacleArchive": 80,
+     "bet365": 2362,
+     "void": 77
+    },
+    "2024": {
+     "completed": 2418,
+     "pinnacle": 2397,
+     "pinnacleClose": 1860,
+     "pinnacleArchive": 537,
+     "bet365": 2396,
+     "void": 86
+    },
+    "2025": {
+     "completed": 2377,
+     "pinnacle": 2356,
+     "pinnacleClose": 2346,
+     "pinnacleArchive": 10,
+     "bet365": 2352,
+     "void": 70
+    },
+    "2026": {
+     "completed": 2438,
+     "pinnacle": 2181,
+     "pinnacleClose": 2178,
+     "pinnacleArchive": 3,
+     "bet365": 2405,
+     "void": 74
+    }
+   },
+   "books": {
+    "pinnacle": {
+     "label": "Pinnacle",
+     "kind": "Closing price: the last price recorded before the match",
+     "source": "Valuebetennis; gaps filled from Tennis-Data, which has no clock time",
+     "first": "2022-01-03",
+     "last": "2026-11-15",
+     "matches": 11552
+    },
+    "bet365": {
+     "label": "Bet365",
+     "kind": "Closing price, with no clock time on the row",
+     "source": "Tennis-Data",
+     "first": "2022-01-03",
+     "last": "2026-11-15",
+     "matches": 11731
+    }
+   }
+  },
+  "125": {
+   "indexUrl": "/return-atlas/wta/data/20261220-022ad1ed75eb/wta125.json",
+   "bytes": 680770,
+   "tour": "WTA 125",
+   "matches": 5626,
+   "players": 775,
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ],
+   "through": "2026-12-20",
+   "resultsThrough": "2026-12-20",
+   "checkedAt": "2026-12-24",
+   "coverage": {
+    "2022": {
+     "completed": 724,
+     "pinnacle": 670,
+     "pinnacleClose": 670,
+     "pinnacleArchive": 0,
+     "bet365": 0,
+     "void": 15
+    },
+    "2023": {
+     "completed": 920,
+     "pinnacle": 767,
+     "pinnacleClose": 767,
+     "pinnacleArchive": 0,
+     "bet365": 0,
+     "void": 27
+    },
+    "2024": {
+     "completed": 1080,
+     "pinnacle": 941,
+     "pinnacleClose": 941,
+     "pinnacleArchive": 0,
+     "bet365": 0,
+     "void": 47
+    },
+    "2025": {
+     "completed": 1560,
+     "pinnacle": 1483,
+     "pinnacleClose": 1483,
+     "pinnacleArchive": 0,
+     "bet365": 0,
+     "void": 53
+    },
+    "2026": {
+     "completed": 2014,
+     "pinnacle": 1765,
+     "pinnacleClose": 1765,
+     "pinnacleArchive": 0,
+     "bet365": 0,
+     "void": 54
+    }
+   },
+   "books": {
+    "pinnacle": {
+     "label": "Pinnacle",
+     "kind": "Closing price: the last price recorded before the match",
+     "source": "Valuebetennis",
+     "first": "2022-03-28",
+     "last": "2026-12-20",
+     "matches": 5626
+    }
+   }
+  }
+ }
+}

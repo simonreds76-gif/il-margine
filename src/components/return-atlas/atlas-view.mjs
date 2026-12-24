@@ -25,7 +25,7 @@ export function viewToQuery(view, defaults) {
 }
 
 // Links are typed, shortened and edited by people: anything unknown is ignored, never shown.
-export function queryToView(search, {players, years}) {
+export function queryToView(search, {players, years, tiers = TIERS}) {
   const query = new URLSearchParams(search), view = {};
   const take = (name, key, valid) => { const value = query.get(name); if (value !== null && valid(value)) view[key] = value; };
   take('year', 'year', v => v === 'last12' || years.map(String).includes(v));
@@ -42,7 +42,7 @@ export function queryToView(search, {players, years}) {
   take('players', 'activity', v => ['recent', 'all'].includes(v));
   const sort = query.get('sort');
   if (sort && SORTS.includes(sort.replace(/^-/, ''))) Object.assign(view, {sort:sort.replace(/^-/, ''), direction:sort.startsWith('-') ? 'asc' : 'desc'});
-  take('level', 'tier', v => Object.hasOwn(TIERS, v));
+  take('level', 'tier', v => Object.hasOwn(tiers, v));
   take('round', 'round', v => ROUNDS.some(round => round.id === v));
   take('event', 'tournament', v => /^[\p{L}\p{N}-]{2,60}$/u.test(v));
   take('vs', 'opponent', v => players.has(v));
@@ -64,11 +64,11 @@ export function viewForScope(view, scope) {
 
 export const periodLabel = (year, range) => year === 'all' ? range : year === 'last12' ? 'Last 12 months' : String(year);
 
-export function describeView(view, {events, name, range}) {
+export function describeView(view, {events, name, range, tiers = TIERS}) {
   return [
     periodLabel(view.year, range),
     view.surface !== 'all' && SURFACES[view.surface],
-    view.tier !== 'all' && TIERS[view.tier],
+    view.tier !== 'all' && tiers[view.tier],
     view.round !== 'all' && ROUNDS.find(round => round.id === view.round)?.label,
     view.tournament !== 'all' && (events?.get(view.tournament) ?? 'One tournament'),
     view.opponent && view.opponent !== 'all' && `vs ${name(view.opponent)}`,

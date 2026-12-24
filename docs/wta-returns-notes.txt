@@ -1,0 +1,34 @@
+Women's Return Atlas: build notes. Written 24 Dec 2026 18:09 UK (system clock).
+
+What it is
+Real results and real prices for women's tennis. No model, no forecast, no tips. Pages: /return-atlas/wta (players), /wta/players, /wta/players/[slug], /wta/tournaments, /wta/odds.
+
+Rules
+- Women's files only. Women's and men's result ids overlap, so the builder refuses any file with "atp" in its name, reads only genre "wta" price rows, and gives every player a "wta-" id. No file or table holds both.
+- WTA Tour (Grand Slams, WTA 1000, WTA 500, WTA 250, WTA Finals) and WTA 125 are two separate files and are never added together.
+- Out: United Cup, Billie Jean King Cup, Olympics, juniors, ITF events, qualifying, doubles.
+- Retirements and walkovers are void and counted. Only finished best-of-three scores count.
+- A price joins one result only when event name, round, both full names and the set scores agree, within three days. One candidate or it is left out and counted. Never guessed.
+- One source player id on two different players: both matches left out.
+- The surface shown is the results file's. A price row with a different surface label is counted in the audit.
+- A closing price under 1.10 after a move of more than 20 points from the opening price is held out for review.
+
+Prices
+- Pinnacle: closing price (last recorded before the match) and opening price, from Valuebetennis (CC BY 4.0). Closing starts March 2022.
+- Gaps in that source (January and February 2022, and whole tournaments in 2024) are filled on the main tour with the Pinnacle price in the Tennis-Data workbooks. Those rows are labelled apart: no clock time. Tennis-Data's Pinnacle column stops on 14 January 2026.
+- Bet365: closing price from the Tennis-Data workbooks, main tour only, no clock time.
+- WTA 125: Pinnacle closing only.
+- Not used in this version: untimed archive prices, best-of-books prices, qualifying.
+
+Tournaments
+- Favourite and underdog, 1 unit each, on the same matches. Equal prices in neither.
+- Pool: the last three (or five) finished editions, whatever they returned. An edition needs 80% of finished matches priced. A rejected edition is not replaced. Two editions in one year are shown, not pooled. Under 30 matches: counts only.
+- Finished means the final was played, or the last match was 14 or more days before the check day.
+- Name groups are hand-checked sponsor renames in config/wta-tournament-families.json. A name not listed stays its own tournament. Different surfaces are never pooled.
+- The season is the year an event ends in.
+
+Rebuild (offline, in a workspace, not from a web request)
+python scripts/build_wta_returns.py --oncourt <folder with games_wta.csv, tours_wta.csv, players_wta.csv, extraction-status.json> --archive <folder with 2022.csv ... from the public archive> --workbooks <folder with wta-2022.xlsx ...> --site-root . --audit-dir <private folder> --as-of YYYY-MM-DD
+Then delete the old folder under public/return-atlas/wta/data and run: python -m unittest scripts/tests/test_wta_returns.py ; node --test scripts/tests/wta-atlas.test.mjs
+
+This version is a dated snapshot. No scheduled job refreshes it yet.
