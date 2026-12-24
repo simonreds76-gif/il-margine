@@ -1,0 +1,56 @@
+name: Second divisions
+# Serie B, Segunda, 2. Bundesliga and Ligue 2 for Club returns. football-atlas-clock.yml starts it on Wednesday and
+# Saturday at 08:30. It saves to the site branch; the 21:00 release puts it live. A result that changed, a club without
+# a site name or a file that lost matches stops the job, and nothing is saved.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: golden-with-speed-insights-branch-writes
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Open the site branch
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          token: ${{ github.token }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/data/second-divisions.json
+            /public/football-atlas/leagues/
+            /scripts/ci-safe-push.sh
+      - name: Open the job code
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .job
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/second_divisions.py
+            /scripts/config/second-divisions.json
+            /scripts/tests/test_second_divisions.py
+      - name: Keep the job code outside the site branch
+        run: mv .job "$RUNNER_TEMP/job"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test the rules, then read the four leagues
+        run: |
+          python -B -m unittest discover -s "$RUNNER_TEMP/job/scripts/tests" -p test_second_divisions.py
+          python -B "$RUNNER_TEMP/job/scripts/second_divisions.py" --checkout "$GITHUB_WORKSPACE"
+      - name: Save new results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/second-divisions.json public/football-atlas/leagues
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "data: second divisions for Club returns"
+          bash scripts/ci-safe-push.sh golden-with-speed-insights

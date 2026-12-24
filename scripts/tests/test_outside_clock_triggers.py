@@ -108,7 +108,7 @@ class OutsideClock(unittest.TestCase):
             fake = Path(folder) / "gh"
             fake.write_text('#!/bin/sh\necho "$@" >> "$0.log"\n')
             fake.chmod(0o755)
-            started = []
+            started, second = [], []
             for day in range(21, 28):  # Monday 21 to Sunday 27 December 2026
                 log = Path(folder) / "gh.log"
                 log.unlink(missing_ok=True)
@@ -116,10 +116,19 @@ class OutsideClock(unittest.TestCase):
                        "TICK": f"Drop Shot Desk clock 2026-12-{day}T08:30:00Z"}
                 subprocess.run(["bash", "-e", "-c", run], env=env, check=True, capture_output=True)
                 if log.exists():
-                    started.append(day)
+                    (started if "football-atlas-weekly.yml" in log.read_text() else second).append(day)
             self.assertEqual(started, [21, 22, 25])
+            self.assertEqual(second, [23, 26])  # second divisions on the days the Atlas job is not writing
             bad = subprocess.run(["bash", "-e", "-c", run], env={**env, "TICK": "no date"}, capture_output=True)
             self.assertNotEqual(bad.returncode, 0)
+
+    def test_second_divisions_job_is_started_by_the_clock_and_writes_only_its_own_files(self):
+        on, jobs = load("second-divisions.yml")
+        self.assertEqual(list(on), ["workflow_dispatch"])
+        text = (FLOWS / "second-divisions.yml").read_text(encoding="utf-8")
+        self.assertIn("ci-safe-push.sh golden-with-speed-insights", text)
+        self.assertIn("git add src/data/second-divisions.json public/football-atlas/leagues", text)
+        self.assertNotIn("secrets.", text)
 
     def test_props_paper_record_saves_forecasts_first_once_a_day(self):
         on, jobs = load("props-paper-record.yml")
