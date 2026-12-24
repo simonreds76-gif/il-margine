@@ -45,6 +45,7 @@ jobs:
             /src/data/challenger-atlas-release.json
             /src/data/tennis-matchup-release.json
             /public/tennis-matchday/context.json
+            /src/data/wta-atlas-release.json
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
