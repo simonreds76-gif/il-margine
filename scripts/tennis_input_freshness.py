@@ -391,7 +391,9 @@ def _check_input(root, item, now):
         result = judge(item, last, now)
         if result['state'] == GOOD:
             a, b = parse_time(results_end), parse_time(closes_end)
-            known = b is not None and b <= parse_time(PINNACLE_STOPPED_AT_SOURCE)
+            stopped = parse_time(PINNACLE_STOPPED_AT_SOURCE)
+            # A season file that starts after the stop has no Pinnacle prices at all: the same known state.
+            known = (b is not None and b <= stopped) or (b is None and a is not None and a > stopped)
             if known:
                 result['detail'] = (f'Results to {results_end}. Pinnacle closes stopped at source on 13 Jan 2026 '
                                     f'(known; our own Pinnacle captures cover from 1 Mar 2026)')

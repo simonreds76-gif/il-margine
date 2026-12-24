@@ -145,7 +145,8 @@ def inspect_xlsx(path: Path) -> dict[str, Any]:
     rows = ws.iter_rows(values_only=True)
     header = [str(h) if h is not None else "" for h in next(rows)]
     idx = {k: i for i, k in enumerate(header)}
-    required = {"Date", "Comment", "PSW", "PSL"}
+    # The source stopped Pinnacle prices on 13 Jan 2026, so a later season's file may not have the columns.
+    required = {"Date", "Comment"}
     missing = sorted(required - set(idx))
     if missing:
         raise RuntimeError(f"{path.name}: missing required columns {missing}")
@@ -169,8 +170,8 @@ def inspect_xlsx(path: Path) -> dict[str, Any]:
         comment = str(row[idx["Comment"]] or "").strip()
         if comment == "Completed":
             completed_rows += 1
-            psw = row[idx["PSW"]]
-            psl = row[idx["PSL"]]
+            psw = row[idx["PSW"]] if "PSW" in idx else None
+            psl = row[idx["PSL"]] if "PSL" in idx else None
             if psw not in (None, "") and psl not in (None, ""):
                 ps_rows += 1
                 ps_dates.append(d)

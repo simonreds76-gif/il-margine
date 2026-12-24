@@ -1,13 +1,19 @@
 """The weekly Tennis-Data fetch follows the calendar: no fixed year, and January copes with a new file that is not out yet."""
 import importlib.util
+import sys
+import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
+
+from openpyxl import Workbook
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('fetch_tennis_data_atp', SCRIPTS / 'fetch-tennis-data-atp.py')
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+sys.path.insert(0, str(SCRIPTS))
+import tennis_input_freshness as freshness  # noqa: E402
 
 
 class SeasonChoiceTest(unittest.TestCase):
@@ -35,6 +41,57 @@ class SeasonChoiceTest(unittest.TestCase):
             raise RuntimeError(f'nothing for {year}')
         with self.assertRaisesRegex(RuntimeError, 'nothing for 2027'):
             m.first_available([2027], download)
+
+
+class NewSeasonFileTest(unittest.TestCase):
+    """The source stopped Pinnacle prices on 13 Jan 2026, so a later season's file has none."""
+
+    def workbook(self, folder, header, rows):
+        book = Workbook()
+        sheet = book.active
+        sheet.append(header)
+        for row in rows:
+            sheet.append(row)
+        path = Path(folder) / 'atp-2027.xlsx'
+        book.save(path)
+        return path
+
+    def test_a_file_without_pinnacle_columns_is_still_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.workbook(folder, ['Date', 'Comment', 'B365W', 'B365L'],
+                                 [[datetime(2027, 1, 4), 'Completed', 1.5, 2.6], [datetime(2027, 1, 5), 'Retired', 1.2, 4.5]])
+            stats = m.inspect_xlsx(path)
+        self.assertEqual((stats['total_rows'], stats['completed_rows'], stats['completed_with_pinnacle_rows']), (2, 1, 0))
+        self.assertEqual((stats['all_dates_max'], stats['ps_dates_max']), ('2027-01-05', None))
+
+    def test_a_file_without_a_date_column_is_still_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.workbook(folder, ['Comment', 'PSW', 'PSL'], [['Completed', 1.5, 2.6]])
+            with self.assertRaisesRegex(RuntimeError, 'Date'):
+                m.inspect_xlsx(path)
+
+
+class FreshnessRowTest(unittest.TestCase):
+    def state(self, results, closes):
+        item = next(i for i in freshness.INPUTS if i.id == 'tennis_data_closes')
+        with tempfile.TemporaryDirectory() as root:
+            report = Path(root) / item.path
+            report.parent.mkdir(parents=True)
+            report.write_text(f'All-date range: 2026-12-29 -> {results}\nPSW/PSL date range: {closes}\n', encoding='utf-8')
+            return freshness.check_input(Path(root), item, datetime.now(timezone.utc))
+
+    def test_a_new_season_with_no_pinnacle_prices_is_not_a_gap(self):
+        row = self.state('2027-01-10', 'None -> None')
+        self.assertEqual(row['state'], freshness.GOOD)
+        self.assertIn('stopped at source', row['detail'])
+
+    def test_missing_pinnacle_prices_before_the_stop_is_still_a_gap(self):
+        self.assertEqual(self.state('2025-06-01', 'None -> None')['state'], 'GAP')
+
+    def test_this_season_reads_as_before(self):
+        row = self.state('2026-11-20', '2025-12-29 -> 2026-01-13')
+        self.assertEqual(row['state'], freshness.GOOD)
+        self.assertIn('stopped at source', row['detail'])
 
 
 class WeeklyJobTest(unittest.TestCase):
