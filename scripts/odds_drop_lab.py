@@ -750,7 +750,17 @@ def timed_history(target, catalogue_file, now):
                     pulled += 1
             # One look, asked for on 24 Dec 2026: does the history answer before kick-off, and how fresh is it?
             # Needed before any soft-book odds go into an alert. One metered call, once; counts and ages only.
-            probe_file = root / "probe-prematch.json"
+            probe_file = root / "probe-prematch-2.json"  # second look: is Grosvenor on the plan?
+            allowed = sorted(
+                {
+                    str(name)
+                    for p in ((account or {}).get("subscriptions") or [] if isinstance(account, dict) else [])
+                    for key, held in (p.items() if isinstance(p, dict) else ())
+                    if "book" in str(key).lower() and isinstance(held, list)
+                    for name in held
+                    if isinstance(name, (str, int))
+                }
+            )
             soon = {e: v for e, v in ours.items() if v.get("kickoff") and now + 900 < v["kickoff"] < now + 12 * 3600}
             if books and soon and not halted and not probe_file.exists() and left is not None and bf.can_spend(left - read, 1):
                 first = datetime.fromtimestamp(now, timezone.utc)
@@ -772,14 +782,17 @@ def timed_history(target, catalogue_file, now):
                 asked = []
                 for event, number in sorted(joined.items())[:5]:
                     status, got = ask(number, books)
+                    extra_status, extra = ask(number, ["grosvenor"])
                     asked.append(
                         {
                             "minutes_to_kickoff": round((soon[event]["kickoff"] - now) / 60),
                             "status": status,
                             "books": freshness(history_rows({"fixtureId": number, "bookmakers": got}, known), now),
+                            "grosvenor_status": extra_status,
+                            "grosvenor": freshness(history_rows({"fixtureId": number, "bookmakers": extra}, known), now),
                         }
                     )
-                found = {"at": now, "matches": len(soon), "list": listing, "listed": len(listed), "joined": len(joined), "asked": asked}
+                found = {"at": now, "matches": len(soon), "list": listing, "listed": len(listed), "joined": len(joined), "asked": asked, "plan_books": allowed}
                 probe_file.parent.mkdir(parents=True, exist_ok=True)
                 probe_file.write_text(json.dumps(found), encoding="utf8")
                 print("Pre-match probe of the timed history: " + json.dumps(found), flush=True)
