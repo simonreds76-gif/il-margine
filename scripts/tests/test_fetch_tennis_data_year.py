@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('fetch_tennis_data_atp', SCRIPTS / 'fetch-tennis-data-atp.py')
@@ -81,6 +81,22 @@ class NewSeasonFileTest(unittest.TestCase):
             stats = m.inspect_xlsx(path)
         self.assertEqual((stats['total_rows'], stats['completed_rows'], stats['completed_with_pinnacle_rows']), (2, 1, 0))
         self.assertEqual((stats['all_dates_max'], stats['ps_dates_max']), ('2027-01-05', None))
+
+    def test_the_workbook_is_closed_so_windows_can_delete_a_dry_run_copy(self):
+        for header, refused in ((['Date', 'Comment'], False), (['Comment'], True)):
+            with tempfile.TemporaryDirectory() as folder:
+                path = self.workbook(folder, header, [])
+                opened = []
+                def load(*args, **kwargs):
+                    book = load_workbook(*args, **kwargs)
+                    opened.append(mock.patch.object(book, 'close', wraps=book.close).start())
+                    return book
+                with mock.patch.object(m, 'load_workbook', side_effect=load):
+                    if refused:
+                        self.assertRaises(RuntimeError, m.inspect_xlsx, path)
+                    else:
+                        m.inspect_xlsx(path)
+                self.assertEqual([close.call_count for close in opened], [1])
 
     def test_a_file_without_a_date_column_is_still_refused(self):
         with tempfile.TemporaryDirectory() as folder:
