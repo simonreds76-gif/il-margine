@@ -34,10 +34,16 @@ class Classify(unittest.TestCase):
         self.assertEqual(bf.tennis_class(tennis_row("a")), "atp")
         self.assertEqual(bf.tennis_class(tennis_row("a", tour="Australian Open", cat="ATP")), "atp")
         self.assertEqual(bf.tennis_class(tennis_row("a", tour="ATP Challenger Amersfoort, Netherlands", cat="Challenger")), "challenger")
-        self.assertEqual(bf.tennis_class(tennis_row("a", tour="WTA Wuhan", cat="WTA")), "other")
+        self.assertEqual(bf.tennis_class(tennis_row("a", tour="WTA Wuhan", cat="WTA")), "wta")
         self.assertEqual(bf.tennis_class(tennis_row("a", tour="Australian Open Women", cat="Grand Slam")), "other")
         self.assertEqual(bf.tennis_class(tennis_row("a", tour="ITF M25 Antalya", cat="ITF Men")), "other")
         self.assertEqual(bf.tennis_class(tennis_row("a", tour="Davis Cup", cat="Davis Cup")), "other")
+
+    def test_womens_singles_by_the_providers_own_category(self):
+        for tour, cat, want in (("Wimbledon Women Singles", "WTA", "wta"), ("WTA 125K Canberra, Australia Women Singles", "WTA 125K", "wta-125"),
+                                ("Juniors Wimbledon, London, GB Women Singles", "Juniors", "other"), ("Simulated Women Singles", "Simulated Reality Women", "other"),
+                                ("Monastir", "ITF Women", "other"), ("Wimbledon Women Doubles", "WTA", "other"), ("Wimbledon Mixed Doubles", "WTA", "other")):
+            self.assertEqual(bf.tennis_class({**tennis_row("a", tour=tour, cat=cat), "categorySlug": cat.lower().replace(" ", "-")}), want, tour)
 
     def test_doubles_are_never_pulled(self):
         self.assertEqual(bf.tennis_class(tennis_row("a", p1="Bolelli / Vavassori")), "other")
@@ -217,6 +223,8 @@ class SavedLists(unittest.TestCase):
         queue, held, health = bf.build_queue(FakeLists(), date(2026, 12, 16))
         self.assertEqual([r["fixtureId"] for _, r in queue["atp"]], ["a"])
         self.assertEqual([r["fixtureId"] for _, r in queue["challenger"]], ["b"])
+        self.assertEqual([r["fixtureId"] for _, r in queue["wta"]], ["c"])
+        self.assertEqual(bf.BATCHES[-2:], ("wta", "wta-125"))
         self.assertEqual(health["football_leagues_held"], {"serie-a": "tournament id not listed"})
 
 

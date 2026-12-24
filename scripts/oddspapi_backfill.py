@@ -26,7 +26,7 @@ GAP_LIST = 2.2          # provider cooldown on lists is 2 s
 RETRY_WAIT = 10.0       # seconds, times the attempt number, after a 429, 5xx or dropped connection
 START = date(2026, 1, 1)
 TENNIS_SPORT, FOOTBALL_SPORT = 12, 10
-BATCHES = ("atp", "football", "challenger")
+BATCHES = ("atp", "football", "challenger", "wta", "wta-125")
 TENNIS_BOOKS = (("pinnacle", "sbobet", "bet365"), ("sisal.it", "snai.it"))
 FOOTBALL_BOOKS = (("bet365", "paddypower", "ladbrokes"), ("sisal.it", "snai.it", "goldbet.it"))
 # Tournament ids and the slugs they must carry in the provider's own list. A league whose id and slug do
@@ -48,7 +48,7 @@ NOT_MEN = ("wta", "women", "ladies", "girls", "boys", "junior", "wheelchair", "l
 README = """# OddsPapi price history backfill (private)
 
 Free OddsPapi v4 historical-odds for settled fixtures from 1 January 2026 to the date in lists/end-date.txt.
-Pulled in this order: ATP main tour, football, Challenger. Newest fixtures first within each batch.
+Pulled in this order: ATP main tour, football, Challenger, WTA singles (slams included), WTA 125 singles. Newest fixtures first within each batch.
 
 - raw/<batch>/<YYYY-MM>/<fixtureId>.json.gz: the provider's own records, unchanged, for each book asked.
   Tennis books: Pinnacle, SBO, Bet365, Sisal, Snai (all markets). Football books: Bet365, Paddy Power,
@@ -105,12 +105,16 @@ def tennis_windows(start, end):
 
 
 def tennis_class(row):
-    """atp, challenger, held (a slam whose men's draw cannot be told apart by the provider's labels) or other."""
+    """atp, challenger, wta (slams included), wta-125, held (a slam whose men's draw cannot be told apart by the
+    provider's labels) or other. Women's matches go by the provider's own category only."""
     if row.get("statusId") != 2:
         return "other"
     tour = str(row.get("tournamentName") or "").lower()
     cat = (str(row.get("categoryName") or "") + " " + str(row.get("categorySlug") or "")).lower()
     names = str(row.get("participant1Name") or "") + str(row.get("participant2Name") or "")
+    slug = str(row.get("categorySlug") or "").lower()
+    if slug in ("wta", "wta-125k") and "/" not in names and not any(w in tour for w in ("doubles", "mixed")):
+        return "wta" if slug == "wta" else "wta-125"
     if "/" in names or any(w in tour or w in cat for w in NOT_MEN):
         return "other"
     if "challenger" in tour or "challenger" in cat:
@@ -369,7 +373,7 @@ def build_queue(lists, today):
     health["tennis_rows"] = len(t_rows)
     for r in order(t_rows):
         c = tennis_class(r)
-        if c in ("atp", "challenger"):
+        if c in queue:
             queue[c].append((str(r.get("tournamentName") or ""), r))
         elif c == "held":
             held.append(fixture_row("atp", "slam draw unclear", r))

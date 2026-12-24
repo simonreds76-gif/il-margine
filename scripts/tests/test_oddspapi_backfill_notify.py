@@ -44,6 +44,16 @@ class Messages(unittest.TestCase):
         texts, _ = N.decide(progress(0, 0, 0), state, NOW + timedelta(hours=2))
         self.assertEqual(texts, [])
 
+    def test_a_womens_batch_added_later_gets_its_own_messages(self):
+        _, state = N.decide(progress(0, 0, 0), {}, NOW)
+        p = progress(0, 0, 0)
+        p["batches"]["wta"] = {"listed": 3818, "pulled": 100, "failed": 0, "pending": 3718}
+        texts, state = N.decide(p, state, NOW + timedelta(hours=2))
+        self.assertEqual(len(texts), 1)
+        self.assertIn("WTA 100/3818", texts[0])
+        p["batches"]["wta"].update(pulled=3818, pending=0)
+        self.assertIn("WTA done", N.decide(p, state, NOW + timedelta(hours=3))[0][0])
+
     def test_failures_show_in_the_text(self):
         p = progress(5)
         p["batches"]["atp"]["failed"] = 3
