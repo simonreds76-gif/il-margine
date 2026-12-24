@@ -3,7 +3,9 @@
 .tool button { cursor: pointer; }
 .tool :is(button, input, select, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.leagues { display: grid; grid-template-columns: 1.15fr repeat(6, minmax(0, 1fr)); gap: 6px; padding: 14px; border-bottom: 1px solid var(--soft); }
+.leagues { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 14px 14px 0; }
+.leagues + .leagues { padding: 6px 14px 14px; border-bottom: 1px solid var(--soft); }
+.leagues > span { align-self: center; padding-left: 4px; font-size: 13.5px; color: var(--ink2); }
 .leagues button { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 48px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.25; color: var(--ink2); text-align: left; }
 .leagues button[aria-pressed=true] { border-color: var(--mint); background: #17352a; color: #fff; }
 .leagues button:disabled { opacity: .45; cursor: default; }
@@ -72,9 +74,11 @@
 .recordHead > .actions { margin-left: auto; margin-right: 10px; }
 .recordHead a { font-size: 13px; color: #7fe3b6; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 1000px) { .filters > div:global(.fa-filters) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 1020px) { .leagues { grid-template-columns: repeat(4, minmax(0, 1fr)); } .trend, .table thead th:last-child { display: none; } }
+@media (max-width: 1020px) { .leagues { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trend, .table thead th:last-child { display: none; } }
 @media (max-width: 719px) {
-  .leagues { display: flex; gap: 6px; padding: 10px; overflow-x: auto; scrollbar-width: none; }
+  .leagues { display: flex; gap: 6px; padding: 10px 10px 0; overflow-x: auto; scrollbar-width: none; }
+  .leagues + .leagues { padding: 6px 10px 10px; }
+  .leagues > span { display: none; }
   .leagues::-webkit-scrollbar { display: none; }
   .leagues button { flex: none; min-height: 46px; padding: 0 12px 0 8px; }
   .question { flex-direction: column; gap: 14px; padding: 14px 10px; }

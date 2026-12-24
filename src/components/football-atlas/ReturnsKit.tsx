@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import LuckBar from '@/components/LuckBar';
 import { drawShareCard } from '@/components/return-atlas/share-card.mjs';
 import Chart from './FootballProfitChart';
-import { bands, luckSummary, priceBasisLabel, summary, type Filters, type Luck, type Observation, type Side } from './football-core';
+import { bands, luckSummary, priceBasisLabel, secondLeagues, summary, type Filters, type Luck, type Observation, type Side } from './football-core';
 import styles from './ClubReturns.module.css';
 
 /** What the record is about: a club, or the team a manager was in charge of. */
@@ -17,9 +17,9 @@ export const shortSeason = (s: string) => s.slice(0, 4) + '/' + s.slice(-2);
 const backing: Record<Subject, Record<Side, string>> = { club: { team: 'Backing the club', draw: 'Backing the draw', opponent: 'Backing its opponent' }, team: { team: 'Backing his team', draw: 'Backing the draw', opponent: 'Backing the other team' } };
 const verdict: Record<Luck['position'], string> = { above: 'Above luck', inside: 'Within luck', below: 'Below luck' };
 export function LeagueMark({ id }: { id: string }) {
-    if (id === 'all' || id === 'championship') return <span className={styles.leagueText} aria-hidden="true">{id === 'all' ? 'All' : 'EFL'}</span>;
+    if (id === 'all') return <span className={styles.leagueText} aria-hidden="true">All</span>;
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/league-logos/${id === 'premier-league' ? 'epl' : id}.png`} alt="" width="28" height="28" />;
+    return <img src={`/league-logos/${id === 'premier-league' ? 'epl' : id}.${id in secondLeagues ? 'webp' : 'png'}`} alt="" width="28" height="28" />;
 }
 export function Segments<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (next: T) => void }) {
     return <div className={styles.segment}><span>{label}</span><div role="group" aria-label={label}>{options.map(([id, text]) => <button type="button" key={id} aria-pressed={value === id} onClick={() => onChange(id)}>{text}</button>)}</div></div>;

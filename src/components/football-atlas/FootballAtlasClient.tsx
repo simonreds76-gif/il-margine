@@ -2,14 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { researchClubSlug } from '@/lib/football-research-links';
-import extension from '@/data/covered-leagues-release.json';
-import baseRelease from '@/data/football-atlas-release.json';
 import { Choices, cls, CopyLink, Curve, fmt, LeagueMark, LuckCell, OddsFilter, periodText, RecordBody, searchFromQuery, shareImage, signed, venueText, withSearch } from './ReturnsKit';
 import FootballSeasonFilter from './FootballSeasonFilter';
-import { priceBases, defaults, eligible, clubViewFromQuery, clubViewToQuery, hasPrices, leagues, luckSummary, RANKING, type Ranking as RankingView, type Sort, observations, summary, type Fixture, type Filters } from './football-core';
+import { priceBases, defaults, eligible, clubViewFromQuery, clubViewToQuery, hasPrices, leagueName, leagues, luckSummary, RANKING, secondLeagues, type Ranking as RankingView, type Sort, observations, summary, type Fixture, type Filters } from './football-core';
 // Route-scoped presentation layer for the Atlas consistency pass. The live football-atlas.css is untouched.
 import '@/app/football-atlas/football-atlas-consistency.css';
+import { secondLeague, throughOf } from './second-leagues';
 import styles from './ClubReturns.module.css';
+const dateText = (day: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 type Archive = {
     fixtures: Fixture[];
     /** Clubs in a covered league this season. */
@@ -59,25 +59,25 @@ function TeamDetail({ team, data, filters, onChange, onClose }: {
     const dialog = useRef<HTMLDialogElement>(null);
     const [imageState, setImageState] = useState('Share image');
     const rows = observations(data.fixtures, team, filters);
-    const slug = researchClubSlug([...data.fixtures].reverse().find(m => (m.home === team || m.away === team) && m.league !== 'championship')?.league ?? '', team);
+    const slug = researchClubSlug([...data.fixtures].reverse().find(m => (m.home === team || m.away === team) && m.league in leagues)?.league ?? '', team);
     const base = eligible(data.fixtures, team, filters), priced = base.filter(hasPrices).length;
     useEffect(() => { const d = dialog.current!; d.showModal(); d.querySelector('h2')?.focus(); const old = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = old; }; }, []);
-    const save = () => { setImageState('Drawing…'); shareImage({ title: team, subject: 'club', path: 'football-atlas', filters, rows, league: leagues[filters.league as keyof typeof leagues] ?? (filters.league === 'championship' ? 'Championship' : 'Five leagues') }).then(() => setImageState('Image ready'), e => setImageState(e?.name === 'AbortError' ? 'Share image' : 'Could not make it')).finally(() => setTimeout(() => setImageState('Share image'), 2500)); };
+    const save = () => { setImageState('Drawing…'); shareImage({ title: team, subject: 'club', path: 'football-atlas', filters, rows, league: leagueName(filters.league) }).then(() => setImageState('Image ready'), e => setImageState(e?.name === 'AbortError' ? 'Share image' : 'Could not make it')).finally(() => setTimeout(() => setImageState('Share image'), 2500)); };
     return <dialog aria-label={`${team} club record`} className="fa-dialog" ref={dialog} onCancel={onClose} onClick={e => { if (e.target === e.currentTarget)
         onClose(); }}><div className="fa-dialog-inner"><header className={`fa-detail-heading ${styles.recordHead}`}><div className="fa-club"><Crest team={team} crests={data.crests}/><div><h2 tabIndex={-1}>{team}</h2>{slug && <Link href={`/football-atlas/clubs/${slug}`} prefetch={false}>Form, xG and line-ups</Link>}</div></div><span className={styles.actions}><CopyLink /><button type="button" disabled={!rows.length} onClick={save}>{imageState}</button></span><button className="fa-close" onClick={onClose} aria-label="Close club record">Close ×</button></header>
  <Choices filters={filters} onChange={onChange}/><div className="fa-filters"><FootballSeasonFilter seasons={data.seasons} filters={filters} onChange={onChange}/><label>Venue<select aria-label="Venue" value={filters.venue} onChange={e => onChange({ ...filters, venue: e.target.value })}><option value="all">Home and away</option><option value="home">Home</option><option value="away">Away</option></select></label><OddsFilter filters={filters} onChange={onChange}/></div>
- <p className="fa-filter-note">Favourite, underdog and odds describe {team}. {priced === base.length ? '' : `${base.length - priced} of ${base.length} matches have no usable odds and are left out.`}{filters.year !== 'all' ? ` Calendar year ${filters.year}.` : ''}</p>
+ <p className="fa-filter-note">{filters.league !== 'all' && `${leagueName(filters.league)} matches only. `}Favourite, underdog and odds describe {team}. {priced === base.length ? '' : `${base.length - priced} of ${base.length} matches have no usable odds and are left out.`}{filters.year !== 'all' ? ` Calendar year ${filters.year}.` : ''}</p>
  <RecordBody key={JSON.stringify(filters)} subject="club" rows={rows} filters={filters} update={onChange} rowsWith={next => observations(data.fixtures, team, next)} /></div></dialog>;
 }
 
 const minimums = [0, 30, 100, 250];
 export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) {
     const [data, setData] = useState<Archive | null>(null), [error, setError] = useState(''), [attempt, setAttempt] = useState(0);
-    const [lower, setLower] = useState<Archive | null>(null), [lowerError, setLowerError] = useState(false);
+    const [second, setSecond] = useState<Record<string, Archive>>({}), [secondError, setSecondError] = useState('');
     const [view, setView] = useState<{ filters: Filters; ranking: RankingView; club: string | null }>({ filters: defaults, ranking: RANKING, club: null });
     const [ready, setReady] = useState(false), [search, setSearch] = useState(''), [limit, setLimit] = useState(30);
     const { filters, ranking, club } = view;
-    const championship = filters.league === 'championship', available = extension.footballVersion === baseRelease.version;
+    const lower = filters.league in secondLeagues ? filters.league : null, loaded = lower ? lower in second : false;
     useEffect(() => { const timer = setTimeout(() => { setView(clubViewFromQuery(window.location.search)); setSearch(searchFromQuery(window.location.search)); setReady(true); }, 0); return () => clearTimeout(timer); }, []);
     // The address always describes what is on screen, so it can be shared or bookmarked.
     useEffect(() => { if (!ready) return; const query = withSearch(clubViewToQuery(view), search).toString(); window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`); }, [view, search, ready]);
@@ -89,17 +89,16 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
         }).catch(() => { if (!controller.signal.aborted) setError('The archive could not be loaded. Please retry.'); });
         return () => controller.abort();
     }, [indexUrl, attempt]);
-    // Championship history is a separate file, read only when someone asks for that league.
+    // Each second division is a separate file, read only when someone asks for that league.
     useEffect(() => {
-        if (!championship || lower || !available) return;
+        if (!lower || loaded) return;
         const controller = new AbortController();
-        fetch(extension.historyUrl, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]) }).then(r => { if (!r.ok) throw Error(); return r.json(); }).then((extra: { columns: string[]; rows: unknown[][]; crests?: Record<string, string> }) => {
-            const fixtures = extra.rows.map(row => Object.fromEntries(extra.columns.map((key, i) => [key, row[i]])) as Fixture);
-            setLower(archive(fixtures, extra.crests ?? {})); setLowerError(false);
-        }).catch(() => { if (!controller.signal.aborted) setLowerError(true); });
+        secondLeague(lower, AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])).then(({ fixtures, crests }) => { setSecond(old => ({ ...old, [lower]: archive(fixtures, crests) })); setSecondError(''); })
+            .catch(() => { if (!controller.signal.aborted) setSecondError(lower); });
         return () => controller.abort();
-    }, [championship, lower, available, attempt]);
-    const shown = championship ? lower : data;
+    }, [lower, loaded, attempt]);
+    // A club that has been in the top five keeps its badge from that archive.
+    const shown = useMemo(() => !lower ? data : second[lower] ? { ...second[lower], crests: { ...data?.crests, ...second[lower].crests } } : null, [lower, second, data]);
     const rows = useMemo<Row[]>(() => !shown ? [] : shown.teams.filter(team => ranking.clubs === 'all' || shown.current.has(team)).map(team => { const found = observations(shown.fixtures, team, filters); return { team, ...summary(found), ...luckSummary(found) }; }).filter(r => r.bets >= Math.max(1, ranking.minimum)), [shown, filters, ranking.clubs, ranking.minimum]);
     const visible = useMemo(() => {
         const plain = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase(), term = plain(search.trim());
@@ -117,7 +116,10 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
     const detail = club && shown?.teams.includes(club) ? shown : null;
     return <section className={styles.tool} aria-label="Club returns">
         <div className={styles.panel}>
-            <div className={styles.leagues} role="group" aria-label="League">{[['all', 'All five leagues'], ...Object.entries(leagues), ['championship', 'Championship']].map(([id, name]) => <button type="button" key={id} aria-pressed={filters.league === id} disabled={id === 'championship' && !available} onClick={() => { change({ league: id }); open(null); }}><LeagueMark id={id} /><span>{name}</span></button>)}</div>
+            {([['League', { all: 'All five leagues', ...leagues }], ['Second divisions', secondLeagues]] as const).map(([label, list]) => <div className={styles.leagues} role="group" aria-label={label} key={label}>
+                {list === secondLeagues && <span aria-hidden="true">Second divisions</span>}
+                {Object.entries(list).map(([id, name]) => <button type="button" key={id} aria-pressed={filters.league === id} onClick={() => { change({ league: id }); open(null); }}><LeagueMark id={id} /><span>{name}</span></button>)}
+            </div>)}
             <Choices filters={filters} onChange={change} />
             <details className={styles.filters}><summary><span>Filters</span><small>{periodText(filters)} · {venueText(filters)} · {ranking.minimum}+ bets{ranking.clubs === 'all' ? ' · every club' : ''}</small></summary>
                 <div className="fa-filters">{shown && <FootballSeasonFilter seasons={shown.seasons} filters={filters} onChange={change} />}
@@ -128,8 +130,8 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
                 <p>Favourite, underdog and odds always describe the named club, whichever side you bet on. A draw loses a bet on either club.</p>
             </details>
         </div>
-        {(championship ? lowerError : !!error) && <p className={styles.alert} role="alert">{championship ? 'The Championship archive could not be loaded.' : error} <button type="button" onClick={() => { setError(''); setLowerError(false); setAttempt(attempt + 1); }}>Try again</button></p>}
-        {!shown ? <p className={styles.loading} role="status">Loading {championship ? 'Championship' : 'club'} records…</p> : <>
+        {(lower ? secondError === lower : !!error) && <p className={styles.alert} role="alert">{lower ? `The ${secondLeagues[lower]} records could not be loaded.` : error} <button type="button" onClick={() => { setError(''); setSecondError(''); setAttempt(attempt + 1); }}>Try again</button></p>}
+        {!shown ? <p className={styles.loading} role="status">Loading {lower ? secondLeagues[lower] : 'club'} records…</p> : <>
             <div className={styles.bar}>
                 <label><span className="sr-only">Find a club</span><input type="search" placeholder="Find a club" value={search} onChange={e => { setSearch(e.target.value); setLimit(30); }} /></label>
                 <p aria-live="polite"><strong>{visible.length}</strong> club{visible.length === 1 ? '' : 's'}{judged.length > 0 && !search && <> · {above} returned more than luck explains, {below} less. Chance alone would give about {chance} of each.</>}</p>
@@ -149,7 +151,7 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
                 </tr>)}</tbody></table>
             {!visible.length && <p className={styles.loading}>No clubs match. Try fewer bets or more seasons.</p>}
             {visible.length > limit && <button type="button" className={styles.more} onClick={() => setLimit(limit + 40)}>Show {Math.min(40, visible.length - limit)} more clubs</button>}
-            <p className={styles.note}>1u on {filters.side === 'team' ? 'the club to win' : filters.side === 'draw' ? 'the draw' : 'its opponent to win'} in every league match with recorded odds{filters.role === 'all' ? '' : ` when the club was the ${filters.role}`}. The luck range is where 95 in 100 such records would finish if every price was fair.{championship && ` Championship regular season, through ${extension.through}.`} Clubs share matches, so do not add their profits together. Past results, not a forecast.</p>
+            <p className={styles.note}>1u on {filters.side === 'team' ? 'the club to win' : filters.side === 'draw' ? 'the draw' : 'its opponent to win'} in every league match with recorded odds{filters.role === 'all' ? '' : ` when the club was the ${filters.role}`}. The luck range is where 95 in 100 such records would finish if every price was fair.{lower && ` ${secondLeagues[lower]} regular season since 2012/13, through ${dateText(throughOf(lower))}.`} Clubs share matches, so do not add their profits together. Past results, not a forecast.</p>
         </>}
         {detail && <TeamDetail key={club} team={club!} data={detail} filters={filters} onChange={change} onClose={() => open(null)} />}
     </section>;

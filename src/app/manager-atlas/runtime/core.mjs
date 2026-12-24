@@ -1,4 +1,4 @@
-import { clubViewFromQuery, clubViewToQuery, observations, eligible, seasonMatches, latestSeason, summary } from '../../../components/football-atlas/football-core.ts';
+import { clubViewFromQuery, clubViewToQuery, observations, eligible, seasonMatches, latestSeason, summary, secondLeagues } from '../../../components/football-atlas/football-core.ts';
 
 /** Results survive absent prices; price-dependent filters require recorded odds. */
 export function managerHistory(fixtures, manager, f, opponent='all', club='all', latest=latestSeason(fixtures)) {
@@ -69,6 +69,6 @@ export function managerViewToQuery({filters,ranking,manager,club,against}) {
 }
 export function managerViewFromQuery(search) {
   const query=new URLSearchParams(search),{filters,ranking}=clubViewFromQuery(search),id=key=>/^mgr-\d+$/.test(query.get(key)??'')?query.get(key):null,club=query.get('at');
-  if(filters.league==='championship')filters.league='all';
+  if(filters.league in secondLeagues)filters.league='all'; // Managers are only known in the top five.
   return {filters,ranking,manager:id('manager'),club:club&&club.length<=60?club:null,against:id('against')};
 }
