@@ -4,6 +4,7 @@ import { labCrest } from "@/lib/lab-crest";
 import { PitchKey, TacticalPitch } from "./TacticalPitch";
 import { PenaltyPanel } from "./PenaltyPanel";
 import { labBoardUrl } from "@/lib/lab-board-artifact";
+import { lineupWatch } from "@/lib/club-refresh";
 import { ScorerPricingClock } from "./ScorerPricingClock";
 
 export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
@@ -27,7 +28,7 @@ export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
   return <div>
     <p>{fixture.upcoming ? "Upcoming fixture" : "Pre-match lineup archive"} · {data.competition} · v {data.teams[1-side].name} · {date.format(new Date(data.kickoff))} UK</p>
     <PitchKey/>
-    <ScorerPricingClock kickoff={data.kickoff} changed={data.lineupChangedAt} asOf={data.assessedAt} boardAt={data.boardAt} boardUrl={labBoardUrl()}>
+    <ScorerPricingClock kickoff={data.kickoff} changed={data.lineupChangedAt} asOf={data.assessedAt} boardAt={data.boardAt} boardUrl={labBoardUrl()} refresh={lineupWatch(data.kickoff, data.assessedAt)}>
     <TacticalPitch compact side={side} team={{name:team.name, crest:team.crest, formation:team.formation, status:team.status, observedAt:team.observedAt,
       players:team.players.map(p=>({name:p.name,image:p.image,number:p.number,role:p.role,row:p.row,slot:p.slot,line:p.line,
         href:scoped(p.href) ?? p.rosterHref, atgPrices:p.atgPrices, fair:p.fair, fairAt:p.fairAt, limited:p.limited, fairSnapshotAt:p.fairSnapshotAt,
