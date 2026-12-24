@@ -38,10 +38,29 @@ REQUEST_TIMEOUT = 30
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Fetch/update ATP season file from tennis-data.co.uk")
-    parser.add_argument("--year", type=int, default=date.today().year)
+    parser.add_argument("--year", type=int, default=None, help="One season by hand. Default: this year, and in January last year if the new file is not out yet.")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--report", default=str(DATA_DIR / "tennis-data-atp-refresh.txt"))
     return parser.parse_args()
+
+
+def seasons_to_try(today: date, asked: int | None = None) -> list[int]:
+    """This year. In January also last year, because the new season's file appears a week or two in."""
+    if asked:
+        return [asked]
+    return [today.year, today.year - 1] if today.month == 1 else [today.year]
+
+
+def first_available(years: list[int], download=None) -> tuple[int, bytes, str, str]:
+    """The first season in `years` that downloads. If none does, the first error is raised."""
+    download = download or download_season_file
+    first_error: Exception | None = None
+    for year in years:
+        try:
+            return (year, *download(year))
+        except Exception as exc:
+            first_error = first_error or exc
+    raise first_error or RuntimeError("No season asked for")
 
 
 def find_candidate_urls(year: int) -> list[str]:
@@ -172,8 +191,8 @@ def main() -> int:
     report_path = Path(args.report) if Path(args.report).is_absolute() else (ROOT / args.report)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    payload, ext, source = download_season_file(args.year)
-    target = DATA_DIR / f"atp-{args.year}{ext}"
+    year, payload, ext, source = first_available(seasons_to_try(date.today(), args.year))
+    target = DATA_DIR / f"atp-{year}{ext}"
     if ext != ".xlsx":
         raise RuntimeError(
             f"Downloaded tennis-data workbook is {ext}, but the current backtest/audit stack expects .xlsx. "
@@ -192,7 +211,7 @@ def main() -> int:
     lines = [
         "Tennis-Data ATP Refresh",
         f"Generated UTC: {datetime.utcnow().isoformat()}Z",
-        f"Year: {args.year}",
+        f"Year: {year}",
         f"Source: {source}",
         f"Target: {target}",
         f"Mode: {'DRY RUN' if args.dry_run else 'LIVE'}",
