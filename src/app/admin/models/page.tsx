@@ -1,7 +1,7 @@
 import { monitorFamilies } from "@/lib/monitor-families";
 import MonitorFragment from "@/components/model-monitor/MonitorFragment";
 import { Suspense } from "react";
-import SkylineModelCards from "@/components/model-monitor/SkylineModelCards";
+import AirControlPaperPanel from "@/components/model-monitor/AirControlPaperPanel";
 import { redirect } from "next/navigation";
 import LineupPaperPanel from "./LineupPaperPanel";
 import MatchShapePanel from "@/components/model-monitor/MatchShapePanel";
@@ -98,7 +98,7 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
     sisal: data.sisal5050 ? <Sisal5050Panel value={data.sisal5050} page={Number(params.sisalPage) || 1} /> : <p>Awaiting a Sisal report.</p>,
     "lineup-paper": <Suspense fallback={<p>Loading the private lineup comparison…</p>}><LineupPaperPanel /></Suspense>,
-    skyline: <><a href="/model-monitor/skyline" className="inline-flex min-h-11 items-center text-sm text-cyan-200">Open Skyline paper monitor →</a><Suspense fallback={<p>Loading Skyline records…</p>}><SkylineModelCards /></Suspense></>,
+    "air-control": <Suspense fallback={<p>Loading the Air Control paper record…</p>}><AirControlPaperPanel /></Suspense>,
   };
   return <main className="min-h-screen bg-[#0f1117] px-4 py-8 text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Il Margine · Private</p><h1 className="mt-2 text-3xl font-bold">Model monitor</h1><p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">Every running model and active paper comparison in one place. Retired and paused experiments are not listed. Results stay separate; nothing here promotes a model or changes stakes.</p></div><nav aria-label="Monitor actions" className="flex flex-wrap gap-2"><a href="/admin/models/price-moves" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Tennis price moves</a><a href="/admin" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Back to Admin</a><a href="/admin/penalties" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Penalty reviews</a><a href="/admin/models" className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200 hover:bg-emerald-400/20">Refresh records</a></nav></header>
