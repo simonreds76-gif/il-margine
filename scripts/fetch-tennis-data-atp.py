@@ -107,6 +107,9 @@ def choose_payload(resp: requests.Response, year: int) -> tuple[bytes, str, str]
     lower_url = url.lower()
 
     if lower_url.endswith(".xlsx"):
+        # A missing season can come back as a normal web page. It must not be saved as the season file.
+        if not data.startswith(b"PK"):
+            raise RuntimeError(f"Answer is not an Excel workbook: {url}")
         return data, ".xlsx", url
     if lower_url.endswith(".zip"):
         with zipfile.ZipFile(BytesIO(data)) as zf:

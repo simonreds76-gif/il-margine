@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from datetime import date, datetime, timezone
 from pathlib import Path
+from unittest import mock
 
 from openpyxl import Workbook
 
@@ -41,6 +42,23 @@ class SeasonChoiceTest(unittest.TestCase):
             raise RuntimeError(f'nothing for {year}')
         with self.assertRaisesRegex(RuntimeError, 'nothing for 2027'):
             m.first_available([2027], download)
+
+
+class PayloadTest(unittest.TestCase):
+    """A site can answer a missing season with an ordinary web page instead of an error."""
+
+    def fetch(self, body):
+        class Answer:
+            ok, status_code, content, url = True, 200, body, 'https://example.invalid/2027/2027.xlsx'
+        with mock.patch.object(m, 'find_candidate_urls', return_value=[Answer.url]), mock.patch.object(m.requests, 'get', return_value=Answer()):
+            return m.download_season_file(2027)
+
+    def test_a_web_page_under_the_workbook_address_is_not_a_season_file(self):
+        with self.assertRaisesRegex(RuntimeError, 'not an Excel workbook'):
+            self.fetch(b'<!DOCTYPE html><html>Page not found</html>')
+
+    def test_a_real_workbook_is_accepted(self):
+        self.assertEqual(self.fetch(b'PK\x03\x04rest')[1], '.xlsx')
 
 
 class NewSeasonFileTest(unittest.TestCase):
