@@ -32,7 +32,6 @@ MIN_REVALIDATE_SECONDS = {
     "src/app/football-atlas/fixtures/page.tsx": 3_600,
     "src/app/fair-odds-lab/page.tsx": 600,
     "src/app/fair-odds-lab/match/[fixture]/page.tsx": 600,
-    "src/app/fair-odds-lab/aerial/page.tsx": 900,
 }
 
 # Data caches (unstable_cache / fetch revalidate) that regenerate on their own.

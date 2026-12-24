@@ -19,7 +19,7 @@ const publicCopyGuards = [
   ['src/components/ArchiveHistoryScope.tsx', /Historical source:|football-data\.co\.uk/i],
   ['src/components/PenaltyNewsFeed.tsx', /Match and commentary on|a\.sourceUrl/],
   ['src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx', /Sources checked|team\.evidenceSources/],
-  ['src/components/aerial/AerialBoard.tsx', /href=\{p\.height_source\}/],
+  ['src/components/air-control/AirMatchRow.tsx', /height_source|sourceUrl/],
 ];
 for (const [file, pattern] of publicCopyGuards) {
   assert(!pattern.test(fs.readFileSync(file, 'utf8')), `Removed provider disclosure restored in ${file}`);
