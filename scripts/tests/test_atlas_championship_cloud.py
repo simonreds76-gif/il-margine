@@ -143,6 +143,25 @@ class ChampionshipCloudTests(unittest.TestCase):
             self.assertEqual(asked,[('2026-11-24','2026-12-07'),('2026-12-08','2026-12-21'),('2026-12-22','2026-12-24')])
             self.assertEqual(len(read(Path(d)/'fixtures-current.json')),4)
             with self.assertRaisesRegex(ValueError,'cap'):api.listing('2026-12-24','2026-12-24')
+    def test_a_listing_window_without_games_is_empty_not_a_failure(self):
+        # 24 Dec 2026: the price feed answers 404 FIXTURE_NOT_FOUND for a window with no games.
+        import tempfile,types
+        class Answer:
+            def __init__(self,status,body):self.status_code=status;self.content=json.dumps(body).encode()
+        def fake_get(url,params=None,**k):
+            if params['from'].startswith('2026-12-24'):return Answer(404,{'error':{'code':'FIXTURE_NOT_FOUND','message':'none'}})
+            return Answer(200,[{'fixtureId':'a'}])
+        api=object.__new__(p.FreeCapture);api.config=self.config;api.listings=0;api.last=0;api.key='k';api.journal=[]
+        api.requests=types.SimpleNamespace(get=fake_get,RequestException=OSError)
+        with tempfile.TemporaryDirectory() as d,patch.object(api,'account'),patch.object(p.time,'sleep'):
+            api.cache=Path(d);api.listing('2026-12-10','2026-12-24')
+            self.assertEqual(read(Path(d)/'fixtures-current.json'),[{'fixtureId':'a'}])
+        api.listings=0
+        def other_404(url,params=None,**k):return Answer(404,{'error':{'code':'NOT_FOUND'}})
+        api.requests=types.SimpleNamespace(get=other_404,RequestException=OSError)
+        with tempfile.TemporaryDirectory() as d,patch.object(api,'account'),patch.object(p.time,'sleep'):
+            api.cache=Path(d)
+            with self.assertRaisesRegex(ValueError,'source_http_404'):api.listing('2026-12-24','2026-12-24')
     def test_checkpoint_accepts_both_second_sources_only(self):
         good=copy.deepcopy(self.bootstrap);good['rows'][0]['provenance']='goaloo+football-data+oddspapi';cloud.check(good)
         good['rows'][0]['provenance']='football-data+oddspapi'

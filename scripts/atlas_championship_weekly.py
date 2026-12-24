@@ -242,6 +242,15 @@ def merge(previous, candidates):
     return rows, conflicts
 
 
+def _code(response):
+    """The price feed's own error code, or None."""
+    try:
+        error = json.loads(response.content.decode('utf-8-sig')).get('error')
+        return error.get('code') if isinstance(error, dict) else None
+    except (ValueError, AttributeError):
+        return None
+
+
 class FreeCapture:
     def __init__(self, cache, env, config):
         import requests
@@ -262,6 +271,8 @@ class FreeCapture:
             response = self.requests.get(url, params={**(params or {}), **({'apiKey': self.key} if provider else {})}, timeout=40, allow_redirects=False)
             entry = {'at':datetime.now(UTC).isoformat(), 'source':url, 'params':params or {}, 'status':response.status_code}
             self.journal.append(entry); atomic(self.cache/'requests.json',self.journal)
+            if response.status_code == 404 and url.endswith('/fixtures') and _code(response) == 'FIXTURE_NOT_FOUND':
+                return []  # a window with no games (24 Dec 2026), not a failure
             if response.status_code != 200: raise ValueError('source_http_' + str(response.status_code))
             if len(response.content)>30_000_000: raise ValueError('source_response_too_large')
             return json.loads(response.content.decode('utf-8-sig'))
