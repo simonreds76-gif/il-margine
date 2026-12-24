@@ -32,11 +32,19 @@ class Reading(unittest.TestCase):
         self.assertEqual(bm.reading(rows(bet365=(2.0, 3.5, 3.9), skybet=(2.0, 3.5, 3.9)), 7, KO, NOW), {})
 
 
+    def test_three_prices_read_at_different_times_are_not_one_margin(self):
+        mixed = rows(ladbrokes=(2.0, 3.5, 3.8))
+        mixed[0]["updated_at"] = mo.stamp(NOW - timedelta(minutes=40))
+        got = bm.reading(rows(**BASE) + mixed, 7, KO, NOW)
+        self.assertNotIn("Ladbrokes", got)
+        self.assertIn("Bet365", got)
+
+
 class Record(unittest.TestCase):
     def book(self, count, start=0, league="premier-league", **margins):
         found = {}
         for i in range(start, start + count):
-            found[str(i)] = dict(league=league, kickoff=mo.stamp(NOW + timedelta(hours=i)), books={name.replace("_", " "): value for name, value in margins.items()})
+            found[str(i)] = dict(league=league, kickoff=mo.stamp(NOW + timedelta(hours=i)), at=mo.stamp(NOW), books={name.replace("_", " "): value for name, value in margins.items()})
         return found
 
     def test_each_match_counts_once_with_its_last_reading_before_kick_off(self):
@@ -46,6 +54,23 @@ class Record(unittest.TestCase):
         bm.note(state, 7, "premier-league", KO, {"Bet365": [1.0, 3]}, KO + timedelta(minutes=1))
         bm.note(state, 7, "premier-league", KO, {}, NOW + timedelta(hours=2))
         self.assertEqual(state["7"]["books"], {"Bet365": [5.0, 2]})
+
+    def test_a_reading_days_before_the_match_does_not_count(self):
+        state = {}
+        bm.note(state, 7, "premier-league", KO, {"Bet365": [9.0, 0]}, KO - timedelta(hours=25))
+        self.assertEqual(state, {})
+        bm.note(state, 7, "premier-league", KO, {"Bet365": [5.0, 2]}, KO - timedelta(hours=23))
+        self.assertEqual(state["7"]["at"], mo.stamp(KO - timedelta(hours=23)))
+
+    def test_readings_saved_under_the_old_rule_are_dropped(self):
+        old = self.book(3, Bet365=[5.0, 1])
+        for match in old.values():
+            del match["at"]
+        new = self.book(2, 10, Bet365=[5.0, 1])
+        class Store:
+            def get(self, name):
+                return dict(schema=1, matches={**old, **new})
+        self.assertEqual(set(bm.load(Store())), {"10", "11"})
 
     def test_order_averages_and_best_price_share(self):
         out = bm.summary(self.book(10, Bet365=[5.0, 1], Sky_Bet=[7.0, 0], Betfred=[6.0, 2]), NOW)

@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import urllib.request
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import median
@@ -247,6 +248,8 @@ def main(argv):
         try:
             found = bookmaker_margins.publish(store, margins, now)
             print("Bookmaker margins:", json.dumps({name: dict(matches=group["matches"], books=len(group["books"])) for name, group in found["groups"].items()}))
+            seen = Counter(book for match in margins.values() for book in match["books"])
+            print("Matches read per bookmaker, last day before kick-off:", json.dumps(dict(sorted(seen.items())), ensure_ascii=False), "of", len(margins))
         except Exception as error:
             print(f"::error::Bookmaker margins were not saved: {type(error).__name__}")
             return 1
