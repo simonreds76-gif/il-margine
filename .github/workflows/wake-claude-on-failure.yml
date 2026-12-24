@@ -7,6 +7,7 @@ run-name: Wake Claude / ${{ github.event.workflow_run.name }}
 on:
   workflow_run:
     workflows:
+      - "Air Control"
       - "Assist Value Shadow"
       - "Bet365 price capture"
       - "Bet365 sources probe"

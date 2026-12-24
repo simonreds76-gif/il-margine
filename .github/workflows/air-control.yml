@@ -1,0 +1,40 @@
+name: Air Control
+run-name: Air Control
+# Headed-shot chances, heights, duels and delivery for the Air Control page, top five leagues, next eight days.
+# Publishes one small public file; no site release is needed. Hourly, and every 15 minutes while line-ups come out.
+# The tennis capture supplies the 15-minute clock, so there is no cron. No odds are read.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: air-control
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            data/football-identity
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests vercel-blob==0.5.0 vercel-internal-core==0.2.2 vercel-oidc==0.10.0 vercel-headers==0.7.2
+      - name: Read line-ups and publish
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: python scripts/air_control.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}

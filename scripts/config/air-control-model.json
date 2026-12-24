@@ -1,0 +1,44 @@
+{
+ "version": "air-control-1",
+ "base": -0.101548,
+ "weights": [
+  0.927829,
+  -0.187587,
+  0.615782,
+  0.637432,
+  0.126476
+ ],
+ "spread": 2.3509,
+ "whole_team": 1.1534,
+ "inputs": [
+  "own headed shots, shrunk to position",
+  "own team's headed shots",
+  "headed shots the opponent allows",
+  "aerial duels won",
+  "height above the opposing defenders (10 cm)"
+ ],
+ "fitted": "5 Oct 2025 to 31 May 2026, 26,240 starters",
+ "tests": {
+  "1 Aug to 22 Nov 2026": {
+   "starters": 8158,
+   "matches": 452,
+   "log_loss": 0.38341,
+   "plain_average": 0.39213,
+   "difference_95": [
+    -0.01116,
+    -0.0063
+   ]
+  },
+  "28 Nov to 21 Dec 2026, new feed": {
+   "starters": 3707,
+   "matches": 191,
+   "log_loss": 0.40096,
+   "plain_average": 0.40569,
+   "difference_95": [
+    -0.00796,
+    -0.00146
+   ]
+  }
+ },
+ "no_betting_claim": true
+}
