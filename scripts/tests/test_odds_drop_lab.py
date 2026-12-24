@@ -583,6 +583,72 @@ class AnnounceTests(unittest.TestCase):
         self.assertEqual((sent.call_count, out.getvalue()), (0, ""))
 
 
+def move(event, at, market, side, period="full_time"):
+    return {"sel": (event, KICKOFF, market, period, "", side), "detected": at}
+
+
+class TurnTests(unittest.TestCase):
+    """Does a move go against the last one on the same match? Asked after two alerts backed both teams."""
+
+    def test_a_move_is_first_the_same_way_or_against_the_last_one(self):
+        found = lab.turns([
+            move(1, T0, "1x2", "home"),
+            move(1, T0 + 20, "asian_handicap", "home"),  # the same burst, not a turn
+            move(1, T0 + 1200, "asian_handicap", "home"),
+            move(1, T0 + 3000, "asian_handicap", "away"),
+            move(2, T0 + 3000, "1x2", "away"),
+        ])
+        self.assertEqual([found[n]["turn"][3:] for n in range(5)], [
+            "first move on the match", "first move on the match", "same way as the last move",
+            "against the last move", "first move on the match",
+        ])
+        self.assertEqual([found[n]["way"] for n in range(5)], ["home", "home", "home", "away", "away"])
+
+    def test_hindsight_marks_the_moves_a_later_one_went_against(self):
+        found = lab.turns([move(1, T0, "1x2", "home"), move(1, T0 + 3000, "asian_handicap", "away")])
+        self.assertEqual([found[n]["later"][3:] for n in range(2)], ["a later move went the other way", "no later move the other way"])
+
+    def test_draws_totals_and_half_time_back_no_team(self):
+        found = lab.turns([
+            move(1, T0, "1x2", "draw"), move(1, T0, "totals", "under"), move(1, T0, "1x2", "home", "half_time"),
+            move(1, T0 + 900, "1x2", "away"),
+        ])
+        self.assertEqual(sorted(found), [3])
+        self.assertEqual(found[3]["turn"][3:], "first move on the match")
+
+    def test_matches_with_bets_on_both_teams_are_counted(self):
+        rows = [
+            {"match": 1, "verdict": "Bet", "way": "home"}, {"match": 1, "verdict": "Bet", "way": "away"},
+            {"match": 2, "verdict": "Bet", "way": "home"}, {"match": 2, "verdict": "Skip", "way": "away"},
+            {"match": 3, "verdict": "Bet", "way": None},
+        ]
+        self.assertEqual(lab.both_sides(rows), (1, 2))
+
+    def test_the_report_lists_both_bets_of_a_match_backed_both_ways(self):
+        leg = dict(delay=60, verdict="Bet", grade="B", match=7, band="1.50 to 4.00", edge={m: 0.02 for m in lab.METHODS}, clv=None, profit=None)
+        rows = [
+            dict(leg, way="home", turn="1) first move on the match", taken=T0, sel=("1x2", "full_time", "", "home"), book="hkjc", odds=3.65, fair=3.585),
+            dict(leg, way="away", turn="3) against the last move", taken=T0 + 3000, sel=("asian_handicap", "full_time", "0.75", "away"), book="sbobet", odds=2.12, fair=2.057),
+        ]
+        text = lab.section("Test", rows, False)
+        self.assertIn("Matches with a Bet on a team: 1. With Bets on both teams: 1.", text)
+        listed = [x for x in text if x.startswith("- match 7")]
+        self.assertEqual(len(listed), 2)
+        self.assertIn("asian_handicap 0.75 away at sbobet 2.12, fair 2.057, against the last move, against the close n/a", listed[1])
+
+    def test_scored_moves_carry_the_turn(self):
+        db = board()
+        self.addCleanup(db.close)
+        moves, runs, events = lab.gather(db, [])
+        found = lab.waves_of(moves, "football")
+        wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
+        rows, _ = lab.score(found, lab.timeline(runs, wanted), {EVENT: (2, 0)}, events, KICKOFF + 20000)
+        self.assertEqual({(r["way"], r["turn"][3:], r["later"][3:]) for r in rows}, {("home", "first move on the match", "no later move the other way")})
+        text = "\n".join(lab.section("Earlier", rows, True))
+        self.assertIn("Against the last move on the match", text)
+        self.assertIn("Matches with a Bet on a team: 1. With Bets on both teams: 0.", text)
+
+
 class RangeTests(unittest.TestCase):
     def test_no_range_from_a_handful_of_matches(self):
         self.assertIsNone(lab.interval([("m%d" % i, 0.01) for i in range(7)]))

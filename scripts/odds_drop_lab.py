@@ -243,12 +243,51 @@ def close_of(books, market, side, kickoff, now, scans=None):
     return {m: statistics.median(q["fair"][m] for q in closing) for m in METHODS}
 
 
+TURN_GAP = 300  # moves on a match closer together than this are one burst, not a turn
+NO_SIDE = {"way": None, "turn": "no team backed", "later": "no team backed"}
+
+
+def turns(waves):
+    """For each full-time 1X2 or handicap move on a team: which team it backs, how it sits against the last
+    earlier such move on the match (known at the time), and whether a later move went the other way
+    (hindsight: for study only, never for a rule)."""
+    by = {}
+    for n, x in enumerate(waves):
+        event, _, market, period, _, side = x["sel"]
+        if period == "full_time" and market in ("1x2", "asian_handicap") and side in ("home", "away"):
+            by.setdefault(event, []).append((x["detected"], side, n))
+    out = {}
+    for seq in by.values():
+        seq.sort()
+        for at, way, n in seq:
+            earlier = [w for t, w, _ in seq if t <= at - TURN_GAP]
+            later = [w for t, w, _ in seq if t >= at + TURN_GAP]
+            out[n] = {
+                "way": way,
+                "turn": "1) first move on the match" if not earlier
+                else "2) same way as the last move" if earlier[-1] == way
+                else "3) against the last move",
+                "later": "2) a later move went the other way" if any(w != way for w in later) else "1) no later move the other way",
+            }
+    return out
+
+
+def both_sides(rows):
+    """(matches where the Bets back both teams, matches with a Bet on a team)."""
+    ways = {}
+    for r in rows:
+        if r["verdict"] == "Bet" and r["way"]:
+            ways.setdefault(r["match"], set()).add(r["way"])
+    return sum(len(v) == 2 for v in ways.values()), len(ways)
+
+
 def score(waves, lines, results, events, now, scans=None, strict=False):
     """One row per wave and entry delay. Counts what could not be scored.
     strict is rule v2: only books on the line at the match's latest scan count, for the bet, the fair odds and the close.
     Without it (rule v1) each row still says whether its best book had already left the line."""
     rows, missed = [], {"no chart": 0, "under three books": 0, "no close on that line": 0}
     confirmed = confirmations(waves)
+    turned = turns(waves)
     for number, x in enumerate(waves):
         event, kickoff, market, period, line, side = x["sel"]
         books = lines.get((event, round(kickoff), market, period, line))
@@ -281,6 +320,7 @@ def score(waves, lines, results, events, now, scans=None, strict=False):
             "agree": ("yes" if other else "no") if market in ("1x2", "asian_handicap") else "totals",
             "league": events.get(event, {}).get("league", "unknown"),
             "closed": close is not None,
+            **turned.get(number, NO_SIDE),
         }
         scored = False
         for delay in DELAYS:
@@ -841,8 +881,42 @@ def section(name, rows, full):
         "The fixed verdicts, taken one minute after the move (the registered test)",
         split(at[60], lambda r: r["verdict"] + " " + r["grade"]),
     )
+    both, backed = both_sides(at[60])
+    out += ["", f"Matches with a Bet on a team: {backed}. With Bets on both teams: {both}."]
+    by = {}
+    for r in at[60]:
+        if r["verdict"] == "Bet" and r["way"]:
+            by.setdefault(r["match"], []).append(r)
+    for match, legs in sorted(by.items()):
+        if len({r["way"] for r in legs}) < 2:
+            continue
+        for r in sorted(legs, key=lambda r: r["taken"]):
+            market, _, handicap, side = r["sel"]
+            against = f"{100 * r['clv'][MAIN]:+.1f}%" if r["clv"] else "n/a"
+            out.append(
+                f"- match {match}, {datetime.fromtimestamp(r['taken'], w.UK):%d %b %H:%M} UK: {market} {handicap} {side} at {r['book']} "
+                f"{r['odds']:.2f}, fair {r['fair']}, {r['turn'][3:]}, against the close {against}"
+            )
     if not full:
         return out
+    sided = [r for r in at[60] if r["way"]]
+    out += table(
+        "Against the last move on the match? Full-time 1X2 and handicap moves on a team, one minute later, all odds (known at the time)",
+        split(sided, lambda r: r["turn"]),
+    )
+    out += table("The same split for the Bets only", split([r for r in sided if r["verdict"] == "Bet"], lambda r: r["turn"]))
+    out += table(
+        "Did a later move go the other way? The same moves (hindsight: shows the cost, cannot be a rule)",
+        split(sided, lambda r: r["later"]),
+    )
+    out += table(
+        "Moves that a later move went against, by time to kick-off",
+        split([r for r in sided if r["later"].startswith("2")], lambda r: r["timing"]),
+    )
+    out += table(
+        "Moves that no later move went against, by time to kick-off",
+        split([r for r in sided if r["later"].startswith("1")], lambda r: r["timing"]),
+    )
     for method in ("proportional", "shin"):
         out += table(
             f"Same as the first fair-odds table but with {method} margin removal, at the move",
