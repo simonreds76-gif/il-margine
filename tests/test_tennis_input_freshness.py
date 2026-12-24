@@ -19,6 +19,7 @@ def write(root, rel, value):
 
 f.EXTERNAL_PATHS['sb1_forecasts'] = 'research/sb1-status.json'
 f.EXTERNAL_PATHS['paper_prices'] = 'research/paper-prices-status.json'
+f.EXTERNAL_PATHS['women_forecasts'] = 'research/women-status.json'
 
 
 def iso(hours_ago):
@@ -29,6 +30,7 @@ def healthy(root):
     """A PC folder where every writer ran on time."""
     write(root, 'research/sb1-status.json', {'state': 'CURRENT', 'checked_at': iso(3)})
     write(root, 'research/paper-prices-status.json', {'state': 'CURRENT', 'checked_at': iso(3), 'rows': 0})
+    write(root, 'research/women-status.json', {'state': 'CURRENT', 'checked_at': iso(3), 'rows': 0})
     write(root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(2)})
     write(root, 'data/tennis-input-health/forecast-freshness.json', {'state': 'VERIFIED', 'imported_at': iso(2)})
     write(root, 'data/tennis-input-health/refresh-freshness.json', {'player_profiles': {'state': 'VERIFIED', 'verified_at': iso(2)}})
@@ -134,6 +136,17 @@ class LocalFreshness(unittest.TestCase):
         (self.root / 'research/paper-prices-status.json').unlink()
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['paper_prices']['state'], 'MISSING')
         self.assertEqual(f.resolve_path(Path('/repo'), 'external:paper_prices').name, 'paper-prices-status.json')
+
+    def test_women_forecasts_current_late_failed_and_missing(self):
+        status = 'research/women-status.json'
+        state = lambda: rows(f.evaluate_local(self.root, NOW))['women_forecasts']['state']
+        self.assertEqual(state(), 'CURRENT')          # a day with no women's draw is still a good run
+        write(self.root, status, {'state': 'CURRENT', 'checked_at': iso(31)})
+        self.assertEqual(state(), 'STALE')
+        write(self.root, status, {'state': 'FAILED', 'checked_at': iso(1), 'error_type': 'StaleExportError'})
+        self.assertEqual(state(), 'FAILED')
+        (self.root / status).unlink()
+        self.assertEqual(state(), 'MISSING')
 
     def test_external_path_is_absolute_on_the_pc(self):
         self.assertTrue(f.resolve_path(Path('/repo'), 'external:sb1_forecasts').name == 'sb1-status.json')
