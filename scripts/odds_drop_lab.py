@@ -36,7 +36,9 @@ METHODS = ("proportional", "power", "shin")
 MAIN = "power"
 DELAYS = (0, 60, 300)
 BAND = (1.5, 4.0)
-MIN_EDGE = 0.01
+MIN_EDGE = 0.01  # rules v1 and v2
+V3_EDGE = 0.02  # rule v3, registered 24 Dec 2026: the one change to v2
+V3_FROM = datetime(2026, 12, 25, 5, tzinfo=w.UK).timestamp()  # rule v3 is tested on matches kicking off from here
 LOOKBACK = 6 * 3600
 SOFT_LAGS = (0, 300, 900)
 BOOK_GROUPS = {
@@ -151,11 +153,12 @@ def opportunity(quotes):
     }
 
 
-def verdict(opp, period, to_kickoff, moved):
-    """Bet, Watch or Skip for one consensus move from what the board shows now. Fixed v1."""
+def verdict(opp, period, to_kickoff, moved, bar=MIN_EDGE):
+    """Bet, Watch or Skip for one consensus move from what the board shows now. Fixed v1.
+    bar is how far above fair the best odds must be for a Bet: 1% in rules v1 and v2, 2% in rule v3."""
     p = opp["p"][MAIN]
     edge = opp["edge"][MAIN]
-    out = {"fair": round(1 / p, 3), "minimum": round(1.01 / p, 3), "edge": round(100 * edge, 1)}
+    out = {"fair": round(1 / p, 3), "minimum": round((1 + bar) / p, 3), "edge": round(100 * edge, 1)}
 
     def say(call, grade, reason):
         return dict(out, verdict=call, grade=grade, reason=reason)
@@ -166,8 +169,12 @@ def verdict(opp, period, to_kickoff, moved):
         return say("Skip", "D", "Best odds are outside 1.50 to 4.00, where fair odds are least reliable.")
     if edge <= -MIN_EDGE:
         return say("Skip", "D", f"Best odds {opp['odds']} are {-out['edge']}% under fair odds {out['fair']}: the move is already in the odds.")
-    if edge < MIN_EDGE or period != "full_time":
-        why = "Half-time market: judged on the close only." if period != "full_time" else "Best odds are within 1% of fair."
+    if edge < bar or period != "full_time":
+        why = (
+            "Half-time market: judged on the close only." if period != "full_time"
+            else "Best odds are within 1% of fair." if edge < MIN_EDGE
+            else f"Best odds are under {bar:.0%} above fair."
+        )
         return say("Watch", "C", f"{why} Bet only at {out['minimum']} or better.")
     strong = opp["margin"] < 0.06 and moved >= 4
     return say(
@@ -313,6 +320,7 @@ def score(waves, lines, results, events, now, scans=None, strict=False):
             "wave": number,
             "match": event,
             "test": kickoff >= TEST_FROM,
+            "test3": kickoff >= V3_FROM,
             "market": market,
             "period": period,
             "timing": steam.time_band(kickoff - t0),
@@ -335,6 +343,7 @@ def score(waves, lines, results, events, now, scans=None, strict=False):
             scored = True
             gone = bool(seen) and not strict and opp["book"] not in {q["book"] for q in market_at(books, market, side, t, scans=seen)}
             call = verdict(opp, period, kickoff - t, len(x["books"]))
+            third = verdict(opp, period, kickoff - t, len(x["books"]), V3_EDGE)
             profit = None
             if result and period == "full_time":
                 profit = steam.settle(market, line, side, result[0], result[1], opp["odds"])
@@ -350,6 +359,8 @@ def score(waves, lines, results, events, now, scans=None, strict=False):
                     profit=profit,
                     verdict=call["verdict"],
                     grade=call["grade"],
+                    verdict3=third["verdict"],
+                    grade3=third["grade"],
                     gone=gone,
                     # What the paper record on the desk needs for each Bet.
                     kickoff=kickoff,
@@ -867,6 +878,18 @@ def league_groups(rows):
     return split(rows, lambda r: r["league"] if r["league"] in big else "all leagues with under 8 matches")
 
 
+def third_section(rows):
+    """Rule v3 beside v2: the same moves and odds, a Bet needs 2% above fair. Its own test starts later."""
+    at = [r for r in rows if r["delay"] == 60]
+    out = ["", "## Rule v3 (registered 24 Dec: a Bet needs 2% above fair; tested on matches from 25 Dec 05:00 UK)", ""]
+    out += table("The registered v3 test: verdicts one minute after the move, matches from 25 Dec 05:00 UK", split([r for r in at if r["test3"]], lambda r: r["verdict3"] + " " + r["grade3"]))
+    out += table(
+        "Rule v3 on matches before that (already seen when v3 was written, not part of its test)",
+        split([r for r in at if not r["test3"]], lambda r: r["verdict3"] + " " + r["grade3"]),
+    )
+    return out
+
+
 def section(name, rows, full):
     """Tables for one set of matches. `full` adds the exploratory splits."""
     out = ["", f"## {name}", ""]
@@ -1014,7 +1037,7 @@ def bet_alerts(db, sport, now):
         if not books or latest is None or latest <= x["detected"] + 1:
             continue
         opp = opportunity(market_at(books, market, side, now, scans=scans[event]))
-        call = verdict(opp, period, kickoff - now, len(x["books"])) if opp else None
+        call = verdict(opp, period, kickoff - now, len(x["books"]), V3_EDGE) if opp else None
         with db:
             db.execute("INSERT OR REPLACE INTO paper_calls VALUES(?,?,?,?,?,?,?,?,?)", (*key, x["end"], now, call["verdict"] if call else "none"))
         if not call or call["verdict"] != "Bet":
@@ -1126,6 +1149,7 @@ def paper_record(scored, events, now):
                 "profit": round(r["profit"], 3) if r["profit"] is not None else None,
                 "test": r["test"],
                 "pair": pair,
+                "v3": r["verdict3"] == "Bet",
             }
         )
 
@@ -1164,10 +1188,15 @@ def paper_record(scored, events, now):
         "written": now,
         "rule": "v2",
         "test_from": TEST_FROM,
+        "v3_from": V3_FROM,
         "stake": "1 unit flat, paper",
         "bets": bets,
         "totals": {
-            "test": totals([x for x in picked if x[1]["test"]]),
+            "test": totals([x for x in picked if x[1]["test"]])
+            + [
+                dict(row, group="Rule v3: 2% or more above fair, matches from 25 Dec")
+                for row in totals([x for x in picked if x[1]["test3"] and x[1]["verdict3"] == "Bet"])[:1]
+            ],
             "earlier": totals([x for x in picked if not x[1]["test"]]),
         },
     }
@@ -1304,6 +1333,7 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
             bets = [r for r in part if r["delay"] == 60 and r["verdict"] == "Bet"]
             out += [f"One minute after the move, rule v1 called {len(bets)} Bets on {label} matches; the best book had already left the line in {sum(r['gone'] for r in bets)} of them."]
         out += section("Test matches, rule v2 (the registered test: only books still on the line count)", [r for r in rows if r["test"]], False)
+        out += third_section(rows)
         out += section("Test matches, rule v1 (kept for comparison)", [r for r in old_rows if r["test"]], False)
         out += section("Earlier matches, rule v2 (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
         out += section("Earlier matches, rule v1 (already seen, exploratory only)", [r for r in old_rows if not r["test"]], False)
