@@ -22,5 +22,5 @@ test("all supplied records occur once, including new IDs and overlapping paper c
 
 test("independent panels remain discoverable when the expanded snapshot is missing", () => {
   assert.deepEqual(monitorFamilies([]).map(f => f.id).sort(),
-    ["breaks", "goals", "shape", "shots", "sisal", "skyline"]);
+    ["air-control", "breaks", "lineup-paper", "shape", "sisal"]);
 });

@@ -47,24 +47,6 @@ def publish(client, root=ROOT, now=None):
     try:
         payload = refresh(root, now)
         validate(payload, now)
-        try:
-            from skyline_paper import run as skyline_run
-            from skyline_store import restore as skyline_restore, persist as skyline_persist
-            from paddy_headed import capture as paddy_capture
-            from moviodds_prices import refresh_headed
-            skyline_restore(root)
-            paddy_capture(root, payload, now=now)
-            headed_health=refresh_headed(root,payload)
-            print('Skyline headed-price capture: '+json.dumps(headed_health))
-            skyline_report = skyline_run(root, now=datetime.now(timezone.utc), capture=True)
-            skyline_persist(root, skyline_report)
-        except Exception as exc:
-            failed=read(data/'skyline/report.json',{})
-            if failed:
-                failed.update(status='FAILED', last_error_at=now.isoformat(), last_error=type(exc).__name__)
-                save(data/'skyline/report.json',failed)
-            save(data/'skyline/health.json', {'status':'FAILED','generated_at':now.isoformat(),'error':type(exc).__name__})
-            print(f'::warning::Skyline paper capture failed: {type(exc).__name__}')
         body = public_bytes(payload)
         # One atomic object contains data and its version; never a partially updated board.
         client.put('fair-odds-lab/aerial.json', body, access='public', content_type='application/json',
