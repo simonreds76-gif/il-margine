@@ -7,18 +7,24 @@ import styles from './AtlasEditionNav.module.css';
 
 import { researchTools, type ResearchTool } from './research-tools';
 
-/** The three Return Atlas editions. Every other research page keeps ResearchToolNav. */
-export type AtlasEdition = 'football' | 'managers' | 'tennis';
+/** The three Return Atlas editions, and Matchup Lab with its own tennis neighbours. */
+export type AtlasEdition = 'football' | 'managers' | 'tennis' | 'matchup';
 
 // Labels, descriptions and URLs always come from research-tools.ts; nothing is restated here.
 const tool = (id: ResearchTool) => researchTools.find(item => item.id === id)!;
 
-const editions: { id: AtlasEdition; label: string; extra?: string }[] = [
+type Tab = { id: ResearchTool; label: string; extra?: string };
+const editions: Tab[] = [
   { id: 'football', label: 'Clubs' },
   { id: 'managers', label: 'Managers' },
   { id: 'tennis', label: 'Tennis', extra: ' players' },
 ];
-const matchdayFor: Record<AtlasEdition, ResearchTool> = { football: 'matchday', managers: 'matchday', tennis: 'tennis-matchday' };
+const tennisTools: Tab[] = [
+  { id: 'matchup', label: 'Matchup Lab' },
+  { id: 'tennis', label: 'Players', extra: ' and returns' },
+  { id: 'tennis-matchday', label: 'Matchday' },
+];
+const matchdayFor: Partial<Record<AtlasEdition, ResearchTool>> = { football: 'matchday', managers: 'matchday', tennis: 'tennis-matchday' };
 const sports: { title: string; ids: ResearchTool[] }[] = [
   { title: 'Football', ids: ['matchday', 'football', 'managers', 'aerial'] },
   { title: 'Tennis', ids: ['tennis-matchday', 'tennis', 'matchup'] },
@@ -33,7 +39,7 @@ export default function AtlasEditionNav({ current }: { current: AtlasEdition }) 
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  const matchday = tool(matchdayFor[current]);
+  const nextTo = matchdayFor[current], matchday = nextTo && tool(nextTo), tabs = current === 'matchup' ? tennisTools : editions;
 
   // Escape closes the panel from anywhere in this navigation. Focus returns to the button only when
   // it would otherwise be lost inside the panel that is closing.
@@ -47,18 +53,18 @@ export default function AtlasEditionNav({ current }: { current: AtlasEdition }) 
 
   return <div className={styles.shell} onKeyDown={onKeyDown}>
     <div className={styles.row}>
-      <nav className={styles.editions} aria-label="Return Atlas editions">
-        {editions.map(edition => <Link key={edition.id} href={tool(edition.id).href} prefetch={false} aria-current={current === edition.id ? 'page' : undefined}>
+      <nav className={styles.editions} aria-label={current === 'matchup' ? 'Tennis tools' : 'Return Atlas editions'}>
+        {tabs.map(edition => <Link key={edition.id} href={tool(edition.id).href} prefetch={false} aria-current={current === edition.id ? 'page' : undefined}>
           <ResearchIcon name={edition.id} className={styles.editionIcon}/>
           <span>{edition.label}{edition.extra && <span className={styles.extra}>{edition.extra}</span>}</span>
         </Link>)}
       </nav>
       <div className={styles.aside}>
-        <Link className={styles.matchday} href={matchday.href} prefetch={false}>
+        {matchday && <Link className={styles.matchday} href={matchday.href} prefetch={false}>
           <ResearchIcon name={matchday.id} className={styles.matchdayIcon}/>
           <span>{matchday.label}</span>
           <span className={styles.arrow} aria-hidden="true">→</span>
-        </Link>
+        </Link>}
         <button ref={toggle} type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(value => !value)}>
           <span>All {researchTools.length} tools</span>
           <svg className={styles.chevron} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>

@@ -69,14 +69,14 @@ test('the Matchday board links upcoming and finished matches', () => {
 test('each place that names a player shows the link', () => {
   for (const file of ['src/components/HomeFixtures.tsx', 'src/app/tennis-matchday/TennisMatchdayClient.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx']) assert.match(read(file), /<PlayerReturnsLinks /, file);
   for (const file of ['src/app/tips/[slugId]/page.tsx', 'src/app/betting-tips/[slugId]/page.tsx']) assert.match(read(file), /players=\{tipPlayers\(/, file);
-  assert.match(read('src/app/tennis-matchup/runtime/panel.mjs'), /playerReturns\(player\.id\)/);
+  assert.match(read('src/app/tennis-matchup/MatchupClient.tsx'), /playerReturns\(player\.id\)/);
   assert.match(read('src/app/tennis-matchday/MatchdayResults.tsx'), /<PlayerName /);
   assert.match(read('package.json'), /build-atlas-player-links\.mjs/);
 });
 
 test('the full name list and the archive never reach the browser', () => {
   const client = ['src/components/HomeFixtures.tsx', 'src/components/PopularPlayers.tsx', 'src/components/PlayerReturnsLinks.tsx', 'src/components/TipOnward.tsx', 'src/lib/home-fixtures.ts',
-    'src/app/tennis-matchday/TennisMatchdayClient.tsx', 'src/app/tennis-matchday/MatchdayResults.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx', 'src/app/tennis-matchup/runtime/panel.mjs'];
+    'src/app/tennis-matchday/TennisMatchdayClient.tsx', 'src/app/tennis-matchday/MatchdayResults.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx', 'src/app/tennis-matchup/MatchupClient.tsx'];
   for (const file of client) assert.doesNotMatch(read(file), /atlas-player-names|atlas-player-archive|atlas-player-pages/, file);
 });
 
