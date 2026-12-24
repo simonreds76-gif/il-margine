@@ -147,7 +147,7 @@ class Capture(unittest.TestCase):
             with gzip.open(Path(tmp) / '2026/12/15/2015-prices.csv.gz', 'rt', encoding='utf-8') as h:
                 rows = list(csv.DictReader(h))
         self.assertEqual(calls, {'movi': 1, 'events': 1, 'multi': 1})
-        self.assertEqual(files, ['2026/12/15/2015-prices.csv.gz', '2026/12/15/2015-raw.json.gz'])
+        self.assertEqual(files, ['2026/12/15/2015-prices.csv.gz', '2026/12/15/2015-raw.json.gz', '2026/12/15/2015-women.csv.gz'])
         self.assertEqual(receipt['rows'], len(rows))
         self.assertEqual({r['bookmaker'] for r in rows}, {'Bet365', 'Ladbrokes', 'Paddy Power'})
         self.assertTrue(all(r['home_oncourt_id'] for r in rows if r['event_id'] in ('1', '11')))
@@ -239,6 +239,105 @@ class Bet365MatchWinnerSide(unittest.TestCase):
         rows, _ = cap.normalize_bet365(b, NOW)
         cap.add_oncourt_ids(rows, cap.player_index(PLAYERS))
         self.assertEqual([x['status'] for x in score.listings(rows)], ['ok'])
+
+
+def women_board():
+    data = board()
+    q = lambda name, odds: {'group_id': '67', 'group_name': 'To Win', 'label': name, 'odds_dec': odds, 'ts': '2026-12-15T19:00:00Z', 'suspended': False}
+    base = {'in_play': False, 'kickoff_utc': '2026-12-16T09:00:00Z', 'sport': 'tennis'}
+    data['matches'] += [
+        {'id': '7', 'home': 'Cara Y', 'away': 'Dora Z', 'league': 'Australian Open Women', **base, 'quotes': [q('Cara Y', 1.4), q('Dora Z', 2.9)]},
+        {'id': '8', 'home': 'Ana W / Cara Y', 'away': 'Bea X / Dora Z', 'league': 'WTA Limoges WD', **base, 'quotes': [q('Ana W / Cara Y', 1.4)]},
+        {'id': '9', 'home': 'Eva G', 'away': 'Fay H', 'league': 'W35 Lima', **base, 'quotes': [q('Eva G', 1.4)]}]
+    return data
+
+
+def women_events(n=1):
+    return events() + [{'id': 100 + i, 'home': f'Woman{i}, Ana', 'away': f'Lady{i}, Bea', 'date': '2026-12-16T09:00:00Z',
+                        'league': {'name': 'WTA 125K - Limoges, France'}} for i in range(n)] + [
+        {'id': 99, 'home': 'A / B', 'away': 'C / D', 'date': '2026-12-16T09:00:00Z', 'league': {'name': 'WTA 125K - Limoges, France, Doubles'}}]
+
+
+class Women(unittest.TestCase):
+    """24 Dec: WTA and WTA 125 for the women's model, in their own file. Women's and men's OnCourt ids overlap."""
+    def run_capture(self, tmp, found, odds_get=None, movi=women_board):
+        self.calls = []
+        def odds(path, params):
+            self.calls.append((path, params))
+            return found if path == 'events' else multi(params['eventIds'].split(','))
+        return cap.capture(Path(tmp), NOW, movi_get=movi, odds_get=odds_get or odds, players=PLAYERS)
+
+    def rows(self, tmp, name):
+        with gzip.open(next(Path(tmp).rglob(name)), 'rt', encoding='utf-8') as handle:
+            return list(csv.DictReader(handle))
+
+    def test_labels(self):
+        for label, tour in (('WTA Limoges', 'WTA'), ('WTA 125K - Limoges, France', 'WTA 125'), ('WTA - Brisbane, Australia', 'WTA'),
+                            ('Australian Open Women', 'WTA'), ("Wimbledon - Women's Singles", 'WTA'), ('W35 Lima', ''), ('ATP Brisbane', ''),
+                            ('Australian Open Men', ''), ('UTR Pro Nashville Women', ''), ('Tennis - ITF Women Lima - R16', ''),
+                            ("Australian Open Women's Juniors", ''), ('Wimbledon Women Wheelchair', ''), ('United Cup', '')):
+            self.assertEqual(cap.women_tour_of(label), tour, label)
+        self.assertEqual(cap.tour_of('Australian Open Women'), '')
+
+    def test_men_file_is_the_same_with_and_without_women(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            self.run_capture(a, women_events(60))
+            self.run_capture(b, events(), movi=board)
+            men = [next(Path(x).rglob('*-prices.csv.gz')).read_bytes() for x in (a, b)]
+            self.assertEqual(men[0], men[1])
+            self.assertEqual(len(list(Path(a).rglob('*-prices.csv.gz'))), 1)          # men's readers take every *-prices file
+
+    def test_women_go_to_their_own_file_without_a_mans_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            found = women_events(1)
+            found[-2]['home'] = 'Trotter, James Kent'                                # same name as a male player
+            receipt = self.run_capture(tmp, found)
+            rows = self.rows(tmp, '*-women.csv.gz')
+            self.assertEqual({(r['bookmaker'], r['event_id'], r['tour']) for r in rows},
+                             {('Bet365', '5', 'WTA'), ('Bet365', '7', 'WTA'), ('Ladbrokes', '100', 'WTA 125'), ('Paddy Power', '100', 'WTA 125')})
+            self.assertEqual({r['home_oncourt_id'] + r['away_oncourt_id'] for r in rows}, {''})
+            self.assertEqual((receipt['women']['status'], receipt['women']['rows'], receipt['women']['requests']), ('OK', len(rows), 1))
+            raw = json.loads(gzip.open(next(Path(tmp).rglob('*-raw.json.gz'))).read())
+            self.assertEqual(len(raw['odds_api_multi_women']), 1)
+
+    def test_women_have_their_own_small_cap_after_the_men(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = self.run_capture(tmp, women_events(80))
+            asked = [p['eventIds'].split(',') for path, p in self.calls if path == 'odds/multi']
+            self.assertEqual(asked[0], ['11', '14'])
+            self.assertEqual(len(asked) - 1, cap.MAX_WOMEN_CALLS)
+            self.assertEqual(receipt['women']['events_skipped_by_cap'], 80 - 10 * cap.MAX_WOMEN_CALLS)
+            self.assertLessEqual(1 + cap.MAX_MULTI_CALLS + cap.MAX_WOMEN_CALLS, 16)
+
+    def test_a_women_problem_never_touches_the_men(self):
+        class Denied(Exception):
+            pass
+        for error, status, failed in ((Denied, 'METER_SKIPPED', []), (RuntimeError, 'FAILED', ['women'])):
+            def odds(path, params):
+                if path == 'events':
+                    return women_events(1)
+                if '100' in params['eventIds']:
+                    raise error('x')
+                return multi(params['eventIds'].split(','))
+            with tempfile.TemporaryDirectory() as tmp:
+                receipt = self.run_capture(tmp, None, odds_get=odds)
+                self.assertEqual((receipt['odds_api']['status'], receipt['women']['status']), ('OK', status))
+                self.assertEqual(cap.failed_sources(receipt), failed)
+                self.assertTrue(self.rows(tmp, '*-prices.csv.gz'))
+                self.assertEqual({r['bookmaker'] for r in self.rows(tmp, '*-women.csv.gz')}, {'Bet365'})
+
+    def test_slot_clock_reads_only_the_men_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_capture(tmp, women_events(1))
+            self.assertEqual(cap.saved_capture_times(tmp), [NOW])
+
+    def test_map_mode_uses_the_womens_players_for_the_womens_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.run_capture(tmp, women_events(1))
+            self.assertEqual(cap.map_folder(tmp, [{'id': '77', 'name': 'Ana Woman0'}, {'id': '78', 'name': 'Bea Lady0'}], '*-women.csv.gz'), 1)
+            got = {(r['home_oncourt_id'], r['away_oncourt_id']) for r in self.rows(tmp, '*-women.csv.gz') if r['event_id'] == '100'}
+            self.assertEqual(got, {('77', '78')})
+            self.assertNotIn('77', {r['home_oncourt_id'] for r in self.rows(tmp, '*-prices.csv.gz')})
 
 
 if __name__ == '__main__':
