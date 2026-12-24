@@ -1,0 +1,29 @@
+/* One look for odds everywhere: homepage cards, Matchday rows, club pages. */
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; min-width: 0; }
+.boxes[data-two=true] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 7px 4px 6px; border: 1px solid #2a3d48; border-radius: 10px; background: #16222b; font-variant-numeric: tabular-nums; }
+.box[data-way=in] { border-color: #2f7a5b; }
+.box b { font-size: 17px; font-weight: 700; line-height: 1.15; color: #f3f7f9; }
+.side { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 1.3; color: #a9bac6; text-overflow: ellipsis; white-space: nowrap; }
+.book { display: inline-flex; align-items: center; gap: 8px; min-width: 0; line-height: 1; }
+.book img { width: 24px; height: 24px; border-radius: 5px; object-fit: contain; flex: none; }
+/* Wide word mark: height decides. */
+.book img[src*="pinnacle"] { width: 74px; height: 22px; }
+/* These marks sit small inside their own square. */
+.book img[src*="/un."] { transform: scale(1.7); }
+.book img[src*="/pp."], .book img[src*="/ld."], .book img[src*="/b3."] { transform: scale(1.25); }
+.move { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 1.2; color: #8ea1ae; white-space: nowrap; }
+.move[data-way=in] { color: #7ee2b8; }
+.move[data-way=out] { color: #eeb37f; }
+.pending { display: grid; place-items: center; min-height: 86px; border: 1px dashed #2a3d48; border-radius: 10px; font-size: 13px; color: #8ea1ae; text-align: center; }
+.pending[data-loading=true] { border-style: solid; border-color: #1e2c35; background: #141e26; }
+.chance { display: block; min-width: 0; }
+.bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.bar i { min-width: 3px; background: #4cc38a; }
+.bar i[data-side="1"] { background: #5a6d79; }
+.bar i[data-side="2"] { background: #6fa8dc; }
+.percent { display: flex; justify-content: space-between; margin-top: 5px; font-size: 13px; line-height: 1.3; color: #cbd8e0; font-variant-numeric: tabular-nums; }
+.form { display: inline-flex; gap: 4px; }
+.form i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: #33454f; font-size: 11.5px; font-style: normal; font-weight: 700; color: #e6eef2; }
+.form i[data-result=W] { background: #1d6b4a; }
+.form i[data-result=L] { background: #7b3d3d; }

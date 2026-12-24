@@ -1,0 +1,30 @@
+.panel { --edge: #2b303a; --quiet: #a4b5c3; margin: 18px 0; padding: 21px; border: 1px solid var(--edge); border-radius: 12px; background: #171a22; }
+.panel > p { max-width: 74ch; margin: 8px 0 0; font-size: 15px; line-height: 1.7; color: #c2d0d9; }
+.panel [data-tone=up] { color: #57d196; }
+.panel [data-tone=down] { color: #f19789; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; }
+.stats > div { padding: 14px 16px; border: 1px solid var(--edge); border-radius: 10px; background: #12161e; }
+.stats dt { font-size: 13px; color: var(--quiet); }
+.stats dd { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+.stats dt + dd { font-size: 25px; font-weight: 720; letter-spacing: -.02em; line-height: 1.2; }
+.stats dt + dd:not([data-tone]) { color: #f1f5f9; }
+.panel table { word-break: normal; overflow-wrap: normal; }
+.tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 34px; align-items: start; }
+.panel h3 { margin: 26px 0 6px; font-size: 16px; }
+.panel table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.panel thead th { padding: 8px 6px; border-bottom: 1px solid var(--edge); font-size: 12.5px; font-weight: 500; color: var(--quiet); text-align: right; vertical-align: bottom; }
+.panel tbody :is(th, td) { padding: 10px 6px; border-bottom: 1px solid #22262f; text-align: right; }
+.panel tr > :first-child { padding-left: 0; text-align: left; }
+.panel tr > :last-child { padding-right: 0; }
+.panel tbody th { font-weight: 550; }
+.panel tr[data-small] td { opacity: .6; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 14px; font-weight: 600; }
+.panel > .note { margin-top: 16px; font-size: 13px; color: var(--quiet); }
+@media (max-width: 760px) {
+  .panel { padding: 16px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div { padding: 12px; }
+  .stats dt + dd { font-size: 22px; }
+  .tables { grid-template-columns: minmax(0, 1fr); }
+}

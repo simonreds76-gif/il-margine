@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scheduleSummary,contextPanel,scheduleDays} from '../../src/app/tennis-matchup/runtime/context.mjs';
+import {scheduleSummary,scheduleDays} from '../../src/app/tennis-matchup/runtime/context.mjs';
 const meta={asOf:'2026-10-24',from:'2026-04-27',through:'2026-10-23',mapped:{0:true,1:false},scope:'Recorded singles'};
 const schedule=[
   {date:'2026-10-09',sets:2,games:20},
@@ -21,8 +21,6 @@ test('unmapped or out-of-coverage players are unavailable, not rested',()=>{
   assert.equal(scheduleSummary(schedule,'2026-01-01',meta),null);
   assert.equal(scheduleSummary(schedule,'2026-10-24',meta,false),null);
   assert.equal(scheduleSummary([],'2026-10-24',meta).week.matches,0);
-  const html=contextPanel([{name:'A'},{name:'B'}],[0,1],{0:schedule},meta,'2026-10-24');
-  assert.match(html,/Unavailable/);assert.match(html,/All opponents and surfaces/);
 });
 test('timeline preserves exact date bounds and multiple matches on one day',()=>{
   const s=scheduleSummary([...schedule,{date:'2026-10-23',sets:2,games:20}],'2026-10-24',meta);

@@ -4,6 +4,7 @@ import { readLabBoard } from "./lab-board-artifact";
 import { labFixtureSlug, labFixtureHref } from "./lab-fixture-route";
 import { labCrest } from "./lab-crest";
 import type { FixtureCard } from "@/components/football-atlas/fixtures/types";
+import type { MatchdayExtras } from "@/components/football-atlas/fixtures/extras";
 import { researchClubSlug, researchNameKey } from "./football-research-links";
 import { latestPlayedLeagueDate, researchClub, researchPlayer, researchSnapshot } from "./football-research";
 import type { ResearchClub, ResearchQuote } from "./football-research";
@@ -27,16 +28,20 @@ function clubKey(league: string, name: string) {
   return researchClubSlug(league, name) ?? researchNameKey(name);
 }
 
-export async function matchdayResearchLinks(fixtures: FixtureCard[]): Promise<Record<string,string>> {
+/** The Lab page for each fixture it covers, with the three likeliest scorers a side once an eleven is known. */
+export async function matchdayLab(fixtures: FixtureCard[]): Promise<MatchdayExtras["lab"]> {
   const live = await readLabBoard();
   const records = new Map([...(savedBoard?.fixtures ?? []), ...live.fixtures].map(f => [labFixtureSlug(f),f]));
-  const result: Record<string,string> = {};
+  const result: MatchdayExtras["lab"] = {};
   for (const f of fixtures) {
     const lookup = [f.home, f.away].map(c => researchClubSlug(f.league,c.name));
     if (lookup.some(slug => !slug)) continue;
     const matches = [...records.values()].filter(b => Date.parse(b.kickoffUtc) === Date.parse(f.kickoff) &&
       b.teams.every((t,i) => researchClubSlug(b.league,t.name) === lookup[i]));
-    if (matches.length === 1) result[f.id] = labFixtureHref(matches[0]);
+    if (matches.length !== 1) continue;
+    result[f.id] = { href: labFixtureHref(matches[0]), scorers: matches[0].teams.map(team => team.players
+      .filter(p => p.pricingStatus === "available" && p.fairOdds && p.modelProbability)
+      .sort((a, b) => b.modelProbability! - a.modelProbability!).slice(0, 3).map(p => ({ name: p.name, fair: p.fairOdds! }))) };
   }
   return result;
 }

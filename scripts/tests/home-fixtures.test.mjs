@@ -18,15 +18,15 @@ test('day labels respect UK midnight and daylight saving', () => {
 });
 test('football keeps result orientation and unpriced meetings, with exact separate links', () => {
   const record = { count: 2, meetings: 3, results: [2, 0, 1], outcomes: [{ roi: 999 }] };
-  const board = { checkedAt: '2026-10-13', expiresAt: '2026-10-20', fixtures: [{ id: 'fm-1', league: 'serie-a', kickoff: '2026-10-14', home: { name: 'A', crest: '/a.png', manager: { id: 'm1', name: 'First', portrait: '/m1.png' } }, away: { name: 'B', crest: null, manager: null }, clubs: record, managers: record }] };
+  const board = { checkedAt: '2026-10-13', expiresAt: '2026-10-20', fixtures: [{ id: 'fm-1', league: 'serie-a', kickoff: '2026-10-14', home: { name: 'A', providerId: 'c-a', crest: '/a.png', manager: { id: 'm1', name: 'First', portrait: '/m1.png' } }, away: { name: 'B', providerId: 'c-b', crest: null, manager: null }, clubs: record, managers: record }] };
   const f = footballHomeFeed(board).fixtures[0];
   assert.deepEqual(f.history, { meetings: 3, results: [2, 0, 1] });
-  assert.equal(f.href, '/football-atlas/fixtures?fixture=fm-1&history=clubs#fm-1');
-  assert.equal(f.managers.href, '/football-atlas/fixtures?fixture=fm-1&history=managers#fm-1');
-  assert.equal(f.managers.history.meetings, null);
+  assert.equal(f.href, '/football-atlas/fixtures?fixture=fm-1#fm-1');
+  assert.deepEqual(f.oddsKey, { league: 'serie-a', home: 'c-a', away: 'c-b' });
+  assert.deepEqual(footballHomeFeed(board, { 'fm-1': { last: 'WWL', n: 3 } }).fixtures[0].history, { meetings: 3, results: [2, 0, 1], last: 'WWL' });
   assert.equal(JSON.stringify(f).includes('999'), false);
 });
-test('tennis uses existing pair link and does not ship history or odds; zero is not unknown', () => {
+test('tennis ships its odds with their capture time but not the meeting list; zero is not unknown', () => {
   const board = { capturedAt: '2026-10-13T10:00:00Z', fixtures: [{ id: 'a-b', start: '2026-10-14', tour: 'ATP', event: 'Example', players: [{ name: 'A', portrait: null }, { name: 'B', portrait: null }], wins: [0, 0], meetings: 0, href: '/tennis-matchup?player=a&compare=b', history: [{ secret: 'large history' }], quote: { odds: [2, 2] } }] };
   const feed = tennisHomeFeed(board);
   assert.equal(feed.expiresAt, '2026-10-14T10:00:00.000Z');
@@ -34,5 +34,5 @@ test('tennis uses existing pair link and does not ship history or odds; zero is 
   assert.equal(feed.fixtures[0].tour, 'ATP');
   assert.equal(feed.fixtures[0].href, board.fixtures[0].href);
   assert.equal(JSON.stringify(feed).includes('large history'), false);
-  assert.equal(JSON.stringify(feed).includes('odds'), false);
+  assert.deepEqual(feed.fixtures[0].quote, { odds: [2, 2] });
 });

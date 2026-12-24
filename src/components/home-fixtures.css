@@ -36,3 +36,7 @@
 .hf-players{margin-top:14px}.hf-sport:last-child .hf-empty:not(.hf-skeleton){min-height:0}
 /* The league mark is dark purple and disappeared on the dark card. */
 .hf-competition-logo[src*="epl"]{filter:brightness(0) invert(1)}
+
+/* Odds come first on a football card; head to head is one block under them. */
+.hf-odds{display:grid;gap:13px;margin:0 16px;padding:4px 0 16px}
+.hf-meetings{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:0 16px;padding:13px 0 15px;border-top:1px solid #26353f;font-size:13px;color:#a9bac6}

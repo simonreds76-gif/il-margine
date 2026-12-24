@@ -11,6 +11,6 @@ export type TennisBoard = { teamTies?: TeamTie[]; contextVersion?: string | null
 export function teamTiesFor(ties: TeamTie[], filter: string, tour: string, search: string, now: Date, zone?: string): TeamTie[];
 export function buildTennisMatchday(rows: Record<string, unknown>[], history: unknown, now?: Date, confirmedProgramme?: unknown): TennisBoard;
 export const QUOTE_MAX_AGE_MS: number;
-export function matchdayQuote(fixture: TennisFixture, now?: Date): MatchdayQuote | null;
+export function matchdayQuote(fixture: Pick<TennisFixture, 'start' | 'quote'>, now?: Date): MatchdayQuote | null;
 export function fixturesFor(fixtures: TennisFixture[], filter: string, tour: string, search: string, now: Date, zone?: string): TennisFixture[];
 export function matchdayHref(a: string, b: string): string;

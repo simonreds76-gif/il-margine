@@ -15,6 +15,7 @@ import {
 import { readWorldCupData, worldCupTeamUrl, WORLD_CUP_ARCHIVE_DATE, WORLD_CUP_PENALTIES_URL } from "@/lib/world-cup-penalties";
 import { fetchSeoTipSitemapState } from "@/lib/tip-seo-server";
 import returnAtlasRelease from "@/data/return-atlas-release.json";
+import researchClubs from "@/data/football-research-clubs.json";
 import footballAtlasRelease from "@/data/football-atlas-release.json";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { clubPenaltyContentDate, latestClubPenaltyReport } from "@/lib/penalty-news";
@@ -69,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/bookmakers`, lastModified: contentDate("2026-10-07", bookmakerSnapshot.generated_at), changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/fair-odds-lab`, lastModified: REVIEW_LAST_MODIFIED, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/football-atlas`, lastModified: contentDate("2026-10-01", footballAtlasRelease.checkedAt), changeFrequency: "weekly", priority: 0.8 },
+    ...researchClubs.map(({ slug }) => ({ url: `${BASE_URL}/football-atlas/clubs/${slug}`, lastModified: new Date(footballAtlasRelease.checkedAt), changeFrequency: "weekly" as const, priority: 0.6 })),
     { url: `${BASE_URL}/return-atlas`, lastModified: new Date(`${returnAtlasRelease.checkedAt}T12:00:00Z`), changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/tennis-matchday`, lastModified: contentDate("2026-10-09", matchupRelease.checkedAt), changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/penalty-takers`, lastModified: clubPenaltyLastModified, changeFrequency: "weekly", priority: 0.8 },

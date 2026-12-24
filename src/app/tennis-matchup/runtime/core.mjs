@@ -1,3 +1,4 @@
+import {fairProbability,luckBand,LUCK_MINIMUM} from '../../../components/return-atlas/returns-core.mjs';
 export const METRICS = {
   serve: ['Service points won', 'service points'],
   return: ['Return points won', 'return points'],
@@ -17,9 +18,21 @@ export function startDate(asOf, months, from = '2021-01-01') {
   return [first.toISOString().slice(0,10),from].sort().at(-1);
 }
 
+// The same margin-free chance as the Return Atlas, so both pages count the same wins expected.
 export function marketProbability(own, other) {
   if (!Number.isFinite(own) || !Number.isFinite(other) || own<=1 || other<=1) return null;
-  return (1/own)/(1/own+1/other);
+  const first=Math.min(own,other), chance=fairProbability(first,Math.max(own,other));
+  return own===first?chance:1-chance;
+}
+
+/** What 1u on the player in each priced match returned, and whether luck alone explains it. */
+export function returns(rows) {
+  const bets=rows.filter(r=>r.probability!==null).map(r=>({odds:r.odds,fair:r.probability,profit:r.won?r.odds-1:-1}));
+  if(!bets.length) return {bets:0,profit:0,roi:null,luck:null};
+  const profit=bets.reduce((n,b)=>n+b.profit,0), roi=100*profit/bets.length;
+  if(bets.length<LUCK_MINIMUM) return {bets:bets.length,profit,roi,luck:null};
+  const end=luckBand(bets).at(-1), low=100*end.low/bets.length, high=100*end.high/bets.length;
+  return {bets:bets.length,profit,roi,luck:{low,high,position:roi>high?'above':roi<low?'below':'inside'}};
 }
 
 export function rowsFor(data, player, filters) {
@@ -39,40 +52,9 @@ export function rowsFor(data, player, filters) {
     }).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
 
-export function wilson(wins, n) {
-  if (!n) return null;
-  const z=1.959964, p=wins/n, den=1+z*z/n;
-  const middle=(p+z*z/(2*n))/den;
-  const half=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den;
-  return [Math.max(0,middle-half),Math.min(1,middle+half)];
-}
-
 export function recordedCount(stats,key) {
   const pair=stats?.[key];
   return Array.isArray(pair)&&pair.length===2&&pair.every(Number.isFinite)&&pair[1]>0&&pair[0]>=0&&pair[0]<=pair[1]?pair[0]:null;
-}
-
-// Resample tournament editions as blocks, not supposedly independent tennis points.
-// Descriptive range only: dependence between tournaments and model/price error remain.
-export function residualRange(rows) {
-  const groups=new Map();
-  for(const r of rows) {
-    if(r.probability===null || !r.eventKey) continue;
-    const g=groups.get(r.eventKey)||[0,0];
-    g[0]+=Number(r.won)-r.probability; g[1]++; groups.set(r.eventKey,g);
-  }
-  if(rows.length<30 || groups.size<8 || rows.some(r=>!r.eventKey || r.probability===null)) return null;
-  const blocks=[...groups.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([,v])=>v);
-  let seed=73129;
-  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  const values=[];
-  for(let j=0;j<600;j++) {
-    let sum=0,n=0;
-    for(let i=0;i<blocks.length;i++) {const b=blocks[Math.floor(random()*blocks.length)];sum+=b[0];n+=b[1];}
-    values.push(100*sum/n);
-  }
-  values.sort((a,b)=>a-b);
-  return [values[Math.floor(.025*(values.length-1))],values[Math.ceil(.975*(values.length-1))]];
 }
 
 export function summary(rows) {
@@ -91,9 +73,8 @@ export function summary(rows) {
     metrics[key]={numerator,denominator,matches,perMatch:matches?numerator/matches:null,rate:denominator?100*numerator/denominator:null};
   }
   return {n:rows.length,wins,losses:rows.length-wins,winRate:rows.length?100*wins/rows.length:null,
-    winRange:wilson(wins,rows.length),priced:priced.length,expected,actual,
+    priced:priced.length,expected,actual,
     residual:priced.length?actual-expected:null,
     residualPer100:priced.length?100*(actual-expected)/priced.length:null,
-    range:null,events:new Set(rows.map(r=>r.eventKey).filter(Boolean)).size,
     first:rows[0]?.date,last:rows.at(-1)?.date,metrics};
 }

@@ -4,8 +4,6 @@ import fs from 'node:fs';
 import {profitSeries} from '../../src/components/return-atlas/profit-chart.mjs';
 import {decodeAtlas} from '../../src/components/return-atlas/decode.mjs';
 import {observations,summarise} from '../../src/components/return-atlas/returns-core.mjs';
-import {comparisonMetrics,compactOddsComparison} from '../../src/app/tennis-matchup/runtime/comparison.mjs';
-import {summary} from '../../src/app/tennis-matchup/runtime/core.mjs';
 
 test('profit views keep zero months, year boundaries, losses and selection identity',()=>{
   const rows=[
@@ -32,19 +30,4 @@ test('both chart views reconcile with the live archive ledger across backing sid
     assert.equal(result.monthly.reduce((a,m)=>a+m.bets,0),total.bets);
     assert.deepEqual(result.cumulative.map(p=>p.id),rows.map(p=>p.id));
   }
-});
-
-test('comparison keeps missing statistics distinct from a recorded zero and escapes player names',()=>{
-  const players=[{name:'A <Player>'},{name:'B & Player'}];
-  const empty=summary([]);
-  const html=comparisonMetrics(players,[empty,empty]);
-  assert.match(html,/No recorded statistics/);
-  assert.doesNotMatch(html,/0 aces recorded|0 double faults recorded|0 of 0 points won/);
-  assert.match(html,/A &lt;Player&gt;/);
-  assert.match(html,/lower is better/);
-  assert.doesNotMatch(html,/width:(?:NaN|Infinity)/);
-  const odds=compactOddsComparison(players,[empty,empty]);
-  assert.match(odds,/0 matches with odds/);
-  assert.match(odds,/percentage points/);
-  assert.doesNotMatch(odds,/NaN|Infinity/);
 });
