@@ -1,7 +1,12 @@
+import contextlib
 import importlib.util
+import io
+import json
+import os
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     'nightly_deploy', Path(__file__).resolve().parents[1] / 'nightly-production-deploy.py')
@@ -151,6 +156,56 @@ class NightlyDeployTests(unittest.TestCase):
             v.call('GET', '/v4/aliases/ilmargine.bet')
         self.assertNotIn('abc', str(stop.exception))
         self.assertIn('HTTP 403', str(stop.exception))
+
+
+
+class HandStartedDeployLockTests(unittest.TestCase):
+    """Three chats' work went live in the day on 24 Dec 2026, each a paid build. The rule is 21:00 only."""
+
+    def start(self, *flags, word=None, window=False):
+        """Run the script as the workflow does. Returns (what it deployed, printed text, Telegram messages)."""
+        deployed, sent, out = [], [], io.StringIO()
+        result = dict(status='nothing_new', live='head')
+        env = {'VERCEL_TOKEN': 'token', **({} if word is None else {'DEPLOY_WORD': word})}
+        with patch.dict(os.environ), patch.object(nd.sys, 'argv', ['deploy', *flags]), \
+             patch.object(nd, 'in_window', return_value=window), patch.object(nd, 'git', return_value='head'), \
+             patch.object(nd, 'Vercel', return_value=SimpleNamespace(live=lambda: ('dpl_live', 'head'))), \
+             patch.object(nd, 'deploy', side_effect=lambda v, head: deployed.append(head) or result), \
+             patch.object(nd, 'telegram', side_effect=sent.append), contextlib.redirect_stdout(out):
+            for name in ('DEPLOY_WORD', 'GITHUB_STEP_SUMMARY'):
+                os.environ.pop(name, None)
+            os.environ.update(env)
+            nd.main()
+        return deployed, out.getvalue(), sent
+
+    def test_a_daytime_start_without_the_words_builds_nothing_and_says_so(self):
+        for word in (None, '', 'yes', 'live now', 'merge and live', 'deploy now please'):
+            with self.subTest(word):
+                deployed, printed, sent = self.start('--any-time', word=word)
+                self.assertEqual(deployed, [])
+                self.assertEqual(json.loads(printed.splitlines()[-1])['status'], 'refused')
+                self.assertEqual(len(sent), 1)
+                self.assertIn('nothing was built', sent[0])
+
+    def test_deploy_now_still_works_in_an_emergency(self):
+        for word in ('deploy now', ' Deploy Now '):
+            with self.subTest(word):
+                self.assertEqual(self.start('--any-time', word=word)[0], ['head'])
+
+    def test_the_nightly_run_needs_no_words(self):
+        self.assertEqual(self.start(window=True)[0], ['head'])
+        self.assertEqual(self.start('--any-time', window=True)[0], ['head'])  # a hand restart inside the 21:00 hour
+
+    def test_a_test_run_needs_no_words_and_deploys_nothing(self):
+        deployed, printed, sent = self.start('--dry-run')
+        self.assertEqual((deployed, sent), ([], []))
+        self.assertEqual(json.loads(printed.splitlines()[-1])['status'], 'dry_run')
+
+    def test_the_workflow_hands_the_typed_words_to_the_script(self):
+        text = (Path(__file__).resolve().parents[2] / '.github/workflows/nightly-production-deploy.yml').read_text()
+        self.assertIn('      deploy_word:\n', text)
+        self.assertIn('DEPLOY_WORD: ${{ inputs.deploy_word }}', text)
+        self.assertEqual(text.count('inputs.deploy_word'), 1)  # only through the environment, never inside the shell
 
 
 if __name__ == '__main__':
