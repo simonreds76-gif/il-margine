@@ -28,6 +28,11 @@ function clubKey(league: string, name: string) {
   return researchClubSlug(league, name) ?? researchNameKey(name);
 }
 
+/** A player's saved photo, or null: a missing face is a silhouette, never another player. */
+export function playerFace(name: string, club: string, league: string) {
+  return footballArtwork({ kind: "player", name, clubs: [club], league, size: 96 }) ?? localFootballPortrait(name, [club])?.src ?? null;
+}
+
 /** The Lab page for each fixture it covers, with the three likeliest scorers a side once an eleven is known. */
 export async function matchdayLab(fixtures: FixtureCard[]): Promise<MatchdayExtras["lab"]> {
   const live = await readLabBoard();
@@ -41,7 +46,7 @@ export async function matchdayLab(fixtures: FixtureCard[]): Promise<MatchdayExtr
     if (matches.length !== 1) continue;
     result[f.id] = { href: labFixtureHref(matches[0]), scorers: matches[0].teams.map(team => team.players
       .filter(p => p.pricingStatus === "available" && p.fairOdds && p.modelProbability)
-      .sort((a, b) => b.modelProbability! - a.modelProbability!).slice(0, 3).map(p => ({ name: p.name, fair: p.fairOdds! }))) };
+      .sort((a, b) => b.modelProbability! - a.modelProbability!).slice(0, 3).map(p => ({ name: p.name, image: playerFace(p.name, team.name, f.league), fair: p.fairOdds! }))) };
   }
   return result;
 }

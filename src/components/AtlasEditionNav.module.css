@@ -2,7 +2,7 @@
  * Return Atlas edition navigation. Fable, 16 Nov 2026. PREVIEW.
  * Used only by AtlasEditionNav, which AtlasPageHeader renders on the club, manager and tennis Atlas pages.
  * Every rule starts at .public-site .shell so the three pages' older element rules (for a, button, p, ul)
- * cannot restyle it, whatever the bundle order. Colours are the ones ResearchToolNav already uses.
+ * cannot restyle it, whatever the bundle order.
  */
 
 :global(.public-site) .shell { min-width: 0; margin: 10px 0 0; }

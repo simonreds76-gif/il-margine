@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import styles from "./ResearchPage.module.css";
 import "@/app/research-mobile.css";
 
-import ResearchToolNav from './ResearchToolNav';
 import AtlasEditionNav from './AtlasEditionNav';
 import AirControlNav from './AirControlNav';
 import { researchTools as editions } from './research-tools';
@@ -37,7 +36,6 @@ export default function AtlasPageHeader({ edition, description, children, showNa
     </div>
     {atlasEdition && <AtlasEditionNav current={atlasEdition}/>}
     <p className={styles.description}>{description}</p>
-    {showNavigation && !atlasEdition && !aerialNav && <ResearchToolNav current={edition}/>}
     {children}
   </header>;
 }

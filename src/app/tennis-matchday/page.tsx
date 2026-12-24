@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import ResearchToolNav from '@/components/ResearchToolNav';
 import Footer from '@/components/Footer';
 import RelatedLinks from '@/components/RelatedLinks';
 import PopularPlayers from '@/components/PopularPlayers';
@@ -58,7 +57,6 @@ export default async function TennisMatchdayPage() {
         {faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
       </section>
     </div>
-    <ResearchToolNav current="tennis-matchday" />
     <RelatedLinks title="Continue your tennis research" links={[
       { href: '/tennis-matchup', title: 'Matchup Lab', description: 'Playing profiles, serve stats and previous meetings.', icon: 'matchup' },
       { href: '/return-atlas', title: 'Tennis Return Atlas', description: 'Player returns by season, court and price.', icon: 'tennis' },
