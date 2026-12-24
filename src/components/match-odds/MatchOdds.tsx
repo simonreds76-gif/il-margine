@@ -1,16 +1,12 @@
 import { moveOf, wholeChances, type MatchOdds } from '@/lib/match-odds';
+import { oddsMarks } from '@/lib/bookmaker-tiles';
 import styles from './MatchOdds.module.css';
 
-const marks: Record<string, string> = {
-  Bet365: 'comparison/b3.svg', 'William Hill': 'comparison/wh.svg', Unibet: 'comparison/un.svg', Betfred: 'comparison/fr.svg',
-  Ladbrokes: 'comparison/ld.svg', BetVictor: 'comparison/vc.svg', 'Sky Bet': 'comparison/sk.svg', 'Paddy Power': 'comparison/pp.svg',
-  Pinnacle: 'pinnacle.png', Grosvenor: 'grosvenor.svg', '888sport': '888sport.svg', Betfair: 'betfair.png',
-};
 export function BookMark({ book, named = false }: { book: string; named?: boolean }) {
-  const src = marks[book];
+  const mark = oddsMarks[book];
   // Local marks of 1 to 9 KB; an image service would only add cost.
   // eslint-disable-next-line @next/next/no-img-element
-  return <span className={styles.book} title={book}>{src && <img src={`/bookmakers/${src}`} alt={named ? '' : book} width={24} height={24} loading="lazy" />}{(named || !src) && <span>{book}</span>}</span>;
+  return <span className={styles.book} title={book}>{mark && <span className={styles.tile} data-wide={mark.wide} style={{ background: mark.tile }}><img src={`/bookmakers/${mark.file}`} alt={named ? '' : book} width={26} height={26} loading="lazy" style={mark.scale ? { transform: `scale(${mark.scale})` } : undefined} /></span>}{(named || !mark) && <span>{book}</span>}</span>;
 }
 const spoken = (move: number) => move < 0 ? `, shortened ${Math.abs(move).toFixed(0)}% since opening` : move > 0 ? `, drifted ${move.toFixed(0)}% since opening` : '';
 export function Move({ value }: { value: number }) {

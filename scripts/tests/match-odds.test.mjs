@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { biggestMove, currentOdds, moveOf, readMatchOdds, wholeChances } from '../../src/lib/match-odds.ts';
+import { brandTiles, oddsMarks } from '../../src/lib/bookmaker-tiles.ts';
 import { matchdayForm } from '../build-matchday-form.mjs';
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
@@ -31,11 +32,19 @@ test('small moves are not news and chances add up to 100', () => {
 });
 test('every bookmaker the job can publish has a mark on the site', () => {
   const names = ['Bet365', 'William Hill', 'Sky Bet', 'Ladbrokes', 'Paddy Power', 'Betfred', 'Unibet', 'BetVictor', 'Grosvenor', '888sport', 'Betfair'];
-  const source = read('src/components/match-odds/MatchOdds.tsx');
   for (const name of names) {
-    const file = source.match(new RegExp(`'?${name}'?: '([^']+)'`))?.[1];
-    assert.ok(file, name); assert.ok(read('public/bookmakers/' + file).length > 100, name);
+    const mark = oddsMarks[name];
+    assert.ok(mark, name); assert.ok(read('public/bookmakers/' + mark.file).length > 100, name);
   }
+});
+test('see-through bookmaker marks sit on the brand colour', () => {
+  for (const [name, mark] of Object.entries(oddsMarks)) {
+    // The comparison marks are white cut-outs: without a tile they lose the colour people know them by.
+    if (/^comparison\//.test(mark.file) || mark.file === 'grosvenor.svg') assert.match(mark.tile ?? '', /^#[0-9a-f]{6}$/, name);
+  }
+  assert.equal(oddsMarks.Ladbrokes.tile, brandTiles.ladbrokes); assert.equal(oddsMarks.Bet365.tile, brandTiles.bet365);
+  assert.match(read('src/components/match-odds/MatchOdds.tsx'), /oddsMarks\[book\]/);
+  assert.match(read('src/components/bookmakers/BookmakerMark.tsx'), /brandTiles\[key\]/);
 });
 test('meetings and season are read from today’s home side, and match the board', () => {
   const form = matchdayForm(), fixtures = JSON.parse(read('src/data/atlas-fixtures.json')).fixtures;
