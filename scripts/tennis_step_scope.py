@@ -163,7 +163,7 @@ def same_job_done_later(root, folder, row, now):
             done = _time(regular['finished_at'])
         elif step == ('refresh-return-atlas.py', 'Return Atlas automatic publication'):
             result = json.loads(PUBLISHER_STATUS.read_text(encoding='utf-8-sig'))
-            finished = {'published': 'publishedAt', 'unchanged': 'checkedAt'}.get(result['status'])
+            finished = {'published': 'publishedAt', 'saved': 'savedAt', 'unchanged': 'checkedAt'}.get(result['status'])
             if not finished or result['dryRun'] is not False or result.get('error') or _time(result['startedAt']) <= failed:
                 return None
             done = _time(result[finished])

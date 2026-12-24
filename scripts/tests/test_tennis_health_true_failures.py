@@ -202,6 +202,15 @@ class PublicationDoneByHand(Base):
         self.assertEqual([(a['label'], a['lifecycle'], a['recovered_at']) for a in result['archived_steps']],
                          [(self.STEP[0], 'DONE_BY_LATER_RUN', '2026-12-23T16:37:00+00:00')])
 
+    def test_a_later_run_that_saved_its_archives_clears_it(self):
+        """Since 24 Dec the publisher saves its checked archives and the 21:00 deploy publishes them."""
+        self.publisher(status='saved', savedAt='2026-12-23T16:37:00+00:00', publishedAt='2026-12-21T10:40:00+00:00')
+        self.assertEqual(self.issues(self.CHECK), [])
+
+    def test_a_saved_run_without_its_time_stays_an_alert(self):
+        self.publisher(status='saved')
+        self.assertEqual(len(self.issues(self.CHECK)), 1)
+
     def test_a_later_run_with_nothing_new_also_clears_it(self):
         self.publisher(status='unchanged', publishedAt='2026-12-21T10:40:00+00:00')
         self.assertEqual(self.issues(self.CHECK), [])
