@@ -16,7 +16,8 @@ registerHooks({
   },
 });
 const M = await import("./moves.ts");
-const { leagueInfo } = await import("./leagues.ts");
+const { leagueByName, leagueInfo } = await import("./leagues.ts");
+const { groupName, PAIRS } = await import("./record.ts");
 const { buildList, buildRow, callOf, goneAfter, indexMoves, matchOf } = await import("./rows.ts");
 const { betsOf, callFor, callsOf, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
 const lab = JSON.parse(readFileSync(new URL("./verdict-cases.json", import.meta.url), "utf8"));
@@ -511,4 +512,31 @@ test("without a label the file is opened again, and an error is passed on", asyn
   await assert.rejects(s.get());
   Object.assign(s, { fail: false, scan: 200 });
   assert.equal((await s.get()).scan, 200);
+});
+test("the paper record names leagues as the desk does, from the feed's short name or its id", () => {
+  assert.equal(leagueByName("football", "EgyPL"), "Egypt · Premier League");
+  assert.equal(leagueByName("football", "lg_9JWH2EVH"), "Egypt · Premier League");
+  assert.equal(leagueByName("basketball", "NBA"), "USA / Canada · NBA");
+  // The desk's own label for the same league, and nothing invented for an unknown one.
+  assert.equal(leagueByName("football", "ENPL"), leagueInfo("football", "lg_T9268DXK", "ENPL").label);
+  for (const [sport, name] of [["football", "NBA"], ["football", "Secret League"], ["football", "constructor"]]) assert.equal(leagueByName(sport, name), name);
+});
+test("the paper record's totals name market, sport and league in plain words, and leave the rest alone", () => {
+  const football = { sport: "football", league: "EgyPL", market: "asian_handicap" };
+  const basketball = { sport: "basketball", league: "NBA", market: "asian_handicap" };
+  const name = (group, bets = [football, basketball]) => groupName(group, bets);
+  assert.deepEqual(["EgyPL", "NBA", "football", "basketball", "1x2", "totals"].map((g) => name(g)), [
+    "Egypt · Premier League", "USA / Canada · NBA", "Football", "Basketball", "Match odds (1X2)", "Over/under",
+  ]);
+  assert.equal(name("asian_handicap", [football]), "Asian handicap");
+  assert.equal(name("asian_handicap", [basketball]), "Spread");
+  assert.equal(name("asian_handicap"), "Asian handicap and spread");
+  for (const g of ["All", "Grade A", "Secret League", "Rule v3: 2% or more above fair, matches from 25 Dec"]) assert.equal(name(g), g);
+  // One short name in two sports would be a guess, so it stays as it came.
+  assert.equal(name("NBA", [basketball, { ...football, league: "NBA" }]), "NBA");
+});
+test("only the two kinds of turned Bets get a tag", () => {
+  assert.deepEqual(Object.keys(PAIRS).sort(), ["turn", "turned"]);
+  assert.match(PAIRS.turn.title, /earlier Bet/);
+  assert.match(PAIRS.turned.title, /later Bet/);
 });

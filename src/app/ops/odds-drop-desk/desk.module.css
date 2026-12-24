@@ -971,12 +971,28 @@
 .record .books th:first-child {
   white-space: nowrap;
 }
-.record .books + .fine + .books {
+.record .books + .fine + .books,
+.record .fine + .fine + .books {
   margin-top: 12px;
 }
 .record summary small {
   color: var(--dim);
   font-weight: 500;
+}
+.record .books th:first-child small {
+  display: block;
+  font-weight: 400;
+}
+.pair {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid #6b4a2b;
+  border-radius: 4px;
+  color: var(--amber);
+  font-size: 10.5px;
+  line-height: 15px;
+  white-space: nowrap;
 }
 .record .seg {
   margin-bottom: 4px;

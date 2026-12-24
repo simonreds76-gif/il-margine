@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { bookName, day, hm, odds } from "./books";
 import s from "./desk.module.css";
+import { leagueByName } from "./leagues";
 import { marketTag, selectionLabel } from "./moves";
 import { API } from "./query";
+import { groupName, PAIRS } from "./record";
 
 // The lab's record of every paper Bet: taken one minute after its move, then
 // judged against the close and the final score. The lab is the judge; the desk
@@ -45,6 +47,8 @@ type Bet = {
   test: boolean;
   // Rule v3, the one the desk shows, calls it too. Absent in records from before v3.
   v3?: boolean;
+  // Two Bets on one match that backed opposite teams.
+  pair?: "turn" | "turned" | null;
 };
 type Paper = {
   written: number;
@@ -144,7 +148,7 @@ export default function PaperRecord() {
             <tbody>
               {totals.map((t) => (
                 <tr key={t.group}>
-                  <th>{t.group}</th>
+                  <th>{groupName(t.group, bets)}</th>
                   <td>{t.bets}</td>
                   <td>{t.matches}</td>
                   <td data-dir={dir(t.clv)}>
@@ -161,6 +165,11 @@ export default function PaperRecord() {
             Small numbers are the Bets with a close on that line. A range in brackets needs at least 8 matches. Under about
             150 Bets, treat ROI as noise and read the close.
           </p>
+          {bets.some((b) => b.pair) && (
+            <p className={s.fine}>
+              Turn: the Bet went against an earlier Bet on the same match. Turned: a later Bet backed the other team.
+            </p>
+          )}
           <table className={s.books}>
             <thead>
               <tr>
@@ -180,12 +189,18 @@ export default function PaperRecord() {
             <tbody>
               {bets.map((b) => (
                 <tr key={b.sport + b.home + b.away + b.market + b.period + b.line + b.side + b.taken}>
-                  <th title={b.league}>
+                  <th>
                     {b.home} v {b.away}
+                    <small>{leagueByName(b.sport, b.league)}</small>
                   </th>
                   <td>{stamp(b.kickoff)}</td>
                   <td>
                     {marketTag(b.sport, b.market, b.period)} {selectionLabel(b)}
+                    {b.pair && PAIRS[b.pair] && (
+                      <span className={s.pair} title={PAIRS[b.pair].title}>
+                        {PAIRS[b.pair].label}
+                      </span>
+                    )}
                   </td>
                   <td>
                     {b.grade}
