@@ -116,3 +116,7 @@ Each lab run now saves every v2 Bet (taken one minute after its move) with the o
 ## Private alerts, added 23 Dec 2026 23:24 UK
 
 At Simone's request the collector now sends each paper Bet to the private ops chat, about a minute after the move, judged by rule v2 on the odds of the match's latest scan. The message is marked PAPER and changes nothing in the test: the lab still rebuilds and judges every Bet from the archive, and the paper record stays the lab's. An alert can differ slightly from the record, because the alert waits for the first real scan after the minute and the lab judges at exactly one minute.
+
+## Turns, added 24 Dec 2026 10:22 UK
+
+On 24 Dec two paper Bet alerts backed both teams of one test match 50 minutes apart (home win at 09:22 UK, away handicap at 10:12 UK). Each was right for its own minute under rule v2; the rule has no memory of the match. Rule v2 and its registered test are unchanged. What changed: the alert for a Bet against an earlier Bet on the other team now says PAPER TURN and names the earlier Bet; the paper record marks the two Bets as a pair ("turned" and "turn"); the lab report shows, for already-seen matches only, how moves did by whether they went against the last move, by whether a move the other way came in the last hour, and how above-fair moves did by size of the edge, book and time to kick-off. These tables are exploratory. Any rule change from them is a new rule, registered before use and run beside v2.
