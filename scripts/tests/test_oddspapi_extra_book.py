@@ -19,7 +19,11 @@ KEY = "secret-key-123"
 CAT = [{"marketId": 1, "marketType": "players-shots", "playerProp": True, "period": "result", "handicap": 0,
         "outcomes": [{"outcomeId": 11, "outcomeName": "1+"}]},
        {"marketId": 9, "marketType": "players-goals", "playerProp": True, "period": "result", "handicap": 0,
-        "outcomes": [{"outcomeId": 91, "outcomeName": "1+"}]}]
+        "outcomes": [{"outcomeId": 91, "outcomeName": "1+"}]},
+       {"marketId": 8, "marketType": "players-offsides", "playerProp": True, "period": "result", "handicap": 0,
+        "outcomes": [{"outcomeId": 81, "outcomeName": "1+"}]},
+       {"marketId": 7, "marketType": "totals-goals", "playerProp": False, "period": "result", "handicap": 2.5,
+        "outcomes": [{"outcomeId": 71, "outcomeName": "over"}]}]
 
 
 def rec(t, price, active=True):
@@ -48,7 +52,7 @@ class ExtraBook(unittest.TestCase):
                 w.writerow(["fixtureId", "league", "startTime", "trueStartTime", "status"])
                 for d in range(1, 8 if n == 0 else 2):
                     w.writerow([f"id{n}{d}", "serie-a", f"2026-09-0{d}T15:00:00Z", "", "pulled"])
-        self.asked, self.priced, self.refuse = [], True, False
+        self.asked, self.priced, self.refuse, self.left, self.said = [], True, False, 4946, []
 
     def web(self, url, params=None, **_):
         self.asked.append((url.rsplit("/", 1)[1], params.get("fixtureId"), params.get("bookmakers")))
@@ -56,17 +60,29 @@ class ExtraBook(unittest.TestCase):
             return Reply(200, [{"slug": "williamhill"}, {"slug": "williamhill.it"}, {"slug": "snai.it"}])
         if self.refuse:
             return Reply(403, {})
+        if url.endswith("/account"):
+            return Reply(200, {"subscriptions": [{"is_active": True, "sport_ids": [bf.FOOTBALL_SPORT], "request_limit": 5000, "request_count": 5000 - self.left}]})
+        if url.endswith("/fixtures"):
+            self.assertEqual(params["from"], "2026-12-22T00:00:00Z")
+            if params["tournamentId"] != bf.FOOTBALL_LEAGUES["premier-league"][0]:
+                return Reply(404, {})
+            row = {"statusId": 2, "tournamentId": params["tournamentId"], "startTime": "2026-12-26T12:30:00Z"}
+            return Reply(200, [dict(row, fixtureId="new1"), dict(row, fixtureId="new2", startTime="2026-12-26T15:00:00Z"),
+                               dict(row, fixtureId="live", statusId=1), dict(row, fixtureId="old", startTime="2026-12-21T20:00:00Z")])
         day = params["fixtureId"][-1]
+        if params["fixtureId"].startswith("new"):
+            day = "9"
         people = {"77": [rec(f"2026-08-3{0}T10:00:00Z", 2.0, False), rec("2026-08-31T15:00:00Z", 2.1),
                          rec(f"2026-09-0{day}T15:05:00Z", 9.0)]} if self.priced else {}
         return Reply(200, {"fixtureId": params["fixtureId"], "bookmakers": {"williamhill": {"markets": {
-            "1": {"outcomes": {"11": {"players": people}}}, "9": {"outcomes": {"91": {"players": people}}}}}}})
+            "1": {"outcomes": {"11": {"players": people}}}, "9": {"outcomes": {"91": {"players": people}}},
+            "8": {"outcomes": {"81": {"players": people}}}, "7": {"outcomes": {"71": {"players": people}}}}}}})
 
-    def run_main(self, mode, book="williamhill"):
-        with mock.patch.dict(os.environ, {"ODDSPAPI_API_KEY": KEY}), mock.patch.object(bf.requests, "get", self.web), \
+    def run_main(self, mode, book="williamhill", what="main"):
+        with mock.patch.object(xb.note, "send", lambda t, c, text: self.said.append(text) or True), mock.patch.dict(os.environ, {"ODDSPAPI_API_KEY": KEY, "OPS_ALERT_TELEGRAM_BOT_TOKEN": "t", "OPS_ALERT_TELEGRAM_CHAT_ID": "c"}), mock.patch.object(bf.requests, "get", self.web), \
                 mock.patch.object(bf.time, "sleep"), mock.patch("builtins.print") as shown:
             try:
-                xb.main(["--props", str(self.props), "--out", str(self.out), "--book", book, "--mode", mode])
+                xb.main(["--props", str(self.props), "--out", str(self.out), "--book", book, "--mode", mode, "--set", what])
                 code = None
             except SystemExit as stop:
                 code = str(stop.code)
@@ -89,6 +105,54 @@ class ExtraBook(unittest.TestCase):
         import oddspapi_backfill_notify as note
         self.assertIn("7/7", note.line(progress))
         self.assertEqual(list(self.props.glob("raw/**/*.gz")), [])
+
+    def test_scorer_cards_and_assists_go_to_their_own_folder(self):
+        self.assertIsNone(self.run_main("check"))
+        self.assertIsNone(self.run_main("auto", what="more"))
+        root = self.out / "williamhill" / "more"
+        self.assertEqual(list(json.loads((root / "check.json").read_text())["summary"]), ["players-goals (result)"])
+        self.assertEqual({k: v["pending"] for k, v in json.loads((root / "progress.json").read_text())["batches"].items()}, dict.fromkeys(xb.BATCHES, 0))
+        doc = bf.read_gz(next(root.glob("raw/top5-2026-27/*/id01.json.gz")))
+        self.assertEqual(list(doc["bookmakers"]["williamhill"]["markets"]), ["9"])
+        first = bf.read_gz(next((self.out / "williamhill" / "raw").glob("top5-2026-27/*/id01.json.gz")))
+        self.assertEqual(list(first["bookmakers"]["williamhill"]["markets"]), ["1"])
+        self.assertEqual(self.said, ["OddsPapi williamhill, 5-match check: 5 of 5 have odds. players-shots 5.",
+                                     "OddsPapi williamhill scorer, cards, assists, 5-match check: 5 of 5 have odds. players-goals 5. Full run starts now."])
+        asked = len(self.asked)
+        self.assertIsNone(self.run_main("auto", what="more"))
+        self.assertEqual((len(self.asked), len(self.said)), (asked, 2))
+
+    def test_auto_stops_quietly_when_the_check_finds_nothing(self):
+        self.priced = False
+        self.assertIsNone(self.run_main("auto", what="more"))
+        self.assertIn("0 of 5 have odds. No full run.", self.said[0])
+        self.assertFalse((self.out / "williamhill" / "more" / "progress.json").exists())
+
+    def test_top_up_reads_new_matches_once_a_day_and_all_player_markets(self):
+        self.assertIsNone(self.run_main("auto", what="topup"))
+        root = self.out / "williamhill" / "topup"
+        progress = json.loads((root / "progress.json").read_text())
+        self.assertEqual(progress["batches"], {"after-22-dec": {"listed": 2, "pulled": 2, "failed": 0, "pending": 0}})
+        self.assertEqual(sorted(bf.read_gz(next(root.glob("raw/*/*/new1.json.gz")))["bookmakers"]["williamhill"]["markets"]), ["1", "9"])
+        self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 6)
+        self.assertIsNone(self.run_main("auto", what="topup"))
+        self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 6)
+
+    def test_a_later_top_up_can_say_done_again(self):
+        self.assertIsNone(self.run_main("auto", what="topup"))
+        root = self.out / "williamhill" / "topup"
+        said = root / "notify.json"
+        said.write_text(json.dumps({"done": [xb.NEW], "last_progress": None}))
+        self.assertIsNone(self.run_main("auto", what="topup"))
+        self.assertEqual(json.loads(said.read_text())["done"], [xb.NEW])
+        next(root.glob("raw/*/*/new2.json.gz")).unlink()
+        self.assertIsNone(self.run_main("auto", what="topup"))
+        self.assertEqual(json.loads(said.read_text())["done"], [])
+
+    def test_top_up_keeps_the_reserve_of_metered_calls(self):
+        self.left = bf.KEEP + 3
+        self.assertIn("metered calls", self.run_main("auto", what="topup"))
+        self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 0)
 
     def test_full_needs_a_check_with_prices(self):
         self.assertIn("refused", self.run_main("full"))
