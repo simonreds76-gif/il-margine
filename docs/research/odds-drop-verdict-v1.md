@@ -120,3 +120,19 @@ At Simone's request the collector now sends each paper Bet to the private ops ch
 ## Turns, added 24 Dec 2026 10:22 UK
 
 On 24 Dec two paper Bet alerts backed both teams of one test match 50 minutes apart (home win at 09:22 UK, away handicap at 10:12 UK). Each was right for its own minute under rule v2; the rule has no memory of the match. Rule v2 and its registered test are unchanged. What changed: the alert for a Bet against an earlier Bet on the other team now says PAPER TURN and names the earlier Bet; the paper record marks the two Bets as a pair ("turned" and "turn"); the lab report shows, for already-seen matches only, how moves did by whether they went against the last move, by whether a move the other way came in the last hour, and how above-fair moves did by size of the edge, book and time to kick-off. These tables are exploratory. Any rule change from them is a new rule, registered before use and run beside v2.
+
+## Rule v3, registered 24 Dec 2026 10:30 UK
+
+Approved by Simone on 24 Dec 2026 at 10:28 UK. Rule v2 and its registered test carry on unchanged; v3 is a second rule with its own test.
+
+**The one change.** A Bet needs the best odds at least 2% above the fair odds from the other books (v2: 1%). Between 1% and 2% above is Watch. The minimum odds to take become 1.02 times fair. Everything else is rule v2: judged 60 seconds after the move, power method, at least three books on every side, only books still on the line at the match's latest scan, odds 1.50 to 4.00, full-time markets, at least two minutes to kick-off, the same grades.
+
+**Why.** Fair odds built from three to five books are not accurate to 1%. On the matches already seen (football, 21 to 23 Dec, one minute after the move, odds 1.50 to 4.00), moves 1 to 2% above fair did -3.3% against the close (7 moves) and moves 2% or more above did +2.6% and +4.3% (10 and 4 moves, 11 with a close). That is 21 moves: a lead, not a result.
+
+**What was already seen when this was written.** All matches up to 23 Dec, including the table above, which chose the 2% bar. On 24 Dec, two paper Bet alerts on one test match (one at +1.8%, one at +3.1%, on opposite teams) prompted the question; neither had a close or a result when the bar was chosen. No close or result of any match from 24 Dec was used.
+
+**The v3 test.** Matches kicking off from 25 Dec 2026 05:00 UK. Matches before that are no part of it, whatever v3 says about them. Primary measure: the mean of v3 Bets against the margin-free close, with a 95% range drawing whole matches, the same as v2. ROI on results is secondary and nothing is tuned on it. Decision points as for v2: one look at 150 v3 Bets across 60 or more test matches, final at 400 Bets or 21 days, whichever comes first. With fewer Bets than v2, the first look comes later; if 21 days pass first the answer is "inconclusive, keep paper". Shown beside it, as description only: the v2 Bets that v3 calls Watch (1 to 2% above).
+
+**What follows v3 from the next collector worker after this is merged.** The private Telegram alerts: a message is sent only for a v3 Bet, and "take X or better" is 1.02 times fair. The paper record keeps every v2 Bet, marks which of them v3 also calls, and adds a v3 line to the test totals.
+
+**Not in v3, on purpose.** No block on matches that are swinging (moves with a move the other way in the last hour did -7.4% against the close, the rest -6.3%: no real difference). No rule about lineups or time to kick-off (not measured well enough). All six books stay as books to bet at: Simone bets at soft books after an alert, so the alert is a signal and the fair and minimum odds are what he uses.

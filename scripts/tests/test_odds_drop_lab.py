@@ -81,6 +81,22 @@ class VerdictTests(unittest.TestCase):
         self.assertIn("2.05", call["reason"])
         self.assertNotIn("quote", call["reason"].lower())
 
+    def test_rule_v3_needs_two_percent_and_changes_nothing_else(self):
+        # Registered 24 Dec 2026: the one change to v2 is the bar. Between 1 and 2% above fair is Watch.
+        self.assertEqual(lab.V3_EDGE, 0.02)
+        thin, clear = self.opp(2.03, 0.5), self.opp(2.05, 0.5)
+        self.assertEqual(lab.verdict(thin, "full_time", 3600, 4)["verdict"], "Bet")
+        call = lab.verdict(thin, "full_time", 3600, 4, lab.V3_EDGE)
+        self.assertEqual((call["verdict"], call["grade"], call["fair"], call["minimum"]), ("Watch", "C", 2.0, 2.04))
+        self.assertIn("under 2% above fair", call["reason"])
+        both = [lab.verdict(clear, "full_time", 3600, 4, bar) for bar in (lab.MIN_EDGE, lab.V3_EDGE)]
+        self.assertEqual([(c["verdict"], c["grade"]) for c in both], [("Bet", "A"), ("Bet", "A")])
+        self.assertEqual(lab.verdict(self.opp(1.97, 0.5), "full_time", 3600, 4, lab.V3_EDGE)["verdict"], "Skip")
+        self.assertEqual(lab.verdict(self.opp(2.01, 0.5), "full_time", 3600, 4, lab.V3_EDGE)["reason"][:36], "Best odds are within 1% of fair. Bet")
+
+    def test_rule_v3_starts_with_matches_from_christmas_morning(self):
+        self.assertEqual(datetime.fromtimestamp(lab.V3_FROM, worker.UK).strftime("%Y-%m-%d %H:%M"), "2026-12-25 05:00")
+
     def test_grade_a_needs_a_low_margin_and_four_books(self):
         self.assertEqual(lab.verdict(self.opp(2.05, 0.5, 0.05), "full_time", 3600, 4)["grade"], "A")
         self.assertEqual(lab.verdict(self.opp(2.05, 0.5, 0.07), "full_time", 3600, 4)["grade"], "B")
@@ -444,6 +460,17 @@ class PaperRecordTests(unittest.TestCase):
         self.assertEqual(every["roi"], 112.0)
         self.assertEqual([g["group"] for g in found["totals"]["earlier"]], ["All", "Grade B", "football", "1x2", "Secret League"])
 
+    def test_each_bet_says_whether_rule_v3_also_calls_it(self):
+        found = self.record()
+        self.assertEqual((found["bets"][0]["v3"], found["v3_from"]), (True, lab.V3_FROM))
+        # The board's match kicked off before rule v3 started, so it is no part of the v3 test.
+        self.assertNotIn("Rule v3", " ".join(g["group"] for g in found["totals"]["test"] + found["totals"]["earlier"]))
+        with unittest.mock.patch.object(lab, "V3_FROM", KICKOFF - 1), unittest.mock.patch.object(lab, "TEST_FROM", KICKOFF - 1):
+            groups = [g["group"] for g in self.record()["totals"]["test"]]
+        self.assertEqual(groups[-1], "Rule v3: 2% or more above fair, matches from 25 Dec")
+        with unittest.mock.patch.object(lab, "V3_EDGE", 0.03):
+            self.assertFalse(self.record()["bets"][0]["v3"])
+
     def test_an_unplayed_bet_waits_without_a_result(self):
         bet = self.record(now=KICKOFF - 100)["bets"][0]
         self.assertEqual((bet["score"], bet["profit"], bet["clv"], bet["close"]), (None, None, None, None))
@@ -510,6 +537,17 @@ class BetAlertTests(unittest.TestCase):
     def test_a_bet_on_a_team_is_remembered_for_the_match(self):
         self.text()
         self.assertEqual([tuple(r) for r in self.db.execute("SELECT event,market,side FROM paper_bets")], [(EVENT, "1x2", "home")])
+
+    def test_alerts_follow_rule_v3(self):
+        # The board's Bet is 2.5% above fair. With a higher bar it is a Watch and nothing is sent.
+        with unittest.mock.patch.object(lab, "V3_EDGE", 0.03):
+            self.assertEqual(self.text(), [])
+        self.assertEqual(self.db.execute("SELECT verdict FROM paper_calls").fetchall()[0][0], "Watch")
+
+    def test_the_alert_gives_the_v3_minimum_to_take(self):
+        text = self.text()[0]
+        fair = float(text.split("fair ")[1].split(" ")[0])
+        self.assertAlmostEqual(float(text.split("take ")[1].split(" ")[0]), 1.02 * fair, delta=0.002)
 
     def test_a_book_that_left_the_line_is_not_announced(self):
         self.db.close()
