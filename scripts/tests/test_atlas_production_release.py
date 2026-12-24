@@ -165,6 +165,16 @@ class ReleaseIntegration(unittest.TestCase):
    self.assertEqual(json.loads((root/'publish-status.json').read_text())['publicationAttempt'],3)
    alert.assert_called_once()
 
+class DeploySwitchTests(unittest.TestCase):
+ def test_data_jobs_only_build_when_the_switch_is_exactly_one(self):
+  import atlas_production_release as release
+  for value, expected in ((None, False), ('', False), ('0', False), ('true', False), ('1', True)):
+   with self.subTest(value), patch.dict('os.environ', {} if value is None else {'PUBLISHER_DEPLOYS_NOW': value}):
+    if value is None:
+     __import__('os').environ.pop('PUBLISHER_DEPLOYS_NOW', None)
+    self.assertIs(release.deploys_now(), expected)
+
+
 if __name__=='__main__':unittest.main()
 
 

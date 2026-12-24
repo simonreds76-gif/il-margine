@@ -193,6 +193,40 @@ class GoldenPublishRetryTests(unittest.TestCase):
       ['gh','workflow','run','ops-alert-check.yml','--repo','simonreds76-gif/il-margine','--ref','main'],
       Path('.'), timeout=30)
 
+class SavedForTheNightlyDeployTests(unittest.TestCase):
+ """The 21:00 job publishes saved archives; this job no longer builds the site itself (24 Dec 2026)."""
+ def test_checked_archives_are_saved_and_nothing_is_built(self):
+  live={'id':'dpl_old','projectId':M.PROJECT,'ownerId':M.TEAM,'target':'production','meta':{'githubCommitSha':'c'*40}}
+  calls=[]
+  def run(args,*_,**__):
+   calls.append(args)
+   if '/v4/aliases/' in args[2]:return json.dumps({'deploymentId':'dpl_old'})
+   if '/v13/deployments/dpl_old' in args[2]:return json.dumps(live)
+   self.fail(f'Unexpected command: {args}')
+  with tempfile.TemporaryDirectory() as tmp, patch.dict(M.os.environ), patch.object(M,'run',side_effect=run), \
+       patch.object(M.shutil,'which',return_value='vercel'), \
+       patch.object(M,'stage_on_production',return_value=(Path(tmp),M.GOLDEN,'b'*40,'a'*40)):
+   M.os.environ.pop('PUBLISHER_DEPLOYS_NOW',None)
+   status={'stateDirectory':tmp,'publishedVersion':'before'};save=Mock()
+   M.publish(Path(tmp),'20261224-aaaaaaaaaaaa',status,save)
+  self.assertEqual((status['status'],status['releaseSha'],status['savedVersion']),('saved','a'*40,'20261224-aaaaaaaaaaaa'))
+  self.assertTrue(status['savedAt'])
+  self.assertEqual(status['publishedVersion'],'before')  # what the site serves has not changed yet
+  save.assert_called()
+  self.assertFalse([c for c in calls if 'POST' in c or 'promote' in c])
+
+ def test_a_saved_archive_is_never_receipted_as_seen_live(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   for state,receipts in (('saved',0),('published',1)):
+    with self.subTest(state):
+     status={'status':state,'startedAt':'2026-12-24T10:05:00+00:00','challenger':{'version':'v','matches':3}}
+     manifest={'version':'v','matches':3,'coverage':{'2026':{'archive_completed_main_draw_matches':5}}}
+     with patch.object(M,'tournament_returns_version',return_value='r1'):
+      M.record_live_receipts(status,Path(tmp),Path(tmp),manifest,[],[],'hash','print',Mock())
+     self.assertEqual('challengerPublished' in status,bool(receipts))
+     self.assertEqual('tournamentReturnsPublished' in status,bool(receipts))
+     self.assertEqual(len(list(Path(tmp).glob('challenger-coverage/*.json'))),receipts)
+
 class StaticBudgetTests(unittest.TestCase):
  def test_preflight_forces_read_only_when_parent_is_vercel(self):
   with tempfile.TemporaryDirectory() as temp:

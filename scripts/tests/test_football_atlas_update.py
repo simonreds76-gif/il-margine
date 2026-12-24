@@ -180,7 +180,8 @@ class ScopedPublicationTests(unittest.TestCase):
             helper = SimpleNamespace(run=run, fetch=fetch, PROJECT='project', TEAM='team', BRANCH='branch',
                                      validate_deployment_identity=Mock(), check_static_budget=Mock())
             status = {}
-            with patch.object(u.shutil, 'which', return_value='vercel'), \
+            with patch.dict(u.os.environ, {'PUBLISHER_DEPLOYS_NOW': '1'}), \
+                 patch.object(u.shutil, 'which', return_value='vercel'), \
                  patch.object(u, 'stage_football', side_effect=stage), \
                  patch.object(u, 'request_publisher_ops_alert') as alert:
                 config = {'checkout': root, 'stateDirectory': state}
@@ -199,6 +200,37 @@ class ScopedPublicationTests(unittest.TestCase):
                     self.assertEqual(len([args for args in calls if args[1] == 'curl']),
                                      12 if advanced == 'once' else 6)
                     alert.assert_not_called()
+
+    def test_by_default_the_checked_data_is_saved_and_nothing_is_built(self):
+        """The 21:00 job publishes it: one deploy a day instead of one per data job (24 Dec 2026)."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sha, calls = 'a' * 40, []
+            live = {'id': 'dpl_old', 'projectId': 'project', 'ownerId': 'team', 'target': 'production',
+                    'meta': {'githubCommitSha': 'c' * 40}}
+
+            def run(args, *_, **__):
+                calls.append(args)
+                route = args[2].split('?')[0] if args[1] == 'api' else None
+                if route == '/v4/aliases/ilmargine.bet':
+                    return u.json.dumps({'deploymentId': 'dpl_old'})
+                if route == '/v13/deployments/dpl_old':
+                    return u.json.dumps(live)
+                self.fail(f'Unexpected command: {args}')
+
+            helper = SimpleNamespace(run=run, fetch=Mock(), PROJECT='project', TEAM='team', BRANCH='branch',
+                                     validate_deployment_identity=Mock(), check_static_budget=Mock())
+            status = {}
+            with patch.dict(u.os.environ), patch.object(u.shutil, 'which', return_value='vercel'), \
+                 patch.object(u, 'stage_football', return_value=(root, u.GOLDEN, 'b' * 40, sha)):
+                u.os.environ.pop('PUBLISHER_DEPLOYS_NOW', None)
+                u.publish({'checkout': root, 'stateDirectory': root}, helper, 'football-test',
+                          Path('public/football-atlas/index-test.json'), status)
+            self.assertEqual((status['status'], status['releaseSha']), ('saved', sha))
+            self.assertTrue(status['savedAt'])
+            self.assertNotIn('publishedAt', status)
+            self.assertEqual(u.read(root / 'publish-status.json')['status'], 'saved')
+            self.assertFalse([c for c in calls if 'POST' in c])
 
     def test_scoped_token_route_verifies_all_archives_before_promotion(self):
         self.publication()
