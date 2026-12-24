@@ -7,6 +7,7 @@ import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import PlayerProfitChart from "@/components/return-atlas/PlayerProfitChart";
 import { bookNote } from "@/components/return-atlas/wta-data.mjs";
 import photos from "@/data/wta-portraits.json";
+import { countryFlag } from "@/lib/country-flag.mjs";
 import { readWtaArchive, WTA_WORDS } from "@/lib/wta-archive.mjs";
 import { pageCopy, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
 import { VARIANCE_RANGE } from "@/lib/variance-range.mjs";
@@ -57,6 +58,12 @@ function Returns({ id, title, first, rows, children }: { id: string; title: stri
   </section>;
 }
 
+function Flag({ country }: { country?: string }) {
+  const flag = countryFlag(country);
+  // eslint-disable-next-line @next/next/no-img-element
+  return flag ? <img className={wta.flag} src={flag} alt="" width={24} height={18} /> : null;
+}
+
 export default async function WomensPlayerRecordPage({ params }: Props) {
   const found = load((await params).slug);
   if (!found) notFound();
@@ -71,7 +78,7 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
       <header className={styles.hero}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {portrait?.url && <img src={portrait.url} alt={player.name} width={96} height={96} referrerPolicy="no-referrer" />}
-        <div><h1>{player.name} <span>betting record</span></h1><p>WTA main draw · {player.country} · {day(page.first)} to {day(page.last)}</p></div>
+        <div><h1>{player.name} <span>betting record</span></h1><p><Flag country={player.country} />WTA main draw · {player.country} · {day(page.first)} to {day(page.last)}</p></div>
       </header>
       <dl className={styles.stats}>
         <div><dt>ROI</dt><dd data-tone={all.profit >= 0 ? "up" : "down"}>{signed(all.roi!)}%</dd></div>

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { SPORT_TOOLS, MATCHDAY_TOOLS, ATLAS_TOOLS, sportTool, toolStrip } from '../../src/lib/sport-tools.mjs';
 import { TOUR_LINKS } from '../../src/components/return-atlas/tour-links.mjs';
 import { decodeWta, WTA_TOURS } from '../../src/components/return-atlas/wta-data.mjs';
+import { countryFlag, NEUTRAL } from '../../src/lib/country-flag.mjs';
 import { atlasPlayerPortrait } from '../../src/components/return-atlas/atlas-ui.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -112,4 +113,18 @@ test('the saved women\'s photo list is keyed by women\'s ids only', () => {
     assert.match(id, /^wta-\d+$/);
     assert.ok(row.url && row.source, id + ' has a picture and says where it is from');
   }
+});
+
+test('every women\'s player has her country\'s flag, except neutral players', () => {
+  const release = JSON.parse(text('src/data/wta-atlas-release.json')), missing = new Set(), seen = new Set();
+  for (const tour of Object.values(release.tours)) for (const player of JSON.parse(text('public', tour.indexUrl)).players) {
+    const flag = countryFlag(player.country); seen.add(player.country);
+    if (!flag) missing.add(player.country); else assert.ok(onSite(flag), flag);
+  }
+  assert.ok(seen.size > 50);
+  // A new country from the daily refresh shows initials until its flag is added. It must stay rare.
+  assert.ok([...missing].filter(code => !NEUTRAL.includes(code)).length <= 3, [...missing].join(' '));
+  for (const code of NEUTRAL) assert.equal(countryFlag(code), null);
+  assert.equal(countryFlag('GER'), '/flags/de.png');
+  assert.equal(countryFlag(undefined), null);
 });
