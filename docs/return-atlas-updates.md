@@ -53,3 +53,14 @@ Omit `--dry-run` to publish a validated change. A dirty isolated checkout is
 preserved for inspection, not reset. Failed pushes are retried on a subsequent
 run when the checkout is otherwise clean. Existing source attribution and photo
 licence credits remain part of the release.
+
+## Women's Return Atlas (24 December 2026, 18:59 UK)
+
+After the opening odds step, the release step runs golden's own `scripts/wta_returns_refresh.py`
+inside the release folder (`scripts/wta_returns_publication.py` starts it). It builds the women's
+files from the verified women's results export and the season price files this publisher already
+downloads, and returns the paths to save. No new scheduled task and no extra build: the 21:00 UK
+deploy publishes them. If golden does not have the script yet, nothing happens. If the women's
+step fails for any reason, the women's files are put back as they were and the men's archives are
+saved as usual; the log line `ATLAS_WTA_RETURNS` and the freshness row "Return Atlas (WTA)" say so.
+It reads `oncourt` from the machine config beside `status.json`.

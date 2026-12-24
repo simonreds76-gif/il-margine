@@ -32,6 +32,7 @@ from tennis_score_integrity import score_detail_enrichment
 
 
 from opening_odds_refresh import refresh as refresh_opening_odds
+from wta_returns_publication import refresh as refresh_wta_returns
 from vercel_publisher_auth import PublicationAuthRequired, prepare_environment
 import challenger_publication as challenger
 from atlas_production_release import (
@@ -410,6 +411,11 @@ def stage_on_production(source, state, deployment, *, worktree_root=None):
             run, destination, Path(state) / 'source-cache', date.today().isoformat())
         print('ATLAS_OPENING_ODDS ' + json.dumps(opening_report), flush=True)
         paths += opening_paths
+        wta_paths, wta_removed, wta_report = refresh_wta_returns(
+            run, destination, Path(state), live_sha, date.today().isoformat())
+        print('ATLAS_WTA_RETURNS ' + json.dumps(wta_report), flush=True)
+        paths += wta_paths
+        removed += wta_removed
         check_static_budget(destination)
         run(['git', 'add', '--', *paths], destination)
         if run(['git', 'diff', '--cached', '--name-only'], destination).strip():
