@@ -1,6 +1,7 @@
 """How much margin each UK bookmaker builds into match odds, from the odds match_odds_board.py already reads.
 
-No extra reads. Each match counts once, at our last reading before kick-off. We keep each bookmaker's
+No extra reads. Each match counts once, at our last reading in the day before kick-off.
+Early odds are left out: bookmakers price days ahead with a bigger margin and we reread them less often. We keep each bookmaker's
 margin and how many of the three outcomes it had the best odds on, never the odds. The public file holds averages only.
 """
 from __future__ import annotations
@@ -14,7 +15,14 @@ PATHNAME = "bookmaker-margins/football.json"
 STATE = "bookmaker-margins-v1/state.json"
 WINDOW = 45            # days of matches in the averages
 MIN_SHARE = 0.6        # a bookmaker must price this share of a group's matches to be ranked
+LAST = timedelta(hours=24)          # only readings this close to kick-off count
+TOGETHER = timedelta(minutes=10)     # a bookmaker's three odds must be read within this of each other
 MIN_GROUP = 8          # fewest matches before a league gets its own table
+
+
+def together(held):
+    times = [read for _, _, read in held.values()]
+    return max(times) - min(times) <= TOGETHER
 
 
 def reading(rows, event_id, kickoff, now):
@@ -22,7 +30,7 @@ def reading(rows, event_id, kickoff, now):
     import match_odds_board as board
     limit = now - board.allowed_age(kickoff - now)
     books = {book: [held[s][0] for s in board.SIDES] for book, held in board.quotes(rows, event_id).items()
-             if book != board.REFERENCE and min(held[s][2] for s in board.SIDES) >= limit}
+             if book != board.REFERENCE and min(held[s][2] for s in board.SIDES) >= limit and together(held)}
     if len(books) < board.MIN_BOOKS:
         return {}
     middle = [median(odds[i] for odds in books.values()) for i in range(3)]
@@ -36,10 +44,10 @@ def reading(rows, event_id, kickoff, now):
 
 
 def note(state, event_id, league, kickoff, books, now):
-    """The last reading before kick-off replaces the one before it."""
+    """The last reading in the day before kick-off replaces the one before it."""
     import match_odds_board as board
-    if books and now < kickoff:
-        state[str(event_id)] = dict(league=league, kickoff=board.stamp(kickoff), books=books)
+    if books and now < kickoff <= now + LAST:
+        state[str(event_id)] = dict(league=league, kickoff=board.stamp(kickoff), at=board.stamp(now), books=books)
 
 
 def table(matches):
@@ -70,7 +78,8 @@ def summary(state, now):
 
 def load(store):
     saved = store.get(STATE)
-    return saved["matches"] if saved else {}
+    # Readings saved before 24 Dec 2026 have no time on them and could be days early.
+    return {key: match for key, match in saved["matches"].items() if match.get("at")} if saved else {}
 
 
 def publish(store, state, now):
