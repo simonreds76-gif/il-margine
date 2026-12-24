@@ -97,6 +97,6 @@ test('moving a website file to an offline model path must build', () => {
 
 test("Aerial cloud data skips but its interface still builds", () => {
   expect(commit(["data/aerial/history.json.gz", "data/aerial/health.json", "public/fair-odds-lab/aerial.json", "scripts/aerial_data.py"]), 0);
-  expect(commit(["src/components/aerial/AerialBoard.tsx", "data/aerial/health.json"]), 1);
+  expect(commit(["src/components/air-control/AirBoard.tsx", "data/aerial/health.json"]), 1);
 });
 
