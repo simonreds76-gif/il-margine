@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   FRACTION_COLOURS,
   GrowthCurve,
@@ -19,10 +18,10 @@ import {
 } from "@/lib/calculator/math";
 
 const FRACTIONS = [
-  { value: 0.1, label: "0.1x", context: "Player props" },
-  { value: 0.25, label: "0.25x", context: "Tennis" },
-  { value: 0.5, label: "0.5x", context: "Aggressive" },
-  { value: 1, label: "1x", context: "Full Kelly" },
+  { value: 0.1, label: "Tenth", context: "Our props stakes" },
+  { value: 0.25, label: "Quarter", context: "Our tennis stakes" },
+  { value: 0.5, label: "Half", context: "Big swings" },
+  { value: 1, label: "Full", context: "Biggest swings" },
 ] as const;
 
 export default function KellyLab() {
@@ -42,7 +41,6 @@ export default function KellyLab() {
   const fullKelly = kellyFraction(odds, estimated);
   const stakeShare = fullKelly * fraction;
   const stake = bankroll * stakeShare;
-  const edgePoints = (estimated - impliedProbability) * 100;
   const evClaimed = expectedValue(odds, estimated) * 100;
   const evTrue = expectedValue(odds, truth) * 100;
   const hasEdge = fullKelly > 0;
@@ -86,24 +84,10 @@ export default function KellyLab() {
 
   return (
     <div className="calc-panel">
-      <header className="calc-panel-head">
-        <div>
-          <p className="site-eyebrow">Stake sizing</p>
-          <h2>Kelly, and the reason we cut it</h2>
-          <p className="calc-lede">
-            Kelly gives the stake that maximises long-run growth when your probability is right. The
-            interesting question is what happens when it is not, so this tool sizes stakes from the
-            number you believe and settles them at a number you can be wrong about.
-          </p>
-        </div>
-        <Link href="/resources/kelly-criterion-sports-betting" className="calc-link">
-          Read the full Kelly guide
-        </Link>
-      </header>
 
       <div className="calc-controls calc-controls-three">
         <label className="calc-field">
-          <span className="calc-field-label">Bankroll (GBP)</span>
+          <span className="calc-field-label">Your bank (£)</span>
           <input
             type="number"
             inputMode="decimal"
@@ -126,10 +110,10 @@ export default function KellyLab() {
             onFocus={(event) => event.target.select()}
             className="calc-text-input"
           />
-          <small>Implied {(impliedProbability * 100).toFixed(1)}% before margin</small>
+          <small>These odds need {(impliedProbability * 100).toFixed(1)}% to break even</small>
         </label>
         <label className="calc-field">
-          <span className="calc-field-label">Your win probability (%)</span>
+          <span className="calc-field-label">Your win chance (%)</span>
           <input
             type="number"
             inputMode="decimal"
@@ -142,15 +126,14 @@ export default function KellyLab() {
             className="calc-text-input"
           />
           <small>
-            Edge {edgePoints >= 0 ? "+" : ""}
-            {edgePoints.toFixed(1)} points, expected value {evClaimed >= 0 ? "+" : ""}
+            Value of the bet: {evClaimed >= 0 ? "+" : ""}
             {evClaimed.toFixed(1)}%
           </small>
         </label>
       </div>
 
       <fieldset className="calc-field calc-field-wide">
-        <legend>Kelly fraction</legend>
+        <legend>How much of the full Kelly stake?</legend>
         <div className="calc-fraction-row">
           {FRACTIONS.map((preset) => (
             <button
@@ -169,24 +152,24 @@ export default function KellyLab() {
 
       <div className="calc-stake-row" aria-live="polite">
         <div className="calc-stake-primary">
-          <span>Recommended stake</span>
+          <span>Stake</span>
           <strong className={hasEdge ? "gain" : ""}>{hasEdge ? formatMoney(stake) : "No bet"}</strong>
           <small>
             {hasEdge
-              ? `${(stakeShare * 100).toFixed(2)}% of bankroll, ${fraction}x of a ${(fullKelly * 100).toFixed(1)}% full Kelly stake`
-              : "At this price your probability does not clear the market. Kelly returns a stake of zero."}
+              ? `${(stakeShare * 100).toFixed(2)}% of your bank. Full Kelly would be ${(fullKelly * 100).toFixed(1)}%.`
+              : "These odds are too low for your win chance, so the stake is zero."}
           </small>
         </div>
         <div className="calc-stake-secondary">
           <div>
             <span>Full Kelly stake</span>
             <strong>{formatMoney(bankroll * fullKelly)}</strong>
-            <small>{(fullKelly * 100).toFixed(1)}% of bankroll</small>
+            <small>{(fullKelly * 100).toFixed(1)}% of your bank</small>
           </div>
           <div>
             <span>Growth per bet</span>
             <strong>{(active ? active.growthPerBet * 100 : 0).toFixed(3)}%</strong>
-            <small>expected log growth at this fraction</small>
+            <small>long-run average at this stake</small>
           </div>
         </div>
       </div>
@@ -194,7 +177,7 @@ export default function KellyLab() {
       <div className="calc-error-dial">
         <label className="calc-field">
           <span className="calc-field-label">
-            If your estimate is optimistic by{" "}
+            If your win chance is too high by{" "}
             <strong>
               {estimateError.toFixed(1)} point{estimateError === 1 ? "" : "s"}
             </strong>
@@ -209,22 +192,19 @@ export default function KellyLab() {
           />
         </label>
         <p>
-          Stakes stay sized at {(estimated * 100).toFixed(1)}%, results settle at{" "}
-          {(truth * 100).toFixed(1)}%. True expected value{" "}
+          You stake for {(estimated * 100).toFixed(1)}%, but the bets win {(truth * 100).toFixed(1)}% of the time. The real value is{" "}
           <strong className={evTrue >= 0 ? "gain" : "loss"}>
             {evTrue >= 0 ? "+" : ""}
             {evTrue.toFixed(1)}%
           </strong>
-          . An optimistic estimate can make the calculated stake too large. The effect depends on
-          the price, probability and fraction; a smaller fraction can still lose.
+          {" "}per bet.
         </p>
       </div>
 
       <div className="calc-chart-frame">
         <div className="calc-chart-head">
           <div>
-            <p className="site-eyebrow">Simulated bankrolls</p>
-            <h3>Typical path at each fraction</h3>
+            <h3>Your bank over 400 test runs</h3>
           </div>
           <ul className="calc-legend">
             {FRACTIONS.map((preset) => (
@@ -250,14 +230,13 @@ export default function KellyLab() {
           ariaLabel={`Typical simulated bankroll over ${bets} bets at each Kelly fraction, on a logarithmic scale.`}
         />
         <p className="calc-note">
-          Log scale, so a straight line is a constant growth rate. The shaded band is the 5th to 95th
-          percentile for the fraction you selected.
+          The shaded band holds 9 in 10 runs for the stake you picked. The scale is stretched so that steady growth looks like a straight line.
         </p>
       </div>
 
       <div className="calc-split">
         <div className="calc-subcard">
-          <p className="site-eyebrow">Where each fraction lands</p>
+          <h3>Where each stake finishes</h3>
           <RangeBars
             baseline={bankroll}
             rows={runs.map((run, index) => ({
@@ -272,14 +251,14 @@ export default function KellyLab() {
         </div>
 
         <div className="calc-subcard">
-          <p className="site-eyebrow">What it costs to get there</p>
+          <h3>How far the bank falls on the way</h3>
           <div className="calc-table-scroll" role="region" aria-label="Kelly fraction drawdown comparison" tabIndex={0}><table className="calc-table">
             <thead>
               <tr>
-                <th scope="col">Fraction</th>
-                <th scope="col">Typical drawdown</th>
-                <th scope="col">Worst in twenty</th>
-                <th scope="col">Finish below half</th>
+                <th scope="col">Stake</th>
+                <th scope="col">Usual fall</th>
+                <th scope="col">Worst 1 in 20</th>
+                <th scope="col">Ends below half</th>
               </tr>
             </thead>
             <tbody>
@@ -296,8 +275,7 @@ export default function KellyLab() {
             </tbody>
           </table></div>
           <p className="calc-note">
-            Drawdown is measured from the running peak, which is what you actually feel. Full Kelly
-            maximises expected log growth only with correct probabilities. Optimistic estimates can make it overbet.
+            A fall is measured from the highest point your bank had reached.
           </p>
         </div>
       </div>
@@ -305,8 +283,7 @@ export default function KellyLab() {
       <div className="calc-chart-frame">
         <div className="calc-chart-head">
           <div>
-            <p className="site-eyebrow">The arithmetic behind the choice</p>
-            <h3>Growth rate against stake size</h3>
+            <h3>Growth against stake size</h3>
           </div>
         </div>
         <GrowthCurve
@@ -315,17 +292,14 @@ export default function KellyLab() {
           ariaLabel="Expected log growth per bet plotted against stake as a multiple of full Kelly. The optimum moves when the assumed true probability changes."
         />
         <p className="calc-note">
-          With correct probabilities, growth peaks at full Kelly. Smaller fractions trade growth for
-          lower volatility. For small edges, half Kelly retains roughly 75% of optimal growth and
-          quarter Kelly roughly 44%. These are approximations; the curve shows this particular case.
-          Increase the estimate error to see how the optimum changes.
+          Growth is highest at full Kelly, if your win chance is right. Move the slider above and the peak moves left: the same stake becomes too big.
         </p>
       </div>
 
       <div className="calc-bet-slider">
         <label className="calc-field">
           <span className="calc-field-label">
-            Bets simulated <strong>{bets}</strong>
+            Bets in each run <strong>{bets}</strong>
           </span>
           <input
             type="range"

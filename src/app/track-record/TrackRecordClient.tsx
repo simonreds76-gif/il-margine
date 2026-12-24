@@ -48,7 +48,7 @@ const FAQ_ITEMS = [
     answer:
       "Use the returns calculator to test different unit sizes, bankrolls, and staking assumptions against the same unit-based logic used in the public record.",
     cta: {
-      href: "/calculator",
+      href: "/calculator/returns",
       label: "Open the returns calculator",
     },
   },

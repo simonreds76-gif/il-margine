@@ -1,333 +1,225 @@
 # Il Margine FAQ
 
-Updated 1 October 2026.
+Updated 24 December 2026.
 
-## SECTION 1: Getting started
+## SECTION 1: Odds and value
 
-### Q: What is Il Margine?
+### Q: What are fair odds?
 
-**A:** Il Margine publishes independent betting analysis: football player props, tennis selections, club penalty hierarchies, goalscorer fair odds, historical tennis returns and practical betting guides. The site is run by a former UK odds compiler.
+**A:** Fair odds are the odds with no bookmaker margin: **1 ÷ the chance of winning**. A 50% chance is fair at 2.00, a 40% chance at 2.50 and a 25% chance at 4.00.
 
-Start with the [current football picks](/player-props), [tennis picks](/tennis-tips) or [public track record](/track-record). Research tools have their own purpose; a model comparison is not automatically a published tip.
+If a bookmaker offers more than the fair odds, the bet has value. The hard part is knowing the real chance. The [fair odds guide](/resources/fair-odds-lab-explained) explains it with a coin toss.
 
-### Q: Do I need Telegram or a paid subscription to follow the tips?
+### Q: How do I turn odds into a percentage?
 
-**A:** The current public picks and research pages are available on the website without a subscription or Telegram membership. You do not need to create an account to read them.
+**A:** Divide 1 by the decimal odds. 2.50 is 1 ÷ 2.50 = 40%. 1.80 is 55.6%.
 
-### Q: How do I follow Il Margine's betting tips?
+That is the win rate you need to break even. It is a little higher than the real chance, because the bookmaker's margin is still inside it. The [devig calculator](/calculator/no-vig) takes the margin out.
 
-**A:** Check the exact selection, line, recorded odds, bookmaker and unit stake on the football or tennis picks page. Match those details against the market you can access. The quoted price records the selection; it does not promise that the bookmaker still offers it.
+### Q: What is a bookmaker's margin, or vig?
 
-Settled selections remain on the picks pages; [Track record](/track-record) brings the results together.
+**A:** It is the cut built into the odds. Turn every price in a market into a percentage and add them up: anything above 100% is the margin. A coin toss priced 1.90 and 1.90 adds up to 105.26%, so the margin is 5.26%.
 
-### Q: The advertised odds have gone. Is the tip still worth taking?
+See [which UK bookmakers take the smallest margin](/bookmakers).
 
-**A:** A lower price can reduce or remove the estimated edge. The selection alone cannot tell you whether the replacement price is worthwhile.
+### Q: What does expected value (EV) mean in betting?
 
-For example, at a 50% estimated win probability, odds of 2.10 imply +5% expected value; 1.90 implies -5%. That assumes the estimate is right. A recorded winner does not make every price on it a good bet.
+**A:** It is what a bet would make on average if you could place it many times: **chance × odds − 1**. A 50% chance at odds of 2.10 is 0.50 × 2.10 − 1 = +5%, or 50p for every £10 staked.
 
-### Q: Why are there no new picks or Fair Odds Lab comparisons today?
-
-**A:** Published picks depend on the available markets and our assessment of the price. There is no daily quota.
-
-The [Fair Odds Lab](/fair-odds-lab) also needs fixtures, lineups and usable bookmaker prices. An empty shortlist can mean that none pass the checks, or that the inputs are not ready. Read the update message and try another date or league; zero comparisons do not prove there is no value in the market.
-
-## SECTION 2: Betting philosophy and approach
-
-### Q: What does "betting with mathematical edge" mean?
-
-**A:** It means the offered odds imply a lower chance of winning than our estimate. For a simple win-or-lose bet, expected return per unit is **estimated probability × decimal odds − 1**.
-
-The estimate is the uncertain part. A formula can calculate an edge precisely without proving it exists. Our [methodology](/the-edge) explains how evidence, price comparison and recorded results fit together.
-
-### Q: Does a profitable month prove that the selections have an edge?
-
-**A:** A profitable month is part of the evidence, but its size, stakes, odds and number of bets matter. A few large-priced winners can change a small sample substantially.
-
-Read the monthly results alongside the full [track record](/track-record), including losses. Historical profit cannot establish what the next month will return.
-
-### Q: Why does ROI matter more than win rate?
-
-**A:** Win rate leaves out the price and stake. Winning half your bets at 1.80 loses money at equal stakes; winning half at 2.20 makes money.
-
-Our record uses **profit divided by total stake**, expressed as a percentage. Read ROI with sample size and individual results, rather than using either ROI or win rate alone.
-
-### Q: Are the Fair Odds Lab's latest hits the full betting record?
-
-**A:** No. Latest hits are selected winning highlights from the lab's tracked comparisons. They are not every comparison, and you cannot calculate the lab's overall ROI from them.
-
-Published football and tennis tips have a separate [public record](/track-record). Keep those selections separate from beta research comparisons and historical Return Atlas simulations.
-
-## SECTION 3: Markets and bet types
-
-### Q: What are player props in football betting?
-
-**A:** These markets cover a player's contribution: shots, shots on target, fouls committed, fouls won, tackles or cards, for example. The market name, threshold, expected minutes and settlement rules all matter.
-
-Our [player props page](/player-props) records the precise selection. Fouls won and fouls committed are different events; shots and shots on target are different markets.
-
-### Q: What is the difference between "Over 1.5 shots" and "2+ shots"?
-
-**A:** Both require at least two shots. They are equivalent only when the player, match period and settlement conditions also match. Check rules for a player who does not start, does not appear or leaves the pitch early.
-
-### Q: Why can my bookmaker settle a player bet differently?
-
-**A:** Bookmakers can use different participation rules, statistical definitions and data providers. A player's appearance, a later statistics correction or a promotion can affect settlement.
-
-Check the rules attached to your bet. If our recorded selection appears wrong, send the event, market and supporting evidence through [Contact](/contact).
-
-### Q: How reliable is a club's penalty-taker order?
-
-**A:** The [penalty pages](/penalty-takers) show an evidence-based hierarchy, not a guarantee of who takes the next kick. Availability, substitutions, a manager's decision and the players themselves can change the order.
-
-Read the evidence and update date as well as the names. Taking one penalty does not automatically establish a permanent first choice.
-
-### Q: Does being the penalty taker make a player a good goalscorer bet?
-
-**A:** Penalty duty can increase an estimated scoring chance, but the available odds still decide whether a price looks attractive. Starting status, expected minutes and open-play involvement also matter.
-
-Use the [Fair Odds Lab](/fair-odds-lab) to compare estimates and prices, and check whether the lineup is expected or confirmed. Its comparisons are beta research, not automatic recommendations.
-
-### Q: Does tennis coverage include Challengers, and what happens after a retirement?
-
-**A:** The tennis picks page can include ATP and Challenger selections; check the competition on each pick. Return Atlas has a narrower scope: ATP main-tour singles, including Grand Slams, subject to its inclusion checks.
-
-Retirement and walkover settlement depends on the bookmaker and market. Match winner, game handicap and total-games bets may be treated differently. Use the rules for your actual bet; Return Atlas excludes unfinished matches rather than simulating every bookmaker's retirement rules.
-
-## SECTION 4: Bookmakers and execution
-
-### Q: Which bookmakers do you recommend?
-
-**A:** Compare the price for the exact market, its settlement rules and whether you can place the intended stake. A bookmaker can be competitive in one market and expensive in another.
-
-The [Bookmaker Margin Index](/bookmakers) compares complete captured markets. Its capture date matters: it is a snapshot, not a continuously updated ranking or a promise of today's best odds.
-
-### Q: What does "getting limited" mean?
-
-**A:** A bookmaker may reduce the maximum stake it accepts on your account or on a particular market. The advertised odds can remain visible even when you cannot place your intended amount.
-
-That affects the return you can obtain from following a published record. Our results use recorded stakes; they do not measure each reader's accepted stake or available price.
-
-### Q: Do you use affiliate links with bookmakers?
-
-**A:** Some bookmaker links may earn Il Margine a commission. That commercial relationship should be read separately from the price comparison and published results.
-
-Use the bookmaker's own terms for eligibility and offers. An affiliate link does not make a price competitive or a bet suitable for you.
-
-## SECTION 5: Bankroll management
-
-### Q: Why do you use units instead of cash amounts?
-
-**A:** Units let readers compare recorded stakes without assuming everyone bets the same cash amount. If someone defines 1u as £10, a 0.5u entry corresponds to £5.
-
-A unit is a reporting convention, not a universal percentage of your finances. Published stakes and calculator presets are not personal staking instructions.
-
-### Q: What should I do during a losing streak?
-
-**A:** Do not increase stakes to recover losses. Stop if you reach your spending limit or feel under pressure to win money back.
-
-When reviewing a record, separate price changes, settlement errors and changes in the underlying analysis from ordinary variation. Calling a run "variance" does not establish that the original model was sound.
-
-### Q: Does the Returns calculator show what I would actually have won?
-
-**A:** No. It simulates independent bets using the record's strike rate and stake-weighted ROI, with one representative winning price. It does not replay the historical sequence at every actual price and stake.
-
-The shaded ranges describe those assumptions across 400 simulated runs. Real bets may be correlated, prices can disappear and the estimated edge can change. A run stops when the simulated bankroll cannot fund the next full stake.
-
-### Q: What do the £10, £50 and £100 calculator buttons mean?
-
-**A:** They select a hypothetical fixed cash stake per bet. You can enter another amount. Changing the stake rescales the simulation and changes risk relative to the starting bankroll; a larger amount is not automatically a better choice.
-
-The edge-capture control reduces positive ROI for illustration. It does not measure the prices or account restrictions you personally face.
-
-### Q: Why use a fraction of Kelly rather than the full stake?
-
-**A:** Kelly depends on the probability you enter being correct. An optimistic estimate can produce an excessive stake, even before you account for several bets sharing the same risk.
-
-The [Kelly calculator](/calculator) lets you compare fractions and change the probability governing the simulated outcomes. A smaller fraction reduces exposure but cannot turn a negative-value bet into a positive one.
-
-## SECTION 6: Technical betting concepts
-
-### Q: What is expected value (EV)?
-
-**A:** For a simple win-or-lose bet, **EV = probability × decimal odds − 1**. At a 50% estimated win probability and odds of 2.10, that is 0.05, or +5% per unit staked.
-
-This is an expectation under the estimate, not the result of the next bet. Markets with pushes, partial settlements or commission require those outcomes and costs to be included.
-
-### Q: What is the difference between bookmaker margin and fair odds?
-
-**A:** Convert each price in a complete, mutually exclusive market to implied probability using 1 / decimal odds. If their sum exceeds 100%, the excess is the overround. Two prices of 1.90 sum to approximately 105.26%.
-
-Removing margin gives an estimated market probability. It does not uncover a known true probability. The [Fair odds calculator](/calculator) compares proportional, Shin and odds-ratio adjustments so you can see how the method changes the answer.
+It is an average, not what the next bet will do. And it is only as good as the chance you put in.
 
 ### Q: What is closing line value (CLV)?
 
-**A:** CLV compares the odds you took with the market shortly before the event started. Beating that price can be useful evidence about timing and price quality, even when the bet loses.
+**A:** It compares the odds you took with the last odds before the start. Take 2.10 on something that closes at a fair 2.00 and your closing line value is +5%.
 
-The [Closing line calculator](/calculator) distinguishes raw odds movement from a comparison against a margin-removed close. Enter both sides of the same two-outcome closing market. A weak benchmark or mismatched settlement rule can make the comparison misleading.
+Beating the closing odds again and again is a good sign, even when some of those bets lose. Work yours out with the [closing line calculator](/calculator/closing-line).
 
-## SECTION 7: About Il Margine
+### Q: Why does ROI matter more than win rate?
 
-### Q: Who is behind Il Margine?
+**A:** Because win rate leaves out the odds. Win half your bets at 1.80 and you lose money. Win half at 2.20 and you make money.
 
-**A:** Il Margine is run by a former UK odds compiler. Bookmaker-side experience informs the research, price comparisons and explanations published here.
+ROI is **profit ÷ everything staked**. £80 profit from £1,000 of bets is +8%.
 
-Judge that work through the [methodology](/the-edge), supporting evidence and [recorded results](/track-record). Experience does not make every estimate correct.
+### Q: How many bets do you need to prove an edge?
 
-### Q: How can I report an incorrect result or penalty hierarchy?
+**A:** More than most people think. Toss a coin 100 times at fair odds of 2.00 and about 1 time in 7 you finish 15% or more up or down, with no skill at all. It takes many hundreds of bets, often thousands, before the result says more than variance does.
 
-**A:** Use the [Contact page](/contact) and include the page link, event or club, what looks wrong and a source we can check. For a penalty order, a manager's statement, match report or footage is more useful than an unsupported list of names.
+Bets at big odds need even more. That is why our research pages show a variance range beside every return.
 
-Please avoid sending account passwords or other sensitive information. A reported correction needs to be checked before it changes a public record.
+## SECTION 2: Bet types explained
 
-### Q: Can I share Il Margine tips on social media?
+### Q: What does 1X2 mean?
 
-**A:** You can link to a public page or share a screenshot with clear attribution. Include the date and quoted odds where relevant, so an old selection is not presented as a currently available price. Please do not present Il Margine's work as your own.
+**A:** It is the full-time result: **1** is a home win, **X** is a draw and **2** is an away win. It covers 90 minutes plus stoppage time.
 
-## SECTION 8: Responsible gambling
+### Q: What does double chance mean?
 
-### Q: What are sensible betting limits?
+**A:** You cover two of the three results with one bet. **1X** wins on a home win or a draw, **X2** on a draw or an away win, and **12** if either team wins. The odds are smaller because you win more often. Check them with the [1X2 and double chance calculator](/calculator/football).
 
-**A:** Set a spending limit using money you can afford to lose, separately from bills, savings and debt payments. Stop when you reach it. A model estimate, profitable record or calculator output is not a reason to raise that limit.
+### Q: What does draw no bet mean?
 
-### Q: Where can I get help if betting is becoming difficult to control?
+**A:** You back a team to win and get your stake back if the match is a draw. It is the same bet as a 0 handicap. The [draw no bet calculator](/calculator/football) shows the fair odds.
 
-**A:** Chasing losses, borrowing to bet, hiding gambling or feeling unable to stop are reasons to seek support. You do not need to wait for a crisis.
+### Q: What does over 21.5 games mean in tennis?
 
-In the UK, [GamCare](https://www.gamcare.org.uk/) provides gambling support and the National Gambling Helpline on **0808 8020 133**. [GAMSTOP](https://www.gamstop.co.uk/) offers free self-exclusion from gambling websites and apps licensed in Great Britain.
+**A:** You win if the match has 22 games or more in total, counting both players and every set. A 6-4, 6-4 win is 20 games, so over 21.5 loses. A 7-6, 6-4 win is 23 games, so it wins. A tie-break counts as one game.
 
-### Q: Should I treat betting as a way to make money?
+### Q: What does a -3.5 games handicap mean in tennis?
 
-**A:** Do not rely on betting to pay essential expenses. The public record describes past outcomes; it cannot promise income. If you need a bet to win to meet a bill, step away from it and seek support if needed.
+**A:** Take 3.5 games off your player's total at the end. He has to win at least four more games than his opponent. A 6-4, 6-3 win is 12 games to 7, five clear, so -3.5 wins. A 7-6, 7-6 win is only two clear, so it loses even though he won the match.
 
-## SECTION 9: Return Atlas
+### Q: Is 2+ shots the same as over 1.5 shots?
 
-### Q: How do I use Football Matchday?
+**A:** Yes. Both need at least two shots. Before you compare the odds, check that both bets are for the same player, the same period and the same rules if he does not start.
 
-**A:** Open [Football Matchday](/football-atlas/fixtures), then choose a league or search for a team. Each row shows the best odds among 11 UK bookmakers for a home win, the draw and an away win, how the market has moved since opening, the win chances with the bookmaker margin removed, and the last five meetings.
+### Q: What are player props?
 
-Open a match to see the three best offers per outcome, every past meeting with its odds and return, each club's season so far, and who takes the penalties. Past returns describe what happened, not what will happen.
+**A:** Bets on what one player does, not on who wins: shots, shots on target, fouls, tackles, cards, headed shots or goals. Our [player props page](/player-props) lists the ones we have backed.
 
-### Q: What does Both positive mean?
+## SECTION 3: How bets are settled
 
-**A:** It finds fixtures where the same outcome was profitable in both records, with at least three previous meetings in each. For example, a draw must show positive ROI in both the manager and club history. Positive draw returns in one and positive away win returns in the other do not qualify. Some matches can appear in both records, so the returns are not added together. It is a way to find history worth investigating, not a prediction or a bet recommendation. The odds available now still matter.
+### Q: What counts as a shot on target?
 
-### Q: What is Return Atlas, and is it the same as your track record?
+**A:** A goal, a shot the goalkeeper saves, or a shot stopped by the last defender when it was going in. A shot that hits the post or bar and stays out does not count. Neither does one blocked by a defender with others behind him.
 
-**A:** Return Atlas is a historical betting research tool with [tennis](/return-atlas) and [football](/football-atlas) editions. It calculates what a constant one-unit bet on your chosen outcome would have returned at the recorded odds. You can compare ROI, profit, sample size and the matches behind a record.
+Headers count in the same way. Most bookmakers use Opta's figures, and a late correction can change a bet.
 
-It is different from [Il Margine’s track record](/track-record), which measures our published selections and recorded stakes. Return Atlas does not claim that we tipped every match in its archive.
+### Q: Do own goals count for goalscorer bets?
 
-### Q: Which Return Atlas editions can I use?
+**A:** No. An own goal does not count for the player who scored it, or for any first, last or anytime goalscorer bet. It does count for the match result and total goals.
 
-**A:** The [ATP tennis edition](/return-atlas) is publicly available. It covers eligible completed main-tour singles, including Grand Slams, when the required result and Pinnacle prices can be matched. Read its coverage panel for the current period and exclusions; it is not every ATP match or a complete career database.
+### Q: What happens if my player does not start?
 
-[Return Atlas Football](/football-atlas) covers Europe’s top five domestic leagues: Premier League, Serie A, La Liga, Bundesliga and Ligue 1. Its results exclude domestic cups and European competitions. Explore team-win, draw and opponent-win returns, with club, season, venue and price filters.
+**A:** It depends on the bet. **Anytime goalscorer** bets usually stand if he plays at all, and are refunded if he never comes on. **Shots, fouls and tackles** bets are often refunded if he does not start, but some bookmakers let them stand. Check the rules on the bet before you place it.
 
-### Q: How is Return Atlas ROI calculated?
+### Q: Does extra time count in football bets?
 
-**A:** Every included bet stakes **1 unit**. A winning bet at 2.50 makes 1.50u profit; a losing bet costs 1u. Net profit adds those outcomes, and **ROI = net profit ÷ total stakes × 100**.
+**A:** Usually not. Unless the bet says otherwise, football bets are for 90 minutes plus stoppage time. "To qualify" and "to lift the trophy" bets do include extra time and penalties.
 
-For example, ten bets stake 10u. If they return 12u including stakes, the net profit is 2u and ROI is 20%. A 20% ROI is a return on money staked, not 20% growth of a bankroll. The calculation does not compound stakes.
+### Q: What happens to my bet if a tennis player retires?
 
-### Q: Where can I find a tennis player's betting record?
+**A:** It depends on the bookmaker. Most refund match winner bets. Some pay out once the first set is finished, and one pays whoever goes through.
 
-**A:** Every active ATP player with 30 or more priced main-draw matches since 2021 has a page. Active means a match on the ATP or Challenger Tour in the last 12 months. Start from the [A to Z list](/return-atlas/players), or go straight to a player such as [Jannik Sinner](/return-atlas/players/jannik-sinner), [Carlos Alcaraz](/return-atlas/players/carlos-alcaraz) or [Novak Djokovic](/return-atlas/players/novak-djokovic). Each page shows the return from backing him in every match, split by surface, season, opponent, tournament and price.
+We keep a table of [what 16 bookmakers do when a player retires](/resources/tennis-retirement-rules).
 
-To combine filters, compare Challenger results or see every match, use the interactive [Return Atlas](/return-atlas).
+### Q: What happens to my bet if a match is postponed?
+
+**A:** It is refunded unless the match is played soon after. How soon differs by bookmaker, often between 24 and 72 hours. In an accumulator the postponed match is taken out and the odds are worked out again on what is left.
+
+### Q: Why did my bookmaker settle a bet differently from yours?
+
+**A:** Bookmakers do not all use the same statistics company or the same rules for substitutes. Your bookmaker's rules decide your bet. If you think our record is wrong, [tell us](/contact) the match, the bet and where you saw the right figure.
+
+## SECTION 4: Staking and your bank
+
+### Q: What is a unit in betting?
+
+**A:** A unit (1u) is your normal stake, whatever that is in pounds. If your unit is £10, a 0.5u bet is £5 and a +3u month is £30 up. It lets people with different banks compare results.
+
+### Q: How much should I stake on each bet?
+
+**A:** Small enough that a long losing run does not hurt you. Many bettors stay around 1% to 2% of a bank they have set aside. We bet a fraction of the Kelly stake, which changes with the odds and the edge. The [Kelly calculator](/calculator/kelly) shows how.
+
+### Q: What is a normal losing run?
+
+**A:** Longer than it feels. At odds of 2.00, a run of 8 losses in a row somewhere in 500 bets is more likely than not, even with fair odds. The [returns calculator](/calculator/returns) shows how far a bank can fall on the way to a profit.
+
+Do not raise your stakes to win it back.
+
+### Q: What does it mean when a bookmaker limits you?
+
+**A:** It has cut the most you can stake, on some bets or on all of them. You still see the odds, but it will only take a small bet. It often happens to accounts that beat the closing odds.
+
+## SECTION 5: Our tips and record
+
+### Q: What is Il Margine?
+
+**A:** A free betting research site run by a former odds compiler. We post [football player props](/player-props) and [tennis tips](/tennis-tips) with every result on the record, and build tools for fair odds, penalty takers and past returns.
+
+### Q: Are the tips free?
+
+**A:** Yes. The tips, the record and every tool are free, with no account. They are also posted on Telegram, but you do not need it.
+
+### Q: The odds have dropped since you posted. Should I still bet?
+
+**A:** Often not. The value was in the odds, not only in the pick. If we think a bet has a 50% chance, 2.10 is worth +5% and 1.90 is worth -5%. Same pick, bad bet.
+
+### Q: How do you work out your results?
+
+**A:** We record the odds, bookmaker and stake when we post. ROI is profit divided by everything staked. Losing bets stay on the [track record](/track-record) next to the winners.
+
+### Q: Why are there no tips today?
+
+**A:** Because nothing was priced well enough. We do not post to fill a day.
+
+### Q: How do you know who takes a club's penalties?
+
+**A:** From who has taken them, who was on the pitch at the time, and what managers and players have said. Each [club page](/penalty-takers) shows the order, the evidence and the date it was last checked. Managers can still change their mind on the day.
+
+### Q: Does being on penalties make a player a good goalscorer bet?
+
+**A:** Only if the odds leave room for it. Penalties raise his chance of scoring, but the bookmaker knows that too. The [Fair Odds Lab](/fair-odds-lab) shows our fair odds next to the bookmaker's.
+
+### Q: Do you earn money from bookmaker links?
+
+**A:** Some links to bookmakers may earn us a commission. They never change a tip, a margin or a ranking.
+
+### Q: How do I report a mistake?
+
+**A:** Use the [contact page](/contact). Send the page, what looks wrong and where you saw the right answer.
+
+## SECTION 6: Return Atlas
+
+### Q: What is Return Atlas?
+
+**A:** It shows what you would have won or lost by backing the same club, manager or player every time at the odds on the day. There are pages for [clubs](/football-atlas), [managers](/manager-atlas), [men's tennis](/return-atlas) and [women's tennis](/return-atlas/wta).
+
+It is history, not our tips. Those are on the [track record](/track-record).
+
+### Q: How is the ROI worked out?
+
+**A:** Every match gets the same 1 unit bet. A win at 2.50 makes 1.50u and a loss costs 1u. Ten bets that end 2u up have a +20% ROI.
+
+### Q: What does the variance range mean?
+
+**A:** It is where 95 in 100 records like this would finish if the odds were right. A return inside it is no sign of an edge. One outside it is unusual, but still history and not a forecast. We show it from 30 bets.
+
+### Q: What does won vs expected mean?
+
+**A:** We take the margin out of the odds to get the chance in each match, then add the chances up. If the odds expected 38 wins and the player won 43, that is +5.
+
+### Q: What does betting against a player mean?
+
+**A:** Backing his opponent to win, at the opponent's odds. It is not a lay bet on an exchange.
 
 ### Q: Is it profitable to always back the top tennis players?
 
-**A:** Usually not by more than luck can explain. Top players win often, but their odds already allow for it. When we checked in December 2026, only 13 of the 214 players with 30 or more ATP matches since 2021 had an ROI outside the range chance alone would give, and about 11 would be expected by chance. Each [player page](/return-atlas/players) says whether his return is inside or outside that range.
+**A:** Usually not by more than variance explains. They win often, but their odds are short. Every active ATP player with 30 or more matches since 2021 has [his own page](/return-atlas/players), such as [Jannik Sinner](/return-atlas/players/jannik-sinner) or [Carlos Alcaraz](/return-atlas/players/carlos-alcaraz), and each one says whether the return is outside the range.
 
-### Q: What do wins vs expected and the luck range mean?
+### Q: What does Positive in both mean on Matchday?
 
-**A:** We remove the bookmaker margin from both prices to get each player's fair chance, then add those chances up. If the odds implied 38 wins and the player won 43, that is +5 wins vs expected.
+**A:** The same result made a profit in the club meetings and in the manager meetings, with at least three meetings with odds in each. It points to history worth a look. It is not a tip.
 
-The luck range shows what the same bets would normally return if every price was fair. Chance alone lands inside it about 95 times in 100. A return inside the range is not evidence of an edge, and one outside it is still a past record, not a forecast. We only show it from 30 matches.
+### Q: Is the head to head complete?
 
-### Q: How do I compare players within a particular odds range?
+**A:** Not always. Football covers league matches in the top five leagues since 2012/13. The [Tennis Matchup Lab](/tennis-matchup) holds every completed singles meeting we have, but leaves out retirements, exhibitions and juniors, so it can differ from the official score.
 
-**A:** In the tennis edition, choose whether to bet on or against the player, then combine the player’s market role, season, surface and odds range. The price filter always describes the named player’s odds, even when you back their opponent. Open a player to inspect the profit curve, price-band comparisons and match results.
+### Q: How often are the pages updated?
 
-Preset ranges include the lower price and exclude the next band’s starting price: 2.50 belongs in 2.50–3.00. Custom minimum and maximum prices are inclusive. Read the filtered match count alongside ROI; selecting many small groups can produce striking results by chance.
+**A:** Football every week, tennis through the season. Each page shows the date of its last match. If a check fails, the last good version stays up.
 
-### Q: Can I combine several recent football seasons?
+## SECTION 7: Safer gambling
 
-**A:** The [football edition](/football-atlas) has latest 2, 3 and 5-season choices, plus a custom inclusive From/To season range. Recent windows include the latest partial season, and the exact seasons are shown.
+### Q: How do I set a betting limit?
 
-Returns are recalculated across the combined bets, rather than averaging the individual season percentages. The same period applies to the rankings, club record, chart and price-coverage count.
+**A:** Decide what you can afford to lose this month, away from bills and savings, and stop when it is gone. UK bookmakers let you set a deposit limit in your account. Set it before you start, not after a bad day.
 
-### Q: In Return Atlas, what does betting against a player mean?
+### Q: Where can I get help with gambling?
 
-**A:** It means backing that player's opponent to win, at the opponent's recorded odds. It does not mean an exchange lay bet or a fixed-liability strategy.
+**A:** Call the National Gambling Helpline on **0808 8020 133**, free and open all day, every day, or visit [GamCare](https://www.gamcare.org.uk/). [GAMSTOP](https://www.gamstop.co.uk/) blocks you from every gambling site licensed in Great Britain, for free.
 
-On a named player's record, "Bet against" shows what backing their opponents would have returned. You can switch sides within the player view in [Return Atlas](/return-atlas).
+Chasing losses, borrowing to bet or hiding it are good reasons to call. You do not need to wait for a crisis.
 
-### Q: What do favourite, underdog and minimum matches mean in Return Atlas?
+### Q: Can I make a living from betting?
 
-**A:** Favourite means the named player had shorter odds than their opponent; underdog means longer odds. Equal prices sit in All matches. These labels describe the named player, whichever side you back: "Bet against" a favourite means backing that favourite's opponent.
-
-The minimum-match filter removes records with fewer included matches from the comparison. It helps avoid ranking a player on one or two results, but reaching the threshold does not prove their historical ROI will persist.
-
-### Q: Why can Return Atlas's latest match date be earlier than its check date?
-
-**A:** The check date records when the archive was checked; the latest included match is the newest result that passed the data and odds checks. They measure different things.
-
-Return Atlas shows its coverage and exclusions on the page. It does not include every match simply because a result exists: an eligible completed match also needs a usable matched price. Historical ROI describes the included sample; it is not a forecast or a tip to back the leaderboard's top player.
-
-
-## SECTION 10: Tennis Matchup Lab
-
-### Q: What can I compare in Tennis Matchup Lab?
-
-**A:** Choose two players, then compare their records against all opponents or switch to head-to-head for meetings against each other. Filter by date, surface, region and country. The tables show wins and losses, serve and return points, aces, double faults and recorded pre-match odds.
-
-### Q: Is this a complete career head-to-head record?
-
-**A:** No. The archive covers completed ATP main-draw singles from 2022 onward where prices for both players are available. It excludes Challenger, qualifying, team events, retirements and other unfinished matches. Your filters narrow that sample further, so the result can differ from an official career H2H.
-
-### Q: How do I use the surface and location filters?
-
-**A:** For a hard-court match in China, start with outdoor hard and China, then widen to Asia or all regions if there are too few matches. Location means where the tournament was played, not the player’s nationality. The surface comparison keeps your date and location choices but shows each court type separately.
-
-### Q: What do excess wins and win-frequency gap mean?
-
-**A:** If a player won 8 matches and the recorded odds suggested 6 wins, that is +2 excess wins. Across 10 matches, 8 wins is an 80% win rate versus the expected 60%, giving a +20 percentage-point win-frequency gap. These describe the past; neither is ROI or a prediction.
-
-### Q: What is the chance suggested by the odds?
-
-**A:** It is an estimate calculated from both players’ recorded pre-match prices after removing the bookmaker’s margin. A 60% chance means about 6 wins in 10 similar matches. These historical prices are not live odds and are not always the final price before play.
-
-### Q: Do aces and double faults show totals or averages?
-
-**A:** Both. You can see the recorded total and the average per match, plus a rate per 100 service points. Expand a head-to-head meeting to see the exact count for each player. A dash means the statistic is missing; zero means none were recorded. Longer matches usually provide more opportunities to serve aces and double faults.
-
-### Q: How is this different from Return Atlas?
-
-**A:** Matchup Lab compares playing statistics and results against the chances suggested by the odds. Return Atlas measures historical profit and ROI from betting on or against a player. Use them for different questions; winning more often than expected does not by itself establish a profitable betting strategy.
-
-### Q: How current are the records?
-
-**A:** The snapshot date and latest included result are displayed on this page. This is a dated archive, not a live score service: today’s matches are excluded, and newly completed matches appear after a checked release. An older snapshot keeps its original date; it is never relabelled as a fresh update.
-
-### Q: Does a strong record mean I should back that player?
-
-**A:** No. Opponents, match length and small samples can all change the picture. Historical performance is context for your research, not a fair-odds model or a betting recommendation. Check how many matches support each figure and compare the actual price before making a decision.
-
-[Open Tennis Matchup Lab](/tennis-matchup).
-
-
-## SECTION 12: Manager Return Atlas
-
-### Q: Can I compare football managers and their head-to-head returns?
-
-**A:** Yes. [Manager Return Atlas](/manager-atlas) follows each manager across their included clubs. Choose a manager and an opposing manager to inspect their meetings, or leave the opponent blank for the wider record. Compare backing the team, the draw or the opponent at the recorded odds. Filter by league, seasons, home or away, favourite or underdog, and price range.
-
-### Q: What does the manager ROI actually mean?
-
-**A:** The tool risks one equal stake per match. Ten £10 bets risk £100 in total; £12 profit is +12% ROI. A team win bet loses when the match is drawn. High historical ROI is not proof of managerial ability or a future betting edge, especially with only two or three meetings. Small samples remain visible and labelled.
-
-### Q: Is the manager history updated automatically?
-
-**A:** A Tuesday cloud update runs after Football Return Atlas. New records must have verified results, prices and match-specific managers. Failed validation retains the last good archive; the latest included match date is shown on the page. A separate monthly review checks manager identities and activity. Five domestic leagues are covered, with incomplete historical coverage; cups and European competitions are excluded.
+**A:** Do not plan on it. Very few people do, and bookmakers limit the ones who win. Never bet money you need for bills.

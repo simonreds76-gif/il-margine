@@ -19,10 +19,10 @@ export const CHART_INK = {
 };
 
 export const FRACTION_COLOURS: Record<string, string> = {
-  "0.1x": "#6fb6d8",
-  "0.25x": "#7df4c9",
-  "0.5x": "#eac77b",
-  "1x": "#f0968b",
+  "Tenth": "#6fb6d8",
+  "Quarter": "#7df4c9",
+  "Half": "#eac77b",
+  "Full": "#f0968b",
 };
 
 interface Scale {
@@ -581,7 +581,7 @@ export function RangeBars({
         </div>
       ))}
       <p className="calc-range-key">
-        Bar covers the 5th to 95th outcome out of 400 simulated runs. The tick is the typical run, the
+        Each bar holds 9 in 10 of the 400 runs. The tick is the usual run and the
         dotted mark is where you started.{useLog ? " Spacing is logarithmic." : ""}
       </p>
     </div>

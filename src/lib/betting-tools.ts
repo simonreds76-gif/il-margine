@@ -1,35 +1,27 @@
-import type { EditorialIconName } from "@/components/EditorialIcon";
+import { CALCULATORS } from "@/lib/calculators";
 
-export const BETTING_TOOL_GROUPS: Array<{
-  id: string; title: string; question: string;
-  tools: Array<{ href: string; title: string; description: string; action: string; icon: EditorialIconName; badge: string }>;
-}> = [
-  { id: "price", title: "Understand the price", question: "What do these odds really offer?", tools: [
-    { href: "/calculator/no-vig", title: "Devig", description: "Remove the bookmaker’s margin to see fair odds, or compare Yes and No prediction market prices.", action: "Calculate fair odds", icon: "markets", badge: "Calculator" },
-    { href: "/calculator/football", title: "Double chance & draw no bet", description: "Turn a complete 1X2 market into fair prices, with the draw treated correctly.", action: "Price a football market", icon: "football", badge: "Calculator" },
-    { href: "/bookmakers", title: "Mind the Margin", description: "Compare measured bookmaker margins within the same market and see the sample behind each figure.", action: "Compare bookmakers", icon: "compare", badge: "Market comparison" },
+export type BettingTool = { href: string; title: string; description: string };
+/** Everything a visitor can use, once each, by what they came for. */
+export const BETTING_TOOL_GROUPS: { id: string; title: string; description: string; tools: BettingTool[] }[] = [
+  { id: "calculators", title: "Calculators", description: "Type in your odds and get an answer.",
+    tools: CALCULATORS.map(({ href, title, description }) => ({ href, title, description })) },
+  { id: "football", title: "Football research", description: "Coming matches, line-ups and past returns.", tools: [
+    { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds, chances and past meetings for every coming match in the top five leagues." },
+    { href: "/fair-odds-lab", title: "Fair Odds Lab", description: "Our fair goalscorer odds next to bookmaker odds, with expected and confirmed line-ups." },
+    { href: "/fair-odds-lab/aerial", title: "Air Control", description: "Who is most likely to head a shot in each match, with heights and header maps." },
+    { href: "/penalty-takers", title: "Penalty takers", description: "First, second and third choice at every club, with the evidence and its date." },
+    { href: "/football-atlas", title: "Club returns", description: "What backing any club has paid since 2012/13, by season, venue and odds." },
+    { href: "/manager-atlas", title: "Manager returns", description: "The same for managers, at every club they have had, with head to heads." },
   ] },
-  { id: "research", title: "Research the selection", question: "What does the evidence say?", tools: [
-    { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Explore upcoming fixtures through club and manager H2H records, with historical returns for home, draw and away outcomes.", action: "Explore football fixtures", icon: "football", badge: "Fixture research" },
-    { href: "/fair-odds-lab/aerial", title: "Air Control", description: "Who is most likely to head a shot in every match, with header maps, heights and aerial duels.", action: "Explore Air Control", icon: "football", badge: "Line-ups and headers" },
-    { href: "/tennis-matchup", title: "Tennis Matchup Lab", description: "Compare H2H records, serve and return statistics, aces and double faults by surface and location.", action: "Compare tennis players", icon: "analysis", badge: "Player comparison" },
-    { href: "/tennis-matchday", title: "Tennis Matchday", description: "Start with upcoming tennis fixtures. See past meetings and returns, then open both players in Matchup Lab.", action: "Explore the next matches", icon: "analysis", badge: "Daily fixture research" },
-    { href: "/return-atlas", title: "Return Atlas · Tennis", description: "Explore player returns by season, surface, odds range and favourite or underdog status.", action: "Explore player records", icon: "analysis", badge: "Historical research" },
-    { href: "/return-atlas/players", title: "Tennis players A to Z", description: "One page for every active ATP player with 30+ matches: betting returns by surface, season, opponent and price, and whether variance explains them.", action: "Find a player", icon: "analysis", badge: "Player records" },
-    { href: "/football-atlas", title: "Return Atlas · Football", description: "Compare club returns across five domestic leagues. Filter seasons, venue, role and prices.", action: "Explore club records", icon: "football", badge: "Historical research" },
-    { href: "/manager-atlas", title: "Return Atlas · Managers", description: "Follow managers across clubs, compare H2Hs and inspect team, draw and opponent returns at the recorded prices.", action: "Compare manager records", icon: "football", badge: "Manager research" },
-    { href: "/fair-odds-lab", title: "Fair Odds Lab", description: "Inspect estimated goalscorer probabilities, lineup assumptions and the available price comparisons.", action: "Open the lab", icon: "method", badge: "Model research · beta" },
-    { href: "/penalty-takers", title: "Penalty taker intelligence", description: "Find first choices, deputies and the dated evidence behind each club’s hierarchy.", action: "Check a hierarchy", icon: "guide", badge: "Evidence directory" },
+  { id: "tennis", title: "Tennis research", description: "Players, head to heads and past returns.", tools: [
+    { href: "/tennis-matchday", title: "Tennis Matchday", description: "The next matches, with past meetings and what backing each player paid." },
+    { href: "/tennis-matchup", title: "Matchup Lab", description: "Two players side by side: head to head, serve, return, aces and double faults." },
+    { href: "/return-atlas", title: "Tennis returns, men", description: "What backing any ATP or Challenger player has paid, by surface, season and odds." },
+    { href: "/return-atlas/wta", title: "Tennis returns, women", description: "The same for players on the WTA Tour and WTA 125." },
+    { href: "/return-atlas/players", title: "Tennis players A to Z", description: "One page for every active ATP player with 30+ matches, and whether variance explains the return." },
   ] },
-  { id: "stake", title: "Understand the risk", question: "What could the stake cost me?", tools: [
-    { href: "/calculator?tool=kelly", title: "Kelly staking", description: "Compare stake fractions and see how an overestimated probability changes growth and drawdown.", action: "Test a stake", icon: "bankroll", badge: "Calculator" },
-    { href: "/calculator?tool=returns", title: "Returns & drawdown", description: "Simulate a range of outcomes using assumptions drawn from our settled record and your chosen stake.", action: "Explore the range", icon: "analysis", badge: "Simulation" },
+  { id: "bookmakers", title: "Bookmakers", description: "Who gives you the better deal.", tools: [
+    { href: "/bookmakers", title: "Bookmaker margins", description: "How much UK bookmakers take out of the odds, from a dated sample." },
+    { href: "/resources/tennis-retirement-rules", title: "Tennis retirement rules", description: "Win, lose or refund? What 16 bookmakers do when a player retires." },
   ] },
-];
-
-export const BETTING_STEPS = [
-  { title: "Read the odds", detail: "Convert a price into its break-even probability.", href: "/resources/odds-value-stakes#probability", icon: "markets" as const },
-  { title: "Remove the margin", detail: "Compare all outcomes from the same market.", href: "/resources/odds-value-stakes#margin", icon: "compare" as const },
-  { title: "Assess the value", detail: "Test the available price against an estimate.", href: "/resources/odds-value-stakes#value", icon: "method" as const },
-  { title: "Choose the stake", detail: "Allow for uncertainty and potential losses.", href: "/resources/odds-value-stakes#stake", icon: "bankroll" as const },
 ];

@@ -4,6 +4,7 @@ import managerRelease from "@/data/manager-atlas-release.json";
 import matchupRelease from "@/data/tennis-matchup-release.json";
 import { MetadataRoute } from "next";
 import { BASE_URL, FAIR_ODDS_INDEXABLE } from "@/lib/config";
+import { CALCULATORS } from "@/lib/calculators";
 import { RESOURCES } from "@/lib/resources";
 import {
   CLUB_LEAGUES,
@@ -21,7 +22,7 @@ import { penaltyNews } from "@/lib/penalty-news-data";
 import { clubPenaltyContentDate, latestClubPenaltyReport } from "@/lib/penalty-news";
 
 const STATIC_LAST_MODIFIED = new Date("2026-05-12T00:00:00Z");
-const RESOURCES_LAST_MODIFIED = new Date("2026-10-07T12:00:00Z");
+const GUIDES_LAST_MODIFIED = new Date("2026-12-24T12:00:00Z");
 const REVIEW_LAST_MODIFIED = new Date("2026-09-23T12:00:00Z");
 export const revalidate = 3600;
 
@@ -107,27 +108,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           })),
         ]
       : []),
-    { url: `${BASE_URL}/resources`, lastModified: RESOURCES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.75 },
-    ...RESOURCES.filter((resource) => resource.href.startsWith("/resources/")).map((resource) => ({
-      url: `${BASE_URL}${resource.href}`,
-      lastModified: resource.dateModified
-        ? new Date(`${resource.dateModified}T12:00:00Z`)
-        : resource.datePublished
-          ? new Date(`${resource.datePublished}T12:00:00Z`)
-          : STATIC_LAST_MODIFIED,
-      changeFrequency: "monthly" as const,
-      priority: resource.surface === "guide" ? 0.78 : 0.7,
-    })),
-    { url: `${BASE_URL}/tools`, lastModified: new Date("2026-11-20T12:00:00Z"), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/calculator/no-vig`, lastModified: new Date("2026-11-20T12:00:00Z"), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/calculator/football`, lastModified: new Date("2026-09-24T12:00:00Z"), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/calculator`, lastModified: new Date("2026-09-24T12:00:00Z"), changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE_URL}/resources`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.75 },
+    ...RESOURCES.map((guide) => ({ url: `${BASE_URL}${guide.href}`, lastModified: new Date(`${guide.dateModified}T12:00:00Z`), changeFrequency: "monthly" as const, priority: 0.78 })),
+    { url: `${BASE_URL}/tools`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/calculator`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
+    ...CALCULATORS.map((tool) => ({ url: `${BASE_URL}${tool.href}`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...(FAIR_ODDS_INDEXABLE
       ? [{ url: `${BASE_URL}/fair-odds`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: "daily" as const, priority: 0.8 }]
       : []),
-    { url: `${BASE_URL}/the-edge`, lastModified: REVIEW_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE_URL}/faq`, lastModified: new Date("2026-10-01T12:00:00Z"), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE_URL}/contact`, lastModified: REVIEW_LAST_MODIFIED, changeFrequency: "yearly", priority: 0.5 },
+    { url: `${BASE_URL}/the-edge`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/faq`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE_URL}/contact`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "yearly", priority: 0.5 },
     { url: `${BASE_URL}/llms.txt`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.4 },
     { url: `${BASE_URL}/llms-full.txt`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.3 },
     { url: `${BASE_URL}/disclaimer`, lastModified: REVIEW_LAST_MODIFIED, changeFrequency: "yearly", priority: 0.3 },

@@ -5,6 +5,7 @@
 .header .identity { display: flex; align-items: flex-start; gap: 18px; min-height: 84px; padding-top: 5px; }
 :global(.public-site) .header .mark { width: 72px; height: 72px; margin: 0; flex: none; }
 .header .identity > div { min-width: 0; }
+.header .identity[data-plain] { align-items: center; min-height: 0; padding-top: 0; }
 :global(.public-site) .header h1 { margin: 0; max-width: 980px; font-family: inherit; font-size: 44px; font-weight: 750; line-height: 1.1; letter-spacing: -.045em; color: #f1f5f9; text-wrap: balance; }
 :global(.public-site) .header .category { font-size: 11px; line-height: 1.6; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a5e9ca; margin: 8px 0 0; }
 :global(.public-site) .header .intro { max-width: 800px; min-height: 54px; font-size: 16px; line-height: 1.7; color: #b4c4cf; margin: 16px 0 0; }

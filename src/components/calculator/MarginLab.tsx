@@ -1,7 +1,6 @@
 "use client";
 
 import { type CSSProperties, useId, useState } from "react";
-import Link from "next/link";
 import {
   type DevigMethod,
   bookSum,
@@ -18,9 +17,9 @@ import "./no-vig.css";
 type Mode = "book" | "market";
 
 const METHODS: Array<{ key: DevigMethod; label: string; symbol: string; blurb: string }> = [
-  { key: "proportional", label: "Proportional", symbol: "divisor", blurb: "Divides each implied probability by the book total. Every probability falls by the same proportion in an overround book." },
-  { key: "shin", label: "Shin", symbol: "z", blurb: "Loads more margin onto longer prices under the Shin model. The fitted parameter z appears in the method comparison." },
-  { key: "oddsRatio", label: "Odds ratio", symbol: "c", blurb: "Holds the odds ratio between offered and fair price at one constant c across outcomes." },
+  { key: "proportional", label: "Proportional", symbol: "divisor", blurb: "Divides each percentage by the total, so every price gives up the same share." },
+  { key: "shin", label: "Shin", symbol: "z", blurb: "Takes more of the margin from the longer odds, which is where bookmakers usually put it." },
+  { key: "oddsRatio", label: "Odds ratio", symbol: "c", blurb: "Also takes more from the longer odds, in a slightly different way." },
 ];
 
 const PRESETS = [
@@ -53,7 +52,7 @@ const priceHint = (odds: number) => {
 const fairPrice = (value: number) =>
   !Number.isFinite(value) ? "—" : value >= 1000 ? value.toFixed(0) : value >= 100 ? value.toFixed(2) : value.toFixed(3);
 
-export default function MarginLab({ standalone = false }: { standalone?: boolean }) {
+export default function MarginLab() {
   const id = useId();
   const [mode, setMode] = useState<Mode>("book");
   const [prices, setPrices] = useState<string[]>(PRESETS[0].prices);
@@ -95,8 +94,8 @@ export default function MarginLab({ standalone = false }: { standalone?: boolean
     ? []
     : isBook
       ? [
-          ["Book total", `${total.toFixed(2)}%`],
-          ["Theoretical hold", `${signed(hold)}%`],
+          ["Adds up to", `${total.toFixed(2)}%`],
+          ["Bookmaker keeps", `${signed(hold)}%`],
         ]
       : [
           ["Ask total", `${total.toFixed(2)}¢`],
@@ -121,7 +120,7 @@ export default function MarginLab({ standalone = false }: { standalone?: boolean
   const reading = !active || !isBook
     ? null
     : overSign > 0
-      ? `As priced, these outcomes add up to ${total.toFixed(2)}%. The ${over.toFixed(2)} points above 100% are the bookmaker’s margin. With money balanced across every outcome, the book would keep about ${hold.toFixed(2)}% of turnover.`
+      ? `As priced, these outcomes add up to ${total.toFixed(2)}%. The ${over.toFixed(2)} points above 100% are the bookmaker’s margin. If bets were evenly spread, it would keep about ${hold.toFixed(2)}% of all stakes.`
       : overSign < 0
         ? `As priced, these outcomes add up to ${total.toFixed(2)}%, which is ${Math.abs(over).toFixed(2)} points short of 100%. There is no margin in these prices, and the fair figures are adjusted up to 100%. Check that every price is current and comes from the same market.`
         : "As priced, these outcomes add up to 100.00%. There is no margin to remove.";
@@ -160,7 +159,7 @@ export default function MarginLab({ standalone = false }: { standalone?: boolean
 
       <header className="nv-head">
         <div>
-          <h2 id={`${id}-title`} className={standalone ? "nv-sr" : "nv-title"}>
+          <h2 id={`${id}-title`} className="nv-sr">
             {isBook ? "Bookmaker’s margin" : "Yes and No contract prices"}
           </h2>
           <p className="nv-lede">
@@ -169,9 +168,6 @@ export default function MarginLab({ standalone = false }: { standalone?: boolean
               : "Enter what it costs to buy Yes and No at the same moment. These contracts cover both outcomes. Exactly one pays $1."}
           </p>
         </div>
-        {standalone ? null : (
-          <Link href="/resources/odds-value-stakes#margin" className="nv-link">Work through a simple example</Link>
-        )}
       </header>
 
       <div className="nv-band" data-par={parState}>
@@ -310,7 +306,7 @@ export default function MarginLab({ standalone = false }: { standalone?: boolean
         ) : null}
         {reading ? (
           <p className="nv-note">
-            <span className="nv-kick">This book</span>
+            <span className="nv-kick">These odds</span>
             {reading}
           </p>
         ) : null}
