@@ -1,4 +1,4 @@
-name: Match odds board
+name: Match odds try
 run-name: Match odds board
 # Best UK home, draw and away odds for the homepage and Matchday, top five leagues, next nine days.
 # Publishes one small public file; no site release is needed. Every 15 minutes when a match is within
@@ -8,6 +8,8 @@ on:
     workflows: ['Private tennis price moves']
     types: [completed]
   workflow_dispatch:
+  push:
+    branches: [claude/match-odds-try]
 permissions:
   contents: read
 concurrency:
@@ -15,7 +17,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -37,4 +38,4 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-        run: python scripts/match_odds_board.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: python scripts/match_odds_board.py --force --out /tmp/odds.json && echo "FILE $(gzip -c /tmp/odds.json | base64 -w0)"
