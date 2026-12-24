@@ -144,7 +144,13 @@ def download_season_file(year: int) -> tuple[bytes, str, str]:
 
 def inspect_xlsx(path: Path) -> dict[str, Any]:
     wb = load_workbook(path, read_only=True, data_only=True)
-    ws = wb.active
+    try:
+        return _inspect_sheet(path, wb.active)
+    finally:
+        wb.close()  # Windows cannot delete the dry run's copy while it is open.
+
+
+def _inspect_sheet(path: Path, ws: Any) -> dict[str, Any]:
     rows = ws.iter_rows(values_only=True)
     header = [str(h) if h is not None else "" for h in next(rows)]
     idx = {k: i for i, k in enumerate(header)}
