@@ -9,6 +9,7 @@ import { priceBases, defaults, eligible, clubViewFromQuery, clubViewToQuery, has
 import '@/app/football-atlas/football-atlas-consistency.css';
 import { secondLeague, throughOf } from './second-leagues';
 import styles from './ClubReturns.module.css';
+import { VARIANCE_RANGE } from '@/lib/variance-range.mjs';
 const dateText = (day: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 type Archive = {
     fixtures: Fixture[];
@@ -134,12 +135,12 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
         {!shown ? <p className={styles.loading} role="status">Loading {lower ? secondLeagues[lower] : 'club'} records…</p> : <>
             <div className={styles.bar}>
                 <label><span className="sr-only">Find a club</span><input type="search" placeholder="Find a club" value={search} onChange={e => { setSearch(e.target.value); setLimit(30); }} /></label>
-                <p aria-live="polite"><strong>{visible.length}</strong> club{visible.length === 1 ? '' : 's'}{judged.length > 0 && !search && <> · {above} returned more than luck explains, {below} less. Chance alone would give about {chance} of each.</>}</p>
+                <p aria-live="polite"><strong>{visible.length}</strong> club{visible.length === 1 ? '' : 's'}{judged.length > 0 && !search && <> · {above} finished above variance, {below} below. Chance alone would give about {chance} of each.</>}</p>
                 <span className={styles.actions}><CopyLink /><button type="button" onClick={() => { setView({ filters: defaults, ranking: RANKING, club: null }); setSearch(''); setLimit(30); }}>Reset</button></span>
                 <label className={styles.sort}>Sort<select value={ranking.sort} onChange={e => rank({ sort: e.target.value as Sort, up: false })}>{heads.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
             </div>
             <table className={styles.table}><caption className="sr-only">Club betting returns</caption>
-                <thead><tr><th scope="col" aria-sort={sorted('name')}>{head('name', 'Club')}</th><th scope="col" aria-sort={sorted('roi')}>{head('roi', 'ROI')}</th><th scope="col">Luck range</th><th scope="col" aria-sort={sorted('won')}>{head('won', 'Won vs expected')}</th><th scope="col" aria-sort={sorted('profit')}>{head('profit', 'Profit')}</th><th scope="col" aria-sort={sorted('bets')}>{head('bets', 'Bets')}</th><th scope="col">Profit curve</th></tr></thead>
+                <thead><tr><th scope="col" aria-sort={sorted('name')}>{head('name', 'Club')}</th><th scope="col" aria-sort={sorted('roi')}>{head('roi', 'ROI')}</th><th scope="col">Variance range</th><th scope="col" aria-sort={sorted('won')}>{head('won', 'Won vs expected')}</th><th scope="col" aria-sort={sorted('profit')}>{head('profit', 'Profit')}</th><th scope="col" aria-sort={sorted('bets')}>{head('bets', 'Bets')}</th><th scope="col">Profit curve</th></tr></thead>
                 <tbody>{visible.slice(0, limit).map((r, i) => <tr key={r.team} onClick={e => { if (!(e.target as HTMLElement).closest('button')) open(r.team); }}>
                     <th scope="row"><span className={styles.rank}>{i + 1}</span><Crest team={r.team} crests={shown.crests} /><button type="button" onClick={() => open(r.team)}>{r.team}<span className="sr-only">: open the full record</span></button></th>
                     <td className={styles.roi} data-up={r.roi >= 0}>{signed(r.roi)}%</td>
@@ -151,7 +152,7 @@ export default function FootballAtlasClient({ indexUrl }: { indexUrl: string }) 
                 </tr>)}</tbody></table>
             {!visible.length && <p className={styles.loading}>No clubs match. Try fewer bets or more seasons.</p>}
             {visible.length > limit && <button type="button" className={styles.more} onClick={() => setLimit(limit + 40)}>Show {Math.min(40, visible.length - limit)} more clubs</button>}
-            <p className={styles.note}>1u on {filters.side === 'team' ? 'the club to win' : filters.side === 'draw' ? 'the draw' : 'its opponent to win'} in every league match with recorded odds{filters.role === 'all' ? '' : ` when the club was the ${filters.role}`}. The luck range is where 95 in 100 such records would finish if every price was fair.{lower && ` ${secondLeagues[lower]} regular season since 2012/13, through ${dateText(throughOf(lower))}.`} Clubs share matches, so do not add their profits together. Past results, not a forecast.</p>
+            <p className={styles.note}>1u on {filters.side === 'team' ? 'the club to win' : filters.side === 'draw' ? 'the draw' : 'its opponent to win'} in every league match with recorded odds{filters.role === 'all' ? '' : ` when the club was the ${filters.role}`}. {VARIANCE_RANGE}{lower && ` ${secondLeagues[lower]} regular season since 2012/13, through ${dateText(throughOf(lower))}.`} Clubs share matches, so do not add their profits together. Past results, not a forecast.</p>
         </>}
         {detail && <TeamDetail key={club} team={club!} data={detail} filters={filters} onChange={change} onClose={() => open(null)} />}
     </section>;

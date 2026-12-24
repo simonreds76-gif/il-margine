@@ -88,9 +88,9 @@ export function pageCopy({player, all, roles, first, last}) {
   const name = player.name, [, favourite, underdog, against] = roles, years = `${first.slice(0, 4)} to ${last.slice(0, 4)}`;
   const outcome = Math.abs(all.profit) < .05 ? 'broke even' : `${all.profit > 0 ? 'made a profit of' : 'lost'} ${Math.abs(all.profit).toFixed(1)} units, an ROI of ${signed(all.roi)}%`;
   const luck = {
-    inside:`The return is inside the range luck alone would explain at these odds (${signed(all.luck.low)}% to ${signed(all.luck.high)}%), so it is not evidence of an edge.`,
-    above:`The return is above the range luck alone usually explains at these odds (${signed(all.luck.low)}% to ${signed(all.luck.high)}%). It is still a past record, not a forecast.`,
-    below:`The return is below the range luck alone usually explains at these odds (${signed(all.luck.low)}% to ${signed(all.luck.high)}%): the market rated him higher than his results.`,
+    inside:`The return is within variance for these odds (${signed(all.luck.low)}% to ${signed(all.luck.high)}%), so it is not evidence of an edge.`,
+    above:`The return is above variance for these odds (${signed(all.luck.low)}% to ${signed(all.luck.high)}%). It is still a past record, not a forecast.`,
+    below:`The return is below variance for these odds (${signed(all.luck.low)}% to ${signed(all.luck.high)}%): the market rated him higher than his results.`,
   }[all.luck.position];
   const split = favourite.bets >= 10 && underdog.bets >= 10
     ? `As favourite the return was ${signed(favourite.roi)}% from ${favourite.bets} matches, and as underdog ${signed(underdog.roi)}% from ${underdog.bets}. ` : '';

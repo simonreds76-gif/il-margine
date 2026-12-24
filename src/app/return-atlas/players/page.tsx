@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { readAtlasArchive } from "@/lib/atlas-player-archive.mjs";
 import { PAGE_MINIMUM, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
+import { VARIANCE_RANGE } from "@/lib/variance-range.mjs";
 import styles from "@/components/return-atlas/player-pages.module.css";
 
 export const dynamic = "force-static";
@@ -24,7 +25,7 @@ export default function PlayersPage() {
       <BreadcrumbSchema crumbs={[{ name: "Return Atlas", url: "https://ilmargine.bet/return-atlas" }, { name: "Players", url: "https://ilmargine.bet/return-atlas/players" }]} />
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/return-atlas" prefetch={false}>Return Atlas</Link><span aria-hidden="true">/</span><span>Players</span></nav>
       <h1>ATP player betting records</h1>
-      <p className={styles.lead}>What the same stake on every match would have returned for each player still on tour with {PAGE_MINIMUM} or more priced ATP main-draw matches since {data.years[0]}. With fewer than {PAGE_MINIMUM}, the return says almost nothing, so those players have no page. Players who have retired, or not played on the ATP or Challenger Tour for a year, are left out. Most of these returns are luck: each page shows the range chance alone would explain.</p>
+      <p className={styles.lead}>What the same stake on every match would have returned for each player still on tour with {PAGE_MINIMUM} or more priced ATP main-draw matches since {data.years[0]}. With fewer than {PAGE_MINIMUM}, the return says almost nothing, so those players have no page. Players who have retired, or not played on the ATP or Challenger Tour for a year, are left out. Most of these returns are within variance, and each page shows the range. {VARIANCE_RANGE}</p>
       <nav className={styles.letters} aria-label="Jump to letter">{[...letters.keys()].map(letter => <a key={letter} href={`#${letter}`}>{letter}</a>)}</nav>
       {[...letters].map(([letter, players]) => <section key={letter} id={letter} className={styles.letter}>
         <h2>{letter}</h2>

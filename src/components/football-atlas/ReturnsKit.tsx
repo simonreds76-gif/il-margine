@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import LuckBar from '@/components/LuckBar';
 import { drawShareCard } from '@/components/return-atlas/share-card.mjs';
+import { VARIANCE_RANGE, rangeLabel } from '@/lib/variance-range.mjs';
 import Chart from './FootballProfitChart';
 import { bands, luckSummary, priceBasisLabel, secondLeagues, summary, type Filters, type Luck, type Observation, type Side } from './football-core';
 import styles from './ClubReturns.module.css';
@@ -15,7 +16,6 @@ export const fmt = (n: number) => n.toLocaleString('en-GB');
 const priceText = (n: number) => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
 export const shortSeason = (s: string) => s.slice(0, 4) + '/' + s.slice(-2);
 const backing: Record<Subject, Record<Side, string>> = { club: { team: 'Backing the club', draw: 'Backing the draw', opponent: 'Backing its opponent' }, team: { team: 'Backing his team', draw: 'Backing the draw', opponent: 'Backing the other team' } };
-const verdict: Record<Luck['position'], string> = { above: 'Above luck', inside: 'Within luck', below: 'Below luck' };
 export function LeagueMark({ id }: { id: string }) {
     if (id === 'all') return <span className={styles.leagueText} aria-hidden="true">All</span>;
     // eslint-disable-next-line @next/next/no-img-element
@@ -33,7 +33,7 @@ export async function shareImage({ title, subject, path, filters, rows, league }
     const odds = filters.min === 1 && filters.max === Infinity ? '' : ` · ${subject} odds ${filters.min === 1 ? 'up to' : filters.min}${filters.max === Infinity ? '+' : ` ${filters.min === 1 ? '' : 'to '}${filters.max}`}`;
     const content = { title, scope: league.toUpperCase(), link: `ilmargine.bet/${path}`, bet: `${{ team: subject === 'club' ? 'Betting on the club' : 'Betting on his team', draw: 'Betting on the draw', opponent: subject === 'club' ? 'Betting on its opponent' : 'Betting on the other team' }[filters.side]}${filters.role === 'all' ? '' : ` when the ${subject} was the ${filters.role}`}`, view: `${periodText(filters)} · ${venueText(filters)}${odds}`,
         roi: `${signed(stats.roi)}%`, tone: stats.roi >= 0 ? 'positive' : 'negative', stats: [['Bets', String(stats.bets)], ['Won and lost', `${stats.wins}–${stats.losses}`], ['Profit', `${signed(stats.profit)}u`], ['Won vs expected', signed(wonAbove)]],
-        verdict: luck ? `${luck.position === 'inside' ? 'Inside' : luck.position === 'above' ? 'Above' : 'Below'} the luck range` : 'Too few bets to judge', footer: '1u per match at recorded odds. Past results, not a forecast. 18+' };
+        verdict: luck ? rangeLabel[luck.position] : 'Too few bets to judge', footer: '1u per match at recorded odds. Past results, not a forecast. 18+' };
     const canvas = drawShareCard(document.createElement('canvas'), content, rows.map(r => ({ fair: r.fair, odds: r.price, profit: r.profit })), { logo, family: getComputedStyle(document.body).fontFamily } as object) as HTMLCanvasElement;
     const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
     if (!blob) throw Error('No image');
@@ -63,7 +63,7 @@ export function Curve({ curve, up }: { curve: number[]; up: boolean }) {
     return <svg className={styles.curve} data-up={up} viewBox="0 0 112 32" width="112" height="32" aria-hidden="true"><polyline points={points.map((v, i) => `${(112 * i / Math.max(1, points.length - 1)).toFixed(1)},${(30 - 28 * (v - low) / range).toFixed(1)}`).join(' ')} /></svg>;
 }
 export function LuckCell({ luck, roi }: { luck: Luck | null; roi: number }) {
-    return luck ? <><LuckBar low={luck.low} high={luck.high} roi={roi} /><small data-luck={luck.position}>{verdict[luck.position]}</small></> : <small>Under 30 bets</small>;
+    return luck ? <><LuckBar low={luck.low} high={luck.high} roi={roi} /><small data-luck={luck.position}>{rangeLabel[luck.position]}</small></> : <small>Under 30 bets</small>;
 }
 export function OddsFilter({ filters, onChange, subject = 'club' }: {
     subject?: Subject;
@@ -89,7 +89,7 @@ export function RecordBody({ subject, rows, filters, update, rowsWith, extra }: 
   <div><span>Won vs expected</span><strong className={cls(luck.wonAbove)}>{signed(luck.wonAbove)}</strong><small>{stats.wins} won, {luck.expected.toFixed(1)} expected by the odds</small></div>
   <div><span>Bets</span><strong>{fmt(stats.bets)}</strong><small>Results: {stats.results.W}W {stats.results.D}D {stats.results.L}L</small></div>
  </div>
- {luck.luck && <p className={styles.answer}>{backing[subject][filters.side]} in these {fmt(stats.bets)} matches returned {signed(stats.roi)}%. Luck alone would give anything from {signed(luck.luck.low)}% to {signed(luck.luck.high)}%, {luck.luck.position === 'inside' ? 'so luck could explain it' : `so this is ${luck.luck.position} what luck usually explains. It is still a past record, not a forecast`}.</p>}
+ {luck.luck && <p className={styles.answer}>{backing[subject][filters.side]} in these {fmt(stats.bets)} matches returned {signed(stats.roi)}%. Variance alone would give anything from {signed(luck.luck.low)}% to {signed(luck.luck.high)}%, {luck.luck.position === 'inside' ? 'so variance would explain it' : `so this is ${luck.luck.position} variance. It is still a past record, not a forecast`}. {VARIANCE_RANGE}</p>}
  <Chart rows={rows}/><div className={`fa-breakdowns ${styles.breakdowns}`}><section><h3>By season</h3><div className="fa-table-wrap"><table><thead><tr><th>Season</th><th>Bets</th><th>Profit</th><th>ROI</th></tr></thead><tbody>{[...new Set(rows.map(r => r.season))].reverse().map(s => { const a = summary(rows.filter(r => r.season === s)); return <tr key={s}><td><button onClick={() => update({ ...filters, season: s })}>{shortSeason(s)}</button></td><td>{a.bets}</td><td className={cls(a.profit)}>{signed(a.profit)}u</td><td className={cls(a.roi)}>{signed(a.roi)}%</td></tr>; })}</tbody></table></div></section>{extra}<section><h3>{subject === 'club' ? 'By club odds' : 'By his team’s odds'}</h3><div className="fa-table-wrap"><table><thead><tr><th>Odds</th><th>Bets</th><th>Profit</th><th>ROI</th></tr></thead><tbody>{bands.map(b => { const a = summary(rowsWith({ ...filters, min: b.min, max: b.max, upperExclusive: true })); return <tr key={b.min}><td><button onClick={() => update({ ...filters, min: b.min, max: b.max, upperExclusive: true })}>{b.label}</button></td><td>{a.bets}</td><td className={cls(a.profit)}>{a.bets ? `${signed(a.profit)}u` : '—'}</td><td className={cls(a.roi)}>{a.bets ? `${signed(a.roi)}%` : '—'}</td></tr>; })}</tbody></table></div></section></div>
  <section className="fa-ledger"><h3>Every bet</h3><p className="fa-filter-note">90-minute results. {backing[subject][filters.side]}, 1u each. Largest winning bet: {signed(stats.largestWin)}u.</p><div className="fa-table-wrap"><table className="fa-match-table"><thead><tr><th>Date / fixture</th><th>Team role</th><th>Team odds</th><th>Selection backed</th><th>Price</th><th>Profit</th></tr></thead><tbody>{rows.slice().reverse().slice(0, limit).map(r => <tr key={r.id}><td className="fa-match-fixture"><small>{r.date} · {shortSeason(r.season)}</small><strong>{r.home} {r.hg}–{r.ag} {r.away}</strong></td><td className="fa-match-role"><span className="fa-cell-label">Team role</span><span className="fa-role-badge">{r.role === 'level' ? 'Equal prices' : r.role}</span></td><td className="fa-match-team-price"><span className="fa-cell-label">Team odds</span>{priceText(r.teamOdds)}</td><td className="fa-match-selection"><span className="fa-cell-label">Selection backed</span>{filters.side === 'draw' ? 'Draw' : filters.side === 'opponent' ? r.opponent : r.team}</td><td className="fa-match-price"><span className="fa-cell-label">Backed price</span>{priceText(r.price)}<small>{priceBasisLabel(r.basis)}</small></td><td className={`fa-match-profit ${cls(r.profit)}`}><span className="fa-cell-label">Net profit</span>{signed(r.profit, 2)}u<small>{r.won ? 'Won' : 'Lost'}</small></td></tr>)}</tbody></table></div>{rows.length > limit && <button className="fa-more" onClick={() => setLimit(limit + 25)}>Show 25 more matches ({rows.length - limit} remaining)</button>}</section>
  <p className="fa-filter-note">Past results, not a forecast. {subject === 'club' ? 'Clubs' : 'Managers'} share matches, so do not add two records together.</p></>;

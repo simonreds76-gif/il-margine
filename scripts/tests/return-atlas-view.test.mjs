@@ -79,14 +79,14 @@ test('the view reads as one plain line', () => {
     'Last 12 months · Clay · Masters 1000 · Quarter-finals · Rome · Internazionali · vs Carlos Alcaraz · Odds 1.50–1.80');
 });
 
-test('the share card says what was bet, on how many matches, and whether luck explains it', () => {
+test('the share card says what was bet, on how many matches, and whether it is in the variance range', () => {
   const rows = observations(Array.from({length:30}, (_,i) => match(String(i).padStart(2,'0'), {winner:i<17?'p':'q'})),'p');
   const card = shareCardContent({name:'Ben Shelton', role:'favourite', side:'opponent', summary:summarise(rows), view:'2021–2026 · Clay', scope:'ATP'});
   assert.equal(card.title, 'Ben Shelton');
   assert.equal(card.bet, 'Betting against him as favourite');
   assert.equal(card.roi, '+13.3%'); assert.equal(card.tone, 'positive');
   assert.deepEqual(card.stats, [['Bets','30'],['Won–lost','17–13'],['Profit','+4.0u'],['Wins vs expected','+2.0']]);
-  assert.equal(card.verdict, 'Inside the luck range');
+  assert.equal(card.verdict, 'Within variance');
   assert.equal(card.footer, '1u per match at recorded odds. Past results, not a forecast. 18+');
   assert.equal(shareCardContent({name:'X', role:'all', side:'player', summary:summarise(rows.slice(0,5)), view:'', scope:'ATP'}).verdict, 'Too few bets to judge');
 });

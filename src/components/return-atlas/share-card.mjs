@@ -1,5 +1,6 @@
 // The picture people post: one record, its sample and whether luck explains it.
 import { luckBand, LUCK_MINIMUM } from './returns-core.mjs';
+import { rangeLabel } from '../../lib/variance-range.mjs';
 
 const signed = (value, digits = 1) => `${value > 0 ? '+' : ''}${value.toFixed(digits)}`;
 
@@ -10,7 +11,7 @@ export function shareCardContent({name, role, side, summary, view, scope}) {
     bet: side === 'opponent' ? `Betting against him${when}` : `Betting on him${when}`,
     roi: `${signed(summary.roi)}%`, tone: summary.roi >= 0 ? 'positive' : 'negative',
     stats: [['Bets', String(summary.bets)], ['Won–lost', `${summary.wins}–${summary.losses}`], ['Profit', `${signed(summary.profit)}u`], ['Wins vs expected', signed(summary.winsAbove)]],
-    verdict: !summary.luck ? 'Too few bets to judge' : {inside:'Inside the luck range', above:'Above the luck range', below:'Below the luck range'}[summary.luck.position],
+    verdict: !summary.luck ? 'Too few bets to judge' : rangeLabel[summary.luck.position],
     footer: '1u per match at recorded odds. Past results, not a forecast. 18+',
   };
 }
@@ -63,7 +64,7 @@ export function drawShareCard(canvas, content, rows, {logo, family = 'sans-serif
   c.strokeStyle = colour; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath();
   curve.forEach((value, i) => i ? c.lineTo(x(i), y(value)) : c.moveTo(x(i), y(value))); c.stroke();
   c.fillStyle = COLOURS.text; c.beginPath(); c.arc(x(curve.length - 1), y(curve.at(-1)), 7, 0, 7); c.fill();
-  text(band ? 'Profit after each bet. Shaded: what luck alone usually gives' : 'Profit after each bet', box.x + box.w, box.y + box.h + 30, {size:19, fill:COLOURS.muted, align:'right', max:box.w});
+  text(band ? 'Profit after each bet. Shaded: variance range' : 'Profit after each bet', box.x + box.w, box.y + box.h + 30, {size:19, fill:COLOURS.muted, align:'right', max:box.w});
 
   const cell = (width - 2 * pad) / 4;
   content.stats.forEach(([label, value], i) => {

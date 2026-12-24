@@ -2,6 +2,7 @@ import Link from "next/link";
 import LuckBar from "@/components/LuckBar";
 import PlayerProfitChart from "@/components/return-atlas/PlayerProfitChart";
 import { chartDates, clubRecordAnswer, signed, type ClubLine, type ClubRecord } from "@/lib/club-records";
+import { VARIANCE_RANGE, rangeLabel } from "@/lib/variance-range.mjs";
 import styles from "./ClubRecordPanel.module.css";
 
 const tone = (value: number) => value >= 0 ? "up" : "down";
@@ -14,10 +15,10 @@ function Lines({ title, first, rows }: { title: string; first: string; rows: Clu
 
 /** The club's record against the odds: plain HTML, so it reads without script. */
 export default function ClubRecordPanel({ record, name }: { record: ClubRecord; name: string }) {
-  const verdict = record.luck && { above: "Above luck", inside: "Within luck", below: "Below luck" }[record.luck.position];
+  const verdict = record.luck && rangeLabel[record.luck.position];
   return <section id="betting-record" className={styles.panel} aria-labelledby="betting-record-title">
     <h2 id="betting-record-title">{name} betting record</h2>
-    <p>{clubRecordAnswer(record, name)}</p>
+    <p>{clubRecordAnswer(record, name)}{record.luck && ` ${VARIANCE_RANGE}`}</p>
     <dl className={styles.stats}>
       <div><dt>ROI</dt><dd data-tone={tone(record.roi)}>{signed(record.roi)}%</dd>{record.luck && <dd><LuckBar low={record.luck.low} high={record.luck.high} roi={record.roi} />{verdict}</dd>}</div>
       <div><dt>Profit at 1u a match</dt><dd data-tone={tone(record.profit)}>{signed(record.profit)}u</dd></div>

@@ -8,6 +8,7 @@ import PlayerProfitChart from "@/components/return-atlas/PlayerProfitChart";
 import { atlasPlayerPortrait } from "@/components/return-atlas/atlas-ui.mjs";
 import { readAtlasArchive } from "@/lib/atlas-player-archive.mjs";
 import { pageCopy, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
+import { VARIANCE_RANGE } from "@/lib/variance-range.mjs";
 import styles from "@/components/return-atlas/player-pages.module.css";
 
 export const dynamic = "force-static";
@@ -77,7 +78,7 @@ export default async function PlayerRecordPage({ params }: Props) {
       </dl>
       <section className={styles.panel} aria-labelledby="answer">
         <h2 id="answer">{copy.question}</h2>
-        <p>{copy.answer} {copy.luck}</p><p>{copy.split}</p>
+        <p>{copy.answer} {copy.luck} {VARIANCE_RANGE}</p><p>{copy.split}</p>
         <PlayerProfitChart name={player.name} curve={page.curve} band={page.band} dates={page.dates} />
         <div className={styles.actions}><Link href={record} prefetch={false}>Filter this record →</Link><Link href="/tennis-matchup" prefetch={false}>Compare two players →</Link></div>
       </section>
