@@ -68,12 +68,14 @@ class Input:
     frozen_reason: str = ''
 
 
-# Files outside the repo, named here so the registry stays readable. TENNIS_SB1_STATUS and TENNIS_PAPER_PRICES_STATUS override.
+# Files outside the repo, named here so the registry stays readable. The TENNIS_*_STATUS variables override.
 EXTERNAL_PATHS = {
     'sb1_forecasts': os.environ.get(
         'TENNIS_SB1_STATUS', r'D:\IlMargine\benchmark\tennis-2027\fable\forward\softbook-forecasts\status.json'),
     'paper_prices': os.environ.get(
         'TENNIS_PAPER_PRICES_STATUS', r'D:\IlMargine\benchmark\tennis-2027\fable\forward\paper-prices\status.json'),
+    'women_forecasts': os.environ.get(
+        'TENNIS_WOMEN_STATUS', r'D:\IlMargine\benchmark\tennis-2027\wta\forward\forecasts\status.json'),
 }
 
 
@@ -157,6 +159,11 @@ INPUTS: tuple[Input, ...] = (
           'external:paper_prices', 'checked_at', 'state', ('CURRENT',),
           note=('Research tier: paper price records from 4 Jan 2027 (F1 match winner, H2 totals, handicaps as a record '
                 'only). Nothing live reads them; Matchup Lab and Tennis Matchday keep the old prices.')),
+    Input('women_forecasts', "Women's forecasts W1 and T1 (2027 rebuild)", ('Research',),
+          'Frozen W1 and T1 models, OnCourt exports', 'tennis_women_forecast.py',
+          'Twice daily after the 10:05 and 22:30 OnCourt exports', 30, 'json_time',
+          'external:women_forecasts', 'checked_at', 'state', ('CURRENT',),
+          note='Research tier: paper forecasts for WTA main tour and WTA 125 singles, nothing live reads them'),
     Input('pinnacle_daily', 'Pinnacle daily odds file', ALL,
           'Pinnacle', 'pinnacle-scrape-odds.py', DAILY, 30, 'glob_latest', 'data/pinnacle-odds-*.csv'),
     Input('injuries', 'Injured players list', ALL,
