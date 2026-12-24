@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import median
 
+import bookmaker_margins
 from football_book_prices import SourceError, client
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,8 +152,9 @@ def still_good(match, now):
     return bool(kickoff and read and now < kickoff and now - read <= allowed_age(kickoff - now))
 
 
-def build(get, clubs, now, previous=()):
-    """One file for all five leagues. A failed read keeps that match's last good odds while they are still fresh."""
+def build(get, clubs, now, previous=(), margins=None):
+    """One file for all five leagues. A failed read keeps that match's last good odds while they are still fresh.
+    With margins, each bookmaker's margin on the same reading is noted there (bookmaker_margins.py)."""
     last = {(m["league"], m["home"], m["away"]): m for m in previous if still_good(m, now)}
     matches, report = [], dict(matches=0, priced=0, kept=0, no_odds=0, unknown_clubs=0, failed=0, leagues_failed=0)
     for name, league in clubs["leagues"].items():
@@ -169,7 +171,8 @@ def build(get, clubs, now, previous=()):
             report["matches"] += 1
             key = dict(league=name, home=home["club"], away=away["club"])
             try:
-                priced = price_match(list(pages(get, "/api/v2/odds/", event_id=event_id, is_live="false", market="1x2")), event_id, kickoff, now)
+                rows = list(pages(get, "/api/v2/odds/", event_id=event_id, is_live="false", market="1x2"))
+                priced = price_match(rows, event_id, kickoff, now)
             except (ValueError, SourceError):
                 report["failed"] += 1
                 held = last.get(tuple(key.values()))
@@ -177,6 +180,8 @@ def build(get, clubs, now, previous=()):
                     matches.append(held)
                     report["kept"] += 1
                 continue
+            if margins is not None and priced is not None:
+                bookmaker_margins.note(margins, event_id, name, kickoff, bookmaker_margins.reading(rows, event_id, kickoff, now), now)
             if priced is None:
                 report["no_odds"] += 1
                 continue
@@ -216,7 +221,14 @@ def main(argv):
     if "--force" not in argv and not due(previous, now):
         print("Match odds board: not due yet.")
         return 0
-    board, report = build(client(), json.loads(CLUBS.read_text(encoding="utf-8")), now, previous.get("matches", []))
+    store = margins = None
+    try:
+        from soccer_data_feed import PrivateStore
+        store = PrivateStore()
+        margins = bookmaker_margins.load(store)
+    except Exception as error:  # the odds board never waits for the margins
+        print(f"::warning::Bookmaker margins could not be opened: {type(error).__name__}")
+    board, report = build(client(), json.loads(CLUBS.read_text(encoding="utf-8")), now, previous.get("matches", []), margins)
     print("Match odds board:", json.dumps(report))
     if report["leagues_failed"] == 5 or (report["matches"] and report["failed"] == report["matches"]):
         print("::error::No match odds could be read; the last file stays.")
@@ -231,6 +243,13 @@ def main(argv):
         print("::error::No storage token; nothing published.")
         return 1
     upload(body)
+    if margins:
+        try:
+            found = bookmaker_margins.publish(store, margins, now)
+            print("Bookmaker margins:", json.dumps({name: dict(matches=group["matches"], books=len(group["books"])) for name, group in found["groups"].items()}))
+        except Exception as error:
+            print(f"::error::Bookmaker margins were not saved: {type(error).__name__}")
+            return 1
     return 0
 
 
