@@ -37,6 +37,7 @@ ROUTES = ('/', '/penalty-takers', '/penalty-news', '/tennis-tips', '/player-prop
           '/football-atlas', '/football-atlas/fixtures', '/manager-atlas', '/return-atlas', '/tennis-matchup', '/tennis-matchday')
 BUILD_WAIT_SECONDS = 30 * 60
 PROMOTE_WAIT_SECONDS = 180
+DEPLOY_WORDS = 'deploy now'  # what Simone must have said for a start by hand outside 21:xx UK
 LONDON_HOUR = 21  # 21:00 UK in winter and summer; the triggers fire at 20:00 and 21:00 UTC
 
 
@@ -180,6 +181,11 @@ def in_window(now=None):
     return now.astimezone(ZoneInfo('Europe/London')).hour == LONDON_HOUR
 
 
+def may_deploy_by_hand():
+    """Each build is paid for, so a start by hand waits for 21:00 unless Simone's exact words are typed in."""
+    return in_window() or (os.environ.get('DEPLOY_WORD') or '').strip().lower() == DEPLOY_WORDS
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--dry-run', action='store_true', help='read only: report what would deploy')
@@ -187,6 +193,14 @@ def main():
     args = parser.parse_args()
     if not args.any_time and not args.dry_run and not in_window():
         print('Outside the 21:00 UK window; nothing to do')
+        return
+    if args.any_time and not args.dry_run and not may_deploy_by_hand():
+        # A quiet end, not a failure: nothing is broken, so no failure email and no triage run.
+        reason = (f'a chat or job tried to deploy in the day without "{DEPLOY_WORDS}", so nothing was built. '
+                  'Merged work goes live at 21:00 UK.')
+        print(f'::warning::Refused: {reason}')
+        telegram(f'Deploy refused: {reason}')
+        print(json.dumps(dict(status='refused', reason=reason)))
         return
     token = os.environ.get('VERCEL_TOKEN')
     if not token:

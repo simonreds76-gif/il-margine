@@ -19,6 +19,10 @@ on:
         description: 'Read only: report what would deploy'
         type: boolean
         default: true
+      deploy_word:
+        description: 'Outside 21:00 UK a real deploy needs the words: deploy now. Only when the live site is broken and Simone wrote them.'
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -59,6 +63,7 @@ jobs:
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          DEPLOY_WORD: ${{ inputs.deploy_word }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
             python scripts/nightly-production-deploy.py --dry-run
