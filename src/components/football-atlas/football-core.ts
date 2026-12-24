@@ -48,6 +48,9 @@ export type Observation = Fixture & {
 };
 export const defaults: Filters = { league: 'all', season: 'all', year: 'all', venue: 'all', role: 'all', side: 'team', min: 1, max: Infinity, upperExclusive: false };
 export const leagues: Record<string, string> = { 'premier-league': 'Premier League', 'serie-a': 'Serie A', 'la-liga': 'La Liga', bundesliga: 'Bundesliga', 'ligue-1': 'Ligue 1' };
+/** Their own records, never mixed with the top five. */
+export const secondLeagues: Record<string, string> = { championship: 'Championship', 'serie-b': 'Serie B', segunda: 'Segunda División', 'bundesliga-2': '2. Bundesliga', 'ligue-2': 'Ligue 2' };
+export const leagueName = (id: string) => leagues[id] ?? secondLeagues[id] ?? 'Five leagues';
 export const bands = [1, 1.2, 1.5, 1.8, 2, 2.2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, Infinity].slice(0, -1).map((min, i, values) => ({ min, max: values[i + 1] ?? Infinity, label: i === 0 ? 'Below 1.20' : min === 10 ? '10.00+' : `${min.toFixed(2)}–${values[i + 1].toFixed(2)}` }));
 const chances = new WeakMap<Fixture, [number, number, number]>();
 /** Home, draw and away chances with the bookmaker margin removed (power method, as on the tennis pages). */
@@ -183,7 +186,7 @@ export function clubViewToQuery({ filters: f, ranking: r, club }: ClubView) {
 /** Links are typed and edited by people: anything unknown is ignored. Old Championship links still open that league. */
 export function clubViewFromQuery(search: string): ClubView {
     const query = new URLSearchParams(search), pick = <T extends string>(key: string, allowed: readonly T[], normal: T) => allowed.includes(query.get(key) as T) ? query.get(key) as T : normal;
-    const filters = { ...defaults, league: pick('league', ['all', ...Object.keys(leagues), 'championship'], query.get('scope') === 'covered' ? 'championship' : 'all'),
+    const filters = { ...defaults, league: pick('league', ['all', ...Object.keys(leagues), ...Object.keys(secondLeagues)], query.get('scope') === 'covered' ? 'championship' : 'all'),
         side: pick('bet', ['team', 'draw', 'opponent'], 'team'), role: pick('role', ['all', 'favourite', 'underdog'], 'all'), venue: pick('venue', ['all', 'home', 'away'], 'all') };
     if (seasons.test(query.get('season') ?? '')) filters.season = query.get('season')!;
     else if (/^20\d\d$/.test(query.get('year') ?? '')) filters.year = query.get('year')!;
