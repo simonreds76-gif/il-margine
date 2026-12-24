@@ -187,3 +187,11 @@ export function leagueInfo(sport: string, id: string, raw: string) {
     alias,
   };
 }
+
+// A league's label when only the feed's short name or its id was saved. Short
+// names are unique within a sport. An unknown name comes back as it is.
+const byName = new Map(Object.entries(leagues).map(([id, [sport, , , alias]]) => [sport + "/" + alias, id]));
+export function leagueByName(sport: string, name: string) {
+  const id = byName.get(sport + "/" + name) ?? name;
+  return leagueInfo(sport, id, id === name && Object.hasOwn(leagues, id) ? leagues[id][3] : name).label;
+}
