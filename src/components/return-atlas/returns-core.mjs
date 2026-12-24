@@ -108,6 +108,8 @@ function playerMatches(matches,id){
  if(!playerIndexes.has(matches)){const index=new Map();for(const m of matches)for(const p of new Set([m.p1,m.p2])){if(!index.has(p))index.set(p,[]);index.get(p).push(m);}playerIndexes.set(matches,index);}
  return playerIndexes.get(matches).get(id)||[];
 }
+// Women's levels live in their own files and are never mixed with the men's.
+const LEVELS = new Set(['ATP-main', 'Challenger-main', 'WTA-main', 'WTA125-main']);
 export function observations(matches, playerId, filters = {}) {
   const { year = 'all', surface = 'all', role = 'all', side = 'player', priceSeries = 'all', since = '', tier = 'all', round = 'all', tournament = 'all', opponent: rival = 'all' } = filters;
   const range = resolveOddsRange(filters);
@@ -116,7 +118,7 @@ export function observations(matches, playerId, filters = {}) {
   return playerMatches(matches,playerId).filter(match => {
     if (seen.has(match.id)) return false;
     seen.add(match.id);
-    return (priceSeries!=='last-pre-match'||['Valuebetennis','Last recorded pre-match'].includes(match.source)) && match.status === 'completed' && ['ATP-main','Challenger-main'].includes(match.level) &&
+    return (priceSeries!=='last-pre-match'||['Valuebetennis','Last recorded pre-match'].includes(match.source)) && match.status === 'completed' && LEVELS.has(match.level) &&
       [match.p1, match.p2].includes(playerId) && [match.p1, match.p2].includes(match.winner) &&
       [match.o1, match.o2].every(price => Number.isFinite(price) && price > 1) &&
       (year === 'all' || (year === 'last12' ? match.date >= since : match.date.startsWith(String(year)))) &&
