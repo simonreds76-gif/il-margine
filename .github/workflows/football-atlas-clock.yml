@@ -9,6 +9,7 @@ on:
     workflows: ['Private tennis price moves']
     types: [completed]
     branches: [main]
+# Wednesday and Saturday, when the Atlas is not writing, it starts second-divisions.yml.
 permissions:
   actions: write
 concurrency:
@@ -26,7 +27,7 @@ jobs:
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
-      - name: Start the refresh on Monday, Tuesday and Friday
+      - name: Start the Atlas on Monday, Tuesday and Friday, the second divisions on Wednesday and Saturday
         env:
           GH_TOKEN: ${{ github.token }}
           TICK: ${{ github.event.workflow_run.display_title }}
@@ -35,5 +36,6 @@ jobs:
           [[ -n "$day" ]] || { echo "No date in the clock title"; exit 1; }
           case "$(date -u -d "$day" +%u)" in
             1|2|5) gh workflow run football-atlas-weekly.yml --ref main --repo "$GITHUB_REPOSITORY" -f dry_run=false ;;
+            3|6) gh workflow run second-divisions.yml --ref main --repo "$GITHUB_REPOSITORY" ;;
             *) echo "No refresh due on $day" ;;
           esac
