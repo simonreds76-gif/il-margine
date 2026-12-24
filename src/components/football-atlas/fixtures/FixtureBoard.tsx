@@ -101,7 +101,7 @@ export default function FixtureBoard({ board, renderedAt, extras, historyControl
           {narrowed && <button type="button" className="fm-clear" onClick={reset}>Clear filters</button>}
           {historyControls}
         </div>
-        <p className="fm-count" aria-live="polite">{league !== 'all' && !focus && <>{leagues[league]} · </>}<strong>{visible.length}</strong>{history !== 'all' && <> of {candidates.length}</>} fixture{visible.length === 1 ? '' : 's'} <span>{focus ? '· selected matchup' : `· ${dateText(start)} to ${dateText(end)}`}</span></p>
+        <p className="fm-count" aria-live="polite">{league !== 'all' && !focus && <>{leagues[league]} · </>}<strong>{visible.length}</strong> fixture{visible.length === 1 ? '' : 's'}{history !== 'all' && visible.length < candidates.length && <>, {candidates.length - visible.length} left out by the filter</>} <span>{focus ? '· selected matchup' : `· ${dateText(start)} to ${dateText(end)}`}</span></p>
       </div>
       {history !== 'all' && <p className="fm-filter-note"><strong>{history === 'both' ? 'Positive past ROI in both records, on the same outcome.' : 'Positive past ROI in at least one record.'}</strong> {history === 'both' ? 'At least 3 meetings with odds in each. Shared matches can appear in both.' : 'At least 3 meetings with odds in the qualifying record.'} Club or manager history. Small samples can swing sharply; this is not a forecast.</p>}
     </div>

@@ -8,6 +8,10 @@ export const HISTORY = { 12: 'Last 12 months', 24: 'Last 24 months', 36: 'Last 3
 // Shown when no tour match is coming up: pairs people look for, most meetings first.
 export const RIVALRIES = [['Carlos Alcaraz', 'Jannik Sinner'], ['Novak Djokovic', 'Carlos Alcaraz'], ['Jannik Sinner', 'Daniil Medvedev'], ['Novak Djokovic', 'Rafael Nadal'], ['Alexander Zverev', 'Daniil Medvedev'], ['Stefanos Tsitsipas', 'Alexander Zverev']];
 
+// The archive has only a code for these.
+const COUNTRIES = { COL: 'Colombia', CZE: 'Czech Republic', DEN: 'Denmark', ECU: 'Ecuador', EGY: 'Egypt', EST: 'Estonia', FIN: 'Finland', HKG: 'Hong Kong', HUN: 'Hungary', IRL: 'Ireland', LAT: 'Latvia', LTU: 'Lithuania', LUX: 'Luxembourg', MAS: 'Malaysia', NOR: 'Norway', PER: 'Peru', POL: 'Poland', RSA: 'South Africa', RUS: 'Russia', SGP: 'Singapore', SLO: 'Slovenia', SVK: 'Slovakia', THA: 'Thailand', TPE: 'Chinese Taipei', TUN: 'Tunisia', TUR: 'Turkey', UKR: 'Ukraine', URU: 'Uruguay', UZB: 'Uzbekistan' };
+export const countryName = country => country.name === country.code ? COUNTRIES[country.code] ?? country.code : country.name;
+
 /** Every choice in the address. Two players always come first, as in links from the other tennis pages. */
 export function viewToQuery(ids, view) {
   const query = new URLSearchParams({ player: ids[0], compare: ids[1] });

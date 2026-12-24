@@ -44,3 +44,9 @@ test('adding Championship meetings keeps the opened match open', () => {
   const row = read('src/components/football-atlas/fixtures/FixtureBoard.tsx').match(/<MatchRow key=\{([^}]*\}[^`]*`)/)[1];
   assert.doesNotMatch(row, /version/);
 });
+test('a copied link keeps the searched club or manager', () => {
+  for (const file of ['src/components/football-atlas/FootballAtlasClient.tsx', 'src/app/manager-atlas/ManagerClient.tsx']) {
+    assert.match(read(file), /withSearch\(\w+ViewToQuery\(view\), search\)/, file);
+    assert.match(read(file), /setSearch\(searchFromQuery\(window\.location\.search\)\)/, file);
+  }
+});

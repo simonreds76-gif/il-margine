@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Choices, cls, CopyLink, Curve, fmt, LeagueMark, LuckCell, OddsFilter, periodText, RecordBody, shareImage, signed, venueText } from '@/components/football-atlas/ReturnsKit';
+import { Choices, cls, CopyLink, Curve, fmt, LeagueMark, LuckCell, OddsFilter, periodText, RecordBody, searchFromQuery, shareImage, signed, venueText, withSearch } from '@/components/football-atlas/ReturnsKit';
 import FootballSeasonFilter from '@/components/football-atlas/FootballSeasonFilter';
 import { defaults, leagues, luckSummary, RANKING, summary, type Filters, type Fixture, type Observation, type Ranking, type Sort } from '@/components/football-atlas/football-core';
 import styles from '@/components/football-atlas/ClubReturns.module.css';
@@ -52,9 +52,9 @@ export default function ManagerClient({ indexUrl }: { indexUrl: string }) {
     const [data, setData] = useState<Archive | null>(null), [error, setError] = useState(false), [attempt, setAttempt] = useState(0);
     const [view, setView] = useState<View>(START), [ready, setReady] = useState(false), [search, setSearch] = useState(''), [limit, setLimit] = useState(30);
     const { filters, ranking } = view;
-    useEffect(() => { const timer = setTimeout(() => { setView(managerViewFromQuery(window.location.search) as View); setReady(true); }, 0); return () => clearTimeout(timer); }, []);
+    useEffect(() => { const timer = setTimeout(() => { setView(managerViewFromQuery(window.location.search) as View); setSearch(searchFromQuery(window.location.search)); setReady(true); }, 0); return () => clearTimeout(timer); }, []);
     // The address always describes what is on screen, so it can be shared or bookmarked.
-    useEffect(() => { if (!ready) return; const query = managerViewToQuery(view).toString(); window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`); }, [view, ready]);
+    useEffect(() => { if (!ready) return; const query = withSearch(managerViewToQuery(view), search).toString(); window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`); }, [view, search, ready]);
     useEffect(() => {
         const controller = new AbortController(), signal = () => AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]);
         const photos = fetch('/manager-atlas/portraits.json', { signal: signal() }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
