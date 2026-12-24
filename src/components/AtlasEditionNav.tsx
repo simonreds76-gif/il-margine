@@ -6,6 +6,7 @@ import ResearchIcon from './ResearchIcon';
 import styles from './AtlasEditionNav.module.css';
 
 import { researchTools, type ResearchTool } from './research-tools';
+import { toolRow } from './sport-tools.mjs';
 
 /** The three Return Atlas editions, and Matchup Lab with its own tennis neighbours. */
 export type AtlasEdition = 'football' | 'managers' | 'tennis' | 'matchup';
@@ -50,6 +51,21 @@ export default function AtlasEditionNav({ current }: { current: AtlasEdition }) 
     setOpen(false);
     if (focusInPanel) toggle.current?.focus();
   };
+
+  // Tennis pages: the three tennis tools as cards, Matchday first. No football links and no menu to open.
+  const cards = toolRow(current) as { id: ResearchTool; label: string; lead?: boolean; image?: string }[] | null;
+  if (cards) return <div className={styles.shell}>
+    <nav className={styles.tools} aria-label="Tennis tools">
+      {cards.map(card => { const item = tool(card.id), here = current === card.id; return <Link key={card.id} href={item.href} prefetch={false}
+        aria-current={here ? 'page' : undefined} className={card.lead ? styles.lead : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.cardMark} src={card.image ?? item.image} alt="" width={40} height={40} decoding="async" />
+        <span className={styles.cardText}><strong>{card.label}</strong><small>{item.description}</small></span>
+        {card.lead && <span className={styles.cta}>See <span className={styles.ctaLong}>today’s </span>matches</span>}
+      </Link>; })}
+    </nav>
+    <p className={styles.allTools}><Link href="/tools" prefetch={false}>All research tools</Link></p>
+  </div>;
 
   return <div className={styles.shell} onKeyDown={onKeyDown}>
     <div className={styles.row}>

@@ -47,3 +47,16 @@ Daily refresh (added 24 Dec 2026 18:53 UK, system clock)
 Event names at the price source
 - The source cuts event names at 45 characters. A cut name joins only when exactly one results-file event starts with it (Rabat, Istanbul 2022, La Bisbal 2023).
 - config/wta-tournament-families.json, priceSourceNames: reviewed other names for the same event (the 2024 Jiangxi Open, listed under its old city).
+
+Player photos (women)
+---------------------
+The women's pages show a photo only when one is saved in src/data/wta-portraits.json:
+  { "players": { "wta-<women's id>": { "url": "...", "source": "..." } } }
+The key is the exact public women's id, as in the data files. There is no match by name,
+and a woman never takes a photo from the men's list. With no entry the page shows initials.
+The list is empty today. Each photo added needs its source and the right to use it.
+
+Tour logos
+----------
+Men / Women and WTA Tour / WTA 125 use logo files the site already serves (public/icons).
+WTA 125 has no logo file here: it shows the WTA logo with "125" beside it.
