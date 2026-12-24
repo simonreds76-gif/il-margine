@@ -1,10 +1,9 @@
-import { observations, eligible, seasonMatches, latestSeason, summary } from '../../../components/football-atlas/football-core.ts';
+import { clubViewFromQuery, clubViewToQuery, observations, eligible, seasonMatches, latestSeason, summary } from '../../../components/football-atlas/football-core.ts';
 
 /** Results survive absent prices; price-dependent filters require recorded odds. */
-export function managerHistory(fixtures, manager, f, opponent='all', club='all') {
-  const priced=managerRows(fixtures,manager,f,opponent,club);
+export function managerHistory(fixtures, manager, f, opponent='all', club='all', latest=latestSeason(fixtures)) {
+  const priced=managerRows(fixtures,manager,f,opponent,club,latest);
   if(f.role!=='all'||f.min>1||f.max!==Infinity)return priced;
-  const latest=latestSeason(fixtures);
   const selected=fixtures.filter(m=>{
     const home=m.homeManager===manager,away=m.awayManager===manager;
     return (home||away)&&(opponent==='all'||(home?m.awayManager:m.homeManager)===opponent)
@@ -24,8 +23,7 @@ export function resultRecord(rows) {
   return rows.reduce((r,m)=>(r[m.result]++,r),{W:0,D:0,L:0});
 }
 
-export function managerRows(fixtures, manager, f, opponent='all', club='all') {
-  const latest=latestSeason(fixtures);
+export function managerRows(fixtures, manager, f, opponent='all', club='all', latest=latestSeason(fixtures)) {
   const selected=fixtures.filter(m=>{
     const home=m.homeManager===manager, away=m.awayManager===manager;
     return (home||away) && (opponent==='all'||(home?m.awayManager:m.homeManager)===opponent)
@@ -36,67 +34,41 @@ export function managerRows(fixtures, manager, f, opponent='all', club='all') {
     .sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
 
-/** Market expectations concern the team's result, independent of the chosen bet. */
-export function matchMarket(row) {
-  const total=row.odds.reduce((s,p)=>s+1/p,0);
-  const teamIndex=row.venue==='home'?0:2;
-  const win=(1/row.odds[teamIndex])/total, draw=(1/row.odds[1])/total;
-  return {win,draw,opponent:(1/row.odds[2-teamIndex])/total,overround:total-1,points:3*win+draw};
-}
-
-/** Keep every non-empty record; communicate small samples without hiding them. */
-export function rankingMinimum() {
-  return 1;
-}
-
-/** Bets needed to be ranked by ROI ahead of smaller records. The Clubs page uses the same 30. */
-export const RANKED_SAMPLE = 30;
-
-/** ROI order puts records of 30+ bets first; smaller ones stay visible below them. Other sorts are unchanged. */
-export function rankOrder(sort) {
-  return (a,b)=>(sort==='roi'?Number(b.bets>=RANKED_SAMPLE)-Number(a.bets>=RANKED_SAMPLE):0)||b[sort]-a[sort]||b.bets-a.bets;
-}
-
-const validDate=value=>typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
-
-export function activeReviewDue(id, registry, today) {
-  const entry=registry?.entries?.[id];
-  return isVerifiedActive(id,registry,today) && (!validDate(entry.reviewBy) || entry.reviewBy<today);
-}
-
-export function isVerifiedActive(id, registry, today) {
-  const entry=registry?.entries?.[id];
-  // A review deadline marks freshness, not the end of a coaching role.
-  return !!entry && entry.status==='active' && validDate(entry.checkedAt) && entry.checkedAt<=today;
-}
-
-export function marketContext(rows) {
-  let expectedWins=0,expectedPoints=0,actualWins=0,actualPoints=0;
-  for(const r of rows){
-    const p=matchMarket(r);
-    expectedWins+=p.win;expectedPoints+=p.points;
-    actualWins+=Number(r.result==='W');actualPoints+=r.result==='W'?3:r.result==='D'?1:0;
-  }
-  return {expectedWins,expectedPoints,actualWins,actualPoints,excessWins:actualWins-expectedWins,excessPoints:actualPoints-expectedPoints};
-}
-
 export function clubRecords(rows){
   const clubs=new Map();
   for(const row of rows){if(!clubs.has(row.team))clubs.set(row.team,[]);clubs.get(row.team).push(row);}
   return [...clubs].map(([club,matches])=>({club,first:matches[0].date,last:matches.at(-1).date,...summary(matches)})).sort((a,b)=>b.bets-a.bets);
 }
 
-/** Observed sequences in the selected fixtures, not inferred employment dates. */
-export function observedSpells(rows){
-  const spells=[];
-  for(const row of rows){let spell=spells.at(-1);if(!spell||spell.club!==row.team){spell={club:row.team,first:row.date,last:row.date,bets:0};spells.push(spell);}spell.last=row.date;spell.bets++;}
-  return spells;
+/** Each manager's own fixtures, so a table of hundreds never rereads the whole archive. */
+export function fixturesByManager(fixtures) {
+  const index=new Map();
+  for(const m of fixtures)for(const id of new Set([m.homeManager,m.awayManager])){if(!index.has(id))index.set(id,[]);index.get(id).push(m);}
+  return index;
 }
 
-export function strategyReturns(rows){
-  return ['team','draw','opponent'].map(side=>({side,...summary(rows.map(r=>{
-    const other=r.odds[r.venue==='home'?2:0], price=side==='team'?r.teamOdds:side==='draw'?r.odds[1]:other;
-    const won=r.result===(side==='team'?'W':side==='draw'?'D':'L');
-    return {...r,price,won,profit:won?price-1:-1};
-  }))}));
+/** Who took charge of each club's latest league match this season: manager ID -> club. */
+export function inCharge(fixtures) {
+  const latest=latestSeason(fixtures),last=new Map();
+  for(const m of fixtures)if(m.season===latest)for(const [club,id] of [[m.home,m.homeManager],[m.away,m.awayManager]])if(!last.has(club)||last.get(club).date<=m.date)last.set(club,{id,date:m.date});
+  return new Map([...last].map(([club,{id}])=>[id,club]));
+}
+
+/** Every manager he has met in this selection, most meetings first. */
+export function opponentRecords(rows) {
+  const met=new Map();
+  for(const row of rows){const id=row.venue==='home'?row.awayManager:row.homeManager;if(!met.has(id))met.set(id,[]);met.get(id).push(row);}
+  return [...met].map(([id,matches])=>({id,...summary(matches)})).sort((a,b)=>b.bets-a.bets||b.profit-a.profit);
+}
+
+/** Same address rules as Club returns, with a manager, the club he managed and the manager he faced. */
+export function managerViewToQuery({filters,ranking,manager,club,against}) {
+  const query=clubViewToQuery({filters,ranking,club:null});
+  for(const [key,value] of Object.entries({manager,at:club,against}))if(value)query.set(key,value);
+  return query;
+}
+export function managerViewFromQuery(search) {
+  const query=new URLSearchParams(search),{filters,ranking}=clubViewFromQuery(search),id=key=>/^mgr-\d+$/.test(query.get(key)??'')?query.get(key):null,club=query.get('at');
+  if(filters.league==='championship')filters.league='all';
+  return {filters,ranking,manager:id('manager'),club:club&&club.length<=60?club:null,against:id('against')};
 }

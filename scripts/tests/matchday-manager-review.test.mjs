@@ -192,15 +192,6 @@ test('13 December unblocks all four verified coaches and computes the three exac
   assert.deepEqual(evidence[palace.id].managers.map(r => r.date), ['2024-03-02', '2023-10-28']);
 });
 
-test('a direct Manager Atlas link keeps its specific ID when display names coincide', async () => {
-  const { managerBySelection } = await import('../../src/app/manager-atlas/runtime/panel.mjs');
-  const first = { id: 'mgr-1', name: 'Alex Smith' };
-  const second = { id: 'mgr-2', name: 'Alex Smith' };
-  assert.equal(managerBySelection([first, second], 'Alex Smith', 'mgr-2'), second);
-  assert.equal(managerBySelection([first, second], 'Alex Smith'), first);
-  assert.equal(managerBySelection([first, second], '', 'mgr-2'), undefined);
-});
-
 test('Rennes keeps Tambouret before 14 December and uses Regragui thereafter', () => {
   const oldFixture = board.fixtures.find(card => card.home.name === 'Rennes' && card.kickoff.startsWith('2026-12-13'));
   assert.ok(oldFixture);

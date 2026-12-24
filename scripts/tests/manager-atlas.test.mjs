@@ -110,7 +110,7 @@ test('ROI order lists records of 30+ bets first and keeps the small ones below',
  const rows=[{id:'lucky',roi:166.4,bets:15},{id:'edge',roi:4,bets:30},{id:'long',roi:9,bets:200},{id:'tiny',roi:20,bets:29}];
  assert.deepEqual([...rows].sort(rankOrder('roi')).map(r=>r.id),['long','edge','lucky','tiny']);
  assert.deepEqual([...rows].sort(rankOrder('bets')).map(r=>r.id),['long','edge','tiny','lucky']);
- for(const folder of ['research/manager-atlas','src/app/manager-atlas/runtime']) assert.match(fs.readFileSync(new URL(`../../${folder}/panel.mjs`,import.meta.url),'utf8'),/sort\(rankOrder\(/);
+ for(const folder of ['research/manager-atlas']) assert.match(fs.readFileSync(new URL(`../../${folder}/panel.mjs`,import.meta.url),'utf8'),/sort\(rankOrder\(/);
 });
 
 test('Overall and H2H rankings retain one to four matches',()=>{

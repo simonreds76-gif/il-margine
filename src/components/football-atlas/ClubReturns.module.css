@@ -16,7 +16,7 @@
 .segment button { min-height: 40px; padding: 0 15px; border-radius: 8px; font-size: 13.5px; font-weight: 550; color: var(--ink2); white-space: nowrap; }
 .segment button[aria-pressed=true] { background: #1d4334; color: #d6fbe9; }
 .filters { border-top: 1px solid var(--soft); }
-.filters > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; min-height: 48px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; list-style: none; }
+.filters > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 48px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; list-style: none; }
 .filters > summary::-webkit-details-marker { display: none; }
 .filters > summary::after { content: "+"; margin-left: auto; font-size: 17px; color: var(--ink3); }
 .filters[open] > summary::after { content: "\2212"; }
@@ -122,3 +122,4 @@
 .about.about details { border-top: 1px solid #22323c; }
 .about.about details:last-of-type { margin-bottom: 14px; border-bottom: 1px solid #22323c; }
 .about.about summary { padding: 6px 0; display: flex; align-items: center; min-height: 50px; font-size: 14.5px; font-weight: 600; color: #e4edf2; cursor: pointer; }
+.credits { max-height: 320px; margin: 0 0 14px; padding: 0 0 0 18px; overflow-y: auto; font-size: 13px; line-height: 1.7; color: #a4b5c3; }
