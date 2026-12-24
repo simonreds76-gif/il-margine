@@ -1,0 +1,77 @@
+name: Tennis women prices copy
+run-name: Tennis women prices copy / ${{ github.event_name }}
+
+# Once a day, copy the finished day's women's odds from the private 15-minute tennis captures to
+# prices/tennis-sharp-women/ in the private archive, for the WTA research models. Started by the
+# tennis clock at 01:00 UTC. The 07:00 tick only finds work if the first one did not finish.
+# Missed days are caught up. No provider call, no model, alert, record or site change.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'workflow_run' && !endsWith(github.event.workflow_run.display_title, 'T01:00:00Z') && !endsWith(github.event.workflow_run.display_title, 'T07:00:00Z') && format('tennis-women-prices-idle-{0}', github.run_id) || 'tennis-women-prices-copy' }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         (endsWith(github.event.workflow_run.display_title, 'T01:00:00Z') ||
+          endsWith(github.event.workflow_run.display_title, 'T07:00:00Z'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --quiet requests beautifulsoup4
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .women-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/tennis-sharp-women/
+      - name: Copy finished days
+        id: copy
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: PYTHONPATH=scripts python scripts/tennis_women_prices_copy.py .women-archive/prices/tennis-sharp-women
+      - name: Save to the private copy
+        if: always() && steps.copy.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .women-archive
+          mkdir -p prices/tennis-sharp-women
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/tennis-sharp-women
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "Tennis women prices $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then echo "Saved."; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Women's prices could not be pushed to the private copy this run."
+          exit 1
