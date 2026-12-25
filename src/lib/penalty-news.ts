@@ -59,3 +59,18 @@ export function distinctNewsTitle(article: PenaltyArticle, articles: PenaltyArti
 export function newsDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value.length === 10 ? `${value}T12:00:00Z` : value));
 }
+
+const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+// Plain words for readers. The saved report and its incident record stay as they are.
+export function newsText(article: Pick<PenaltyArticle, "paragraphs">): string[] {
+  return article.paragraphs.map(text => text
+    .replace(/ converted a penalty /, " scored a penalty ")
+    .replace(/ in minute (\d+)(\+\d+)? /, (_, minute, extra) => extra ? ` in added time (${minute}${extra}) ` : ` in the ${nth(Number(minute))} minute `)
+    .replace(/ in added time \((\d+\+\d+) minutes\)/, " in added time ($1)")
+    .replace(/The goal put the team ahead at ([\d–]+)\./, "It put them ahead, $1.")
+    .replace(/The goal (?:extended the lead|reduced the deficit|brought the sides level) at ([\d–]+)\./, "It made the score $1.")
+    .replace(/ kept out the spot kick\./, " saved it.")
+    .replace(/ inside the area/, " in the box").replace(/being fouled in the area/, "being fouled in the box")
+    .replace(/^At the time of the penalty, the pre-match listed takers were (.+)\.$/, "Our order before the match was $1.")
+    .replace(/\b1 shots\b/, "1 shot"));
+}
