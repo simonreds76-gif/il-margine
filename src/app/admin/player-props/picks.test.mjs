@@ -17,6 +17,8 @@ const snapshot = {
   picks: [pick("small", 0.5, { Grosvenor: 2.12 }), pick("big", 0.5, { Grosvenor: 2.5, Bet365: 2.12 }), pick("boosted", 0.5, { Grosvenor: 2.3, Bet365: 2.6 }, { boost: true, best: 2.3, books: ["Grosvenor"], ev: 0.15, grade: "B" })],
 };
 
+import { bookmakerFor, categoryFor, oddsAt, postedTip, readForm, selectionFor, unitsFor } from "./post.ts";
+
 test("best value first, and the default view hides small edges", () => {
   assert.deepEqual(rowsFor(snapshot, all).map((r) => r.id), ["big", "boosted", "small"]);
   assert.deepEqual(rowsFor(snapshot, { ...all, grade: "AB" }).map((r) => r.id), ["big", "boosted"]);
@@ -48,4 +50,25 @@ test("every line of a player: gaps stay visible, and old files simply have none"
   const lines = ladderOf(s, { match: "m1", pid: "big" });
   assert.deepEqual(lines.map((l) => [l.market, l.rungs.map((r) => r?.ev ?? null)]), [["shots", [-0.1, null, 0.1]], ["tackles", [-0.3]]]);
   assert.deepEqual(ladderOf(snapshot, { match: "m1", pid: "big" }), []);
+});
+
+test("a signal becomes a tip in the site's wording, with odds that follow the bookmaker", () => {
+  const books = [{ id: 1, name: "bet365" }, { id: 5, name: "Betfair" }, { id: 21, name: "Grosvenor Sport" }, { id: 12, name: "BetVictor" }];
+  assert.equal(selectionFor({ market: "shots_on_target", line: 1.5 }), "Over 1.5 Shots on Target");
+  assert.equal(selectionFor({ market: "fouls_committed", line: 0.5 }), "Over 0.5 Fouls");
+  assert.deepEqual(["A", "B", "C"].map(unitsFor), ["0.75", "0.5", "0.25"]);
+  assert.deepEqual(["Premier League", "Cup"].map(categoryFor), ["pl", "other"]);
+  assert.deepEqual(["Bet365", "Betfair Sportsbook", "Grosvenor", "LiveScore Bet"].map((b) => bookmakerFor(books, b)?.id), [1, 5, 21, undefined]);
+  const p = { boost: false, best: 3, odds: [{ book: "Bet365", odds: 3, old: false }, { book: "BetVictor", odds: 2.5, old: true }] };
+  assert.deepEqual(["1", "12", "5"].map((id) => oddsAt(p, books, id)), [3, undefined, undefined]);
+});
+
+test("a tip that is up is found with or without accents, and bad numbers cannot be posted", () => {
+  const base = { event: "A vs B", player: "Joško Gvardiol", category: "pl", date: "2026-12-26", known: true };
+  const up = [{ event: "A vs B", player: "Josko Gvardiol", selection: "Over 1.5 Fouls ", odds: 3.25, stake: 0.75, match_date: "2026-12-26" }];
+  assert.equal(postedTip(up, base, "Over 1.5 Fouls"), up[0]);
+  assert.equal(postedTip(up, base, "Over 0.5 Shots"), undefined);
+  assert.equal(postedTip(up, { ...base, date: "2026-12-27" }, "Over 1.5 Fouls"), undefined);
+  assert.deepEqual(readForm("3,25", "0.5", "12"), { odds: 3.25, stake: 0.5, bookmaker_id: 12 });
+  for (const bad of [["", "0.5", "1"], ["1", "0.5", "1"], ["3", "0", "1"], ["3", "50", "1"], ["3", "0.5", ""], ["x", "1", "1"]]) assert.equal(readForm(...bad), null);
 });

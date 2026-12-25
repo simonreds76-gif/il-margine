@@ -3,6 +3,8 @@
 import { Fragment, useMemo, useState } from "react";
 
 import { ladderOf, MARKETS, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
+import PostTip from "./PostTip";
+import { postedTip, selectionFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
 const uk = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", ...options });
@@ -128,9 +130,23 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
   );
 }
 
-export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges: Record<string, string> }) {
+export default function Board({ snapshot, badges, bases, post }: {
+  snapshot: Snapshot; badges: Record<string, string>; bases: Record<string, TipBase>; post: { bookmakers: Bookmaker[]; posted: Posted[] } | null;
+}) {
   const [filters, setFilters] = useState<Filters>({ grade: "AB", match: "all", market: "all", book: "all", search: "" });
   const [open, setOpen] = useState<string | null>(null);
+  const [posting, setPosting] = useState<string | null>(null);
+  const [posted, setPosted] = useState<Posted[]>(post?.posted ?? []);
+  const isUp = (r: Row) => !!postedTip(posted, bases[r.id], selectionFor(r));
+  const postButton = (r: Row) => post && (
+    <button type="button" aria-expanded={posting === r.id} aria-label={`${isUp(r) ? "Posted" : "Post"} ${r.player}, ${selectionFor(r)}`} onClick={() => setPosting(posting === r.id ? null : r.id)}
+      className={`min-h-11 whitespace-nowrap rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 ${isUp(r) ? "text-slate-300" : "border border-emerald-400 text-emerald-200 hover:bg-emerald-400/10"}`}>
+      {posting === r.id ? "Close" : isUp(r) ? "Posted" : "Post"}
+    </button>
+  );
+  const postForm = (r: Row) => post && posting === r.id && (
+    <PostTip key={`${r.id}|${r.shownOdds}|${r.shownBooks.join()}`} row={r} base={bases[r.id]} bookmakers={post.bookmakers} posted={posted} onPosted={(tip) => setPosted((all) => [...all, tip])} />
+  );
   const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
   const matches = useMemo(() => new Map(snapshot.matches.map((m) => [m.id, m])), [snapshot]);
   const rows = useMemo(() => rowsFor(snapshot, filters), [snapshot, filters]);
@@ -218,9 +234,11 @@ export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges
                         <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{r.matchup == null ? "-" : signed(r.matchup)}</td>
                         <td className="px-3 py-2.5 text-xs"><OtherOdds row={r} /></td>
                         <td className="px-3 py-2.5 text-right">
-                          <button type="button" aria-expanded={open === r.id} aria-label={`All lines for ${r.player}`} className="whitespace-nowrap min-h-11 px-2 text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Close" : "All lines"}</button>
+                          <span className="flex items-center justify-end gap-1">{postButton(r)}
+                          <button type="button" aria-expanded={open === r.id} aria-label={`All lines for ${r.player}`} className="whitespace-nowrap min-h-11 px-2 text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Close" : "All lines"}</button></span>
                         </td>
                       </tr>
+                      {posting === r.id && <tr className="bg-slate-900/60"><td colSpan={10} className="px-4 py-4">{postForm(r)}</td></tr>}
                       {open === r.id && <tr className="bg-slate-900/60"><td colSpan={10} className="px-4 py-4"><Reasons row={r} match={m} snapshot={snapshot} /></td></tr>}
                     </Fragment>
                   );
@@ -250,6 +268,7 @@ export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges
                   </dl>
                   <p className="mt-2 text-xs text-slate-300">{r.shownBooks.join(", ")}</p>
                   <div className="mt-1 text-xs"><OtherOdds row={r} /></div>
+                  {post && <div className="mt-3 space-y-3">{postButton(r)}{postForm(r)}</div>}
                   <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-sm text-emerald-200">All lines and why</summary><div className="pt-2"><Reasons row={r} match={m} snapshot={snapshot} /></div></details>
                 </li>
               );
