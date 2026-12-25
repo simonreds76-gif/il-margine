@@ -1,6 +1,539 @@
 {
-  "captured_at": "2026-12-25T19:54:59Z",
+  "captured_at": "2026-12-25T21:54:08Z",
   "contracts": [
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.88
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732768034",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T10:51:27Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732768034,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465485176,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1880,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2732768034,
+              "changedDate": "2026-12-24T10:51:27Z",
+              "oddsFractional": "22/25",
+              "oddsAmerican": "-114",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.32
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732768035",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T18:52:26Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732768035,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465485178,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1320,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2732768035,
+              "changedDate": "2026-12-24T18:52:26Z",
+              "oddsFractional": "8/25",
+              "oddsAmerican": "-315",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.43
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732768039",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T18:52:26Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732768039,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465485186,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1430,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2732768039,
+              "changedDate": "2026-12-24T18:52:26Z",
+              "oddsFractional": "21/50",
+              "oddsAmerican": "-235",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.14
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732768040",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T18:52:26Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732768040,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465485188,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1140,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2732768040,
+              "changedDate": "2026-12-24T18:52:26Z",
+              "oddsFractional": "2/15",
+              "oddsAmerican": "-715",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 2.95
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732768060",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T10:51:28Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732768060,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465485228,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2950,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2732768060,
+              "changedDate": "2026-12-24T10:51:28Z",
+              "oddsFractional": "39/20",
+              "oddsAmerican": "195",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 4.9
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732770969",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T10:51:27Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732770969,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465514234,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4900,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2732770969,
+              "changedDate": "2026-12-24T10:51:27Z",
+              "oddsFractional": "19/5",
+              "oddsAmerican": "390",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.96
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732770977",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T10:51:27Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732770977,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465514250,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1960,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2732770977,
+              "changedDate": "2026-12-24T10:51:27Z",
+              "oddsFractional": "19/20",
+              "oddsAmerican": "-105",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.95
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732770978",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T18:52:26Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732770978,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465514252,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2950,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2732770978,
+              "changedDate": "2026-12-24T18:52:26Z",
+              "oddsFractional": "39/20",
+              "oddsAmerican": "195",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 4.5
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072763",
+        "source_offer_id": "2732776701",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072763.json",
+        "updatedAt": "2026-12-24T18:52:26Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
+        "raw_offer": {
+          "id": 2732776701,
+          "closed": "2026-12-26T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Newcastle United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072763,
+          "outcomes": [
+            {
+              "id": 4465479037,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4500,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2732776701,
+              "changedDate": "2026-12-24T18:52:26Z",
+              "oddsFractional": "7/2",
+              "oddsAmerican": "350",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
     {
       "event_id": "72221516",
       "home": "Aston Villa",
@@ -11,15 +544,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.75
+            "over": 2.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791138",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:14:35Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:44Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791138,
           "closed": "2026-12-26T12:30:00Z",
@@ -41,13 +574,13 @@
               "id": 4465496664,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2750,
+              "odds": 2800,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2732791138,
-              "changedDate": "2026-12-25T18:14:35Z",
-              "oddsFractional": "7/4",
-              "oddsAmerican": "175",
+              "changedDate": "2026-12-25T20:02:44Z",
+              "oddsFractional": "9/5",
+              "oddsAmerican": "180",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -70,15 +603,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.8
+            "over": 1.82
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791139",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:18:08Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:44Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791139,
           "closed": "2026-12-26T12:30:00Z",
@@ -100,13 +633,13 @@
               "id": 4465496666,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1800,
+              "odds": 1820,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2732791139,
-              "changedDate": "2026-12-25T18:18:08Z",
+              "changedDate": "2026-12-25T20:02:44Z",
               "oddsFractional": "4/5",
-              "oddsAmerican": "-125",
+              "oddsAmerican": "-122",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -129,15 +662,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 5.1
+            "over": 5.0
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791142",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:18:08Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:44Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791142,
           "closed": "2026-12-26T12:30:00Z",
@@ -159,13 +692,13 @@
               "id": 4465496672,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 5100,
+              "odds": 5000,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2732791142,
-              "changedDate": "2026-12-25T18:18:08Z",
+              "changedDate": "2026-12-25T20:02:44Z",
               "oddsFractional": "4/1",
-              "oddsAmerican": "410",
+              "oddsAmerican": "400",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -188,15 +721,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.5
+            "over": 1.49
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791143",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:14:35Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:45Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791143,
           "closed": "2026-12-26T12:30:00Z",
@@ -218,13 +751,13 @@
               "id": 4465496674,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1500,
+              "odds": 1490,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2732791143,
-              "changedDate": "2026-12-25T18:14:35Z",
-              "oddsFractional": "1/2",
-              "oddsAmerican": "-200",
+              "changedDate": "2026-12-25T20:02:45Z",
+              "oddsFractional": "12/25",
+              "oddsAmerican": "-205",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -247,15 +780,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.14
+            "over": 2.1
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791148",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:18:08Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:45Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791148,
           "closed": "2026-12-26T12:30:00Z",
@@ -277,13 +810,13 @@
               "id": 4465496684,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2140,
+              "odds": 2100,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2732791148,
-              "changedDate": "2026-12-25T18:18:08Z",
-              "oddsFractional": "57/50",
-              "oddsAmerican": "114",
+              "changedDate": "2026-12-25T20:02:45Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "110",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -307,15 +840,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.27
+            "over": 1.28
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791167",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:18:08Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:45Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791167,
           "closed": "2026-12-26T12:30:00Z",
@@ -337,13 +870,13 @@
               "id": 4465496724,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1270,
+              "odds": 1280,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2732791167,
-              "changedDate": "2026-12-25T18:18:08Z",
-              "oddsFractional": "27/100",
-              "oddsAmerican": "-375",
+              "changedDate": "2026-12-25T20:02:45Z",
+              "oddsFractional": "7/25",
+              "oddsAmerican": "-360",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -367,15 +900,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.17
+            "over": 1.16
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732791170",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:18:08Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:45Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732791170,
           "closed": "2026-12-26T12:30:00Z",
@@ -397,13 +930,13 @@
               "id": 4465496730,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1170,
+              "odds": 1160,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2732791170,
-              "changedDate": "2026-12-25T18:18:08Z",
-              "oddsFractional": "1/6",
-              "oddsAmerican": "-590",
+              "changedDate": "2026-12-25T20:02:45Z",
+              "oddsFractional": "2/13",
+              "oddsAmerican": "-625",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -426,15 +959,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.25
+            "over": 3.15
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072752",
         "source_offer_id": "2732799856",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:14:35Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:44Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732799856,
           "closed": "2026-12-26T12:30:00Z",
@@ -456,13 +989,13 @@
               "id": 4465507983,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3250,
+              "odds": 3150,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2732799856,
-              "changedDate": "2026-12-25T18:14:35Z",
-              "oddsFractional": "9/4",
-              "oddsAmerican": "225",
+              "changedDate": "2026-12-25T20:02:44Z",
+              "oddsFractional": "43/20",
+              "oddsAmerican": "215",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -492,8 +1025,8 @@
         "source_event_id": "1028072752",
         "source_offer_id": "2732799872",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
-        "updatedAt": "2026-12-25T18:14:36Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "updatedAt": "2026-12-25T20:02:45Z",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732799872,
           "closed": "2026-12-26T12:30:00Z",
@@ -519,7 +1052,7 @@
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2732799872,
-              "changedDate": "2026-12-25T18:14:36Z",
+              "changedDate": "2026-12-25T20:02:45Z",
               "oddsFractional": "7/2",
               "oddsAmerican": "350",
               "status": "OPEN",
@@ -552,7 +1085,7 @@
         "source_offer_id": "2732765191",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-24T13:50:25Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732765191,
           "closed": "2026-12-26T15:00:00Z",
@@ -611,7 +1144,7 @@
         "source_offer_id": "2732765203",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732765203,
           "closed": "2026-12-26T15:00:00Z",
@@ -670,7 +1203,7 @@
         "source_offer_id": "2732779395",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779395,
           "closed": "2026-12-26T15:00:00Z",
@@ -729,7 +1262,7 @@
         "source_offer_id": "2732779397",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T03:20:58Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779397,
           "closed": "2026-12-26T15:00:00Z",
@@ -788,7 +1321,7 @@
         "source_offer_id": "2732779400",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779400,
           "closed": "2026-12-26T15:00:00Z",
@@ -848,7 +1381,7 @@
         "source_offer_id": "2732802710",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802710,
           "closed": "2026-12-26T15:00:00Z",
@@ -907,7 +1440,7 @@
         "source_offer_id": "2732802711",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802711,
           "closed": "2026-12-26T15:00:00Z",
@@ -966,7 +1499,7 @@
         "source_offer_id": "2732802712",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802712,
           "closed": "2026-12-26T15:00:00Z",
@@ -1026,7 +1559,7 @@
         "source_offer_id": "2732802729",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
         "updatedAt": "2026-12-25T13:57:41Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802729,
           "closed": "2026-12-26T15:00:00Z",
@@ -1085,7 +1618,7 @@
         "source_offer_id": "2732773724",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T13:57:42Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732773724,
           "closed": "2026-12-26T15:00:00Z",
@@ -1144,7 +1677,7 @@
         "source_offer_id": "2732773734",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T03:30:31Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732773734,
           "closed": "2026-12-26T15:00:00Z",
@@ -1203,7 +1736,7 @@
         "source_offer_id": "2732773735",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-24T22:59:37Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732773735,
           "closed": "2026-12-26T15:00:00Z",
@@ -1262,7 +1795,7 @@
         "source_offer_id": "2732773741",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T13:57:42Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732773741,
           "closed": "2026-12-26T15:00:00Z",
@@ -1322,7 +1855,7 @@
         "source_offer_id": "2732794000",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-24T22:59:37Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732794000,
           "closed": "2026-12-26T15:00:00Z",
@@ -1381,7 +1914,7 @@
         "source_offer_id": "2732794007",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T03:30:30Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732794007,
           "closed": "2026-12-26T15:00:00Z",
@@ -1440,7 +1973,7 @@
         "source_offer_id": "2732794010",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T13:57:42Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732794010,
           "closed": "2026-12-26T15:00:00Z",
@@ -1499,7 +2032,7 @@
         "source_offer_id": "2732796834",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T13:57:42Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732796834,
           "closed": "2026-12-26T15:00:00Z",
@@ -1558,7 +2091,7 @@
         "source_offer_id": "2732796844",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
         "updatedAt": "2026-12-25T13:57:42Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732796844,
           "closed": "2026-12-26T15:00:00Z",
@@ -1618,7 +2151,7 @@
         "source_offer_id": "2732765331",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T11:40:45Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732765331,
           "closed": "2026-12-26T15:00:00Z",
@@ -1677,7 +2210,7 @@
         "source_offer_id": "2732779524",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T11:40:45Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779524,
           "closed": "2026-12-26T15:00:00Z",
@@ -1736,7 +2269,7 @@
         "source_offer_id": "2732779530",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T13:27:23Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779530,
           "closed": "2026-12-26T15:00:00Z",
@@ -1795,7 +2328,7 @@
         "source_offer_id": "2732779532",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T13:27:24Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779532,
           "closed": "2026-12-26T15:00:00Z",
@@ -1854,7 +2387,7 @@
         "source_offer_id": "2732779548",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T13:27:24Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732779548,
           "closed": "2026-12-26T15:00:00Z",
@@ -1914,7 +2447,7 @@
         "source_offer_id": "2732802856",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T13:27:23Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802856,
           "closed": "2026-12-26T15:00:00Z",
@@ -1973,7 +2506,7 @@
         "source_offer_id": "2732802861",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T13:27:24Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802861,
           "closed": "2026-12-26T15:00:00Z",
@@ -2032,7 +2565,7 @@
         "source_offer_id": "2732802863",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T11:40:45Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802863,
           "closed": "2026-12-26T15:00:00Z",
@@ -2092,7 +2625,7 @@
         "source_offer_id": "2732802866",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
         "updatedAt": "2026-12-25T13:27:24Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732802866,
           "closed": "2026-12-26T15:00:00Z",
@@ -2151,7 +2684,7 @@
         "source_offer_id": "2732759379",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732759379,
           "closed": "2026-12-26T15:00:00Z",
@@ -2210,7 +2743,7 @@
         "source_offer_id": "2732759387",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-25T03:53:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732759387,
           "closed": "2026-12-26T15:00:00Z",
@@ -2269,7 +2802,7 @@
         "source_offer_id": "2732759388",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732759388,
           "closed": "2026-12-26T15:00:00Z",
@@ -2329,7 +2862,7 @@
         "source_offer_id": "2732759391",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732759391,
           "closed": "2026-12-26T15:00:00Z",
@@ -2388,7 +2921,7 @@
         "source_offer_id": "2732762263",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732762263,
           "closed": "2026-12-26T15:00:00Z",
@@ -2447,7 +2980,7 @@
         "source_offer_id": "2732808336",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732808336,
           "closed": "2026-12-26T15:00:00Z",
@@ -2506,7 +3039,7 @@
         "source_offer_id": "2732808341",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732808341,
           "closed": "2026-12-26T15:00:00Z",
@@ -2566,7 +3099,7 @@
         "source_offer_id": "2732808350",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:08Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732808350,
           "closed": "2026-12-26T15:00:00Z",
@@ -2625,7 +3158,7 @@
         "source_offer_id": "2732808352",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
         "updatedAt": "2026-12-24T13:19:09Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732808352,
           "closed": "2026-12-26T15:00:00Z",
@@ -2684,7 +3217,7 @@
         "source_offer_id": "2732767900",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732767900,
           "closed": "2026-12-26T17:30:00Z",
@@ -2744,7 +3277,7 @@
         "source_offer_id": "2732770795",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732770795,
           "closed": "2026-12-26T17:30:00Z",
@@ -2803,7 +3336,7 @@
         "source_offer_id": "2732770796",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732770796,
           "closed": "2026-12-26T17:30:00Z",
@@ -2863,7 +3396,7 @@
         "source_offer_id": "2732770807",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732770807,
           "closed": "2026-12-26T17:30:00Z",
@@ -2922,7 +3455,7 @@
         "source_offer_id": "2732776556",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732776556,
           "closed": "2026-12-26T17:30:00Z",
@@ -2981,7 +3514,7 @@
         "source_offer_id": "2732776559",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:53Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732776559,
           "closed": "2026-12-26T17:30:00Z",
@@ -3040,7 +3573,7 @@
         "source_offer_id": "2732776561",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:54Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2732776561,
           "closed": "2026-12-26T17:30:00Z",
@@ -3099,7 +3632,7 @@
         "source_offer_id": "2733651314",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
         "updatedAt": "2026-12-25T19:54:58Z",
-        "captured_at": "2026-12-25T19:54:59+00:00",
+        "captured_at": "2026-12-25T21:54:08+00:00",
         "raw_offer": {
           "id": 2733651314,
           "closed": "2026-12-26T17:30:00Z",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T19:54:59Z",
+  "generated_at": "2026-12-25T21:54:08Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8,7 +8,7 @@
       "home": "Aston Villa",
       "away": "Leeds United",
       "kickoff": "2026-12-26T12:30:00Z",
-      "captured_at": "2026-12-25T19:54:59Z",
+      "captured_at": "2026-12-25T21:54:08Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -85,7 +85,7 @@
       "home": "Aston Villa",
       "away": "Leeds United",
       "kickoff": "2026-12-26T12:30:00Z",
-      "captured_at": "2026-12-25T19:54:59Z",
+      "captured_at": "2026-12-25T21:54:08Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -95,7 +95,7 @@
       "home": "Everton FC",
       "away": "Sunderland AFC",
       "kickoff": "2026-12-26T15:00:00Z",
-      "captured_at": "2026-12-25T19:54:59Z",
+      "captured_at": "2026-12-25T21:54:08Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -135,18 +135,18 @@
       "home": "Hull City",
       "away": "Liverpool FC",
       "kickoff": "2026-12-26T17:30:00Z",
-      "captured_at": "2026-12-25T19:54:59Z",
+      "captured_at": "2026-12-25T21:54:08Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-25T17:31:40.737Z",
+          "updatedAt": "2026-12-25T21:11:08.151Z",
           "odds": [
             {
               "label": "Alexander Isak",
               "hdp": 0.5,
-              "over": "4.50"
+              "over": "4.33"
             },
             {
               "label": "Alexis Mac Allister",
@@ -221,6 +221,113 @@
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
+    },
+    {
+      "event_id": "72221532",
+      "home": "Newcastle United",
+      "away": "Manchester City",
+      "kickoff": "2026-12-26T20:00:00Z",
+      "captured_at": "2026-12-25T21:54:08Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-25T21:20:27.397Z",
+          "odds": [
+            {
+              "label": "Anthony Elanga",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Antoine Semenyo",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Dan Burn",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Elliot Anderson",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Enzo Fernandez",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Erling Haaland",
+              "hdp": 0.5,
+              "over": "2.10"
+            },
+            {
+              "label": "Harvey Barnes",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Iliman Ndiaye",
+              "hdp": 0.5,
+              "over": "15.00"
+            },
+            {
+              "label": "Jacob Ramsey",
+              "hdp": 0.5,
+              "over": "20.00"
+            },
+            {
+              "label": "Jeremy Doku",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Josko Gvardiol",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Lewis Hall",
+              "hdp": 0.5,
+              "over": "23.00"
+            },
+            {
+              "label": "Malick Thiaw",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Marc Guehi",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Nico O'Reilly",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Phil Foden",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Rayan Cherki",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Ruben Dias",
+              "hdp": 0.5,
+              "over": "9.50"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
