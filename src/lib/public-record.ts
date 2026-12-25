@@ -3,6 +3,7 @@ import { getPropFixtureCrests, getTipArtwork } from "@/lib/tip-artwork";
 import { tipPlayers } from "@/lib/atlas-player-names.mjs";
 import { TIP_IDENTITY_ID_COLUMNS, tipIdentityColumnMissing } from "@/lib/tip-stored-identity";
 import type { TipIdentityFields } from "@/lib/tip-identity-match";
+import type { ListedBet } from "@/lib/listed-record.mjs";
 import type { MarketStats } from "@/lib/supabase";
 import { buildMonthlyRows, type MonthlyBetRow } from "@/lib/monthly-record";
 import { readRecordPages } from "@/lib/read-record-pages";
@@ -101,6 +102,28 @@ async function withTimeout<T>(promise: PromiseLike<T>, label: string): Promise<T
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+/** Every settled bet, football and tennis, with only what the record page needs. */
+export async function fetchListedBets(): Promise<ListedBet[] | null> {
+  if (!hasSupabaseAdminConfig()) return null;
+  type Row = { id: number; market: string; category: string | null; event: string | null; odds: number | string | null; status: string; stake: number | string | null; profit_loss: number | string | null; match_date: string | null; settled_at: string | null; posted_at: string | null };
+  // A failed read throws, so the last good page stays up.
+  const rows = await readRecordPages<Row>(async (from, to) => {
+    const response = await withTimeout(getSupabaseAdmin().from("bets")
+      .select("id, market, category, event, odds, status, stake, profit_loss, match_date, settled_at, posted_at")
+      .in("market", ["props", "tennis"]).in("status", ["won", "lost"]).not("profit_loss", "is", null)
+      .order("id", { ascending: true }).range(from, to), "Listed bets");
+    if (response.error) throw new Error("Failed to load the listed bets");
+    return (response.data ?? []) as Row[];
+  });
+  if (!rows.length) throw new Error("The listed record is empty");
+  return rows.map(row => ({
+    id: row.id, market: row.market, status: row.status, match: row.event ?? "",
+    date: (row.match_date || row.settled_at || row.posted_at || "").slice(0, 10) || null,
+    category: getDisplayBetCategory({ market: row.market, category: row.category, event: row.event }),
+    odds: Number(row.odds) > 1 ? Number(row.odds) : null, stake: Number(row.stake) || 0, profit: Number(row.profit_loss),
+  }));
 }
 
 export async function fetchRecordMarketStats(): Promise<MarketStats[] | null> {
