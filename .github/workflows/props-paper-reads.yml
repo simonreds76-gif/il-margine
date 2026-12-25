@@ -3,6 +3,8 @@ run-name: Props paper odds reads
 # Odds reads for the second book of the private props paper record: no stakes, nothing on the website. Code and data live in
 # the private archive. Runs after every 15-minute tick of the outside clock; the script reads all matches once an hour and
 # matches close to kick-off in between, and stops at once when nothing is due. Logs show counts only.
+# It also refreshes the private picks panel in Admin: once an hour, and as soon as the official teams of a match are out.
+# Only the second one sends a private Telegram.
 on:
   workflow_run:
     workflows: ['Private tennis price moves']
@@ -22,7 +24,7 @@ jobs:
        (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
         github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -36,17 +38,49 @@ jobs:
           sparse-checkout: |
             models/props5-paper
             analysis/props5-paper/grosvenor/live
+            analysis/props5-paper/picks
       - name: Read what is due and save it
+        id: odds
         run: |
           set -euo pipefail
-          python3 archive-copy/models/props5-paper/feed.py archive-copy/analysis/props5-paper/grosvenor/live
+          python3 archive-copy/models/props5-paper/feed.py archive-copy/analysis/props5-paper/grosvenor/live | tee "$RUNNER_TEMP/read.json"
+          if grep -q '"kind": "full"' "$RUNNER_TEMP/read.json"; then echo "full=yes" >> "$GITHUB_OUTPUT"; fi
+          cat > "$RUNNER_TEMP/save.sh" <<'SAVE'
+          # save.sh <folder> <message>: commit one folder of the archive and push it
+          set -euo pipefail
           git -C archive-copy config user.name "github-actions[bot]"
           git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -d archive-copy/analysis/props5-paper/grosvenor/live ]; then git -C archive-copy add -A analysis/props5-paper/grosvenor/live; fi
+          if [ -d "archive-copy/$1" ]; then git -C archive-copy add -A "$1"; fi
           if git -C archive-copy diff --cached --quiet; then exit 0; fi
-          git -C archive-copy commit --quiet -m "Props paper record: odds read $(date -u +%FT%H:%MZ)"
+          git -C archive-copy commit --quiet -m "Props paper record: $2 $(date -u +%FT%H:%MZ)"
           for attempt in 1 2 3 4; do
             if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then exit 0; fi
             sleep $((attempt * 10))
           done
-          echo "::error::Could not save the odds read after 4 tries."; exit 1
+          echo "::error::Could not save to the private archive after 4 tries."; exit 1
+          SAVE
+          bash "$RUNNER_TEMP/save.sh" analysis/props5-paper/grosvenor/live "odds read"
+      - name: Official teams of the matches about to start
+        id: teams
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+        run: python3 archive-copy/models/props5-paper/teams.py archive-copy/analysis/props5-paper/picks archive-copy/analysis/props5-paper/grosvenor/live
+      - uses: actions/setup-python@v6
+        if: steps.odds.outputs.full == 'yes' || steps.teams.outputs.teams != '' || github.event_name == 'workflow_dispatch'
+        with:
+          python-version: '3.13'
+      - name: Refresh the private picks panel
+        if: steps.odds.outputs.full == 'yes' || steps.teams.outputs.teams != '' || github.event_name == 'workflow_dispatch'
+        env:
+          TEAMS: ${{ steps.teams.outputs.teams }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pandas==3.0.5 numpy==2.5.3 scikit-learn==1.9.1 scipy==1.18.1 requests
+          python archive-copy/models/props5-paper/panel.py "$TEAMS"
+          bash "$RUNNER_TEMP/save.sh" analysis/props5-paper/picks "picks"
