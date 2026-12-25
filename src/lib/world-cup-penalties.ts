@@ -98,14 +98,18 @@ export function worldCupTeamDescription(team: WorldCupTeam) {
   const order = `${team.first} was the ${team.name} penalty taker at the 2026 World Cup, with ${team.second} next.`, full = `${order} ${worldCupResult(team)}`;
   return full.length <= 175 ? full : `${order} See every penalty they had at the tournament.`;
 }
-export const worldCupTeamLead = (team: WorldCupTeam) => `${team.first} was the first choice for ${inSentence(team.name)} at the 2026 World Cup, with ${team.second} next. ${worldCupResult(team)}`;
+const possessive = (name: string) => `${inSentence(name)}${name.endsWith("s") ? "\u2019" : "\u2019s"}`;
+export const worldCupTeamLead = (team: WorldCupTeam) => `${team.first} was ${possessive(team.name)} penalty taker at the 2026 World Cup, with ${team.second} next in line. ${worldCupResult(team)}`;
+/** The name FIFA uses, when it is a different word and not only a missing accent. */
+export const worldCupOfficialName = (team: WorldCupTeam) => slugOf(team.name) === slugOf(team.key) ? "" : team.key;
 
 export function worldCupTeamFaq(team: WorldCupTeam) {
   const who = inSentence(team.name), shootouts = shootoutsOf(team.key).map(row => row.winner === team.key
     ? `They also won a shoot-out ${row.score} against ${inSentence(worldCupTeamName(row.loser))}.`
     : `They also lost a shoot-out ${row.score} to ${inSentence(worldCupTeamName(row.winner))}.`);
   return [
-    { question: `Who is ${team.name}'s penalty taker?`, answer: `${team.first}, as of the 2026 World Cup. If he was not on the pitch, ${team.second} was next.` },
-    { question: `Who took penalties for ${who} at World Cup 2026?`, answer: [worldCupResult(team), ...shootouts].join(" ") },
+    { question: `Who is ${team.name}'s penalty taker?`, answer: `${team.first} was the first-choice penalty taker for ${who} at the 2026 World Cup. If he was not on the pitch, ${team.second} was next.` },
+    { question: `Who takes penalties for ${who} at World Cup 2026?`, answer: [`${team.first} first, then ${team.second}.`, worldCupResult(team), ...shootouts].join(" ") },
+    { question: `Who is the second penalty taker for ${who}?`, answer: `${team.second}. We had him behind ${team.first} going into the tournament.` },
   ];
 }
