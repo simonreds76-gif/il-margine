@@ -64,7 +64,6 @@ $claySpreadFitFiles = @(
 
 )
 
-$externalFetchTimeoutSeconds = 300
 
 $spreadRefreshTimeoutSeconds = 240
 
@@ -476,17 +475,7 @@ if ($LASTEXITCODE -ne 0) {
 
 
 
-# Step 10: Weekly strict-signals analysis
-
-Log "=== Step 10/12: Refresh Tennis-Data ATP season file ==="
-
-$tennisDataExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\fetch-tennis-data-atp.py") -Label "tennis-data ATP refresh" -TimeoutSeconds $externalFetchTimeoutSeconds
-
-if ($tennisDataExit -ne 0) {
-
-    Log "WARNING: tennis-data ATP refresh failed (exit $tennisDataExit), continuing..."
-
-}
+# Step 10 was the Tennis-Data download. Stopped 25 Dec 2026: the site asks for no automated downloads. Saved files stay.
 
 
 

@@ -29,6 +29,16 @@ class WomensFreshnessRowTest(unittest.TestCase):
     def test_not_checked_for_three_days_is_late(self):
         self.assertEqual(row({POINTER: {'checkedAt': '2027-01-03'}})['state'], 'STALE')
 
+    def test_bet365_recordings_that_stop_arriving_are_late_even_when_the_pages_are_checked(self):
+        for last in (None, '2027-01-03T20:15:00+00:00'):
+            found = row({POINTER: {'checkedAt': '2027-01-06', 'bet365RecordedTo': last}})
+            self.assertEqual(found['state'], 'STALE')
+            self.assertIn('Bet365', found['detail'])
+
+    def test_recordings_up_to_last_night_are_fine_and_an_older_pointer_is_not_judged(self):
+        self.assertEqual(row({POINTER: {'checkedAt': '2027-01-06', 'bet365RecordedTo': '2027-01-05T20:15:00+00:00'}})['state'], 'CURRENT')
+        self.assertEqual(row({POINTER: {'checkedAt': '2027-01-06'}})['state'], 'CURRENT')
+
     def test_unread_pointer_is_missing_not_assumed_fine(self):
         self.assertEqual(row({})['state'], 'MISSING')
 

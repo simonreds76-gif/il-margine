@@ -9,7 +9,8 @@ export const WTA_TOURS = [
   {id:'main', label:'WTA Tour', note:'Main tour & Slams', logo:WTA_LOGO},
   {id:'125', label:'WTA 125', note:'Second tier, like the men’s Challenger Tour', logo:WTA_LOGO, tag:'125'},
 ];
-const BET365_SOURCE = 'Bet365 closing price (Tennis-Data, no clock time)';
+// By the last cell of a match row: 0 (or no cell) is a saved Tennis-Data price, 1 is one we recorded ourselves.
+const BET365_SOURCES = ['Bet365 closing price (Tennis-Data, no clock time)', 'Last Bet365 odds we recorded before the match'];
 const day = value => new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(value + 'T12:00:00Z'));
 
 // One sentence a table can sit under: which book, which kind of price, from where, and the dates.
@@ -27,13 +28,13 @@ export function decodeWta(index, book = 'pinnacle', checkedAt = null, photos = {
   if (!WTA_BOOKS.includes(book) || !index.metadata.books[book]) throw new Error('This file holds no prices for the book asked for');
   const {players, surfaces, editions, scores, sources} = index, main = index.tour === 'WTA';
   const matches = [], events = new Map(), spans = {};
-  for (const [id, date, a, b, winner, e, round, score, ps1, ps2, open1, open2, b1, b2, source] of index.matches) {
+  for (const [id, date, a, b, winner, e, round, score, ps1, ps2, open1, open2, b1, b2, source, recorded = 0] of index.matches) {
     const [o1, o2] = book === 'pinnacle' ? [ps1, ps2] : [b1, b2];
     if (o1 === null || o2 === null) continue;
     const edition = editions[e], closing = book === 'pinnacle' && source === 0;
     events.set(edition.family, edition.name);
     const match = {id, date, p1:players[a].id, p2:players[b].id, o1, o2, winner:players[winner === 0 ? a : b].id,
-      surface:edition.surface, source:book === 'pinnacle' ? sources[source] : BET365_SOURCE, status:'completed',
+      surface:edition.surface, source:book === 'pinnacle' ? sources[source] : BET365_SOURCES[recorded], status:'completed',
       level:main ? 'WTA-main' : 'WTA125-main', tier:edition.level, round, tournament:edition.family, edition:edition.id,
       event:edition.event, score:scores[score]};
     // An opening price is shown only beside a closing price from the same source.

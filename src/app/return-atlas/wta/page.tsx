@@ -18,7 +18,7 @@ export const dynamic = "force-static";
 export const revalidate = false;
 
 const title = "Women’s Return Atlas: WTA & WTA 125 Player ROI";
-const description = "Historical WTA Tour and WTA 125 player returns at real Pinnacle and Bet365 closing prices. Back or oppose any player, by season, surface, level and odds range.";
+const description = "Historical WTA Tour and WTA 125 player returns at real Pinnacle and Bet365 prices. Back or oppose any player, by season, surface, level and odds range.";
 const url = "https://ilmargine.bet/return-atlas/wta";
 export const metadata: Metadata = { title, description, alternates: { canonical: url }, robots: { index: true, follow: true }, ...studioMetadata("tennis-atlas") };
 

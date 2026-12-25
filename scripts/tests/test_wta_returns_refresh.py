@@ -1,5 +1,6 @@
 """Daily women's refresh as the PC publisher runs it: inside a real git release folder, on small files."""
 import csv
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -101,11 +102,29 @@ class RefreshTest(unittest.TestCase):
         run(['git', 'commit', '-q', '--allow-empty', '-m', message], self.release)
         return run(['git', 'rev-parse', 'HEAD'], self.release).strip()
 
-    def refresh(self, today='2026-03-25', fetch=None, live_sha=None, clock=NOW):
-        def no_network(url):
+    def refresh(self, today='2026-03-25', sync=None, live_sha=None, clock=NOW):
+        def no_network(folder):
             raise OSError('offline in tests')
         return m.refresh(run=run, release=self.release, state=self.state, oncourt=self.oncourt, live_sha=live_sha, today=today,
-                         fetch=fetch or no_network, clock=clock)
+                         sync=sync or no_network, clock=clock)
+
+    def recorded(self, *names, prices=(1.44, 2.75)):
+        """Stands in for our private store: writes women's recording files where the job keeps its copy."""
+        def sync(folder):
+            for name in names or ('2026/03/22/0815',):
+                path = Path(folder) / m.RECORDINGS / (name + '-women.csv.gz')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                day, clock = name[:10].replace('/', '-'), name[11:13] + ':' + name[13:]
+                with gzip.open(path, 'wt', encoding='utf-8', newline='') as handle:
+                    writer = csv.DictWriter(handle, fieldnames=['captured_at', 'bookmaker', 'event_id', 'league', 'kickoff_utc', 'home', 'away', 'market', 'side', 'price', 'suspended'])
+                    writer.writeheader()
+                    for side, price in zip(('Iga Swiatek', 'Aryna Sabalenka'), prices):
+                        writer.writerow({'captured_at': f'{day}T{clock}:00+00:00', 'bookmaker': 'Bet365', 'event_id': 'e1', 'league': 'WTA Miami',
+                                         'kickoff_utc': '2026-03-22T18:00:00Z', 'home': 'Iga Swiatek', 'away': 'Aryna Sabalenka', 'market': 'ML', 'side': side, 'price': price})
+        return sync
+
+    def pointer(self):
+        return json.loads((self.release / 'src/data/wta-atlas-release.json').read_text(encoding='utf-8'))
 
     def versions(self):
         folder = self.release / 'public/return-atlas/wta/data'
@@ -171,27 +190,64 @@ class RefreshTest(unittest.TestCase):
         pointer = json.loads((self.release / 'src/data/wta-atlas-release.json').read_text(encoding='utf-8'))
         self.assertEqual(pointer['checkedAt'], '2026-03-25')
 
-    def test_workbooks_are_seeded_once_and_a_failed_download_is_not_fatal(self):
-        (self.root / 'data/backtest/wta-2025.xlsx').write_bytes(workbook([]))
+    def test_saved_season_workbooks_are_copied_once_and_nothing_is_downloaded(self):
+        (self.root / 'data/backtest/wta-2026.xlsx').write_bytes(workbook([SHEET_ROW]))
         _, _, report = self.refresh()
         self.assertEqual(report['status'], 'built')
-        self.assertTrue((self.state / 'wta-workbooks/wta-2025.xlsx').is_file())
-        self.assertIn('offline', report['workbook'])
-
-    def test_downloaded_workbook_adds_the_bet365_price(self):
-        _, _, report = self.refresh(fetch=lambda url: workbook([SHEET_ROW]))
-        self.assertEqual(report['workbook'], 'updated')
+        self.assertTrue((self.state / 'wta-workbooks/wta-2026.xlsx').is_file())
         self.assertEqual(report['tours']['main']['coverage']['2026']['bet365'], 1)
-        self.assertEqual((self.state / 'wta-workbooks/2026-checked.txt').read_text(encoding='utf-8'), '2026-03-25')
+        text = (SCRIPTS / 'wta_returns_refresh.py').read_text(encoding='utf-8')
+        self.assertNotIn('tennis-data.co.uk', text)
+        self.assertNotIn('urllib', text)
 
-    def test_a_shorter_or_broken_download_never_replaces_the_saved_workbook(self):
-        self.refresh(fetch=lambda url: workbook([SHEET_ROW]))
-        saved = (self.state / 'wta-workbooks/wta-2026.xlsx').read_bytes()
-        for bad in (workbook([]), b'<html>blocked</html>'):
-            _, _, report = self.refresh(today='2026-03-26', clock=datetime(2026, 3, 26, 10, 30, tzinfo=timezone.utc), fetch=lambda url, bad=bad: bad)
-            self.assertEqual(report['status'], 'built')
-            self.assertNotEqual(report['workbook'], 'updated')
-            self.assertEqual((self.state / 'wta-workbooks/wta-2026.xlsx').read_bytes(), saved)
+    def test_our_own_recording_adds_the_bet365_price(self):
+        _, _, report = self.refresh(sync=self.recorded())
+        self.assertEqual(report['tours']['main']['coverage']['2026']['bet365'], 1)
+        self.assertEqual(report['recordings'], 'read to 2026-03-22T08:15:00+00:00')
+        self.assertEqual(self.pointer()['bet365RecordedTo'], '2026-03-22T08:15:00+00:00')
+        self.assertIn('our own recordings', self.pointer()['tours']['main']['books']['bet365']['source'])
+
+    def test_recordings_that_cannot_be_reached_never_stop_the_run_and_never_look_fresh(self):
+        _, _, report = self.refresh()
+        self.assertEqual(report['status'], 'built')
+        self.assertIn('offline', report['recordings'])
+        self.assertIsNone(self.pointer()['bet365RecordedTo'])
+
+    def test_a_later_failure_keeps_the_published_price_and_the_old_time(self):
+        _, _, first = self.refresh(sync=self.recorded())
+        self.commit('published')
+        shutil.rmtree(self.state / 'wta-recordings')
+        _, _, report = self.refresh(today='2026-03-26', clock=datetime(2026, 3, 26, 10, 30, tzinfo=timezone.utc))
+        self.assertEqual(report['version'], first['version'])
+        self.assertEqual(self.pointer()['bet365RecordedTo'], '2026-03-22T08:15:00+00:00')
+
+    def test_a_run_with_no_new_recordings_does_not_change_the_public_files(self):
+        _, _, first = self.refresh()
+        self.commit('published')
+        _, _, report = self.refresh(today='2026-03-26', clock=datetime(2026, 3, 26, 10, 30, tzinfo=timezone.utc))
+        self.assertEqual((report['changed'], report['version']), (False, first['version']))
+
+    def test_the_private_copy_holds_womens_files_only_and_follows_the_store(self):
+        store = self.root / 'store'
+        day = store / m.RECORDINGS / '2027/01/04'
+        day.mkdir(parents=True)
+        (store / 'other.txt').write_text('x')
+        for name in ('0815-women.csv.gz', '0815-prices.csv.gz', '0815-raw.json.gz'):
+            (day / name).write_bytes(b'1')
+        def save(message):
+            run(['git', 'add', '-A'], store)
+            run(['git', '-c', 'user.email=t@example.invalid', '-c', 'user.name=T', 'commit', '-q', '-m', message], store)
+        run(['git', 'init', '-q', '-b', 'main'], store)
+        save('one')
+        copy = self.root / 'copy'
+        names = lambda: sorted(p.relative_to(copy).as_posix() for p in copy.rglob('*') if p.is_file() and '.git/' not in p.as_posix())
+        m.sync_recordings(copy, url=store.as_uri())
+        self.assertEqual(names(), [m.RECORDINGS + '/2027/01/04/0815-women.csv.gz'])
+        (day / '1415-women.csv.gz').write_bytes(b'2')
+        save('two')
+        m.sync_recordings(copy, url=store.as_uri())
+        self.assertEqual(len(names()), 2)
+        self.assertEqual(m.recorded_to(m.recording_files(copy)), '2027-01-04T14:15:00+00:00')
 
     def test_missing_past_season_price_file_stops_the_run(self):
         (self.state / 'source-cache/valuebetennis-2024.csv').unlink()
@@ -202,7 +258,7 @@ class RefreshTest(unittest.TestCase):
     def command(self, *extra):
         import sys
         done = subprocess.run([sys.executable, str(self.release / 'scripts/wta_returns_refresh.py'), '--release', str(self.release),
-                               '--state', str(self.state), '--oncourt', str(self.oncourt), *extra], capture_output=True, text=True, timeout=120)
+                               '--state', str(self.state), '--oncourt', str(self.oncourt), '--recordings-url', (self.root / 'no-store').as_uri(), *extra], capture_output=True, text=True, timeout=120)
         lines = [line for line in done.stdout.splitlines() if line.startswith(m.RESULT_MARKER)]
         return done.returncode, json.loads(lines[-1][len(m.RESULT_MARKER):]) if lines else None
 
@@ -229,8 +285,9 @@ class RefreshTest(unittest.TestCase):
     def test_check_mode_writes_nothing_into_the_release_or_the_state(self):
         before = sorted(p.as_posix() for p in self.state.rglob('*'))
         report = m.check(release=self.release, state=self.state, oncourt=self.oncourt, today='2026-03-25', clock=NOW,
-                         fetch=lambda url: workbook([SHEET_ROW]))
+                         sync=self.recorded())
         self.assertEqual(report['status'], 'built')
+        self.assertIn('read to', report['recordings'])
         self.assertTrue(self.clean())
         self.assertEqual(self.versions(), [])
         self.assertEqual(sorted(p.as_posix() for p in self.state.rglob('*')), before)

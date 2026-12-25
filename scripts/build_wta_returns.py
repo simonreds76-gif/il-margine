@@ -6,6 +6,7 @@ because women's and men's result ids overlap.
 """
 import argparse
 import csv
+import gzip
 import hashlib
 import itertools
 import json
@@ -13,7 +14,7 @@ import math
 import re
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
@@ -34,6 +35,9 @@ BOOKS = {
                  'source': 'Valuebetennis; gaps filled from Tennis-Data, which has no clock time'},
     'bet365': {'label': 'Bet365', 'kind': 'Closing price, with no clock time on the row', 'source': 'Tennis-Data'},
 }
+# A Bet365 price comes from the saved Tennis-Data files (up to 2026) or from our own recordings, taken three times a day.
+SAVED, RECORDED = 0, 1
+RECORDED_WITHIN = timedelta(hours=24)
 # Names that must never be published, kept as sha256 of the lower-case word so this file does not spell them.
 BANNED = frozenset({'800684ad40e63f2f8bcffb35fc8984d1aa5d9a80d2d13677063628b371fe664a'})
 
@@ -93,10 +97,14 @@ def read_results(games, tours, players, first_day, as_of):
     fixtures, editions = {}, {}
     counts = defaultdict(lambda: defaultdict(Counter))
     by_names, by_day = defaultdict(list), defaultdict(list)
+    qualifying = defaultdict(list)
     event_names, event_titles = set(), set()
     for g in games:
         tour, kind = kinds.get(g['tour_id'], (None, None))
-        if not kind or not first_day <= g['date'] <= as_of or int(g['round_id']) not in MAIN_ROUNDS:
+        if not kind or not first_day <= g['date'] <= as_of:
+            continue
+        if int(g['round_id']) not in MAIN_ROUNDS:
+            qualifying[frozenset((g['winner_id'], g['loser_id']))].append(g['date'])
             continue
         winner, loser = g['winner_id'], g['loser_id']
         if any('/' in everyone.get(i, {'name': ''})['name'] for i in (winner, loser)):
@@ -132,7 +140,7 @@ def read_results(games, tours, players, first_day, as_of):
         by_names[(norm(tour['name']), g['round_id'], norm(singles[winner]['name']), norm(singles[loser]['name']))].append(fixture)
         by_day[g['date']].append(fixture)
     return SimpleNamespace(fixtures=fixtures, editions=editions, counts=counts, players=singles,
-                           by_names=by_names, by_day=by_day, event_names=event_names, event_titles=event_titles)
+                           by_names=by_names, by_day=by_day, qualifying=qualifying, event_names=event_names, event_titles=event_titles)
 
 
 def pair(first, second):
@@ -290,6 +298,84 @@ def join_workbook(rows, found):
     return prices, rejects
 
 
+def name_orders(name):
+    """One name written in either order: 'Iga Swiatek' or 'Swiatek Iga'. Whole names only, never initials."""
+    words = [norm(w) for w in re.split(r'[\s-]+', str(name)) if norm(w)]
+    return {''.join(words), ''.join(words[1:] + words[:1]), ''.join(words[-1:] + words[:-1])} if len(words) > 1 else set()
+
+
+def moment(value):
+    stamp = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
+def join_recordings(rows, found):
+    """The last Bet365 price we recorded before each main-tour match, joined to one exact result.
+
+    A price saved after any start time the match was ever listed with is not used: it may be a match in progress.
+    """
+    rejects, joined = Counter(), []
+    events = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        if r['bookmaker'] == 'Bet365' and r['market'] == 'ML' and str(r.get('suspended') or '').lower() != 'true':
+            events[r['event_id']][moment(r['captured_at'])].append(r)
+    for captures in events.values():
+        start, last = None, None
+        for taken in sorted(captures):
+            quotes = captures[taken]
+            listed = min(moment(q['kickoff_utc']) for q in quotes)
+            start = min(start, listed) if start else listed
+            if taken >= start:
+                break
+            home, away = quotes[0]['home'], quotes[0]['away']
+            sides = {side: {q['price'] for q in quotes if q['side'] == side} for side in (home, away)}
+            prices = pair(*(next(iter(values)) for values in sides.values())) if [len(v) for v in sides.values()] == [1, 1] else None
+            if prices and 1 <= sum(1 / p for p in prices) <= 1.25:
+                last = (taken, home, away, prices)
+        if not last:
+            rejects['no_price_before_the_start'] += 1
+            continue
+        taken, home, away, prices = last
+        if start - taken > RECORDED_WITHIN:
+            rejects['recorded_too_early'] += 1
+            continue
+        first, second = name_orders(home), name_orders(away)
+        window = [(start.date() + timedelta(days=d)).isoformat() for d in (-1, 0, 1)]
+        hits = []
+        for f in (f for d in window for f in found.by_day.get(d, ()) if f['kind'] == 'main'):
+            names = {i: norm(found.players[i]['name']) for i in (f['winner'], f['loser'])}
+            for one, two in ((f['winner'], f['loser']), (f['loser'], f['winner'])):
+                if names[one] in first and names[two] in second:
+                    hits.append((f, {one: prices[0], two: prices[1]}))
+        if len(hits) != 1:
+            rejects['no_fixture' if not hits else 'unclear_fixture'] += 1
+            continue
+        fixture, priced = hits[0]
+        if any(day in window for day in found.qualifying.get(frozenset((fixture['winner'], fixture['loser'])), ())):
+            rejects['also_met_in_qualifying'] += 1
+            continue
+        joined.append((fixture['key'], priced))
+    seen = Counter(key for key, _ in joined)
+    rejects.update({'duplicate_fixture': sum(n for n in seen.values() if n > 1)} if any(n > 1 for n in seen.values()) else {})
+    return {key: priced for key, priced in joined if seen[key] == 1}, rejects
+
+
+def long_day(value):
+    stamp = date.fromisoformat(value)
+    return f'{stamp.day} {stamp:%B %Y}'
+
+
+def bet365_note(days):
+    """What the pages say about Bet365 prices. `days` maps SAVED and RECORDED to the match days each one covers."""
+    if not days.get(RECORDED):
+        return {}
+    ours = 'the last odds we recorded before the match'
+    if not days.get(SAVED):
+        return {'kind': ours[0].upper() + ours[1:], 'source': 'our own recordings'}
+    return {'kind': f'To {long_day(max(days[SAVED]))}: closing price, with no clock time on the row. From {long_day(min(days[RECORDED]))}: {ours}',
+            'source': 'Tennis-Data, then our own recordings'}
+
+
 def slug(value):
     text = unicodedata.normalize('NFKD', value).lower().replace('ø', 'o')
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in text if not unicodedata.combining(c))).strip('-')
@@ -309,10 +395,11 @@ def published_matches(index):
     players = index['players']
     return {row[0]: {'winner': players[row[2] if row[4] == 0 else row[3]]['id'], 'pinnacle': row[8:10] if row[8] is not None else None,
                      'open': row[10:12] if row[10] is not None else None, 'bet365': row[12:14] if row[12] is not None else None,
-                     'source': row[14]} for row in index['matches']}
+                     'source': row[14], 'bet365Source': row[15] if len(row) > 15 else SAVED} for row in index['matches']}
 
 
-def build_index(kind, found, closing, book, players, as_of, families=None, published=None, new_limit=NEW_MATCH_LIMIT):
+def build_index(kind, found, closing, book, players, as_of, families=None, published=None, new_limit=NEW_MATCH_LIMIT,
+                recorded=None):
     """One public file for one tour. Only priced matches are listed; every completed match is counted.
 
     With `published`, a price or a winner that is already public is never rewritten here. A price that
@@ -331,6 +418,7 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
     roster, player_index, scores, matches = [], {}, {}, []
     coverage = defaultdict(Counter)
     spans = defaultdict(list)
+    recorded, bet365_days = recorded or {}, defaultdict(list)
     eligible = Counter()
     held = missing = added = 0
 
@@ -351,7 +439,10 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
         take = lambda prices: [prices[first], prices[second]] if prices else None
         archive, sheet = closing.get(key), book.get(key, {})
         pinnacle, source = (take(archive['close']), 0) if archive else (take(sheet.get('pinnacle')), 1)
-        bet365, opening = take(sheet.get('bet365')), take((archive or {}).get('open'))
+        opening = take((archive or {}).get('open'))
+        bet365_by = {SAVED: take(sheet.get('bet365')), RECORDED: take(recorded.get(key))}
+        bet365_source = SAVED if bet365_by[SAVED] else RECORDED
+        bet365 = bet365_by[bet365_source]
         source = source if pinnacle else None
         mid = match_id(f)
         old = waiting.pop(mid, None)
@@ -368,7 +459,8 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
                 opening = old['open'] or (opening if old['source'] == 0 and pinnacle == old['pinnacle'] else None)
                 pinnacle, source = old['pinnacle'], old['source']
             if old['bet365']:
-                differs = differs or (bet365 is not None and bet365 != old['bet365'])
+                bet365_source = old['bet365Source']
+                differs = differs or (bet365_by[bet365_source] is not None and bet365_by[bet365_source] != old['bet365'])
                 bet365 = old['bet365']
             held += differs
             missing += gone
@@ -382,9 +474,12 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
         if bet365:
             coverage[year]['bet365'] += 1
             spans['bet365'].append(f['date'])
+            bet365_days[bet365_source].append(f['date'])
         both = lambda prices: prices or [None, None]
         matches.append([mid, f['date'], player(first), player(second), 0 if f['winner'] == first else 1, edition_index[f['tour_id']], f['round'],
-                        scores.setdefault(f['result'], len(scores)), *both(pinnacle), *both(opening if pinnacle else None), *both(bet365), source])
+                        scores.setdefault(f['result'], len(scores)), *both(pinnacle), *both(opening if pinnacle else None), *both(bet365), source,
+                        # Written only for our own recordings: a row without it carries a saved Tennis-Data price or none.
+                        *([RECORDED] if bet365 and bet365_source == RECORDED else [])])
     if waiting:
         raise ValueError(f'{len(waiting)} published match(es) are no longer in the results file as finished matches; review before anything is published')
     if published is not None and added > new_limit:
@@ -397,6 +492,8 @@ def build_index(kind, found, closing, book, players, as_of, families=None, publi
     if len({m[0] for m in matches}) != len(matches):
         raise ValueError('Duplicate public match id')
     books = {name: {**BOOKS[name], 'first': min(days), 'last': max(days), 'matches': len(days)} for name, days in spans.items()}
+    if 'bet365' in books:
+        books['bet365'].update(bet365_note(bet365_days))
     if 'pinnacle' in books and not any(c['pinnacleArchive'] for c in coverage.values()):
         books['pinnacle']['source'] = 'Valuebetennis'
     void = {year: found.counts[kind][year]['void'] for year in coverage}
@@ -441,6 +538,13 @@ def read_workbook(path):
     book.close()
 
 
+def read_recording(path):
+    if not path.name.endswith('-women.csv.gz'):
+        raise ValueError('Not a women\'s recording: ' + path.name)
+    with gzip.open(path, 'rt', encoding='utf-8', newline='') as stream:
+        yield from csv.DictReader(stream)
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -466,7 +570,7 @@ def read_published(site):
 
 
 def build_release(oncourt, archive_files, workbook_files, site, as_of, first_day='2022-01-01', audit_dir=None, rebuild=False,
-                  new_limit=NEW_MATCH_LIMIT):
+                  new_limit=NEW_MATCH_LIMIT, recording_files=(), recorded_to=None):
     """Build both tours into `site` and say what changed. Used by hand and by the daily run.
 
     Without `rebuild`, anything already published in `site` is protected: see build_index.
@@ -487,8 +591,9 @@ def build_release(oncourt, archive_files, workbook_files, site, as_of, first_day
     closing, archive_rejects = join_archive((r for path in archive_files for r in read_csv(Path(path), ';') if r['date'][:10] <= as_of), found,
                                             reviewed.get('priceSourceNames', {}))
     book, workbook_rejects = join_workbook((r for path in workbook_files for r in read_workbook(Path(path))), found)
+    recorded, recording_rejects = join_recordings((r for path in recording_files for r in read_recording(Path(path))), found)
     indexes = {kind: build_index(kind, found, closing, book, players, as_of, families,
-                                 published_matches(previous[1][kind]) if previous else None, new_limit) for kind in FILES}
+                                 published_matches(previous[1][kind]) if previous else None, new_limit, recorded) for kind in FILES}
     runs = {kind: index.pop('run') for kind, index in indexes.items()}
     contents = {kind: compact(index) for kind, index in indexes.items()}
     for content in contents.values():
@@ -505,6 +610,8 @@ def build_release(oncourt, archive_files, workbook_files, site, as_of, first_day
         target.write_bytes(content)
     pointer = {'version': version, 'checkedAt': as_of, 'resultsVerifiedAt': receipt['completed_at'],
                'heldForReview': sum(r['heldForReview'] for r in runs.values()),
+               # The newest Bet365 recording this run could read. The freshness row turns late when it stops moving.
+               'bet365RecordedTo': recorded_to or (previous[0].get('bet365RecordedTo') if previous else None),
                'tours': {kind: {'indexUrl': f'{base}/{FILES[kind]}', 'bytes': len(contents[kind]), **indexes[kind]['metadata']} for kind in indexes}}
     (site / POINTER).parent.mkdir(parents=True, exist_ok=True)
     # Bytes, not text: the PC must write the same file as any other machine, with no changed line endings.
@@ -516,10 +623,11 @@ def build_release(oncourt, archive_files, workbook_files, site, as_of, first_day
               'notFoundAtSource': sum(r['notFoundAtSource'] for r in runs.values()),
               'tours': {kind: {'matches': i['metadata']['matches'], 'players': i['metadata']['players'], 'coverage': i['metadata']['coverage']}
                         for kind, i in indexes.items()},
-              'archiveRejects': dict(archive_rejects), 'workbookRejects': dict(workbook_rejects)}
+              'archiveRejects': dict(archive_rejects), 'workbookRejects': dict(workbook_rejects),
+              'recordingRejects': dict(recording_rejects)}
     if audit_dir:
         Path(audit_dir).mkdir(parents=True, exist_ok=True)
-        audit = {'inputs': {str(path): sha(Path(path)) for path in [*files, *archive_files, *workbook_files]}, **report,
+        audit = {'inputs': {str(path): sha(Path(path)) for path in [*files, *archive_files, *workbook_files, *recording_files]}, **report,
                  'results': {kind: {year: dict(c) for year, c in sorted(found.counts[kind].items())} for kind in found.counts},
                  'outputs': {FILES[kind]: hashlib.sha256(contents[kind]).hexdigest() for kind in contents}}
         (Path(audit_dir) / 'wta-returns-audit.json').write_text(json.dumps(audit, indent=1) + '\n', encoding='utf-8')
