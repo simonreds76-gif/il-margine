@@ -5,7 +5,6 @@ import PageHeading from "@/components/PageHeading";
 import PenaltyNewsFeed from "@/components/PenaltyNewsFeed";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { newsPagePath, NEWS_PAGE_SIZE } from "@/lib/penalty-news";
-import styles from "@/components/PenaltyNews.module.css";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -21,11 +20,13 @@ function validPage(raw: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = validPage((await params).pageNumber);
   if (!page) return { title: "Archive not found", robots: { index: false } };
-  return { title: `Penalty News archive — page ${page}`, description: "Earlier penalty reports, match outcomes and links to club penalty-taker guides.", alternates: { canonical: `https://ilmargine.bet${newsPagePath(page)}` } };
+  return { title: `Penalty News archive, page ${page}`, description: "Earlier penalty reports from this season: who took it, scored or missed, and the match.", alternates: { canonical: `https://ilmargine.bet${newsPagePath(page)}` } };
 }
 export default async function PenaltyNewsArchive({ params }: Props) {
   const page = validPage((await params).pageNumber);
   if (!page) notFound();
   if (page === 1) permanentRedirect("/penalty-news");
-  return <><main className={styles.page}><PageHeading title="Penalty News archive" eyebrow={`From the spot · Page ${page} of ${pageCount}`} icon="penalty" parent={{ href: "/penalty-news", label: "Latest penalty reports" }}><p>Earlier reports from completed league matches. Filters search the full collection.</p></PageHeading><PenaltyNewsFeed articles={penaltyNews.articles} page={page} /></main><Footer /></>;
+  return <div><main id="main-content" className="site-container">
+    <PageHeading title="Penalty News archive" crumb={`Page ${page}`} icon="penalty" parent={{ href: "/penalty-news", label: "Penalty News" }}><p>Earlier penalties from this season. The filters search every report, not only this page.</p></PageHeading>
+    <PenaltyNewsFeed articles={penaltyNews.articles} page={page} /></main><Footer /></div>;
 }
