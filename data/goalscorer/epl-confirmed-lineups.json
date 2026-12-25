@@ -2131,13 +2131,257 @@
       "changed_at": "2026-12-24T07:25:10.238533+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Senne Lammens",
+        "Luke Shaw",
+        "Harry Maguire",
+        "Lisandro Martínez",
+        "Diogo Dalot",
+        "Kobbie Mainoo",
+        "Youri Tielemans",
+        "Marcus Rashford",
+        "Bruno Fernandes",
+        "Bryan Mbeumo",
+        "Joshua Zirkzee"
+      ],
+      "away_players": [
+        "Matz Sels",
+        "Neco Williams",
+        "Jair",
+        "Murillo",
+        "Ola Aina",
+        "Morgan Gibbs-White",
+        "Xaver Schlager",
+        "Ryan Yates",
+        "Dan Ndoye",
+        "Liam Delap",
+        "Daniel Muñoz"
+      ],
+      "home_starters": [
+        {
+          "name": "Senne Lammens",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Luke Shaw",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e46aad4f63cbbd3caa66a7c9"
+        },
+        {
+          "name": "Harry Maguire",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "141a03c14260fea6c40a0c55"
+        },
+        {
+          "name": "Lisandro Martínez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "14b2cd8f5d6248e954bf0802"
+        },
+        {
+          "name": "Diogo Dalot",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7fb88782494a74718cc45e7e"
+        },
+        {
+          "name": "Kobbie Mainoo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ae7bef10afe124c3b0cc58b1"
+        },
+        {
+          "name": "Youri Tielemans",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a3ae19a97b267387dfb1df60"
+        },
+        {
+          "name": "Marcus Rashford",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9c65be9669ba57ad9a0e6030"
+        },
+        {
+          "name": "Bruno Fernandes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8160efd07dd23cafae61782a"
+        },
+        {
+          "name": "Bryan Mbeumo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b9141832af024c48817e388a"
+        },
+        {
+          "name": "Joshua Zirkzee",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4796f5ec42cbf426e9679ef2"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Matz Sels",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Neco Williams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c45fa188a7fbfe43ee14c82f"
+        },
+        {
+          "name": "Jair",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "746d1b2d6541b8ef365bf2d0"
+        },
+        {
+          "name": "Murillo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "023299f669c22d3925d32877"
+        },
+        {
+          "name": "Ola Aina",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "60d0d06ef355c687c6215d7b"
+        },
+        {
+          "name": "Morgan Gibbs-White",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "34499f7cfe22f46a7cf25dd6"
+        },
+        {
+          "name": "Xaver Schlager",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "544b323395c28f457e392e66"
+        },
+        {
+          "name": "Ryan Yates",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0f636acda6761bc15d1d55ac"
+        },
+        {
+          "name": "Dan Ndoye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a0cbbc15360584d6f95593a1"
+        },
+        {
+          "name": "Liam Delap",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5983270e3e495e6db6267212"
+        },
+        {
+          "name": "Daniel Muñoz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d94dc45af4e42d2b254135fd"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-6253d1f2b72459a834970b4f",
@@ -2145,8 +2389,10 @@
       "kickoff_utc": "2026-12-27T16:30:00+00:00",
       "home_team": "Manchester United",
       "away_team": "Nottingham Forest",
-      "observed_at": "2026-12-24T07:25:10.238533+00:00",
-      "changed_at": "2026-12-24T07:25:10.238533+00:00"
+      "observed_at": "2026-12-25T18:25:24.973770+00:00",
+      "changed_at": "2026-12-25T18:25:24.973770+00:00",
+      "home_formation": "",
+      "away_formation": ""
     }
   ]
 }
