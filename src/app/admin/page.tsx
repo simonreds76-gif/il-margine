@@ -191,6 +191,20 @@ export default function AdminPanel() {
     }
   };
 
+  // A login ends after 24 hours, but this page only remembers that you once signed in. Ask, and show the form again.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    fetch("/api/admin/login", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.ok !== false) return;
+        localStorage.removeItem("admin_logged_in");
+        setIsLoggedIn(false);
+        setMessage({ type: "error", text: "Your login has expired. Please sign in again." });
+      })
+      .catch(() => {});
+  }, [isLoggedIn]);
+
   const fetchSettings = useCallback(async () => {
     try {
       const keys = Object.values(SETTING_KEYS);

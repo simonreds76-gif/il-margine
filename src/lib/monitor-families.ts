@@ -11,6 +11,7 @@ const catalogue = [
   ["most-df", "Tennis", "Most Double Faults 1X2"],
   ["breaks", "Tennis", "Break-point chances"],
   ["sisal", "Tennis", "Sisal 50/50"],
+  ["player-props", "Football", "Player props"],
   ["shots", "Football", "Team shots"],
   ["lineup-paper", "Football", "Football lineup paper comparison"],
   ["corners", "Football", "Corners"],
@@ -35,6 +36,7 @@ function familyFor(row: ModelRow): FamilyId {
   if (id === "spread_v1" || id === "slam-bo5") return "shape";
   if (id === "props" || /^(props-|aces-v|trend-|venue-aces)/.test(id)) return "props";
   if (/^(gk($|[-_])|keeper-)/.test(id)) return "keepers";
+  if (id.startsWith("player_")) return "player-props";
   if (id.startsWith("team_shots")) return "shots";
   if (id.startsWith("corners")) return "corners";
   if (["strict","volume_200","provisional_hard","provisional_expansion","astra","tennis_astrissimo","first-return","category-calibration","atp-overlays","grass_bo3","clay_bo3"].includes(id)) return "match";

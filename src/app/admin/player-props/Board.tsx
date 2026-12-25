@@ -27,8 +27,9 @@ function GradeMark({ grade }: { grade: Grade }) {
   );
 }
 
-function OtherOdds({ row }: { row: Row }) {
-  const rest = row.odds.filter((o) => !row.shownBooks.includes(o.book));
+function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
+  const others = row.odds.filter((o) => !row.shownBooks.includes(o.book));
+  const rest = all ? others : others.slice(0, 4);
   if (!rest.length) return <span className="text-slate-500">None</span>;
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-0.5">
@@ -37,6 +38,7 @@ function OtherOdds({ row }: { row: Row }) {
           <span className="tabular-nums">{o.odds.toFixed(2)}</span> <span className="text-slate-400">{o.book}{o.old ? ` (${clock(o.read)})` : ""}</span>
         </span>
       ))}
+      {others.length > rest.length && <span className="whitespace-nowrap text-slate-400">and {others.length - rest.length} more</span>}
     </span>
   );
 }
@@ -59,6 +61,10 @@ function Reasons({ row, match }: { row: Row; match: Match }) {
           <div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="mt-0.5 font-medium tabular-nums">{value}</dd></div>
         ))}
       </dl>
+      <div><p className="mb-1 text-xs text-slate-400">Every other bookmaker</p><OtherOdds row={row} all /></div>
+      {row.market === "tackles" && (
+        <p className="max-w-3xl leading-relaxed text-amber-200">Tackles did well in tests only with Bet365&apos;s substitute rule. On the player alone they about broke even (+1% on 508 bets).</p>
+      )}
       {row.matchup != null && (
         <p className="max-w-3xl leading-relaxed text-slate-300">
           Against {rival} the model moves his {what} by {signed(row.matchup, 1)} compared with an average opponent.
@@ -99,7 +105,7 @@ export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges
           First list about 07:00, new odds every hour, final signals about an hour before kick-off when teams are official. Those also go to Telegram.
         </p>
         {books.length > 0 && (
-          <p className="mt-1 text-xs text-slate-400">Odds read: {books.map((b) => `${b} ${day(snapshot.reads[b])} ${clock(snapshot.reads[b])}`).join(", ")}.</p>
+          <p className="mt-1 text-xs text-slate-400">Odds read: {[...new Set(books.map((b) => snapshot.reads[b]))].map((at) => `${books.filter((b) => snapshot.reads[b] === at).join(", ")} at ${clock(at)} on ${day(at)}`).join("; ")}.</p>
         )}
         {waiting.length > 0 && (
           <p className="mt-1 text-xs text-amber-200">No teams yet, so no signals: {waiting.map((m) => `${m.home} v ${m.away}`).join(", ")}.</p>

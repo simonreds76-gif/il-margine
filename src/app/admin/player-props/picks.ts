@@ -7,7 +7,7 @@ export type Match = {
 };
 export type Pick = {
   id: string; match: string; player: string; club: string;
-  market: "shots" | "shots_on_target" | "fouls_committed"; line: number; boost: boolean;
+  market: "shots" | "shots_on_target" | "fouls_committed" | "tackles"; line: number; boost: boolean;
   best: number; books: string[]; odds: Odds[]; chance: number; fair: number; ev: number; grade: Grade; take: number;
   start: number; expected: number | null; matchup: number | null; zone: number | null; rate: number | null; mins: number | null;
   first: { at: string; odds: number };
@@ -18,7 +18,7 @@ export type Snapshot = {
   reads: Record<string, string>; matches: Match[]; picks: Pick[];
 };
 
-export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls" };
+export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles" };
 export const gradeOf = (ev: number): Grade => (ev >= 0.2 - 1e-9 ? "A" : ev >= 0.1 - 1e-9 ? "B" : "C");
 
 /** Refuses a file that is not the one the board expects, so a broken upload shows as an error and never as "no picks". */
