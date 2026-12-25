@@ -23,23 +23,23 @@ export function buildTipPageCopy(seed: CopyBet, bets: CopyBet[], dateLabel: stri
   const subject = seed.market === "tennis" ? "tennis betting tips" : "football player prop tips";
   const competition = competitionName(seed.category);
   const selections = bets.slice(0, 3).map(tipSelectionLabel).join("; ");
-  const remainder = bets.length > 3 ? `, plus ${bets.length - 3} more selections` : "";
+  const remainder = bets.length > 3 ? `, plus ${bets.length - 3} more` : "";
   const glossary = seed.market === "tennis" && bets.some(bet => bet.selection.trim().toUpperCase() === "ML")
     ? " ML means moneyline, a bet on who wins the match." : "";
-  const introduction = `Independent ${subject} for ${seed.event} on ${dateLabel}${competition ? ` (${competition})` : ""}. The published card covers ${selections}${remainder}.${glossary} Compare the recorded odds and stakes below, read any published analysis, and check each result after settlement.`;
+  const introduction = `Our free ${subject} for ${seed.event} on ${dateLabel}${competition ? ` (${competition})` : ""}: ${selections}${remainder}.${glossary}`;
   const pending = bets.filter((bet) => bet.status === "pending").length;
   const statusCopy = pending === 0
-    ? "Completed betting record: these selections have been settled. For upcoming matches, use the current picks page."
-    : `${pending} ${pending === 1 ? "selection is" : "selections are"} awaiting settlement. A pending result does not mean the original odds are still available.`;
+    ? "All settled. The odds and stakes are the ones we posted."
+    : `${pending} ${pending === 1 ? "tip is" : "tips are"} waiting for a result. The odds are the ones we posted, so your bookmaker may offer something else now.`;
   const description = `${seed.event} ${seed.market === "tennis" ? "tennis tips" : "player props"}, ${dateLabel}. ${tipSelectionLabel(bets[0] || seed)}. Recorded odds, stakes${pending === 0 ? " and results" : " and analysis"}.`;
   // Keep snippets concise without cutting a name halfway through a word.
   const metaDescription = description.length <= 170 ? description : `${description.slice(0, 167).replace(/\s+\S*$/, "")}…`;
   return { introduction, statusCopy, metaDescription, competition };
 }
 
-export function priceContext(odds: number): string | null {
-  if (!Number.isFinite(odds) || odds <= 1) return null;
-  return `At decimal odds of ${odds.toFixed(2)}, the break-even win rate is ${(100 / odds).toFixed(1)}% among bets that win or lose. This is calculated from the price, not our predicted chance. Voids return the stake; part-win or part-loss markets need a different calculation.`;
+/** How often a bet has to win for its odds to break even. Read from the price, not our predicted chance. */
+export function breakEven(odds: number): string | null {
+  return Number.isFinite(odds) && odds > 1 ? `${(100 / odds).toFixed(1)}%` : null;
 }
 
 export function serializeTipSchema(value: unknown): string {

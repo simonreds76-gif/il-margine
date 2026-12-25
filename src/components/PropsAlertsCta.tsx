@@ -38,9 +38,9 @@ export default function PropsAlertsCta({
             <TelegramIcon className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-semibold leading-6 text-slate-100">Free football player-prop alerts on Telegram</h3>
+            <h3 className="font-semibold leading-6 text-slate-100">Free football tips on Telegram</h3>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
-              Get every football player prop we publish, with the odds, stake and a link to the pick.
+              Every player prop tip as we post it, with the odds, the stake and a link.
             </p>
           </div>
         </div>

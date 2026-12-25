@@ -68,8 +68,8 @@ test("all football portrait surfaces use the guarded renderer", () => {
     ...["DailyPitchBoard","TacticalPitch","FixtureResearchView","LabHitsSection"].map(n=>"components/fair-odds-lab/"+n)]) {
     assert.match(fs.readFileSync(path.join(root,file+".tsx"),"utf8"), /<PlayerPortrait\b/,file);
   }
-  for (const file of ["app/tips/[slugId]/page","app/betting-tips/[slugId]/page",
-    "components/PropSelectionCard","components/PublicBetsTable","components/TodaysEdge"]) {
+  for (const file of ["app/tips/[slugId]/page",
+    "components/tips/TipRow","components/PublicBetsTable","components/TodaysEdge"]) {
     assert.match(fs.readFileSync(path.join(root,file+".tsx"),"utf8"), /<TipPortraits playerName=/,file);
   }
 });

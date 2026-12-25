@@ -8,7 +8,7 @@
 :global(.public-site) .root .icon { width: 52px; height: 52px; margin: 0; flex: none; }
 .root .copy { display: block; min-width: 0; }
 .root .copy strong { display: block; font-size: 16px; line-height: 1.4; font-weight: 650; color: #eff8f4; }
-.root .copy > span { display: block; color: #afc2cc; font-size: 12px; line-height: 1.6; margin-top: 5px; }
+.root .copy > span { display: block; color: #afc2cc; font-size: 14px; line-height: 1.5; margin-top: 3px; }
 .root .arrow { width: 20px; height: 20px; color: #98e5c4; }
 @media(max-width:639px) {
   .root .cards { grid-template-columns: minmax(0,1fr); gap: 10px; }

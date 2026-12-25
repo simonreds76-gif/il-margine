@@ -170,7 +170,7 @@ test('individual tip links remain crawlable but never speculatively prefetch in 
     if(tag==='Link'||tag==='TrackedLink'){
      const attrs=node.attributes.properties;
      const href=attrs.find(a=>ts.isJsxAttribute(a)&&a.name.text==='href');
-     if(href && (/publicTipPath\(/.test(href.getText(ast))||file.endsWith('PropSelectionCard.tsx'))){
+     if(href && (/publicTipPath\(/.test(href.getText(ast))||file.endsWith('TipRow.tsx'))){
       checked++;
       const prefetch=attrs.find(a=>ts.isJsxAttribute(a)&&a.name.text==='prefetch');
       assert.ok(prefetch && ts.isJsxExpression(prefetch.initializer) && prefetch.initializer.expression?.kind===ts.SyntaxKind.FalseKeyword,`Unbounded tip prefetch: ${path.relative(root,file)}`);
@@ -181,5 +181,5 @@ test('individual tip links remain crawlable but never speculatively prefetch in 
   }
   visit(ast);
  }
- assert.ok(checked>=8,'must check the actual homepage, tennis, props and result-table links');
+ assert.ok(checked>=5,`must check the homepage, match, tip row and result-table links: ${checked}`);
 });
