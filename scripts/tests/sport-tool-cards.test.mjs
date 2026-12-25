@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { SPORT_TOOLS, MATCHDAY_TOOLS, ATLAS_TOOLS, sportTool, toolStrip } from '../../src/lib/sport-tools.mjs';
 import { TOUR_LINKS } from '../../src/components/return-atlas/tour-links.mjs';
 import { decodeWta, WTA_TOURS } from '../../src/components/return-atlas/wta-data.mjs';
+import { resolveTennisPortrait } from '../../src/lib/tennis-portrait.mjs';
 import { countryFlag, NEUTRAL } from '../../src/lib/country-flag.mjs';
 import { atlasPlayerPortrait } from '../../src/components/return-atlas/atlas-ui.mjs';
 
@@ -124,6 +125,35 @@ test('every women\'s photo is ours to show: on our server, under her own id, wit
   }
   const files = fs.existsSync(path.join(root, 'public/players/wta')) ? fs.readdirSync(path.join(root, 'public/players/wta')) : [];
   assert.equal(files.length, Object.keys(photos).length, 'no photo without a credit');
+});
+
+test('every men\'s photo we host is under his own id, with a free licence, a credit and one name', () => {
+  const photos = JSON.parse(text('src/data/atp-portraits.json')).players, credits = JSON.parse(text('src/data/atp-photo-credits.json')).players;
+  const release = JSON.parse(text('src/data/return-atlas-release.json')), names = new Map(JSON.parse(text('public', release.indexUrl)).players.map(p => [p.id, p.name]));
+  assert.deepEqual(Object.keys(photos).sort(), Object.keys(credits).sort());
+  for (const [id, known] of Object.entries(photos)) {
+    const credit = credits[id], own = {name:known[0], url:`/players/atp/${id}.webp`};
+    assert.equal(names.get(id), known[0], id + ' is this player on file');
+    assert.ok(onSite(own.url), own.url);
+    assert.match(credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
+    assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)/, id);
+    assert.ok(credit.author.trim(), id + ' names the photographer');
+    if (/^CC BY/.test(credit.licence)) assert.match(credit.licenceUrl, /^https:\/\/creativecommons\.org\/licenses\//, id);
+    // Our photo comes before the old one from another site, on the Atlas and wherever only his name is known.
+    assert.deepEqual(atlasPlayerPortrait({id, name:own.name}, {[id]:{url:'https://a.espncdn.com/old.png'}}), {url:own.url});
+    for (const name of known) assert.equal(resolveTennisPortrait(name)?.src, own.url, name);
+  }
+  assert.equal(fs.readdirSync(path.join(root, 'public/players/atp')).length, Object.keys(photos).length, 'no photo without a credit');
+});
+
+test('photo credits stay off the player pages, in one closed list on the credits page', () => {
+  for (const page of ['src/app/return-atlas/wta/players/[slug]/page.tsx', 'src/app/return-atlas/players/[slug]/page.tsx']) {
+    assert.doesNotMatch(text(page), /photo-credits\.json/);
+    assert.match(text(page), /href="\/return-atlas\/credits"/);
+  }
+  const credits = text('src/app/return-atlas/credits/page.tsx');
+  assert.match(credits, /atp-photo-credits\.json/); assert.match(credits, /wta-photo-credits\.json/);
+  assert.match(credits, /<details/); assert.doesNotMatch(credits, /<details[^>]* open/);
 });
 
 test('every women\'s player has her country\'s flag, except neutral players', () => {

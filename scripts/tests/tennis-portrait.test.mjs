@@ -30,6 +30,14 @@ test('initials identify brothers, with punctuation, spacing and accents', () => 
   assert.equal(portrait('P. Tsitsipas')?.src,null);
   for (const name of ['Tsitsipas','Cerundolo','X. Tsitsipas','S. Tsitsipas / P. Tsitsipas']) assert.equal(portrait(name),null);
 });
+test('our own photo keeps every short name working, also for a player with two known names', () => {
+  for (const name of ['J. Munar','Jaume Munar','Munar J.','Jaume Antoni Munar Clar']) assert.equal(portrait(name)?.src,'/players/atp/vbt-10698.webp',name);
+  for (const name of ['F. Cerundolo','Francisco Cerundolo']) assert.equal(portrait(name)?.src,'/players/atp/vbt-15308.webp',name);
+  assert.equal(portrait('J.M. Cerundolo')?.src,'/players/atp/vbt-19326.webp');
+  assert.equal(portrait('Cerundolo'),null);
+  assert.equal(portrait('M. Berrettini')?.src,'/players/atp/vbt-9837.webp');
+  assert.notEqual(portrait('Jacopo Berrettini')?.src,'/players/atp/vbt-9837.webp');
+});
 test('ambiguous initials cannot borrow the only available photo', () => {
   assert.equal(portrait('J. Doe',[{name:'John Doe',src:'john.png'},{name:'Jane Doe',src:null}]),null);
 });

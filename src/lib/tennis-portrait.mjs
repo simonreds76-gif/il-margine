@@ -1,5 +1,6 @@
 import catalogue from '../data/tip-tennis-portraits.json' with { type: 'json' };
 
+import own from '../data/atp-portraits.json' with { type: 'json' };
 import recovered from '../../public/tennis-matchup/portraits.json' with { type: 'json' };
 
 const words = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -26,14 +27,23 @@ for (const row of recovered) {
   const key = words(row.name);
   if (!merged.has(key) || (!merged.get(key)?.src && row.src)) merged.set(key, sanitise(row));
 }
+// Our own copies of free photographs, kept by player id. They come before every photo on another site.
+/** @returns {string | null} */
+export const ownTennisPhoto = id => id && Object.hasOwn(own.players, id) ? `/players/atp/${id}.webp` : null;
+for (const [id, names] of Object.entries(own.players)) for (const name of names) {
+  const key = words(name);
+  merged.set(key, { name: merged.get(key)?.name ?? name, src: ownTennisPhoto(id), own: id });
+}
+// Two names of one player are still one player.
+const single = rows => rows.length === 1 || (rows[0]?.own && rows.every(row => row.own === rows[0].own)) ? rows[0] : null;
 export function resolveTennisPortrait(name, rows = [...merged.values()]) {
   rows = rows.map(sanitise);
   const query = words(name);
   if (!query) return null;
   const exact = rows.filter(row => words(row.name) === query);
-  if (exact.length) return exact.length === 1 ? exact[0] : null;
+  if (exact.length) return single(exact);
   const suffix = rows.filter(row => words(row.name).endsWith(` ${query}`));
-  if (suffix.length) return suffix.length === 1 ? suffix[0] : null;
+  if (suffix.length) return single(suffix);
   const parts = query.split(' ');
   if (parts.length < 2) return null;
   const queries = [parts];
@@ -58,5 +68,5 @@ export function resolveTennisPortrait(name, rows = [...merged.values()]) {
     }
     return false;
   }));
-  return candidates.length === 1 ? candidates[0] : null;
+  return single(candidates) ?? null;
 }

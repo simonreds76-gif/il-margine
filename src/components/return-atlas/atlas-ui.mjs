@@ -1,9 +1,11 @@
 import { mountProfitChart } from './profit-chart.mjs';
-import { resolveAtlasPortraitFallback } from '../../lib/tennis-portrait.mjs';
+import { ownTennisPhoto, resolveAtlasPortraitFallback } from '../../lib/tennis-portrait.mjs';
 import { countryFlag } from '../../lib/country-flag.mjs';
 
 // `byName` is the men's editorial fallback. The women's pages turn it off: a photo is shown for an exact id only.
 export function atlasPlayerPortrait(player, portraits, byName = true) {
+  const ours = ownTennisPhoto(player.id);
+  if (ours) return {url: ours};
   const saved = portraits?.[player.id];
   if (saved?.url) return saved;
   if (!byName) return null;
