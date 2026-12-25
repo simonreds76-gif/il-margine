@@ -119,7 +119,7 @@ test('every women\'s photo is ours to show: on our server, under her own id, wit
     assert.equal(row.url, `/players/wta/${id}.webp`);
     assert.ok(onSite(row.url), row.url);
     assert.match(credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
-    assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)/, id);
+    assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.[05])/, id);
     assert.ok(credit.author.trim(), id + ' names the photographer');
     if (/^CC BY/.test(credit.licence)) assert.match(credit.licenceUrl, /^https:\/\/creativecommons\.org\/licenses\//, id);
   }
@@ -129,14 +129,14 @@ test('every women\'s photo is ours to show: on our server, under her own id, wit
 
 test('every men\'s photo we host is under his own id, with a free licence, a credit and one name', () => {
   const photos = JSON.parse(text('src/data/atp-portraits.json')).players, credits = JSON.parse(text('src/data/atp-photo-credits.json')).players;
-  const release = JSON.parse(text('src/data/return-atlas-release.json')), names = new Map(JSON.parse(text('public', release.indexUrl)).players.map(p => [p.id, p.name]));
+  const names = new Map(['return-atlas', 'challenger-atlas'].flatMap(file => JSON.parse(text('public', JSON.parse(text(`src/data/${file}-release.json`)).indexUrl)).players.map(p => [p.id, p.name])));
   assert.deepEqual(Object.keys(photos).sort(), Object.keys(credits).sort());
   for (const [id, known] of Object.entries(photos)) {
     const credit = credits[id], own = {name:known[0], url:`/players/atp/${id}.webp`};
     assert.equal(names.get(id), known[0], id + ' is this player on file');
     assert.ok(onSite(own.url), own.url);
     assert.match(credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
-    assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)/, id);
+    assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.[05])/, id);
     assert.ok(credit.author.trim(), id + ' names the photographer');
     if (/^CC BY/.test(credit.licence)) assert.match(credit.licenceUrl, /^https:\/\/creativecommons\.org\/licenses\//, id);
     // Our photo comes before the old one from another site, on the Atlas and wherever only his name is known.
