@@ -5,7 +5,7 @@ import LuckBar from "@/components/LuckBar";
 import { rangeLabel } from "@/lib/variance-range.mjs";
 import { atlasResearchHref } from "@/components/return-atlas/research-links.mjs";
 import { playerReturns, signedRoi } from "@/lib/atlas-player-links.mjs";
-import { resolveTennisPortrait } from "@/lib/tennis-portrait.mjs";
+import { ownTennisPhoto, resolveTennisPortrait } from "@/lib/tennis-portrait.mjs";
 import { recordedCount } from "./runtime/core.mjs";
 import { compare, countryName, findPlayer, HISTORY, RIVALRIES, VIEW, viewFromQuery, viewToQuery } from "./runtime/view.mjs";
 import styles from "./Matchup.module.css";
@@ -32,7 +32,7 @@ const place = (row: Meeting) => `${row.event.replace(/\s+[–—-]\s+/g, ", ")}$
 
 function Photo({ player, index, size }: { player: Player; index: Index; size: number }) {
   const [failed, setFailed] = useState("");
-  const src = resolveTennisPortrait(player.name)?.src ?? index.portraits[player.id]?.url;
+  const src = ownTennisPhoto(player.id) ?? resolveTennisPortrait(player.name)?.src ?? index.portraits[player.id]?.url;
   // The Lab serves these photos from their source; next/image would add a paid copy of each.
   // eslint-disable-next-line @next/next/no-img-element
   return src && failed !== src ? <img src={src} alt="" width={size} height={size} decoding="async" onError={() => setFailed(src)} /> : <span className={styles.initials} aria-hidden="true">{player.initials}</span>;

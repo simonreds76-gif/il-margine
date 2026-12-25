@@ -316,7 +316,7 @@ test('current ATP Berrettini shorthand resolves to the verified Matteo portrait'
   const h=harness(); const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
   const pick={id:1255,market:'tennis',category:'atp',event:'Cobolli vs Berrettini',player:'Berrettini',match_date:'2026-10-29'};
   assert.equal(artwork(pick)[1].name,'Matteo Berrettini');
-  assert.equal(artwork(pick)[1].src,'https://a.espncdn.com/i/headshots/tennis/players/full/2622.png');
+  assert.equal(artwork(pick)[1].src,'/players/atp/vbt-9837.webp');
   assert.equal(artwork({...pick,event:'Berrettini vs Cobolli'})[0].name,'Matteo Berrettini');
   assert.equal(pick.event,'Cobolli vs Berrettini','artwork must not change the saved pick');
 });
