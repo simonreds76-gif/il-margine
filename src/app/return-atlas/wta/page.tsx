@@ -73,7 +73,7 @@ export default function WomensReturnAtlasPage() {
         <details><summary>Is a high ROI skill or luck?</summary><p>Usually luck. Each record compares the wins with the wins the two prices implied once the bookmaker’s margin is taken out. From 30 bets it also shows a variance range. A return inside that range is no stronger than chance would explain.</p></details>
         <details><summary>Are these Il Margine’s tips?</summary><p>No. This is a record of what happened at real prices. It does not predict future profit.</p></details>
         <p className="about-note">Past returns describe what happened. They do not predict future profits. 18+</p>
-        <Link href="/return-atlas/credits" prefetch={false}>Data credits →</Link>
+        <Link href="/return-atlas/credits" prefetch={false}>Data &amp; photo credits →</Link>
       </section>
     </main>
     <Footer />

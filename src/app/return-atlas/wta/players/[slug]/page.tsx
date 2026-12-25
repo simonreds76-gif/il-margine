@@ -7,6 +7,7 @@ import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import PlayerProfitChart from "@/components/return-atlas/PlayerProfitChart";
 import { bookNote } from "@/components/return-atlas/wta-data.mjs";
 import photos from "@/data/wta-portraits.json";
+import photoCredits from "@/data/wta-photo-credits.json";
 import { countryFlag } from "@/lib/country-flag.mjs";
 import { readWtaArchive, WTA_WORDS } from "@/lib/wta-archive.mjs";
 import { pageCopy, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
@@ -70,6 +71,7 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
   const { data, page } = found, { player, all } = page, copy = pageCopy(page, WTA_WORDS);
   // A photo is shown only when one is saved under this exact women's id.
   const portrait = (photos.players as Record<string, { url: string }>)[player.id];
+  const credit = (photoCredits.players as Record<string, { author: string; source: string; licence: string; licenceUrl?: string }>)[player.id];
   const scores = data.details(), record = `/return-atlas/wta?player=${player.id}`, url = `https://ilmargine.bet${base}/${page.slug}`;
   return <>
     <main className={styles.page}>
@@ -77,7 +79,7 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
       <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/return-atlas" prefetch={false}>Return Atlas</Link><span aria-hidden="true">/</span><Link href="/return-atlas/wta" prefetch={false}>Women</Link><span aria-hidden="true">/</span><Link href={base} prefetch={false}>Players</Link><span aria-hidden="true">/</span><span>{player.name}</span></nav>
       <header className={styles.hero}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {portrait?.url && <img src={portrait.url} alt={player.name} width={96} height={96} referrerPolicy="no-referrer" />}
+        {portrait?.url && <img src={portrait.url} alt={player.name} width={96} height={96} />}
         <div><h1>{player.name} <span>betting record</span></h1><p><Flag country={player.country} />WTA main draw · {player.country} · {day(page.first)} to {day(page.last)}</p></div>
       </header>
       <dl className={styles.stats}>
@@ -113,7 +115,7 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
             <td>{price(match.odds)}{match.opened ? <small>opened {price(match.opened)}</small> : null}</td><td className={styles.wide}>{match.won ? "Won" : "Lost"}</td><td data-tone={match.won ? "up" : "down"}>{signed(match.profit, 2)}u</td></tr>)}</tbody></table>
         <div className={styles.actions}><Link href={record} prefetch={false}>See every match →</Link></div>
       </section>
-      <p className={styles.note}>1 unit on every finished WTA main-draw match at the recorded price. Retirements, walkovers, qualifying and WTA 125 events are not included here. Rows with fewer than 10 matches are dimmed. Past results, not a forecast. 18+ <Link href="/return-atlas/credits" prefetch={false}>Data credits</Link></p>
+      <p className={styles.note}>1 unit on every finished WTA main-draw match at the recorded price. Retirements, walkovers, qualifying and WTA 125 events are not included here. Rows with fewer than 10 matches are dimmed. Past results, not a forecast. 18+ {credit && <>Photo: {credit.author}, <a href={credit.source}>Wikimedia Commons</a>, {credit.licenceUrl ? <a href={credit.licenceUrl}>{credit.licence}</a> : credit.licence}, cropped. </>}<Link href="/return-atlas/credits" prefetch={false}>Data &amp; photo credits</Link></p>
     </main>
     <Footer />
   </>;

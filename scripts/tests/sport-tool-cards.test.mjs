@@ -107,12 +107,23 @@ test('a woman never borrows a man\'s photo by name', () => {
   assert.deepEqual(atlasPlayerPortrait({id:'wta-1', name:namesake.name}, {'wta-1': {url:'/a.webp'}}, false), {url:'/a.webp'});
 });
 
-test('the saved women\'s photo list is keyed by women\'s ids only', () => {
-  const saved = JSON.parse(text('src/data/wta-portraits.json'));
-  for (const [id, row] of Object.entries(saved.players)) {
-    assert.match(id, /^wta-\d+$/);
-    assert.ok(row.url && row.source, id + ' has a picture and says where it is from');
+test('every women\'s photo is ours to show: on our server, under her own id, with a free licence and a credit', () => {
+  const photos = JSON.parse(text('src/data/wta-portraits.json')).players, credits = JSON.parse(text('src/data/wta-photo-credits.json')).players;
+  const release = JSON.parse(text('src/data/wta-atlas-release.json')), names = new Map();
+  for (const tour of Object.values(release.tours)) for (const player of JSON.parse(text('public', tour.indexUrl)).players) names.set(player.id, player.name);
+  assert.deepEqual(Object.keys(photos).sort(), Object.keys(credits).sort());
+  for (const [id, row] of Object.entries(photos)) {
+    const credit = credits[id];
+    assert.ok(names.has(id), id + ' is a player on file');
+    assert.equal(row.url, `/players/wta/${id}.webp`);
+    assert.ok(onSite(row.url), row.url);
+    assert.match(credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
+    assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.0)/, id);
+    assert.ok(credit.author.trim(), id + ' names the photographer');
+    if (/^CC BY/.test(credit.licence)) assert.match(credit.licenceUrl, /^https:\/\/creativecommons\.org\/licenses\//, id);
   }
+  const files = fs.existsSync(path.join(root, 'public/players/wta')) ? fs.readdirSync(path.join(root, 'public/players/wta')) : [];
+  assert.equal(files.length, Object.keys(photos).length, 'no photo without a credit');
 });
 
 test('every women\'s player has her country\'s flag, except neutral players', () => {
