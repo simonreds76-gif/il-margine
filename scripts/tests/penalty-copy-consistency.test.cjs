@@ -66,13 +66,46 @@ test('the season record holds every league penalty once, in order, for clubs tha
   const season = load('src/lib/club-season-penalties.ts', { '../../data/goalscorer/club-penalties-2026-27-opening.json': opening });
   const urls = new Set((await api.readClubPenaltyData()).flatMap(l => l.teams.map(t => t.relativeUrl)));
   for (const row of opening.penalties) { assert.ok(urls.has(row.clubUrl), row.clubUrl); assert.ok(row.date >= opening.from && row.date <= opening.to); assert.match(row.outcome, /^(scored|missed)$/); }
+  // Penalties the news collector never saw. If it reports one later, it still counts once.
+  for (const row of opening.later) { assert.ok(urls.has(row.clubUrl), row.clubUrl); assert.ok(row.date > opening.to); assert.match(row.outcome, /^(scored|missed|saved|woodwork)$/); }
+  const key = p => [p.clubUrl, p.date, p.player].join();
+  const reported = new Set(articles.map(key));
   const all = [...urls].flatMap(url => season.clubSeasonPenalties(articles, url));
-  assert.equal(all.length, opening.penalties.length + articles.filter(a => a.date > opening.to && urls.has(a.clubUrl)).length);
+  assert.equal(all.length, opening.penalties.length + opening.later.filter(p => !reported.has(key(p))).length + articles.filter(a => a.date > opening.to && urls.has(a.clubUrl)).length);
+  const [gap] = opening.later, report = { ...gap, kickoff: `${gap.date}T19:45:00Z`, eventId: '1', slug: 'late-report' };
+  assert.equal(season.clubSeasonPenalties([report], gap.clubUrl).filter(p => p.date === gap.date).length, 1);
+  const paris = season.clubSeasonPenalties(articles, '/penalty-takers/ligue-1/paris-saint-germain').map(p => p.date);
+  assert.equal(paris.join(), [...paris].sort().reverse().join());
   const madrid = season.clubSeasonPenalties(articles, '/penalty-takers/la-liga/real-madrid');
   assert.ok(madrid.length >= 7 && madrid.every(p => /Mbapp/.test(p.player)));
   assert.deepEqual(madrid.map(p => p.date), madrid.map(p => p.date).sort().reverse());
   assert.equal(season.clubSeasonPenalties([], '/penalty-takers/epl/liverpool')[0].player, 'Dominik Szoboszlai');
   assert.equal(season.clubSeasonPenalties([], '/missing').length, 0);
+});
+
+test('the season record matches the saved match events, penalty for penalty, to 20 December', () => {
+  const zlib = require('node:zlib');
+  const opening = require('../../data/goalscorer/club-penalties-2026-27-opening.json');
+  const season = load('src/lib/club-season-penalties.ts', { '../../data/goalscorer/club-penalties-2026-27-opening.json': opening });
+  const words = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').toLowerCase().split(/[ -]+/);
+  const days = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+  for (const league of ['epl', 'serie-a', 'la-liga', 'bundesliga', 'ligue-1']) {
+    const urls = new Set([...opening.penalties, ...opening.later, ...articles].map(p => p.clubUrl).filter(u => u.split('/')[2] === league));
+    const ours = [...urls].flatMap(u => season.clubSeasonPenalties(articles, u)).filter(p => p.date <= '2026-12-20');
+    const dir = path.join(root, 'data/goalscorer/pitchapi', league);
+    for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json.gz'))) {
+      for (const match of Object.values(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, file)))).matches)) {
+        if (match.date > '2026-12-20') continue;
+        for (const shot of match.shots.filter(s => s.sit === 'Penalty')) {
+          const name = match.players.find(p => p.id === shot.p)?.name ?? '';
+          const i = ours.findIndex(p => days(p.date, match.date) <= 1 && (p.outcome === 'scored') === (shot.ev === 'Goal') && words(p.player).some(w => words(name).includes(w)));
+          assert.ok(i >= 0, `${league} ${match.date} ${name}`);
+          ours.splice(i, 1);
+        }
+      }
+    }
+    assert.equal(ours.map(p => `${p.date} ${p.player}`).join(), '', league);
+  }
 });
 
 test('missing, weak and carried-over evidence still cannot count as confirmed for pricing', () => {
