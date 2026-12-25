@@ -23,7 +23,7 @@ test('a tip with no club link joins the others by name, and other dates or rever
  assert.deepEqual(groups.map(g=>g.map(b=>b.id)),[[1,2,3],[4],[5]]);
 });
 test('the tips page and the match page both use it',()=>{
- assert.match(read('src/components/PlayerPropsMatchGroups.tsx'),/groupTipsByMatch/);
+ assert.match(read('src/components/tips/MatchTips.tsx'),/groupTipsByMatch/);
  assert.match(read('src/lib/tip-seo-server.ts'),/groupTipsByMatch/);
 });
 test('the old tennis odds page and its data need the admin login, and nothing shared keeps a copy',()=>{

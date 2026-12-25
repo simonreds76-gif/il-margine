@@ -101,11 +101,6 @@ test('an active player\'s page never links to a player without one', () => {
   for (const row of [...page.opponents, ...page.latest]) assert.ok(row.slug === null || slugs.has(row.slug), row.label ?? row.opponent);
 });
 
-test('the tennis tips emblem size does not depend on the order the styles load', () => {
-  const css = fs.readFileSync(new URL('../../src/components/TipsHubIntro.module.css', import.meta.url), 'utf8');
-  assert.match(css, /:global\(\.public-site\) \.research \.atlasEmblem \{ width: 38px/);
-});
-
 test('the FAQ says only active players have a page', () => {
   const faq = fs.readFileSync(new URL('../../docs/faq-content.md', import.meta.url), 'utf8');
   assert.doesNotMatch(faq, /Every ATP player with 30/);

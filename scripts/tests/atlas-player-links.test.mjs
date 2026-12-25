@@ -90,6 +90,6 @@ test('a page that stops sends readers to the list, and is never linked', () => {
 test('small icons use the bold marks and big headings keep the illustrations', () => {
   const emblem = read('src/components/ToolEmblem.tsx'), marks = read('src/components/small-marks.tsx');
   for (const name of ['football', 'tennis', 'matchup', 'penalty']) { assert.match(marks, new RegExp(`${name}: mint`)); assert.match(emblem, new RegExp(`${name}: "/`)); }
-  for (const file of ['src/app/HomepageClient.tsx', 'src/components/HomeFixtures.tsx', 'src/components/TipOnward.tsx', 'src/components/RelatedLinks.tsx', 'src/components/GlobalNav.tsx']) assert.match(read(file), /<ToolEmblem small /, file);
+  for (const file of ['src/app/HomepageClient.tsx', 'src/components/HomeFixtures.tsx', 'src/components/RelatedLinks.tsx', 'src/components/GlobalNav.tsx']) assert.match(read(file), /<ToolEmblem small /, file);
   assert.doesNotMatch(read('src/components/PageHeading.tsx'), /<ToolEmblem small/);
 });

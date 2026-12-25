@@ -1,25 +1,24 @@
 import { tipShareDetails } from "@/lib/tip-share";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import BookmakerLogo from "@/components/BookmakerLogo";
 import Footer from "@/components/Footer";
-import MarketBadge from "@/components/MarketBadge";
+import PageHeading from "@/components/PageHeading";
 import PropsAlertsCta from "@/components/PropsAlertsCta";
 import TipPageTracker from "@/components/TipPageTracker";
 import TipPortraits from "@/components/TipPortraits";
 import { getTipArtwork, tipFixtureClubSrc, tipPagePlayerName } from "@/lib/tip-artwork";
 import TipTeamCrest from "@/components/TipTeamCrest";
 import { smallTeamLogo } from "@/lib/small-team-logo";
-import ToolEmblem from "@/components/ToolEmblem";
 import { BASE_URL } from "@/lib/config";
-import { formatMatchDate, formatOdds, formatStake } from "@/lib/format";
+import { formatOdds, formatStake } from "@/lib/format";
 import { fetchSeoTipFixture, type SeoTipBet } from "@/lib/tip-seo-server";
-import { buildTipPageCopy, tipSelectionLabel, priceContext, serializeTipSchema } from "@/lib/tip-page-copy";
+import { buildTipPageCopy, tipSelectionLabel, breakEven, serializeTipSchema } from "@/lib/tip-page-copy";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
 import TipOnward from "@/components/TipOnward";
 import { tipPlayers } from "@/lib/atlas-player-names.mjs";
-import "@/app/tip-detail.css";
+import TipRow from "@/components/tips/TipRow";
+import { signedUnits, tone } from "@/lib/tip-words";
+import styles from "@/components/tips/tips.module.css";
 
 // Admin mutations explicitly invalidate betting-tip pages, so public reads can
 // use a long cache without delaying edits or settlements.
@@ -30,37 +29,19 @@ interface PageProps {
   params: Promise<{ slugId: string }>;
 }
 
-function marketLabel(market: string): string {
-  return market === "tennis" ? "Tennis match preview" : "Player props preview";
-}
-
 function hubFor(market: string): { href: string; label: string } {
   return market === "tennis"
-    ? { href: "/tennis-tips", label: "Tennis Tips" }
-    : { href: "/player-props", label: "Player Props" };
-}
-
-function resultLabel(status: string): string {
-  if (status === "won") return "Won";
-  if (status === "lost") return "Lost";
-  if (status === "void") return "Void";
-  return "Pending";
-}
-
-function resultClasses(status: string): string {
-  if (status === "won") return "border-emerald-400/25 bg-emerald-400/10 text-emerald-300";
-  if (status === "lost") return "border-rose-400/25 bg-rose-400/10 text-rose-300";
-  if (status === "void") return "border-slate-500/30 bg-slate-500/10 text-slate-300";
-  return "border-amber-400/25 bg-amber-400/10 text-amber-200";
-}
-
-function selectionLabel(bet: SeoTipBet) {
-  return tipSelectionLabel({ ...bet, player: tipPagePlayerName(bet) });
+    ? { href: "/tennis-tips", label: "Tennis tips" }
+    : { href: "/player-props", label: "Football tips" };
 }
 
 function bookmakerFor(bet: SeoTipBet) {
   const value = bet.bookmaker as SeoTipBet["bookmaker"] | SeoTipBet["bookmaker"][];
   return Array.isArray(value) ? value[0] : value;
+}
+
+function selectionLabel(bet: SeoTipBet) {
+  return tipSelectionLabel({ ...bet, player: tipPagePlayerName(bet) });
 }
 
 function formatPublishedDate(value: string): string {
@@ -148,15 +129,8 @@ export default async function BettingPreviewPage({ params }: PageProps) {
   const description = previewDescription(fixture);
   const canonicalUrl = `${BASE_URL}${fixture.canonicalPath}`;
   const imageUrl = `${canonicalUrl}/opengraph-image?v=brand-text-v1`;
-  const reasoning = Array.from(
-    new Set(fixture.analyses.map((entry) => entry.assessment.analysis.trim()).filter(Boolean)),
-  );
-  const analysisCopy = reasoning.length
-    ? reasoning
-    : [
-        `Il Margine logged ${fixture.bets.length} ${fixture.bets.length === 1 ? "selection" : "selections"} for ${fixture.seed.event}. The ledger preserves the original pick, price, stake and bookmaker.`,
-        "This page updates the same public record after settlement. Posted odds are not replaced with later market prices.",
-      ];
+  // A note belongs to one tip. Say which, when the match has more than one.
+  const reasoning = [...new Set(fixture.analyses.map(({ bet, assessment }) => assessment.analysis.trim() && `${fixture.bets.length > 1 ? `${selectionLabel(bet)}: ` : ""}${assessment.analysis.trim()}`).filter(Boolean))];
   const settled = fixture.bets.filter((bet) => bet.status !== "pending");
   const totalProfit = settled.reduce((sum, bet) => sum + Number(bet.profit_loss || 0), 0);
   const webPageSchema = {
@@ -205,8 +179,11 @@ export default async function BettingPreviewPage({ params }: PageProps) {
     ],
   };
 
+  const crest = (index: 0 | 1, team: string) => <TipTeamCrest team={team} src={smallTeamLogo(tipFixtureClubSrc(fixture.seed, index, team, resolveTeamLogoPath))} />;
+  const rates = fixture.bets.map(bet => ({ bet, rate: breakEven(Number(bet.odds)) })).filter(row => row.rate);
+
   return (
-    <div className="tip-page tip-preview min-h-screen bg-[#0f1117] text-slate-100">
+    <div>
       <TipPageTracker
         betId={fixture.canonicalId}
         market={fixture.seed.market}
@@ -215,207 +192,32 @@ export default async function BettingPreviewPage({ params }: PageProps) {
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeTipSchema(webPageSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeTipSchema(breadcrumbSchema) }} />
+      <main id="main-content" className="site-container">
+        <PageHeading title={fixture.seed.event} trail={[hub]} mark={<span className={styles.teams}>{clubs ? <>{crest(0, clubs[1])}{crest(1, clubs[3])}</> : <TipPortraits portraits={getTipArtwork(fixture.seed)} size="hero" />}</span>}
+          meta={<><span>{formatSeoDate(fixture.seed.match_date)}</span>{copy.competition && <span>{copy.competition}</span>}<span>Posted <time dateTime={fixture.datePublished}>{formatPublishedDate(fixture.datePublished)}</time></span></>}>
+          <p>{copy.introduction}</p>
+        </PageHeading>
 
-      <main id="main-content">
-        <section className="relative overflow-hidden border-b border-slate-800/80">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(16,185,129,0.16),transparent_38%),radial-gradient(circle_at_88%_28%,rgba(245,158,11,0.09),transparent_28%)]" />
-          <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-16 lg:px-8">
-            <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
-              <Link prefetch={false} href="/" className="transition-colors hover:text-emerald-300">Home</Link>
-              <span>/</span>
-              <Link prefetch={false} href={hub.href} className="transition-colors hover:text-emerald-300">{hub.label}</Link>
-              <span>/</span>
-              <span className="text-slate-300">Match preview</span>
-            </nav>
-
-            <div className="mb-5 flex flex-wrap items-center gap-3">
-              <MarketBadge
-                market={fixture.seed.market}
-                category={fixture.seed.category}
-                event={fixture.seed.event}
-                showLabel
-              />
-              <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
-                {marketLabel(fixture.seed.market)}
-              </span>
-              <span className="font-mono text-xs text-slate-400">{formatMatchDate(fixture.seed.match_date)}</span>
-            </div>
-
-            {fixture.seed.market === "tennis" && <div className="mb-5"><TipPortraits portraits={getTipArtwork(fixture.seed)} size="hero" /></div>}
-            {clubs ? (
-              <h1 aria-label={fixture.seed.event} className="grid max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3 text-2xl font-black tracking-[-0.035em] text-white sm:gap-6 sm:text-4xl md:text-5xl">
-                <span className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:text-left">
-                  <TipTeamCrest team={clubs[1]} src={smallTeamLogo(tipFixtureClubSrc(fixture.seed, 0, clubs[1], resolveTeamLogoPath))} />
-                  <span className="break-words">{clubs[1]}</span>
-                </span>
-                <span className="text-sm font-medium uppercase tracking-widest text-slate-500"> {clubs[2]} </span>
-                <span className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:text-left">
-                  <TipTeamCrest team={clubs[3]} src={smallTeamLogo(tipFixtureClubSrc(fixture.seed, 1, clubs[3], resolveTeamLogoPath))} />
-                  <span className="break-words">{clubs[3]}</span>
-                </span>
-              </h1>
-            ) : (
-              <h1 className="max-w-4xl text-4xl font-black tracking-[-0.035em] text-white sm:text-5xl md:text-6xl">
-                {fixture.seed.event}
-              </h1>
-            )}
-            <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-300">
-              {copy.introduction}
-            </p>
-            <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-400">{copy.statusCopy}</p>
-            {settled.length === fixture.bets.length && settled.length > 0 && <nav aria-label="Continue from this settled betting record" className="mt-5 flex flex-wrap gap-3">
-              <Link href={`${hub.href}#picks`} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-300/[0.07] px-4 py-2 text-sm font-semibold text-emerald-200 transition-colors hover:border-emerald-300/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
-                <ToolEmblem compact name={fixture.seed.market === "tennis" ? "tennis" : "football"} className="!m-0 !h-6 !w-6 shrink-0" />
-                {fixture.seed.market === "tennis" ? "Latest tennis picks" : "Latest player props"}<span aria-hidden="true">→</span>
-              </Link>
-              <Link href="#result-heading" prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
-                <ToolEmblem name="record" className="!m-0 !h-6 !w-6 shrink-0" />View recorded results<span aria-hidden="true">↓</span>
-              </Link>
-            </nav>}
-            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
-              <Link prefetch={false} href="/the-edge" className="text-emerald-300 hover:underline">By Il Margine · Our methodology</Link>
-              <span>
-                Published <time dateTime={fixture.datePublished} className="font-mono text-slate-300">{formatPublishedDate(fixture.datePublished)}</time>
-              </span>
-              {fixture.dateModified !== fixture.datePublished ? <span>Updated <time dateTime={fixture.dateModified}>{formatPublishedDate(fixture.dateModified)}</time></span> : null}
-              <span>{fixture.bets.length} tracked {fixture.bets.length === 1 ? "selection" : "selections"}</span>
-              <span>Odds and stakes are recorded at publication</span>
-            </div>
-          </div>
+        <section aria-labelledby="selections-heading">
+          <div className={styles.sectionHead}><h2 id="selections-heading" className={styles.title}>{fixture.bets.length === 1 ? "The tip" : `The ${fixture.bets.length} tips`}</h2>
+            {settled.length > 0 && <p id="result-heading" className={styles.total}>{settled.length < fixture.bets.length ? `${settled.length} of ${fixture.bets.length} settled` : "Result"} <b data-tone={tone(totalProfit)}>{signedUnits(totalProfit)}</b></p>}</div>
+          <p className={styles.lede}>{copy.statusCopy} 1u is your normal stake.</p>
+          <div className={styles.card}>{fixture.bets.map(bet => <TipRow key={bet.id} tip={{ ...bet, player: tipPagePlayerName(bet), artwork: getTipArtwork(bet), bookmaker: bookmakerFor(bet) }} />)}</div>
+          {fixture.seed.market === "props" ? <PropsAlertsCta source="seo_match_preview" className="mt-4" /> : null}
         </section>
 
-        <section className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-8">
-          <div className="space-y-10">
-            <section aria-labelledby="selections-heading">
-              <div className="mb-5 flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">Tracked ledger</p>
-                  <h2 id="selections-heading" className="mt-2 text-2xl font-bold text-white">{fixture.seed.market === "tennis" ? "Tennis picks" : "Player prop picks"} for {fixture.seed.event}</h2>
-                </div>
-              </div>
+        {reasoning.length > 0 && <section className={styles.section} aria-labelledby="analysis-heading">
+          <h2 id="analysis-heading">Our notes on this match</h2>
+          <div className={styles.notes}>{reasoning.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 20)}`}>{paragraph}</p>)}</div>
+        </section>}
 
-              <div className="space-y-3">
-                {fixture.bets.map((bet) => (
-                  <article key={bet.id} className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/65">
-                    <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                      <div>
-                        <div className="mb-2 flex flex-wrap items-center gap-2">
-                          <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${resultClasses(bet.status)}`}>
-                            {resultLabel(bet.status)}
-                          </span>
-                          <span className="text-xs text-slate-500">{copy.competition || bet.category}</span>
-                        </div>
-                        <div className="flex items-center gap-3"><TipPortraits playerName={bet.market === "props" ? bet.player : null} portraits={getTipArtwork(bet)} /><h3 className="min-w-0 break-words text-lg font-bold text-white">{selectionLabel(bet)}</h3></div>
-                      </div>
+        {rates.length > 0 && <section className={styles.section} aria-labelledby="value-heading">
+          <h2 id="value-heading">How often each bet has to win</h2>
+          <p>A bet is good value when it wins more often than its odds need. These rates come from the odds alone, they are not our forecast. Lower odds at your bookmaker need a higher rate.</p>
+          <dl className={styles.rates}>{rates.map(({ bet, rate }) => <div key={bet.id}><dt>{selectionLabel(bet)}, {formatOdds(bet.odds)}</dt><dd>{rate}</dd></div>)}</dl>
+        </section>}
 
-                      <div className="tip-facts sm:min-w-[300px]">
-                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5">
-                          <span className="block text-[11px] uppercase tracking-[0.16em] text-slate-600">Odds</span>
-                          <span className="mt-1 block font-mono text-lg font-bold text-white">{formatOdds(bet.odds)}</span>
-                        </div>
-                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5">
-                          <span className="block text-[11px] uppercase tracking-[0.16em] text-slate-600">Stake</span>
-                          <span className="mt-1 block font-mono text-lg font-bold text-white">{formatStake(bet.stake)}u</span>
-                        </div>
-                        <div className="flex min-w-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2.5">
-                          <span className="tip-cell-label">Bookmaker</span><BookmakerLogo bookmaker={bookmakerFor(bet)} size="sm" noLink />
-                        </div>
-                      </div>
-                    </div>
-
-                    {priceContext(bet.odds) ? (
-                      <details className="border-t border-slate-800 px-5 py-3 text-sm">
-                        <summary className="cursor-pointer font-medium text-slate-300 hover:text-emerald-300">What do these odds mean?</summary>
-                        <p className="mt-3 leading-6 text-slate-400">{priceContext(bet.odds)}</p>
-                      </details>
-                    ) : null}
-                    {bet.status !== "pending" ? (
-                      <div className="flex items-center justify-between border-t border-slate-800 px-5 py-3 text-sm">
-                        <span className="text-slate-500">Settled result</span>
-                        <span className={`font-mono font-bold ${Number(bet.profit_loss || 0) >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
-                          {Number(bet.profit_loss || 0) >= 0 ? "+" : ""}
-                          {Number(bet.profit_loss || 0).toFixed(2)}u
-                        </span>
-                      </div>
-                    ) : null}
-                  </article>
-                ))}
-              </div>
-
-              {fixture.seed.market === "props" ? (
-                <PropsAlertsCta source="seo_match_preview" className="mt-6" />
-              ) : null}
-            </section>
-
-            <section aria-labelledby="analysis-heading" className="rounded-2xl border border-slate-800 bg-slate-900/45 p-6 md:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
-                {reasoning.length ? "Match analysis" : "Recorded betting view"}
-              </p>
-              <h2 id="analysis-heading" className="mt-2 text-2xl font-bold text-white">
-                {reasoning.length ? "Why these bets" : "What this page records"}
-              </h2>
-              <div className="mt-5 space-y-5 text-base leading-8 text-slate-300">
-                {analysisCopy.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 20)}`}>{paragraph}</p>)}
-              </div>
-            </section>
-
-            <section aria-labelledby="value-heading" className="rounded-2xl border border-slate-800 bg-slate-900/45 p-6 md:p-8">
-              <h2 id="value-heading" className="text-xl font-bold text-white">How to judge value in these odds</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-300">
-                A value bet needs a credible estimate of its chance of winning that is higher than the price implies.
-                The mathematical check is probability × decimal odds − 1: a positive number indicates estimated value for a win-or-lose bet.
-                A selection is not guaranteed to win, and shorter odds do not necessarily mean better value.
-              </p>
-              <p className="mt-3 text-sm leading-7 text-slate-300">
-                These are the prices recorded when the picks were published, not a live odds feed. A lower price can remove an edge.
-                Where no fair probability is published, the recorded price alone cannot establish the size of an advantage.
-                Judge the approach over the full record, including losses and the number of settled bets.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-emerald-300">
-                <Link prefetch={false} href="/the-edge" className="hover:underline">Our betting methodology</Link>
-                <Link prefetch={false} href="/resources/how-to-read-a-tipster-track-record" className="hover:underline">How to assess a tipster record</Link>
-                <Link prefetch={false} href="/track-record" className="hover:underline">All tracked results</Link>
-              </div>
-            </section>
-
-            {settled.length > 0 ? (
-              <section aria-labelledby="result-heading" className="rounded-2xl border border-slate-800 bg-slate-950/55 p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Transparent update</p>
-                <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <h2 id="result-heading" className="text-xl font-bold text-white">Settled match result</h2>
-                    <p className="mt-1 text-sm text-slate-500">{settled.length} of {fixture.bets.length} selections settled.</p>
-                  </div>
-                  <span className={`font-mono text-2xl font-black ${totalProfit >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
-                    {totalProfit >= 0 ? "+" : ""}{totalProfit.toFixed(2)}u
-                  </span>
-                </div>
-              </section>
-            ) : null}
-          </div>
-
-          <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-2xl border border-emerald-400/20 bg-emerald-950/20 p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">Record policy</p>
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Every selection remains in the public ledger at its original posted odds and stake. Results are added after settlement.
-              </p>
-              <Link prefetch={false} href="/track-record" className="mt-4 inline-flex text-sm font-semibold text-emerald-300 hover:text-emerald-200">
-                View the full record →
-              </Link>
-            </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">More analysis</p>
-              <Link prefetch={false} href={hub.href} className="mt-3 block text-lg font-bold text-white hover:text-emerald-300">
-                Browse {hub.label}
-              </Link>
-              <p className="mt-2 text-sm leading-6 text-slate-500">
-                Current selections, settled results and model-led betting analysis.
-              </p>
-            </div>
-          <TipOnward market={fixture.seed.market} players={tipPlayers(fixture.seed)} record={false} />
-          </aside>
-        </section>
+        <TipOnward market={fixture.seed.market} players={tipPlayers(fixture.seed)} />
       </main>
       <Footer />
     </div>

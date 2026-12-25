@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const ts = require('typescript');
 const moduleUnderTest = { exports: {} };
-const code = ts.transpileModule(fs.readFileSync('src/components/ProfitProgressionPanel.tsx', 'utf8'), {
+const code = ts.transpileModule(fs.readFileSync('src/lib/profit-progression.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 new Function('module', 'exports', 'require', code)(moduleUnderTest, moduleUnderTest.exports, name => {

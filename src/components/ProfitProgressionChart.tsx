@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import type { ProgressionPoint } from "./ProfitProgressionPanel";
+import type { ProgressionPoint } from "@/lib/profit-progression";
 
 export default function ProfitProgressionChart({ points, activePointId, onSelect, activeName, positive }: {
   points: Omit<ProgressionPoint, "x" | "y">[];
@@ -21,10 +21,7 @@ export default function ProfitProgressionChart({ points, activePointId, onSelect
     return () => observer.disconnect();
   }, []);
   const chart = useMemo(() => buildChart(points, width), [points, width]);
-  const liveCount = points.filter((point) => !point.isArchiveReconstruction && !point.isOriginPoint).length;
-  const liveNodeEvery = Math.max(1, Math.ceil(liveCount / 14));
-  const liveStart = chart.points.length - liveCount;
-  const stroke = positive ? "#34d399" : "#fb7185";
+  const stroke = positive ? "#5fe0a8" : "#fda4a4";
   const fill = positive ? "rgba(16,185,129,0.16)" : "rgba(251,113,133,0.14)";
 
   // One hit surface replaces hundreds of invisible SVG nodes. All points remain
@@ -47,7 +44,7 @@ export default function ProfitProgressionChart({ points, activePointId, onSelect
   return <svg ref={svgRef} viewBox={`0 0 ${chart.width} ${chart.height}`} className="h-full w-full"
     role="img" tabIndex={0} aria-label={`${activeName} profit and loss progression. Use left and right arrow keys to inspect every point.`}
     onPointerMove={(event) => { if (event.pointerType === "mouse") selectAt(event); }}
-    onPointerDown={selectAt} onPointerLeave={() => onSelect(null)}
+    onPointerDown={selectAt} onPointerLeave={(event) => { if (event.pointerType === "mouse") onSelect(null); }}
     onKeyDown={(event) => {
       if (!chart.points.length || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
@@ -58,7 +55,7 @@ export default function ProfitProgressionChart({ points, activePointId, onSelect
     }}>
     {chart.ticks.map(tick => <g key={tick.value}>
       <line x1={AXIS_WIDTH} x2={chart.width} y1={tick.y} y2={tick.y} stroke={tick.value === 0 ? "rgba(148,163,184,0.40)" : "rgba(148,163,184,0.16)"} strokeDasharray={tick.value === 0 ? undefined : "2 6"} />
-      <text x={AXIS_WIDTH - 6} y={tick.y + 4} textAnchor="end" fontSize="11" fill="#94a3b8">{tick.value > 0 ? "+" : ""}{tick.value}u</text>
+      <text x={AXIS_WIDTH - 6} y={tick.y + 4} textAnchor="end" fontSize="13" fill="#91a6b4">{tick.value > 0 ? "+" : ""}{tick.value}u</text>
     </g>)}
     {chart.bridgeX !== null && chart.archivePath ? <line x1={chart.bridgeX} x2={chart.bridgeX} y1="14" y2={chart.height - 16} stroke="rgba(148,163,184,0.16)" strokeDasharray="3 5" /> : null}
     {chart.archiveAreaPath ? <path d={chart.archiveAreaPath} fill="rgba(148,163,184,0.06)" /> : null}
@@ -69,9 +66,7 @@ export default function ProfitProgressionChart({ points, activePointId, onSelect
       const active = activePointId === point.id;
       const archive = Boolean(point.isArchiveReconstruction);
       const live = !archive && !point.isOriginPoint;
-      const archiveNodeEvery = Math.max(1, Math.ceil((point.archiveSteps ?? 56) / 4));
-      const visible = active || point.isOriginPoint || (archive && (point.archiveStep ?? 0) % archiveNodeEvery === 0)
-        || (live && (index === chart.points.length - 1 || (index - liveStart) % liveNodeEvery === 0));
+      const visible = active || index === chart.points.length - 1;
       return visible ? <circle key={`${point.id}-${index}`} cx={point.x} cy={point.y}
         r={active ? 6 : live ? 3.5 : 3} fill={active ? "#fbbf24" : live ? stroke : "#0b1220"}
         stroke={active ? "rgba(251,191,36,0.45)" : live ? `${stroke}88` : "rgba(148,163,184,0.85)"}
