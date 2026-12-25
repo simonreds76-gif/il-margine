@@ -50,3 +50,12 @@ test('missing configuration is labelled as baseline; zero stake is not invented'
  const r=summarizeCalculatorRecord([{market:'tennis',total_bets:1,wins:0,losses:0,total_profit:0,total_stake:0}]);
  assert.equal(r.totalStake,baseline.BASELINE_STATS.overall.total_stake);
 });
+test('the earlier split by competition adds up to the total for each sport',()=>{
+ for(const sport of ['props','tennis']){
+  const rows=Object.values(baseline.BASELINE_STATS.categoryBaselines[sport]),total=baseline.BASELINE_STATS[sport];
+  const sum=key=>rows.reduce((s,r)=>s+r[key],0);
+  assert.equal(sum('total_bets'),total.total_bets);
+  assert.equal(sum('total_stake'),total.total_stake);
+  assert.ok(Math.abs(sum('total_profit')-total.total_profit)<0.005,`${sport} ${sum('total_profit')}`);
+ }
+});
