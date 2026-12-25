@@ -22,3 +22,7 @@
 .public-site .return-atlas .avatar img.avatar-flag { inset: auto 0 0 auto; width: 18px; height: 13px; border-top-left-radius: 4px; object-fit: cover; object-position: center; box-shadow: 0 0 0 1.5px #101a20; }
 .public-site .return-atlas .detail-head .avatar img.avatar-flag { width: 32px; height: 24px; border-top-left-radius: 7px; }
 .public-site .return-atlas .highlight-player .avatar img.avatar-flag { width: 24px; height: 18px; border-top-left-radius: 6px; }
+/* On top of a photo the flag is smaller, so it does not hide her face. */
+.public-site .return-atlas .avatar:has(img[data-portrait]) img.avatar-flag { width: 13px; height: 10px; border-top-left-radius: 3px; box-shadow: 0 0 0 1px #101a20; }
+.public-site .return-atlas .detail-head .avatar:has(img[data-portrait]) img.avatar-flag { width: 24px; height: 18px; border-top-left-radius: 5px; }
+.public-site .return-atlas .highlight-player .avatar:has(img[data-portrait]) img.avatar-flag { width: 17px; height: 13px; border-top-left-radius: 4px; }
