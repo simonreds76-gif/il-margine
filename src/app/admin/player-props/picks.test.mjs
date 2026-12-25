@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { gradeOf, readSnapshot, rowsFor } from "./picks.ts";
+import { gradeOf, ladderOf, readSnapshot, rowsFor } from "./picks.ts";
 
 const read = "2026-12-26T10:00:00Z";
 const pick = (id, chance, odds, extra = {}) => {
   const list = Object.entries(odds).map(([book, o]) => ({ book, odds: o, read, old: false }));
   const best = Math.max(...Object.values(odds));
   const ev = best * chance - 1;
-  return { id, match: "m1", player: id, club: "Everton", market: "shots", line: 0.5, boost: false, best, books: list.filter((o) => o.odds === best).map((o) => o.book), odds: list, chance, fair: 1 / chance, ev, grade: gradeOf(ev), take: 1.05 / chance, start: 0.9, expected: 1, matchup: 2, zone: 5, rate: 1, mins: 80, first: { at: read, odds: best }, ...extra };
+  return { id, match: "m1", pid: id, player: id, club: "Everton", market: "shots", line: 0.5, boost: false, best, books: list.filter((o) => o.odds === best).map((o) => o.book), odds: list, chance, fair: 1 / chance, ev, grade: gradeOf(ev), take: 1.05 / chance, start: 0.9, expected: 1, matchup: 2, zone: 5, rate: 1, mins: 80, first: { at: read, odds: best }, ...extra };
 };
 const all = { grade: "all", match: "all", market: "all", book: "all", search: "" };
 const snapshot = {
@@ -40,4 +40,12 @@ test("a broken file is an error, never an empty board", () => {
   assert.equal(readSnapshot(JSON.stringify(snapshot)).picks.length, 3);
   assert.throws(() => readSnapshot("{}"));
   assert.throws(() => readSnapshot(JSON.stringify({ ...snapshot, matches: [] })));
+});
+
+test("every line of a player: gaps stay visible, and old files simply have none", () => {
+  const rung = (market, line, ev) => ({ market, line, chance: 0.5, fair: 2, best: 2, books: ["Bet365"], ev });
+  const s = { ...snapshot, ladders: { "m1|big": [rung("tackles", 0.5, -0.3), rung("shots", 2.5, 0.1), rung("shots", 0.5, -0.1)] } };
+  const lines = ladderOf(s, { match: "m1", pid: "big" });
+  assert.deepEqual(lines.map((l) => [l.market, l.rungs.map((r) => r?.ev ?? null)]), [["shots", [-0.1, null, 0.1]], ["tackles", [-0.3]]]);
+  assert.deepEqual(ladderOf(snapshot, { match: "m1", pid: "big" }), []);
 });
