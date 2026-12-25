@@ -1,61 +1,105 @@
 {
   "capture_mode": "near_kickoff",
-  "control_odds_rows_added": 0,
-  "control_odds_rows_observed": 0,
+  "control_odds_rows_added": 104,
+  "control_odds_rows_observed": 104,
   "days_ahead": 2,
   "discovery_diagnostics": [
     {
-      "from": "2026-12-25T11:54:14Z",
+      "bet365_count_source": {
+        "corners_quotes": 0,
+        "errors": [],
+        "reason": "moviodds_board_main_lines_only_since_20261207; oddsdirect_supplies_bet365_counts",
+        "requests": 0,
+        "source": "moviodds_bet365",
+        "source_site": "com",
+        "status": "RETIRED",
+        "team_shots_quotes": 0
+      },
+      "bet365_oddsdirect_source": {
+        "corners_quotes": 0,
+        "errors": [],
+        "requests": 0,
+        "skipped": {
+          "stale_read": 20
+        },
+        "source": "oddsdirect_bet365",
+        "status": "NO_FRESH_MARKETS",
+        "team_shots_quotes": 0
+      },
+      "direct_source": {
+        "bookmaker": "Grosvenor",
+        "club_matcher": "confirmed-map",
+        "club_names": {
+          "attempted": 2,
+          "legacy_fallbacks": 0,
+          "matched": 2
+        },
+        "deferred": [],
+        "errors": [],
+        "headed_goal_research": {
+          "current_quotes": 12,
+          "mapped_quotes": 0,
+          "paper_selections": 0,
+          "price_or_status_changes": 0,
+          "rules": "unverified"
+        },
+        "matched": 1,
+        "missing": [],
+        "requests": 1,
+        "rows": 86
+      },
+      "from": "2026-12-25T13:54:19Z",
       "kickoff_within_minutes": 1440,
       "league": "epl",
       "league_events": 7,
-      "provider_events": 450,
-      "selected_events": 0,
-      "state": "NO_EVENTS_IN_KICKOFF_WINDOW",
-      "to": "2026-12-27T11:54:14Z"
+      "provider_events": 434,
+      "rows_scraped": 36,
+      "selected_events": 1,
+      "state": "PRICES_CAPTURED",
+      "to": "2026-12-27T13:54:19Z"
     },
     {
-      "from": "2026-12-25T11:54:14Z",
+      "from": "2026-12-25T13:54:19Z",
       "kickoff_within_minutes": 1440,
       "league": "serie-a",
       "league_events": 0,
-      "provider_events": 450,
+      "provider_events": 434,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-27T11:54:14Z"
+      "to": "2026-12-27T13:54:19Z"
     },
     {
-      "from": "2026-12-25T11:54:14Z",
+      "from": "2026-12-25T13:54:19Z",
       "kickoff_within_minutes": 1440,
       "league": "la-liga",
       "league_events": 0,
-      "provider_events": 450,
+      "provider_events": 434,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-27T11:54:14Z"
+      "to": "2026-12-27T13:54:19Z"
     },
     {
-      "from": "2026-12-25T11:54:14Z",
+      "from": "2026-12-25T13:54:19Z",
       "kickoff_within_minutes": 1440,
       "league": "bundesliga",
       "league_events": 0,
-      "provider_events": 450,
+      "provider_events": 434,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-27T11:54:14Z"
+      "to": "2026-12-27T13:54:19Z"
     },
     {
-      "from": "2026-12-25T11:54:14Z",
+      "from": "2026-12-25T13:54:19Z",
       "kickoff_within_minutes": 1440,
       "league": "ligue-1",
       "league_events": 0,
-      "provider_events": 450,
+      "provider_events": 434,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-27T11:54:14Z"
+      "to": "2026-12-27T13:54:19Z"
     }
   ],
-  "events_found": 0,
+  "events_found": 1,
   "kickoff_within_minutes": 1440,
   "leagues": [
     "epl",
@@ -65,11 +109,11 @@
     "ligue-1"
   ],
   "odds_api_http_request_limit": 9,
-  "odds_api_http_requests": 1,
+  "odds_api_http_requests": 2,
   "provider_errors": [],
-  "rows_scraped": 0,
-  "run_at": "2026-12-25T11:54:14Z",
-  "run_url": "https://github.com/simonreds76-gif/il-margine/actions/runs/51780865000",
+  "rows_scraped": 36,
+  "run_at": "2026-12-25T13:54:19Z",
+  "run_url": "https://github.com/simonreds76-gif/il-margine/actions/runs/51795458763",
   "sources_used": [
     "odds-api",
     "odds-api",

@@ -1,32 +1,32 @@
 {
-  "captured_at": "2026-12-21T19:54:45Z",
+  "captured_at": "2026-12-25T13:54:14Z",
   "contracts": [
     {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
       "bookmaker": "Grosvenor",
       "market": {
-        "name": "Goalkeeper Saves Away",
+        "name": "Goalkeeper Saves Home",
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.65
+            "over": 2.75
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732833171",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:34:53Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791138",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T17:38:14Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
         "raw_offer": {
-          "id": 2732833171,
-          "closed": "2026-12-21T20:00:00Z",
+          "id": 2732791138,
+          "closed": "2026-12-26T12:30:00Z",
           "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -35,19 +35,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209156,
+          "eventId": 1028072752,
           "outcomes": [
             {
-              "id": 4465654225,
+              "id": 4465496664,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1650,
+              "odds": 2750,
               "line": 3500,
               "type": "OT_OVER",
-              "betOfferId": 2732833171,
-              "changedDate": "2026-12-21T19:34:53Z",
-              "oddsFractional": "13/20",
-              "oddsAmerican": "-155",
+              "betOfferId": 2732791138,
+              "changedDate": "2026-12-24T17:38:14Z",
+              "oddsFractional": "7/4",
+              "oddsAmerican": "175",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -61,446 +61,90 @@
       }
     },
     {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.78
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791139",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T17:38:14Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
+        "raw_offer": {
+          "id": 2732791139,
+          "closed": "2026-12-26T12:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072752,
+          "outcomes": [
+            {
+              "id": 4465496666,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1780,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2732791139,
+              "changedDate": "2026-12-24T17:38:14Z",
+              "oddsFractional": "10/13",
+              "oddsAmerican": "-129",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Away",
         "odds": [
           {
             "hdp": 5.5,
-            "over": 3.35
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732833172",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:24:35Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732833172,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465654227,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3350,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2732833172,
-              "changedDate": "2026-12-21T19:24:35Z",
-              "oddsFractional": "47/20",
-              "oddsAmerican": "235",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.68
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732833181",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:24:36Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732833181,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465654245,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1680,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2732833181,
-              "changedDate": "2026-12-21T19:24:36Z",
-              "oddsFractional": "4/6",
-              "oddsAmerican": "-148",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.5
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732833182",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:34:53Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732833182,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465654247,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2500,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2732833182,
-              "changedDate": "2026-12-21T19:34:53Z",
-              "oddsFractional": "6/4",
-              "oddsAmerican": "150",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.3
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732841975",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:24:36Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732841975,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465625292,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2300,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2732841975,
-              "changedDate": "2026-12-21T19:24:36Z",
-              "oddsFractional": "13/10",
-              "oddsAmerican": "130",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 4.0
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732841984",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:34:53Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732841984,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465625310,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4000,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2732841984,
-              "changedDate": "2026-12-21T19:34:53Z",
-              "oddsFractional": "3/1",
-              "oddsAmerican": "300",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.27
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732841987",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:34:54Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732841987,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465625316,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1270,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2732841987,
-              "changedDate": "2026-12-21T19:34:54Z",
-              "oddsFractional": "27/100",
-              "oddsAmerican": "-375",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.23
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732850848",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:24:36Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2732850848,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209156,
-          "outcomes": [
-            {
-              "id": 4465616451,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1230,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2732850848,
-              "changedDate": "2026-12-21T19:24:36Z",
-              "oddsFractional": "2/9",
-              "oddsAmerican": "-435",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478788",
-      "home": "Athletic Bilbao",
-      "away": "Real Betis Seville",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 6.5,
             "over": 5.0
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209156",
-        "source_offer_id": "2732851061",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
-        "updatedAt": "2026-12-21T19:24:36Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791142",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T17:38:14Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
         "raw_offer": {
-          "id": 2732851061,
-          "closed": "2026-12-21T20:00:00Z",
+          "id": 2732791142,
+          "closed": "2026-12-26T12:30:00Z",
           "criterion": {
             "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -509,17 +153,17 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209156,
+          "eventId": 1028072752,
           "outcomes": [
             {
-              "id": 4465616922,
+              "id": 4465496672,
               "label": "Over",
               "englishLabel": "Over",
               "odds": 5000,
-              "line": 6500,
+              "line": 5500,
               "type": "OT_OVER",
-              "betOfferId": 2732851061,
-              "changedDate": "2026-12-21T19:24:36Z",
+              "betOfferId": 2732791142,
+              "changedDate": "2026-12-24T17:38:14Z",
               "oddsFractional": "4/1",
               "oddsAmerican": "400",
               "status": "OPEN",
@@ -535,31 +179,31 @@
       }
     },
     {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
       "bookmaker": "Grosvenor",
       "market": {
-        "name": "Goalkeeper Saves Home",
+        "name": "Goalkeeper Saves Away",
         "odds": [
           {
-            "hdp": 4.5,
-            "over": 3.75
+            "hdp": 2.5,
+            "over": 1.49
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729948423",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:44Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791143",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T20:32:01Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
         "raw_offer": {
-          "id": 2729948423,
-          "closed": "2026-12-21T20:00:00Z",
+          "id": 2732791143,
+          "closed": "2026-12-26T12:30:00Z",
           "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -568,19 +212,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1029562260,
+          "eventId": 1028072752,
           "outcomes": [
             {
-              "id": 4456563929,
+              "id": 4465496674,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3750,
-              "line": 4500,
+              "odds": 1490,
+              "line": 2500,
               "type": "OT_OVER",
-              "betOfferId": 2729948423,
-              "changedDate": "2026-12-21T19:20:44Z",
-              "oddsFractional": "11/4",
-              "oddsAmerican": "275",
+              "betOfferId": 2732791143,
+              "changedDate": "2026-12-24T20:32:01Z",
+              "oddsFractional": "12/25",
+              "oddsAmerican": "-205",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -594,31 +238,31 @@
       }
     },
     {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
       "bookmaker": "Grosvenor",
       "market": {
-        "name": "Goalkeeper Saves Home",
+        "name": "Goalkeeper Saves Away",
         "odds": [
           {
-            "hdp": 1.5,
-            "over": 1.21
+            "hdp": 3.5,
+            "over": 2.1
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729948425",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:44Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791148",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T19:06:39Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
         "raw_offer": {
-          "id": 2729948425,
-          "closed": "2026-12-21T20:00:00Z",
+          "id": 2732791148,
+          "closed": "2026-12-26T12:30:00Z",
           "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -627,19 +271,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1029562260,
+          "eventId": 1028072752,
           "outcomes": [
             {
-              "id": 4456563933,
+              "id": 4465496684,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1210,
-              "line": 1500,
+              "odds": 2100,
+              "line": 3500,
               "type": "OT_OVER",
-              "betOfferId": 2729948425,
-              "changedDate": "2026-12-21T19:20:44Z",
-              "oddsFractional": "1/5",
-              "oddsAmerican": "-480",
+              "betOfferId": 2732791148,
+              "changedDate": "2026-12-24T19:06:39Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "110",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -654,29 +298,29 @@
       }
     },
     {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
       "bookmaker": "Grosvenor",
       "market": {
-        "name": "Goalkeeper Saves Away",
+        "name": "Goalkeeper Saves Home",
         "odds": [
           {
-            "hdp": 5.5,
-            "over": 3.9
+            "hdp": 1.5,
+            "over": 1.27
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729948426",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:07:19Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791167",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T19:06:40Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
         "raw_offer": {
-          "id": 2729948426,
-          "closed": "2026-12-21T20:00:00Z",
+          "id": 2732791167,
+          "closed": "2026-12-26T12:30:00Z",
           "criterion": {
-            "id": 2100086017,
+            "id": 2100086018,
             "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
             "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
             "order": [],
@@ -687,19 +331,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1029562260,
+          "eventId": 1028072752,
           "outcomes": [
             {
-              "id": 4456563935,
+              "id": 4465496724,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3900,
-              "line": 5500,
+              "odds": 1270,
+              "line": 1500,
               "type": "OT_OVER",
-              "betOfferId": 2729948426,
-              "changedDate": "2026-12-21T19:07:19Z",
-              "oddsFractional": "29/10",
-              "oddsAmerican": "290",
+              "betOfferId": 2732791167,
+              "changedDate": "2026-12-24T19:06:40Z",
+              "oddsFractional": "27/100",
+              "oddsAmerican": "-375",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
@@ -714,324 +358,147 @@
       }
     },
     {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729951153",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:44Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2729951153,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1029562260,
-          "outcomes": [
-            {
-              "id": 4456616163,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2600,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2729951153,
-              "changedDate": "2026-12-21T19:20:44Z",
-              "oddsFractional": "8/5",
-              "oddsAmerican": "160",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.38
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729965360",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:43Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2729965360,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1029562260,
-          "outcomes": [
-            {
-              "id": 4456566291,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2380,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2729965360,
-              "changedDate": "2026-12-21T19:20:43Z",
-              "oddsFractional": "11/8",
-              "oddsAmerican": "138",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.35
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729965363",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:07:19Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2729965363,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1029562260,
-          "outcomes": [
-            {
-              "id": 4456566297,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1350,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2729965363,
-              "changedDate": "2026-12-21T19:07:19Z",
-              "oddsFractional": "7/20",
-              "oddsAmerican": "-286",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.61
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729965369",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:44Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2729965369,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Chelsea (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1029562260,
-          "outcomes": [
-            {
-              "id": 4456566309,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1610,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2729965369,
-              "changedDate": "2026-12-21T19:20:44Z",
-              "oddsFractional": "3/5",
-              "oddsAmerican": "-165",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.8
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729965371",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:43Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
-        "raw_offer": {
-          "id": 2729965371,
-          "closed": "2026-12-21T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1029562260,
-          "outcomes": [
-            {
-              "id": 4456566313,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1800,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2729965371,
-              "changedDate": "2026-12-21T19:20:43Z",
-              "oddsFractional": "4/5",
-              "oddsAmerican": "-125",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED"
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72221504",
-      "home": "Chelsea FC",
-      "away": "Aston Villa",
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Away",
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.11
+            "over": 1.17
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1029562260",
-        "source_offer_id": "2729965373",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T19:20:44Z",
-        "captured_at": "2026-12-21T19:54:45+00:00",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732791170",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T17:38:14Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
         "raw_offer": {
-          "id": 2729965373,
-          "closed": "2026-12-21T20:00:00Z",
+          "id": 2732791170,
+          "closed": "2026-12-26T12:30:00Z",
           "criterion": {
             "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072752,
+          "outcomes": [
+            {
+              "id": 4465496730,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1170,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2732791170,
+              "changedDate": "2026-12-24T17:38:14Z",
+              "oddsFractional": "1/6",
+              "oddsAmerican": "-590",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 3.25
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732799856",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T17:38:14Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
+        "raw_offer": {
+          "id": 2732799856,
+          "closed": "2026-12-26T12:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072752,
+          "outcomes": [
+            {
+              "id": 4465507983,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3250,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2732799856,
+              "changedDate": "2026-12-24T17:38:14Z",
+              "oddsFractional": "9/4",
+              "oddsAmerican": "225",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221516",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 4.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072752",
+        "source_offer_id": "2732799872",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
+        "updatedAt": "2026-12-24T17:38:14Z",
+        "captured_at": "2026-12-25T13:54:14+00:00",
+        "raw_offer": {
+          "id": 2732799872,
+          "closed": "2026-12-26T12:30:00Z",
+          "criterion": {
+            "id": 2100086018,
             "label": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
             "englishLabel": "Goalkeeper Saves - Aston Villa (Settled using Opta data)",
             "order": [],
@@ -1042,19 +509,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1029562260,
+          "eventId": 1028072752,
           "outcomes": [
             {
-              "id": 4456566317,
+              "id": 4465508015,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1110,
-              "line": 1500,
+              "odds": 4400,
+              "line": 4500,
               "type": "OT_OVER",
-              "betOfferId": 2729965373,
-              "changedDate": "2026-12-21T19:20:44Z",
-              "oddsFractional": "1/10",
-              "oddsAmerican": "-910",
+              "betOfferId": 2732799872,
+              "changedDate": "2026-12-24T17:38:14Z",
+              "oddsFractional": "17/5",
+              "oddsAmerican": "340",
               "status": "OPEN",
               "cashOutStatus": "DISABLED"
             }
