@@ -124,6 +124,22 @@
 .rules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rules h2, .rules h3 { margin: 0; font-size: 18px; font-weight: 690; line-height: 1.3; letter-spacing: -.01em; color: #f1f5f9; }
 .rules p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.65; color: #bccad4; }
+/* World Cup pages */
+.regions > *, .regions > *:first-child { padding-inline: 15px; }
+.rows em { display: block; margin-top: 2px; font-size: 13.5px; font-style: normal; font-weight: 450; color: #91a6b4; }
+.nations, .nationRows a { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.1fr) 130px; }
+.nationRows a { min-height: 68px; }
+.nationRows .club img, .others img.crest { background: none; padding: 0; border-radius: 0; }
+.taken small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: #91a6b4; }
+.takenAll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.takenAll li, .takenAll li + li { border-top: 1px solid #21303a; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0; padding: 0; list-style: none; }
+.fourFacts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
+.facts li { padding: 18px 20px; border: 1px solid #2b3c46; border-radius: 18px; background: #121c24; font-size: 15px; line-height: 1.5; color: #a9bac6; }
+.facts b { display: block; font-size: 28px; font-weight: 740; letter-spacing: -.03em; line-height: 1.2; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+.log { margin: 14px 0 0; padding: 0; list-style: none; }
+.log li { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid #21303a; font-size: 15.5px; line-height: 1.55; color: #bccad4; }
+.log time, .log span:first-child { font-size: 14px; line-height: 1.7; color: #91a6b4; }
 @media (max-width: 1000px) {
   .answer { grid-template-columns: minmax(0, 1fr); }
   .latest, .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -135,6 +151,9 @@
   .rows .season { position: absolute; top: 21px; right: 16px; }
   .rows .taker { grid-column: 1 / -1; font-size: 19px; }
   .rows small { display: block; }
+  .nationRows a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nationRows .taker { grid-column: auto; font-size: 17px; }
+  .takenAll { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .section { margin-top: 38px; }
@@ -155,4 +174,9 @@
   .guides a { padding: 15px; }
   .others { gap: 8px; }
   .others a { gap: 10px; padding: 10px; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fourFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts li { padding: 14px; font-size: 14px; }
+  .facts b { font-size: 23px; }
+  .log li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
