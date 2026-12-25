@@ -152,9 +152,19 @@ class OutsideClock(unittest.TestCase):
         self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
         self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", condition)
         self.assertNotIn("display_title", condition)
-        run = jobs["read"]["steps"][-1]["run"]
+        steps = jobs["read"]["steps"]
+        run = next(step["run"] for step in steps if step.get("id") == "odds")
         order = [run.index(x) for x in ("feed.py", "commit --quiet", "push --quiet")]
         self.assertEqual(order, sorted(order))
+        # The odds are saved before the teams are asked for, and the picks panel comes last: it can never cost an odds read.
+        names = [step.get("id") or step["name"] for step in steps if step.get("id") or "panel" in step.get("name", "")]
+        self.assertEqual(names, ["odds", "teams", "Refresh the private picks panel"])
+        # Only the hourly read or new official teams install anything.
+        panel = steps[-1]
+        self.assertIn("steps.odds.outputs.full == 'yes'", panel["if"])
+        self.assertIn("steps.teams.outputs.teams != ''", panel["if"])
+        self.assertNotIn("${{", panel["run"])
+        self.assertEqual([step["name"] for step in steps if "OPS_ALERT_TELEGRAM_BOT_TOKEN" in step.get("env", {})], [panel["name"]])
 
 
 if __name__ == "__main__":
