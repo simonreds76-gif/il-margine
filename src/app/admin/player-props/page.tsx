@@ -2,11 +2,14 @@ import { redirect } from "next/navigation";
 
 import { adminFootballIdentity } from "@/lib/admin-football-identity";
 import { isAdminSession } from "@/lib/admin-auth";
+import { siteIdentities } from "@/lib/identity-images";
 import { readPlayerRecord } from "@/lib/player-props-record";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
+import { classifyTipIdentity } from "@/lib/tip-identity-match";
 import Board from "./Board";
 import Results from "./Results";
-import { readSnapshot } from "./picks";
+import { readSnapshot, type Snapshot } from "./picks";
+import { categoryFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -22,6 +25,42 @@ async function load<T>(name: string, read: (text: string) => T): Promise<T | nul
   }
 }
 
+/** Match, player and date as the site writes them, for every signal. */
+function tipBases(snapshot: Snapshot): Record<string, TipBase> {
+  const map = siteIdentities();
+  const matches = new Map(snapshot.matches.map((m) => [m.id, m]));
+  const club = (name: string) => {
+    const id = map?.lookupPublic({ kind: "clubs", name })?.id;
+    return (id && map?.displayName("clubs", id)) || name;
+  };
+  return Object.fromEntries(snapshot.picks.map((p) => {
+    const m = matches.get(p.match)!;
+    const tip = {
+      event: `${club(m.home)} vs ${club(m.away)}`, player: p.player, category: categoryFor(m.league),
+      match_date: new Date(m.kickoff).toLocaleDateString("en-CA", { timeZone: "Europe/London" }),
+    };
+    const hit = map ? classifyTipIdentity(map, { market: "props", ...tip }) : null;
+    const known = hit?.outcome === "linked";
+    return [p.id, { event: tip.event, player: (known && hit.full_name) || p.player, category: tip.category, date: tip.match_date, known }];
+  }));
+}
+
+/** Bookmakers for the form and the tips already up. Null when they cannot be read: then nothing can be posted, so nothing is posted twice. */
+async function posting(bases: Record<string, TipBase>): Promise<{ bookmakers: Bookmaker[]; posted: Posted[] } | null> {
+  try {
+    const db = getSupabaseAdmin();
+    const dates = [...new Set(Object.values(bases).map((b) => b.date))];
+    const [books, tips] = await Promise.all([
+      db.from("bookmakers").select("id, name").eq("active", true).order("name"),
+      db.from("bets").select("event, player, selection, odds, stake, match_date").eq("market", "props").in("match_date", dates),
+    ]);
+    if (books.error || tips.error || !books.data?.length) return null;
+    return { bookmakers: books.data, posted: (tips.data ?? []).map((t) => ({ ...t, player: t.player ?? "", selection: t.selection ?? "" })) as Posted[] };
+  } catch {
+    return null;
+  }
+}
+
 const tab = "inline-flex min-h-11 items-center border-b-2 px-1 text-sm font-semibold";
 
 export default async function PlayerProps({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
@@ -30,6 +69,8 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
   const snapshot = results ? null : await load("current", readSnapshot);
   const record = results ? await load("record", readPlayerRecord) : null;
   const badges: Record<string, string> = {};
+  const bases = snapshot ? tipBases(snapshot) : {};
+  const post = snapshot ? await posting(bases) : null;
   for (const m of snapshot?.matches ?? [])
     for (const club of [m.home, m.away]) badges[club] ??= adminFootballIdentity({ club }).badge;
   return (
@@ -37,7 +78,7 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
       <div className="mx-auto max-w-7xl">
         <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-emerald-300">Private, paper only</p>
+            <p className="text-xs font-semibold text-emerald-300">Private until you post a tip</p>
             <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Player props signals</h1>
           </div>
           <a href="/admin" className="inline-flex min-h-11 items-center text-sm text-emerald-200 underline underline-offset-4">Back to Admin</a>
@@ -47,7 +88,7 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
           <a href="/admin/player-props?show=results" aria-current={results ? "page" : undefined} className={`${tab} ${results ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>Results and ROI</a>
         </nav>
         {snapshot ? (
-          <Board snapshot={snapshot} badges={badges} />
+          <Board snapshot={snapshot} badges={badges} bases={bases} post={post} />
         ) : record ? (
           <Results record={record} />
         ) : (
