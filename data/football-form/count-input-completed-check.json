@@ -1,33 +1,12 @@
 {
-  "observed_at": "2026-12-24T09:57:16.781891+00:00",
-  "window_start": "2026-12-03T00:00:00+00:00",
+  "observed_at": "2026-12-25T09:56:54.168831+00:00",
+  "window_start": "2026-12-04T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "23b2f779608da143d4e679d34c22a59f919af6954fa48719bf6e95c8f39c25a6",
+      "sha256": "a9298c23e85f8e007ee8d27ac2e754f98fcf38c39c2e979556f00d63cc55f579",
       "days": {
-        "20261203": {
-          "observed_at": "2026-12-05T17:17:10.129657+00:00",
-          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203&limit=1000",
-          "sha256": "280c616e14a50e650f24d97bb9d2c04f6cf8fe9a8b305ddb660f4bca9d6e6e49",
-          "complete_day": true,
-          "empty_calendar_day": false,
-          "completed": [
-            {
-              "date": "2026-12-03",
-              "league": "epl",
-              "event_id": "401878749",
-              "kickoff": "2026-12-03T20:00:00+00:00",
-              "home_team": "Tottenham Hotspur",
-              "home_goals": 1,
-              "home_id": "367",
-              "away_team": "Fulham",
-              "away_goals": 1,
-              "away_id": "370"
-            }
-          ]
-        },
         "20261205": {
           "observed_at": "2026-12-07T21:59:23.206325+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=1000",
