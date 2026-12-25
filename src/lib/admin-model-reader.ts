@@ -8,6 +8,7 @@ import { parseMonitorCsv } from "@/lib/monitor-csv";
 import { modelRows, obj, savedSelections } from "@/lib/admin-model-summary";
 import { footballPaperModels, lineRoleSplit, withoutRetired } from "@/lib/admin-football-models";
 import { compactHistory, reconciledHistory, type ProfitHistory } from "@/lib/model-profit-history";
+import { playerModels, readPlayerRecord } from "@/lib/player-props-record";
 import { parseFreshness } from "@/lib/tennis-input-freshness";
 
 /** Authenticated, read-only, compact hosted queries. Canonical football reader reused; no background refresh or model execution. */
@@ -73,6 +74,12 @@ export async function readAdminModels() {
     rows.push(fresh.row);
     histories[m.id] = fresh.history;
   });
+  // The player signals keep their own record. No file yet means no card; a broken one is named, never shown as zero.
+  let playerProblem = false;
+  try {
+    const file = await getSupabaseAdmin().storage.from("statshub-daily-private").download("football-evidence-v1/player-picks-v1/record.json");
+    if (file.data) for (const m of playerModels(readPlayerRecord(await file.data.text()))) { rows.push(m.row); histories[m.row.id] = m.history; }
+  } catch { playerProblem = true; }
   const props = rows.find(r => r.id === "props");
   if (props) {
     histories.props = reconciledHistory(tennis?.props_ledger, "props-record", props);
@@ -100,7 +107,7 @@ export async function readAdminModels() {
     if(typeof source.settled_fixtures === "number")r.fixtures=source.settled_fixtures;
     if(typeof obj(source.capture).checked_at === "string")r.capture_at=String(obj(source.capture).checked_at);
   }
-  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
+  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(playerProblem?["Player props"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
     sources: [{name: "Tennis snapshot", date: tennis?.generated_at, available: !!tennis?.sections},
       {name: "Football capture", date: counts.generated_at, available: !!countsRaw},
       {name: "Weekly football review", date: obj(report).generated_at, available: !!report}], checkedAt: Date.now() };

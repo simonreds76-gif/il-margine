@@ -2,12 +2,19 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createHmac } from "crypto";
 
+import { isAdminSession } from "@/lib/admin-auth";
+
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const COOKIE_NAME = "admin_session";
 
 function getSignedToken(): string {
   if (!ADMIN_PASSWORD) return "";
   return createHmac("sha256", ADMIN_PASSWORD).update("admin_session").digest("base64url");
+}
+
+/** Is this browser still signed in? The Admin page asks, because a login ends after 24 hours. */
+export async function GET() {
+  return NextResponse.json({ ok: await isAdminSession() }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(req: Request) {
