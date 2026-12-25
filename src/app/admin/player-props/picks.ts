@@ -6,16 +6,20 @@ export type Match = {
   teams: "official" | "expected" | "none"; seen?: string | null; priced: string[];
 };
 export type Pick = {
-  id: string; match: string; player: string; club: string;
+  id: string; match: string; pid: string; player: string; club: string;
   market: "shots" | "shots_on_target" | "fouls_committed" | "tackles"; line: number; boost: boolean;
   best: number; books: string[]; odds: Odds[]; chance: number; fair: number; ev: number; grade: Grade; take: number;
   start: number; expected: number | null; matchup: number | null; zone: number | null; rate: number | null; mins: number | null;
   first: { at: string; odds: number };
 };
+/** One offered line of a player with a signal: our chance, the best odds and the value, good or bad. */
+export type Rung = { market: Pick["market"]; line: number; chance: number; fair: number; best: number; books: string[]; ev: number };
 export type Tested = Record<Grade, { bets: number; roi: number; low: number; high: number }>;
 export type Snapshot = {
   version: 1; at: string; made: string | null; tested: Tested;
   reads: Record<string, string>; matches: Match[]; picks: Pick[];
+  /** By "match|player". Missing in files saved before 25 December 2026, 13:00. */
+  ladders?: Record<string, Rung[]>;
 };
 
 export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles" };
@@ -29,6 +33,17 @@ export function readSnapshot(text: string): Snapshot {
       !s.picks.every((p) => ids.has(p.match) && p.market in MARKETS && p.best > 1 && p.fair > 1 && Array.isArray(p.odds)))
     throw new Error("Unexpected picks file");
   return s;
+}
+
+/** A player's lines by market, in the order of MARKETS, with every line up to the highest one offered (null: nobody offers it). */
+export function ladderOf(s: Snapshot, pick: { match: string; pid: string }): { market: Pick["market"]; rungs: (Rung | null)[] }[] {
+  const all = s.ladders?.[`${pick.match}|${pick.pid}`] ?? [];
+  return (Object.keys(MARKETS) as Pick["market"][]).flatMap((market) => {
+    const mine = all.filter((r) => r.market === market);
+    if (!mine.length) return [];
+    const top = Math.max(...mine.map((r) => r.line));
+    return [{ market, rungs: Array.from({ length: top + 0.5 }, (_, i) => mine.find((r) => r.line === i + 0.5) ?? null) }];
+  });
 }
 
 export type Filters = { grade: "AB" | "A" | "all"; match: string; market: string; book: string; search: string };

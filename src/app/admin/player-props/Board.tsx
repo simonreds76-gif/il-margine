@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 
-import { MARKETS, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
+import { ladderOf, MARKETS, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
 
 const uk = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", ...options });
@@ -43,7 +43,54 @@ function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
   );
 }
 
-function Reasons({ row, match }: { row: Row; match: Match }) {
+/** Every line of the player in all four markets. Green is value at 5% or more, the level a signal needs. */
+function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
+  const markets = ladderOf(snapshot, row);
+  if (!markets.length) return null;
+  const most = Math.max(...markets.map((m) => m.rungs.length));
+  return (
+    <section aria-label={`Every line for ${row.player}`}>
+      <h3 className="mb-2 text-sm font-semibold text-white">Every line for {row.player}</h3>
+      <div className="overflow-x-auto rounded-lg border border-slate-700">
+        <table className="w-full text-center text-xs tabular-nums">
+          <thead className="bg-slate-950 text-slate-400">
+            <tr>
+              <th scope="col" className="sticky left-0 z-10 bg-slate-950 px-3 py-2 text-left font-medium"><span className="sr-only">Market</span></th>
+              {Array.from({ length: most }, (_, i) => <th key={i} scope="col" className="min-w-24 px-2 py-2 text-sm font-semibold text-slate-200">{i + 1}+</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {markets.map(({ market, rungs }) => (
+              <tr key={market} className="border-t border-slate-800">
+                <th scope="row" className="sticky left-0 z-10 bg-slate-950 px-3 py-2 text-left text-sm font-medium">{MARKETS[market]}</th>
+                {Array.from({ length: most }, (_, i) => {
+                  const r = rungs[i];
+                  if (!r) return <td key={i} className="px-2 py-2 text-slate-600">-</td>;
+                  const signal = market === row.market && r.line === row.line;
+                  const tone = r.ev >= 0.05 ? "text-emerald-300" : r.ev >= 0 ? "text-slate-100" : "text-rose-300";
+                  return (
+                    <td key={i} className={`px-2 py-2 align-top ${signal ? "bg-emerald-400/10 outline outline-1 -outline-offset-1 outline-emerald-400/60" : ""}`}>
+                      <span className={`block text-sm font-bold ${tone}`}>{signed(100 * r.ev)}</span>
+                      <span className="block text-slate-200">{r.best.toFixed(2)}</span>
+                      <span className="block text-slate-400">{r.books[0]}{r.books.length > 1 ? ` +${r.books.length - 1}` : ""}</span>
+                      <span className="block text-slate-500">Fair {r.fair < 100 ? r.fair.toFixed(2) : Math.round(r.fair)}</span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400">
+        EV first, then the best odds, the bookmaker and our fair odds. The outlined box is the signal. A green box that is not a signal is above 5.00 or below 1.30, a line he has not hit in his last ten starts, or less value than the signal in the same market. High odds are less tested, so treat them with care.
+        {row.boost && " Counts are his own only, so the signal box here is without Bench Boost."}
+      </p>
+    </section>
+  );
+}
+
+function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: Snapshot }) {
   const what = MARKETS[row.market].toLowerCase();
   const rival = row.club === match.home ? match.away : match.home;
   const facts: [string, string][] = [
@@ -55,7 +102,8 @@ function Reasons({ row, match }: { row: Row; match: Match }) {
   if (row.rate != null) facts.push([`Recent ${what} per 90 min`, row.rate.toFixed(2)]);
   if (row.mins != null) facts.push(["Expected minutes when starting", String(row.mins)]);
   return (
-    <div className="space-y-3 text-sm">
+    <div className="space-y-4 text-sm">
+      <Ladder row={row} snapshot={snapshot} />
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
         {facts.map(([label, value]) => (
           <div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="mt-0.5 font-medium tabular-nums">{value}</dd></div>
@@ -159,7 +207,7 @@ export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges
                       <tr className="border-t border-slate-800 align-middle hover:bg-slate-900/60">
                         <td className="px-3 py-2.5"><GradeMark grade={r.shownGrade} /></td>
                         <th scope="row" className="px-3 py-2.5 font-normal">
-                          <span className="flex items-center gap-2">{badge(r.club)}<strong className="font-semibold text-white">{r.player}</strong></span>
+                          <span className="flex items-center gap-2">{badge(r.club)}<button type="button" aria-expanded={open === r.id} className="min-h-8 text-left font-semibold text-white underline decoration-slate-600 underline-offset-4 hover:decoration-emerald-300 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{r.player}</button></span>
                           <span className="mt-0.5 block text-xs text-slate-400">{day(m.kickoff)} {clock(m.kickoff)}, {m.home} v {m.away}</span>
                         </th>
                         <td className="whitespace-nowrap px-3 py-2.5">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="block text-xs text-amber-200">Bench Boost only</span>}</td>
@@ -170,10 +218,10 @@ export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges
                         <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{r.matchup == null ? "-" : signed(r.matchup)}</td>
                         <td className="px-3 py-2.5 text-xs"><OtherOdds row={r} /></td>
                         <td className="px-3 py-2.5 text-right">
-                          <button type="button" aria-expanded={open === r.id} aria-label={`Why ${r.player}`} className="min-h-11 px-2 text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Close" : "Why"}</button>
+                          <button type="button" aria-expanded={open === r.id} aria-label={`All lines for ${r.player}`} className="whitespace-nowrap min-h-11 px-2 text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Close" : "All lines"}</button>
                         </td>
                       </tr>
-                      {open === r.id && <tr className="bg-slate-900/60"><td colSpan={10} className="px-4 py-4"><Reasons row={r} match={m} /></td></tr>}
+                      {open === r.id && <tr className="bg-slate-900/60"><td colSpan={10} className="px-4 py-4"><Reasons row={r} match={m} snapshot={snapshot} /></td></tr>}
                     </Fragment>
                   );
                 })}
@@ -202,7 +250,7 @@ export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges
                   </dl>
                   <p className="mt-2 text-xs text-slate-300">{r.shownBooks.join(", ")}</p>
                   <div className="mt-1 text-xs"><OtherOdds row={r} /></div>
-                  <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-sm text-emerald-200">Why this bet</summary><div className="pt-2"><Reasons row={r} match={m} /></div></details>
+                  <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-sm text-emerald-200">All lines and why</summary><div className="pt-2"><Reasons row={r} match={m} snapshot={snapshot} /></div></details>
                 </li>
               );
             })}
