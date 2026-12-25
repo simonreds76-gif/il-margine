@@ -325,7 +325,9 @@ test('Berrettini shorthand never overrides Jacopo, Challenger ambiguity or histo
   const h=harness(); const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
   const pick={market:'tennis',category:'atp',event:'Matteo Berrettini vs Jacopo Berrettini',player:null,match_date:'2026-10-29'};
   assert.deepEqual(artwork(pick).map(p=>p.name),['Matteo Berrettini','Jacopo Berrettini']);
-  assert.equal(artwork(pick)[1].src,null);
+  // Jacopo has his own photo now. It is his, never Matteo's.
+  assert.equal(artwork(pick)[1].src,'/players/atp/vbt-16845.webp');
+  assert.notEqual(artwork(pick)[0].src,artwork(pick)[1].src);
   for(const edit of [{category:'challenger'},{category:'wta'},{match_date:'2023-12-31'}]) {
     assert.equal(artwork({...pick,event:'Cobolli vs Berrettini',...edit})[1].src,null);
   }
@@ -435,7 +437,7 @@ test('cached artwork can load local files and supported tennis photos only', () 
 test('the Basile homepage pick uses the verified portrait without guessing other Basiles',()=>{
   const h=harness(); const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
   const pick={id:1446,market:'tennis',category:'other',event:'Sakamoto vs Basile',player:'Basile'};
-  const url='https://images.wimbledon.com/wide_nobg/atpb0vx.png';
+  const url='/players/atp/vbt-84337.webp'; // our own copy, under his id
   assert.deepEqual(artwork(pick)[1],{name:'Pierluigi Basile',src:url,kind:'player'});
   assert.equal(artwork({...pick,event:'Basile vs Rei Sakamoto'})[0].src,url);
   assert.equal(artwork({...pick,id:1500})[1].src,null);
@@ -450,7 +452,9 @@ test('the Guanzate Deckers vs Bertola pick resolves Alec Deckers from his surnam
   const { getTipArtwork } = h.load(path.join(root, 'src/lib/tip-artwork.ts'));
   const { sitePhotoSource } = h.load(path.join(root, 'src/lib/site-photo-source.ts'));
   const pick = { market: 'tennis', category: 'challenger', event: 'Deckers vs Bertola', player: 'Deckers', match_date: '2026-12-15' };
-  const url = 'https://dutchopentournament.nl/wp-content/uploads/2023/07/Alec-Deckers-AD-15-juli-2023-Orange-Pictures.jpg';
+  const url = '/players/atp/vbt-22369.webp'; // our own copy, under his id
+  // The outside photo he had before stays allowed, so older saved picks that point at it still show.
+  const outside = 'https://dutchopentournament.nl/wp-content/uploads/2023/07/Alec-Deckers-AD-15-juli-2023-Orange-Pictures.jpg';
   const [deckers, bertola] = getTipArtwork(pick);
   assert.deepEqual(deckers, { name: 'Alec Deckers', src: url, kind: 'player' });
   assert.equal(bertola.name, 'Remy Bertola');
@@ -458,6 +462,7 @@ test('the Guanzate Deckers vs Bertola pick resolves Alec Deckers from his surnam
   assert.equal(getTipArtwork({ ...pick, event: 'Bertola vs Alec Deckers' })[1].src, url);
   assert.notEqual(getTipArtwork({ ...pick, event: 'Other Deckers vs Bertola' })[0].src, url);
   assert.equal(sitePhotoSource(url), url);
+  assert.equal(sitePhotoSource(outside), outside);
   assert.equal(sitePhotoSource('https://dutchopentournament.nl/other.jpg'), null);
   const config = ts.createSourceFile('next.config.ts', fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8'), ts.ScriptTarget.Latest, true);
   const remotePatterns = [];
@@ -473,12 +478,12 @@ test('the Guanzate Deckers vs Bertola pick resolves Alec Deckers from his surnam
     ts.forEachChild(node, readPatterns);
   }
   readPatterns(config);
-  const photo = new URL(url);
+  const photo = new URL(outside);
   const rules = remotePatterns.filter(rule => rule.hostname === photo.hostname);
   assert.deepEqual(rules, [{ protocol: 'https', hostname: photo.hostname, pathname: photo.pathname, search: '' }]);
   const { matchRemotePattern } = require('next/dist/shared/lib/match-remote-pattern');
   assert.ok(matchRemotePattern(rules[0], photo));
-  assert.equal(matchRemotePattern(rules[0], new URL('/other.jpg', url)), false);
-  assert.equal(matchRemotePattern(rules[0], new URL(url + '?v=1')), false);
+  assert.equal(matchRemotePattern(rules[0], new URL('/other.jpg', outside)), false);
+  assert.equal(matchRemotePattern(rules[0], new URL(outside + '?v=1')), false);
   assert.equal(h.counts().fetches, 0);
 });
