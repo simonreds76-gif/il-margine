@@ -1,32 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PenaltyTakerPortrait from "@/components/PenaltyTakerPortrait";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import ClubPenaltyLatestUpdates from "@/components/ClubPenaltyLatestUpdates";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { latestDirectoryPenalties } from "@/lib/penalty-growth-pilot";
-import PenaltyDirectory from "@/components/PenaltyDirectory";
-import PageHomeLink from "@/components/PageHomeLink";
+import PageHeading from "@/components/PageHeading";
+import PenaltyBoard from "@/components/PenaltyBoard";
+import RelatedLinks from "@/components/RelatedLinks";
+import styles from "@/components/penalty-pages.module.css";
+import { boardRow } from "@/lib/penalty-board";
+import { newsDate } from "@/lib/penalty-news";
 import { BASE_URL } from "@/lib/config";
 import {
   CLUB_LEAGUES,
   CLUB_PENALTY_SEASON,
-  PENALTY_RANK_LABELS,
-  formatClubPenaltyDate,
-  buildPenaltyDirectory,
-  readClubPenaltyData,
   clubPenaltyLeagueUrl,
   getClubPenaltyLeague,
-  type ClubPenaltyTeam,
 } from "@/lib/club-penalty-takers";
 import { clubSeasonPenalties } from "@/lib/club-season-penalties";
 
 export const revalidate = 43200;
 
 type PageProps = { params: Promise<{ leagueSlug: string }> };
-
-
 
 export function generateStaticParams() {
   return CLUB_LEAGUES.map((league) => ({ leagueSlug: league.key }));
@@ -62,81 +58,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-function TeamCrest({ team }: { team: ClubPenaltyTeam }) {
-  return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white shadow-[0_8px_24px_rgba(0,0,0,0.22)]">
-      {team.logoPath ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={team.logoPath} alt={`${team.team} crest`} className="h-7 w-7 object-contain" />
-      ) : (
-        <span className="font-mono text-xs font-bold text-slate-700">{team.initials}</span>
-      )}
-    </span>
-  );
-}
-
-function TeamCard({ team }: { team: ClubPenaltyTeam }) {
-  const cardId = `club-${team.slug}`;
-  const labels = PENALTY_RANK_LABELS;
-  const penalties = clubSeasonPenalties(penaltyNews.articles, team.relativeUrl);
-
-  return (
-    <article
-      id={cardId}
-      tabIndex={-1}
-      aria-labelledby={`${cardId}-title`}
-      className="group relative flex h-full scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-slate-800/90 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_42%),#10151f] p-4 shadow-[0_18px_50px_rgba(0,0,0,0.28)] transition duration-300 target:border-emerald-400/60 target:ring-2 target:ring-emerald-400/20 hover:border-emerald-400/35 hover:shadow-[0_22px_58px_rgba(0,0,0,0.34)] focus:outline-none focus-visible:border-emerald-300 focus-visible:ring-2 focus-visible:ring-emerald-400/30 motion-safe:hover:-translate-y-0.5 sm:p-5"
-    >
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-emerald-300/70 to-transparent opacity-75" />
-      <header className="flex items-start gap-3">
-        <TeamCrest team={team} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id={`${cardId}-title`} className="min-w-0 flex-1 text-base font-semibold text-slate-100 sm:text-lg">{team.team}</h3>
-          </div>
-        </div>
-      </header>
-
-      <ol aria-label={`${team.team} penalty hierarchy`} className="mt-4 space-y-2">
-        <li className="flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.07] px-3.5 py-3">
-          <PenaltyTakerPortrait name={team.primary} src={team.portraitUrls[0]} rank={1} size="medium" />
-          <div className="min-w-0">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300/80">{labels[0]}</span>
-            <strong title={team.primary || "Open position"} className="mt-0.5 block break-words text-xl font-semibold leading-tight text-emerald-100 sm:text-2xl">
-              {team.primary || "Open position"}
-            </strong>
-          </div>
-        </li>
-        <li className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {[["2", labels[1], team.secondary], ["3", labels[2], team.tertiary]].map(([rank, label, value]) => (
-            <div key={rank} className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-700/75 bg-slate-950/60 px-3 py-2.5">
-              <PenaltyTakerPortrait name={value} src={team.portraitUrls[Number(rank) - 1]} rank={Number(rank)} size="small" />
-              <div className="min-w-0">
-                <span className="font-mono text-[11px] uppercase tracking-[0.13em] text-slate-500">{label}</span>
-                <strong title={value || "Open position"} className="mt-0.5 block break-words text-sm font-semibold leading-5 text-slate-100">{value || "Open position"}</strong>
-              </div>
-            </div>
-          ))}
-        </li>
-      </ol>
-
-      <div className="min-h-3 flex-1" />
-
-      <footer className="mt-auto border-t border-slate-800/90 pt-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="text-[11px] leading-5">
-            <div className="font-semibold text-emerald-200">{penalties.length ? `${penalties.length} league ${penalties.length === 1 ? "penalty" : "penalties"} this season` : "No league penalty yet this season"}</div>
-            {penalties[0] ? <div className="text-slate-400">Last: {penalties[0].player}, {formatClubPenaltyDate(penalties[0].date)}</div> : null}
-          </div>
-          <Link href={team.relativeUrl} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/8 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/45 hover:bg-emerald-400/12 hover:text-emerald-100">
-            Full record <span aria-hidden="true">-&gt;</span>
-          </Link>
-        </div>
-      </footer>
-    </article>
-  );
-}
-
 export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
   const { leagueSlug } = await params;
   const league = await getClubPenaltyLeague(leagueSlug);
@@ -145,8 +66,9 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
   const url = clubPenaltyLeagueUrl(league.key);
   const title = `${league.label} Penalty Takers ${CLUB_PENALTY_SEASON}`;
   const latestNews = latestDirectoryPenalties(penaltyNews.articles, penaltyNews.coverageStart, league.key);
-  const fullHierarchyCount = league.teams.filter((team) => team.hierarchyDepth === 3).length;
-  const penalties = league.teams.flatMap(team => clubSeasonPenalties(penaltyNews.articles, team.relativeUrl));
+  const rows = league.teams.map(team => boardRow(team, league, clubSeasonPenalties(penaltyNews.articles, team.relativeUrl)));
+  const taken = rows.reduce((sum, row) => sum + row.taken, 0), scored = rows.reduce((sum, row) => sum + row.scored, 0);
+  const recorded = penaltyNews.checkedThrough.slice(0, 10);
   const breadcrumbData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -170,87 +92,36 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f1117] text-slate-100">
+    <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionData) }} />
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-        <section className="public-hub-heading pt-5 pb-8">
-          <div className="page-breadcrumb mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400"><PageHomeLink /><span>/</span>
-            <Link href="/penalty-takers" className="hover:text-slate-100">Penalty Takers</Link><span>/</span><span className="text-slate-200">{league.label}</span>
-          </div>
-          <div className="relative py-1">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/70 to-transparent" />
-            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white shadow-[0_12px_30px_rgba(0,0,0,0.3)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={league.logoPath} alt={`${league.label} logo`} className="h-11 w-11 object-contain" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-300">{CLUB_PENALTY_SEASON} live hierarchy board</div>
-                <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">{league.label} penalty takers</h1>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">First choice, second choice and third choice at every club.</p>
-              </div>
-              <Link href="#league-board" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-emerald-300/30 bg-emerald-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-emerald-200">
-                View all {league.teams.length} clubs <span aria-hidden="true" className="ml-2">&darr;</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <PenaltyDirectory leagues={buildPenaltyDirectory(await readClubPenaltyData())} initialLeague={league.key} boardHref="#league-board" hasUpdates={latestNews.length > 0} />
-
-        <section aria-label={`${league.label} board status`} className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            ["Current clubs", String(league.teams.length)],
-            ["Full top three", String(fullHierarchyCount)],
-            ["Penalties this season", String(penalties.length)],
-            ["Scored", String(penalties.filter(row => row.outcome === "scored").length)],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-2xl border border-slate-800 bg-slate-950/65 px-4 py-3">
-              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">{label}</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-slate-100">{value}</div>
-            </div>
-          ))}
-        </section>
-
-        <section id="league-board" className="scroll-mt-24 mt-8">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="font-mono text-xs uppercase tracking-[0.22em] text-emerald-400">Penalty orders</div>
-              <h2 className="mt-2 text-2xl font-semibold text-slate-100">All {league.teams.length} clubs</h2>
-            </div>
-            <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/8 px-3 py-2 text-xs leading-5 text-slate-300">
-              <span className="text-slate-500">Penalties recorded to</span>{" "}
-              <strong className="text-emerald-200">{formatClubPenaltyDate(penaltyNews.checkedThrough.slice(0, 10))}</strong>
-            </div>
-          </div>
-          <div className="grid items-stretch gap-4 lg:grid-cols-2">{league.teams.map((team) => <TeamCard key={team.relativeUrl} team={team} />)}</div>
-        </section>
-
-        <div className="mt-12">
-          <ClubPenaltyLatestUpdates
-            items={latestNews}
-            teams={league.teams}
-            eyebrow={`${league.label} penalty evidence`}
-          />
-        </div>
-
-        {league.archivedTeams.length ? (
-          <section className="mt-10 rounded-3xl border border-slate-800 bg-slate-900/45 p-5 sm:p-6">
-            <div className="font-mono text-xs uppercase tracking-[0.22em] text-slate-500">Archived {league.archivedTeams[0].seasonLabel}</div>
-            <h2 className="mt-2 text-xl font-semibold text-slate-100">Relegated club records</h2>
-            <p className="mt-2 text-sm text-slate-400">Kept accessible for search continuity and historical reference; these are not current {league.label} calls.</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {league.archivedTeams.map((team) => <Link key={team.relativeUrl} href={team.relativeUrl} className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-500 hover:text-slate-100">{team.team} archive</Link>)}
-            </div>
-          </section>
-        ) : null}
-
-        <nav aria-label="Other penalty taker leagues" className="mt-10 flex flex-wrap gap-2">
-          <Link href="/penalty-takers/methodology" className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-100">How we verify penalty takers</Link>
-          {CLUB_LEAGUES.filter((item) => item.key !== league.key).map((item) => <Link key={item.key} href={`/penalty-takers/${item.key}`} className="rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:border-emerald-400/30 hover:text-emerald-200">{item.label}</Link>)}
-          <Link href="/penalty-takers/world-cup-2026" className="rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-2 text-xs text-amber-100">World Cup 2026 archive</Link>
+      <main className="site-container">
+        <PageHeading title={`${league.label} penalty takers`} crumb={league.label} trail={[{ href: "/penalty-takers", label: "Penalty takers" }]}
+          // eslint-disable-next-line @next/next/no-img-element
+          mark={<span className={styles.logo}><img src={league.logoPath} alt="" width={52} height={52} /></span>}
+          meta={<><span>Season {CLUB_PENALTY_SEASON}</span><span>League penalties recorded to <time dateTime={recorded}>{newsDate(recorded)}</time></span></>}>
+          <p>First, second and third choice at all {league.teams.length} clubs. {taken ? `${scored} of ${taken} league penalties scored so far this season.` : "No league penalty taken yet this season."}</p></PageHeading>
+        <nav className={`${styles.leagues} ${styles.tabs}`} aria-label="Leagues">
+          <Link href="/penalty-takers" prefetch={false}>All leagues</Link>
+          {CLUB_LEAGUES.map(item => <Link key={item.key} href={`/penalty-takers/${item.key}`} prefetch={false} aria-current={item.key === league.key ? "page" : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.logoPath} alt="" width={26} height={26} />{item.label}</Link>)}
         </nav>
+        <PenaltyBoard rows={rows} example={`${rows[0]?.club}, ${rows[1]?.players[0]?.name ?? rows[1]?.club}…`} />
+        <ClubPenaltyLatestUpdates items={latestNews} teams={league.teams} title={`Latest ${league.label} penalties`} />
+        {league.archivedTeams.length ? <section className={styles.section} aria-labelledby="past-clubs">
+          <h2 id="past-clubs">Clubs that went down</h2>
+          <p>Their last order, from {league.archivedTeams[0].seasonLabel}. We do not update these.</p>
+          <ul className={styles.others}>{league.archivedTeams.map(team => <li key={team.relativeUrl}><Link href={team.relativeUrl} prefetch={false}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {team.logoPath && <img src={team.logoPath} alt="" width={34} height={34} loading="lazy" />}<span><strong>{team.team}</strong>{team.seasonLabel}</span></Link></li>)}</ul>
+        </section> : null}
+        <RelatedLinks title="Useful next" links={[
+          { href: "/penalty-takers/methodology", title: "How we verify takers", description: "What changes an order, and what does not.", icon: "method" },
+          { href: "/penalty-news", title: "Penalty News", description: "A report on every league penalty." },
+          { href: "/fair-odds-lab", title: "Fair Odds Lab", description: "Our goalscorer odds next to the bookmakers’." },
+          { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds for every coming match." },
+        ]} />
       </main>
       <Footer />
     </div>

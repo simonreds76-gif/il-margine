@@ -35,7 +35,7 @@ test('directory shows new match reports and scopes by league before taking six',
   }
   const View = load('src/components/ClubPenaltyLatestUpdates.tsx', {
     'next/link': ({ children, ...props }) => React.createElement('a', props, children),
-    '@/lib/penalty-news': newsHelpers,
+    '@/lib/penalty-news': newsHelpers, './penalty-pages.module.css': {},
   }).default;
   const teams = [{ relativeUrl: sample.clubUrl, hierarchyDepth: 1, primary: 'Reviewed first choice' }];
   const html = renderToStaticMarkup(React.createElement(View, { items: [future], teams }));

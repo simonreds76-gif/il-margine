@@ -22,8 +22,8 @@ export default function ClubPenaltyNextFixture({ fixtures, checkedAt, expiresAt,
   const fixture = nextClubFixture(fixtures, checkedAt, expiresAt, now);
   if (!fixture) return null;
   const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(fixture.kickoff));
-  return <section className={styles.fixture} aria-label="Next scheduled league match">
-    <div className={styles.fixtureTop}><span>Next scheduled league match</span><time dateTime={fixture.kickoff}>{date} · UK time</time></div>
+  return <section className={styles.fixture} aria-label="Next league match">
+    <div className={styles.fixtureTop}><span>Next league match</span><time dateTime={fixture.kickoff}>{date} UK time</time></div>
     <Link className={styles.fixtureLink} href={fixture.href} prefetch={false} onClick={() => {
       if (readConsentSnapshot() === 'accepted' && window.location.hostname === 'ilmargine.bet') {
         track('penalty_tool_click', { club_page: clubUrl, destination: 'matchday', pilot: 'recorded_penalties_v1' });
@@ -32,9 +32,8 @@ export default function ClubPenaltyNextFixture({ fixtures, checkedAt, expiresAt,
       <span className={styles.crests}>{[fixture.homeCrest, fixture.awayCrest].map((src, i) => src ?
         // eslint-disable-next-line @next/next/no-img-element
         <img key={i} src={src} alt="" width={28} height={28} loading="lazy" /> : null)}</span>
-      <span className={styles.fixtureNames}>{fixture.home} <span className="text-slate-500">vs</span> {fixture.away}</span>
-      <span className={styles.fixtureAction}>Explore club H2H ↗</span>
+      <span className={styles.fixtureNames}>{fixture.home} <i>v</i> {fixture.away}</span>
+      <span className={styles.fixtureAction}>Odds and past meetings</span>
     </Link>
-    <p className={styles.fixtureNote}>League schedule checked {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(checkedAt))}.</p>
   </section>;
 }

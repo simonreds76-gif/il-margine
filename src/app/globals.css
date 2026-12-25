@@ -106,27 +106,11 @@ body {
 .public-site .site-disclosure summary span { font-size: 24px; color: #8ce5bc; transition: transform .18s; }
 .public-site .site-disclosure[open] summary span { transform: rotate(45deg); }
 .public-site .site-disclosure p { margin: 0; padding: 0 18px 18px; font-size: 14px; color: #b9c7d7; }
-.public-site .penalty-page-heading { padding: 0 0 4px; }
-.public-site .penalty-page-heading h1 { font-size: clamp(32px,4vw,52px); line-height: 1.12; margin-top: 10px; }
-.public-site .penalty-page-heading p { margin-top: 16px; font-size: 16px; line-height: 1.75; }
-.public-site .penalty-preview-order { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 16px; }
-.public-site .penalty-preview-player { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.public-site .penalty-preview-player small { display: block; font-size: 11px; color: #91a3b8; line-height: 1.5; }
-.public-site .penalty-preview-player strong { display: block; font-size: 12px; font-weight: 550; line-height: 1.4; overflow-wrap: anywhere; }
-.public-site .penalty-preview-primary { grid-column: 1/-1; padding-bottom: 14px; border-bottom: 1px solid #ffffff0c; }
-.public-site .penalty-preview-primary strong { font-size: 17px; color: #b5f4d4; font-weight: 650; }
-.public-site .penalty-context { margin: 12px 0; padding: 10px 12px; border: 1px solid #2a3745; border-radius: 10px; font-size: 12px; }
-.public-site .penalty-context summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; cursor: pointer; font-weight: 600; list-style: none; }
-.public-site .penalty-context summary::-webkit-details-marker { display: none; }
-.public-site .penalty-context summary span { font-size: 22px; color: #8ce5bc; }
-.public-site .penalty-context[open] summary span { transform: rotate(180deg); }
-.public-site .penalty-context p { margin-top: 8px; color: #b9c7d7; }
 .public-navigation a, .public-navigation summary { transition: background-color .18s, border-color .18s, color .18s; }
 .public-navigation summary:hover { background: #57d19614; color: #b5f4d4; }
 .public-navigation summary[aria-current], .public-navigation details[open] > summary { background: #57d19618; color: #b5f4d4; }
 @media (min-width: 640px) { .public-site { --page-gutter: 24px; } }
 @media (min-width: 1024px) { .public-site { --page-gutter: 32px; } .public-site .site-section { padding-block: 48px; } }
-@media (max-width: 390px) { .public-site .penalty-preview-order { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .public-site *, .public-navigation * { transition: none !important; animation: none !important; } }
 
 /* Public editorial identity: reusable controls and evidence-led graphics. */
@@ -422,6 +406,5 @@ body {
   .public-site input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
   .public-site select,
   .public-site textarea { font-size: 16px !important; }
-  .public-site details > summary,
-  .public-site .penalty-context summary { min-height: 44px; }
+  .public-site details > summary { min-height: 44px; }
 }

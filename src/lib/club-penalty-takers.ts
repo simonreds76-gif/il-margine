@@ -255,10 +255,6 @@ export function summarizeClubPenaltyText(value?: string, maxLength = 220): strin
   return truncateClubPenaltyText(sentences.slice(0, 2).join(" ").replace(/\s+/g, " ").trim(), maxLength);
 }
 
-export function buildClubPenaltyConditionSummary(team: ClubPenaltyTeam): string {
-  return summarizeClubPenaltyText(team.conditionNote);
-}
-
 export function normalizeClubPenaltyKey(value: string): string {
   return correctFootballClubNames(cleanClubPenaltyText(value))
     .normalize("NFKD")
@@ -426,7 +422,8 @@ function mapTeam(
     if (!isVerifiedTaker(candidate)) break;
     verifiedNames.push(candidate);
   }
-  const logoPath = findLogoPath(league.key, teamName, manifest);
+  // Clubs that went down are not in this season's list of crests, but we still have theirs.
+  const logoPath = findLogoPath(league.key, teamName, manifest) || (isArchived ? `/team-logos/${league.key}/${slug === "wolverhampton-wanderers" ? "wolves" : slug}.png` : "");
   const hierarchyDepth = verifiedNames.length as 0 | 1 | 2 | 3;
 
   return {
@@ -583,7 +580,7 @@ export const isPublicPenaltyNote = (text?: string) => Boolean(text) && !WORKING_
 // Answer first: who takes them, who is next, and the last one taken. Simone, 23 Dec 2026: no status words on public pages.
 export function buildClubPenaltyLead(team: ClubPenaltyTeam, latest?: ClubLatestPenalty): string {
   if (team.isArchived) {
-    return `This is the final archived ${team.seasonLabel} order. ${team.team} is not part of the current ${team.leagueLabel} board.`;
+    return `An archived order from ${team.seasonLabel}. ${team.team} are not in the ${team.leagueLabel} this season, so we do not update it.`;
   }
   // Keep one spelling per player: the record may write Groß where the order says Gross.
   const taker = latest && (team.verifiedNames?.find(name => foldNameText(name).toLowerCase() === foldNameText(latest.player).toLowerCase()) ?? latest.player);
@@ -596,7 +593,7 @@ export function buildClubPenaltyLead(team: ClubPenaltyTeam, latest?: ClubLatestP
 }
 
 export function buildClubPenaltyHierarchyNote(team: ClubPenaltyTeam): string {
-  if (team.isArchived) return `This page preserves the filed ${team.seasonLabel} order and does not present it as a current-season hierarchy.`;
+  if (team.isArchived) return `This is the last order from ${team.seasonLabel}. We do not update it.`;
   if (team.hierarchyDepth >= 3) return `${team.secondary} takes them when ${team.primary} is off the pitch, then ${team.tertiary}.`;
   if (team.hierarchyDepth === 2) return `${team.secondary} takes them when ${team.primary} is off the pitch.`;
   if (team.hierarchyDepth === 1) return `We have not named a second choice behind ${team.primary}.`;
@@ -610,11 +607,11 @@ export function buildClubPenaltyFaq(team: ClubPenaltyTeam, latest?: ClubLatestPe
     return [
       {
         question: `Who was ${team.team}'s penalty taker in ${team.seasonLabel}?`,
-        answer: team.hierarchyDepth ? `${team.primary} was the filed first choice in the archived ${team.seasonLabel} order.` : `No verified first choice is retained in the archived ${team.seasonLabel} file.`,
+        answer: team.hierarchyDepth ? `${team.primary} was the first choice.` : `We had not named one.`,
       },
       {
-        question: `Is this ${team.team} penalty hierarchy current?`,
-        answer: `No. This is an archived ${team.seasonLabel} record and is not presented as the current ${team.leagueLabel} order.`,
+        question: `Is this ${team.team} penalty order up to date?`,
+        answer: `No. It is from ${team.seasonLabel}. ${team.team} are not in the ${team.leagueLabel} this season, so we do not update it.`,
       },
     ];
   }
@@ -643,11 +640,4 @@ export function buildClubPenaltyFaq(team: ClubPenaltyTeam, latest?: ClubLatestPe
 
 export function buildClubPenaltyCardSummary(team: ClubPenaltyTeam): string {
   return buildClubPenaltyLead(team);
-}
-
-/** Small static search index; no client requests or private evidence payload. */
-export function buildPenaltyDirectory(leagues: ClubPenaltyLeague[]) {
-  return leagues.map(league => ({ key: league.key, label: league.label, logoPath: league.logoPath,
-    teams: league.teams.map(team => ({ name: team.team, url: team.relativeUrl, logoPath: team.logoPath, players: team.verifiedNames, portraits: team.portraitUrls, rankLabels: PENALTY_RANK_LABELS })),
-  }));
 }

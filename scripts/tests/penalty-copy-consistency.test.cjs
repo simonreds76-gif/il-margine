@@ -27,6 +27,7 @@ const clubImports = {
   '../../data/goalscorer/club-penalty-season.json': require('../../data/goalscorer/club-penalty-season.json'),
 };
 const api = load('src/lib/club-penalty-takers.ts', clubImports);
+const board = load('src/lib/penalty-board.ts');
 const news = load('src/lib/penalty-news.ts');
 const articles = require('../../data/penalty-news/articles.json').articles;
 
@@ -42,10 +43,10 @@ test('no current club is described with a status word, and every place says the 
     const lead = api.buildClubPenaltyLead(team, latest), faq = api.buildClubPenaltyFaq(team, latest);
     assert.equal(api.buildClubPenaltyDescription(team, latest), lead);
     assert.equal(faq[0].answer, lead);
-    const directory = api.buildPenaltyDirectory([league])[0].teams.find(t => t.url === team.relativeUrl);
-    assert.equal(directory.status, undefined);
-    assert.deepEqual([...directory.rankLabels], ['First choice', 'Second choice', 'Third choice']);
-    assert.doesNotMatch([lead, api.buildClubPenaltyHierarchyNote(team), ...faq.flatMap(f => [f.question, f.answer]), ...directory.rankLabels].join(' '), HEDGE, team.team);
+    const row = board.boardRow(team, league, []);
+    assert.deepEqual([...row.players].map(p => p.name), [...team.verifiedNames], 'the list shows the filed order as it is');
+    assert.deepEqual([...api.PENALTY_RANK_LABELS], ['First choice', 'Second choice', 'Third choice']);
+    assert.doesNotMatch([lead, api.buildClubPenaltyHierarchyNote(team), ...faq.flatMap(f => [f.question, f.answer]), ...api.PENALTY_RANK_LABELS].join(' '), HEDGE, team.team);
     assert.equal(JSON.stringify(team), before, 'copy must not mutate any saved hierarchy or date');
     clubs++;
   }
@@ -55,7 +56,7 @@ test('no current club is described with a status word, and every place says the 
 test('working notes with filing words are never shown to readers', () => {
   assert.equal(api.isPublicPenaltyNote('Mateta scored his last four penalties for Palace.'), true);
   for (const note of ['', undefined, 'Musiala is retained third pending a direct assignment.', 'The order is disputed.', 'Provisional carryover']) assert.equal(api.isPublicPenaltyNote(note), false);
-  for (const file of ['src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx', 'src/app/penalty-takers/[leagueSlug]/page.tsx', 'src/app/penalty-takers/PenaltyTakersClient.tsx', 'src/components/PenaltyDirectory.tsx',
+  for (const file of ['src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx', 'src/app/penalty-takers/[leagueSlug]/page.tsx', 'src/app/penalty-takers/PenaltyTakersClient.tsx', 'src/components/PenaltyBoard.tsx',
     'src/app/penalty-takers/[leagueSlug]/[teamSlug]/opengraph-image.tsx', 'src/components/ClubPenaltyLeagueLinks.tsx', 'src/components/ClubPenaltyLog.tsx'])
     assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /clubPenaltyOrderStatus|[Pp]rovisional|[Dd]isputed|[Uu]nconfirmed|[Uu]nder review|not a complete season/, file);
 });
@@ -84,9 +85,10 @@ test('missing, weak and carried-over evidence still cannot count as confirmed fo
 
 test('archived orders remain explicitly historical', async () => {
   for (const league of await api.readClubPenaltyData()) for (const team of league.archivedTeams) {
+    assert.ok(fs.existsSync(path.join(root, 'public', team.logoPath)), `${team.team} keeps its crest`);
     assert.match(api.buildClubPenaltyDescription(team), /^Archived/);
     assert.match(api.buildClubPenaltyLead(team), /archived/);
-    assert.match(api.buildClubPenaltyFaq(team)[1].answer, /not presented as the current/);
+    assert.match(api.buildClubPenaltyFaq(team)[1].answer, /^No\. It is from .*do not update it/);
   }
 });
 

@@ -5,10 +5,10 @@ import { useState } from "react";
 
 /** Decorative portrait; the adjacent server-rendered name remains authoritative. */
 export default function PenaltyTakerPortrait({ name, src, rank, size = "large" }: {
-  name: string; src?: string | null; rank: number; size?: "small" | "medium" | "large";
+  name: string; src?: string | null; rank: number; size?: "small" | "medium" | "large" | "hero";
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const pixels = size === "small" ? 36 : size === "medium" ? 48 : 56;
+  const pixels = size === "small" ? 36 : size === "medium" ? 48 : size === "hero" ? 92 : 56;
   const valid = src && (/^\/team-logos\/[a-z0-9/-]+\.(?:png|webp)$/.test(src)
     || /^\/players\/football\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/.test(src)
     || /^\/api\/penalty-portrait\/[a-z-]+\/[a-z0-9-]+\/[a-z0-9]+$/.test(src)) && failedSrc !== src;
