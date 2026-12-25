@@ -91,7 +91,7 @@ export default async function TrackRecordPage() {
           <li><strong>Units, not pounds.</strong> P/L is profit or loss in units. ROI is P/L ÷ units staked.</li>
           <li><strong>Settled bets only.</strong> Open bets join the record once they have a result.</li>
         </ul>
-        <p className={styles.note}>From October 2024 to January 2026 the bets went out on our old Telegram channel. It was deleted, so that period is carried forward as totals: every stake counts as 1 unit, and some detail, such as win counts and the split by competition, is an estimate. Every bet since 4 February 2026 is listed on the tips pages.</p>
+        <p className={styles.note}>From October 2024 to January 2026 the bets went out on our old Telegram channel. It was deleted, so that period is carried forward as totals, with every stake counted as 1 unit. Win counts and league figures for that period are approximate. Every bet since 4 February 2026 is listed on the tips pages.</p>
       </section>
 
       <section className={styles.section} aria-labelledby="questions">
