@@ -1849,13 +1849,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Carl Rushworth",
+        "Jay DaSilva",
+        "Ethan Pinnock",
+        "Stephen Mfuni",
+        "Milan van Ewijk",
+        "Bobby Thomas",
+        "Victor Torp",
+        "Gustavo Hamer",
+        "Jack Rudoni",
+        "Tatsuhiro Sakamoto",
+        "Brandon Thomas-Asante"
+      ],
+      "away_players": [
+        "Emiliano Martínez",
+        "Pep Chavarría",
+        "Moisés Caicedo",
+        "Wesley Fofana",
+        "Josh Acheampong",
+        "Roméo Lavia",
+        "Jordan Henderson",
+        "Cole Palmer",
+        "Morgan Rogers",
+        "Pedro Neto",
+        "Danny Welbeck"
+      ],
+      "home_starters": [
+        {
+          "name": "Carl Rushworth",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jay DaSilva",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cf696d0f669853710de6ff42"
+        },
+        {
+          "name": "Ethan Pinnock",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8771d7be1104a752f803f2a8"
+        },
+        {
+          "name": "Stephen Mfuni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9cada4eb98e4154e6df17311"
+        },
+        {
+          "name": "Milan van Ewijk",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d0e19dc102d5246f722724e9"
+        },
+        {
+          "name": "Bobby Thomas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "125498e74cb892a3ed9b7138"
+        },
+        {
+          "name": "Victor Torp",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "40fa3df3a2b5e1385d1b28ab"
+        },
+        {
+          "name": "Gustavo Hamer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cc0b731f68113e8e2427d583"
+        },
+        {
+          "name": "Jack Rudoni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c795dd7ae941f8bcf49d440d"
+        },
+        {
+          "name": "Tatsuhiro Sakamoto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "313962ffbe18eb63c9667efa"
+        },
+        {
+          "name": "Brandon Thomas-Asante",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a94395d5d3d28afa92a3edea"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Emiliano Martínez",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Pep Chavarría",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "285fa491408f971039f5d9ca"
+        },
+        {
+          "name": "Moisés Caicedo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "34cd21972db4bc5eba7eb0c7"
+        },
+        {
+          "name": "Wesley Fofana",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cd5153aa58f20b5b9637891b"
+        },
+        {
+          "name": "Josh Acheampong",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "03a24e4ccfd88bb622ac0211"
+        },
+        {
+          "name": "Roméo Lavia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ae3f916b45c806031c66db3c"
+        },
+        {
+          "name": "Jordan Henderson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "985b9b4e6bfd5b22b4546a81"
+        },
+        {
+          "name": "Cole Palmer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2085085351e8846e9ad6b2fa"
+        },
+        {
+          "name": "Morgan Rogers",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bfe65bf5a3f429ace7f4cb65"
+        },
+        {
+          "name": "Pedro Neto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fa34cdcdcf7fae8bc0e736db"
+        },
+        {
+          "name": "Danny Welbeck",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "862340ade9d3fc5e9aa4ee6c"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-6c730caeb1aa23a716a1ead0",
@@ -1863,8 +2107,10 @@
       "kickoff_utc": "2026-12-27T14:00:00+00:00",
       "home_team": "Coventry City",
       "away_team": "Chelsea",
-      "observed_at": "2026-12-24T07:25:10.238533+00:00",
-      "changed_at": "2026-12-24T07:25:10.238533+00:00"
+      "observed_at": "2026-12-25T14:18:32.122354+00:00",
+      "changed_at": "2026-12-25T14:18:32.122354+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
