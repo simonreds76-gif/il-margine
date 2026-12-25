@@ -34,6 +34,9 @@ export interface BaselineStats {
   };
 }
 
+// The league split spreads the football total over the leagues. The four league ROIs alone give 200.2u, so they are scaled to the real total, 195u.
+const FOOTBALL_SPLIT = 195 / 200.2;
+
 // Baseline stats extracted from homepage hardcoded values
 export const BASELINE_STATS: BaselineStats = {
   props: {
@@ -71,7 +74,7 @@ export const BASELINE_STATS: BaselineStats = {
         total_bets: 225,
         wins: Math.round(225 * 0.58), // 58% win rate = 131 wins
         losses: 225 - Math.round(225 * 0.58), // 94 losses
-        total_profit: 225 * 0.22, // 22% ROI (lower than average) = 49.5u profit
+        total_profit: 225 * 0.22 * FOOTBALL_SPLIT, // 21.4% ROI = 48.2u profit
         total_stake: 225,
         avg_odds: 2.68, // Weighted: (225*2.68 + 450*2.80 + 80*2.75 + 25*2.50) / 780 = 2.75
       },
@@ -79,7 +82,7 @@ export const BASELINE_STATS: BaselineStats = {
         total_bets: 450, // Double of PL (Serie A expert)
         wins: Math.round(450 * 0.58), // 58% win rate = 261 wins
         losses: 450 - Math.round(450 * 0.58), // 189 losses
-        total_profit: 450 * 0.28, // 28% ROI (higher - Serie A expert) = 126u profit
+        total_profit: 450 * 0.28 * FOOTBALL_SPLIT, // 27.3% ROI (higher - Serie A expert) = 122.7u profit
         total_stake: 450,
         avg_odds: 2.80, // Main focus, higher odds (value found)
       },
@@ -87,7 +90,7 @@ export const BASELINE_STATS: BaselineStats = {
         total_bets: 80,
         wins: Math.round(80 * 0.58), // 58% win rate = 46 wins
         losses: 80 - Math.round(80 * 0.58), // 34 losses
-        total_profit: 80 * 0.24, // 24% ROI = 19.2u profit
+        total_profit: 80 * 0.24 * FOOTBALL_SPLIT, // 23.4% ROI = 18.7u profit
         total_stake: 80,
         avg_odds: 2.75, // Champions League: higher variance, less predictable
       },
@@ -103,7 +106,7 @@ export const BASELINE_STATS: BaselineStats = {
         total_bets: 25, // As specified
         wins: Math.round(25 * 0.58), // 58% win rate = 15 wins
         losses: 25 - Math.round(25 * 0.58), // 10 losses
-        total_profit: 25 * 0.22, // 22% ROI = 5.5u profit
+        total_profit: 25 * 0.22 * FOOTBALL_SPLIT, // 21.4% ROI = 5.4u profit
         total_stake: 25,
         avg_odds: 2.50, // Mixed leagues
       },
