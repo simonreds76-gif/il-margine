@@ -167,6 +167,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/penalty-takers/la-liga/villareal", destination: "/penalty-takers/la-liga/villarreal", permanent: true },
+      { source: "/atp-tennis", destination: "/tennis-tips", permanent: true },
+      { source: "/fair-odds-lab/world-cup", destination: "/fair-odds-lab", permanent: true },
       { source: "/resources/roger", destination: "/return-atlas", permanent: true },
       // Each calculator has its own page. The old tabs were /calculator?tool=...
       ...Object.entries({ kelly: "kelly", clv: "closing-line", margin: "no-vig", returns: "returns" }).map(([tool, page]) => ({
@@ -191,7 +193,6 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
-  // /atp-tennis remains a real page with a canonical to /tennis-tips.
   async rewrites() {
     return { beforeFiles: compressedMatchupOutput ? [{
       source: "/tennis-matchup/data/:version/:file(\\d+).json",

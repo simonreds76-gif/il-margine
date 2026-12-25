@@ -1,3 +1,4 @@
+import { isAdminSession } from "@/lib/admin-auth";
 import { createBoundedAsyncCache } from "@/lib/bounded-async-cache";
 import { foldNameText } from "@/lib/player-name-matching";
 import { createClient } from "@supabase/supabase-js";
@@ -3953,8 +3954,9 @@ async function runWithTimeout(): Promise<Response> {
 
 export async function GET() {
   // Local monitor/manual refreshes continue to calculate directly. Hosted
-  // public reads share bounded work, even if a caller varies query parameters.
+  // reads need the admin login and share bounded work, even if a caller varies query parameters.
   if (process.env.VERCEL !== "1") return runWithTimeout();
+  if (!(await isAdminSession())) return NextResponse.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "no-store" } });
   try {
     const response = await hostedResponseCache.get("public", 30_000, async () => {
       const result = await runWithTimeout();
@@ -3962,7 +3964,7 @@ export async function GET() {
       return result;
     });
     const result = response.clone();
-    result.headers.set("Cache-Control", "public, max-age=0, s-maxage=30, must-revalidate");
+    result.headers.set("Cache-Control", "private, no-store");
     return result;
   } catch (error) {
     if (error instanceof Response) return error;

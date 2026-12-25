@@ -1,5 +1,6 @@
 import "server-only";
 
+import { groupTipsByMatch } from "@/lib/tip-match";
 import { cache } from "react";
 import type { TipIdentityFields } from "./tip-identity-match";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/supabase-server";
@@ -27,6 +28,8 @@ export type SeoTipBet = TipIdentityFields & {
   settled_at: string | null;
   match_date: string;
   notes: string | null;
+  home_club_identity_id?: string | null;
+  away_club_identity_id?: string | null;
   bookmaker?: {
     id: number;
     name: string;
@@ -59,6 +62,8 @@ type SitemapTipRow = Pick<
   | "status"
   | "posted_at"
   | "settled_at"
+  | "home_club_identity_id"
+  | "away_club_identity_id"
 >;
 
 const FIXTURE_PAGE_SIZE = 500;
@@ -154,6 +159,10 @@ export const fetchSeoTipFixture = cache(async (slug: string): Promise<SeoTipFixt
     fixtureRows = Array.from(grouped.values())[0];
   }
 
+  // Tips on the same clubs that day belong here too, even with a club name typed differently.
+  const linked = groupTipsByMatch(rows).find((group) => group.some((bet) => bet.id === fixtureRows[0]?.id));
+  if (linked) fixtureRows = linked;
+
   if (!fixtureRows.length || !isFixtureEligible(fixtureRows)) return null;
   const bets = [...fixtureRows].sort((left, right) => left.id - right.id);
   const seed = bets[0];
@@ -184,7 +193,7 @@ async function fetchSitemapRows(sitemapCutoff: string): Promise<SitemapTipRow[]>
   for (let pageNumber = 0; pageNumber < MAX_SITEMAP_PAGES; pageNumber += 1) {
     let query = getSupabaseAdmin()
       .from("bets")
-      .select("id, market, category, event, match_date, odds, stake, status, posted_at, settled_at")
+      .select("id, market, category, event, match_date, odds, stake, status, posted_at, settled_at, home_club_identity_id, away_club_identity_id")
       .in("market", ["tennis", "props"])
       .gte("match_date", sitemapCutoff)
       .order("id", { ascending: false })
@@ -226,15 +235,7 @@ export async function fetchSeoTipSitemapState(): Promise<{
     throw new Error(`[tip-seo] sitemap hub freshness query failed: ${latestResponse.error.message}`);
   }
 
-  const grouped = new Map<string, SitemapTipRow[]>();
-  for (const raw of previewRows) {
-    const key = tipFixtureKey(raw);
-    const rows = grouped.get(key) ?? [];
-    rows.push(raw);
-    grouped.set(key, rows);
-  }
-
-  const previews = Array.from(grouped.values())
+  const previews = groupTipsByMatch(previewRows)
     .filter((rows) => isFixtureEligible(rows) && !rows.every((row) => row.status === "void"))
     .map((rows) => {
       const representative = [...rows].sort((left, right) => left.id - right.id)[0];
