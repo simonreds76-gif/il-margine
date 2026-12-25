@@ -38,12 +38,6 @@
 .return-atlas .atlas-filter-drawer summary small { margin-left: 8px; color: #a5b9c8; font-size: 12px; font-weight: 400; }
 .return-atlas .atlas-search { margin: 16px 0 8px; }
 .return-atlas .atlas-search input { width: 100%; }
-.public-site .penalty-hub .penalty-heading-copy { margin-top: 12px; }
-.public-site .penalty-hub .penalty-page-heading h1 { font-size: clamp(30px,3.2vw,44px); line-height: 1.15; margin-top: 10px; }
-.penalty-directory .penalty-league-chips { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: #466d5d transparent; }
-.penalty-directory .penalty-league-chips button { flex: none; white-space: nowrap; }
-.penalty-directory .penalty-league-chips button > span { flex: none; }
-.penalty-directory .penalty-secondary-links { margin-top: 20px; padding-top: 16px; border-top: 1px solid #28443c; }
 @media(max-width:639px) {
   .public-site .manager-atlas .manager-coverage { margin: -8px 0 16px; }
   .public-site .manager-atlas .controls { padding: 14px; gap: 12px; }
@@ -95,17 +89,4 @@
   .public-site .matchup-lab .player-pickers { grid-template-columns: minmax(0,1fr) 44px; }
   .public-site .matchup-lab .controls { padding: 14px; }
   .public-site .matchup-lab :is(input,select) { font-size: 16px; }
-  .public-site .penalty-hub > section:first-child { padding-bottom: 16px; }
-  .public-site .penalty-hub .page-home-link { margin-bottom: 10px; }
-  .public-site .penalty-hub > section:first-child .page-home-link,.penalty-hub .penalty-page-heading .font-mono { display: none; }
-  .penalty-directory > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .penalty-directory [role=search] { margin-top: 0; }
-  .public-site .penalty-hub .penalty-heading-copy { font-size: 14px; line-height: 1.6; }
-  .penalty-heading-facts { display: none; }
-  .penalty-directory > h2 { font-size: 17px; }
-  .penalty-directory .penalty-preview-order { margin-top: 8px; }
-  .penalty-directory .penalty-preview-player:not(:first-child) { display: none; }
-  .penalty-directory .penalty-preview-primary { padding: 0; border: 0; background: none; }
-  .penalty-directory #penalty-directory-results > li > a { padding: 12px; }
-  .penalty-directory .penalty-secondary-links { grid-template-columns: 1fr 1fr; }
 }

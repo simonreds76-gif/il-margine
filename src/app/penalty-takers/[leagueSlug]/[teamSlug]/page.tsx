@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageHeading from "@/components/PageHeading";
 import PenaltyTakerPortrait from "@/components/PenaltyTakerPortrait";
+import RelatedLinks from "@/components/RelatedLinks";
+import styles from "@/components/penalty-pages.module.css";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
-import PageHomeLink from "@/components/PageHomeLink";
 import ClubPenaltyReports from "@/components/ClubPenaltyReports";
 import ClubSeasonPenalties from "@/components/ClubSeasonPenalties";
 import { clubSeasonPenalties } from "@/lib/club-season-penalties";
 import ClubPenaltyLog from "@/components/ClubPenaltyLog";
 import ClubPenaltyNextFixture from "@/components/ClubPenaltyNextFixture";
-import { isPenaltyGrowthPage, clubFixtureLinks, sameEvidenceText } from "@/lib/penalty-growth-pilot";
+import { isPenaltyGrowthPage, clubFixtureLinks } from "@/lib/penalty-growth-pilot";
 import fixtureSnapshot from "@/data/atlas-fixtures.json";
 import clubLogos from "@/data/club-badges.json";
+import { penaltyOrderNote } from "@/lib/penalty-order-notes";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { reviewArticle } from "@/lib/penalty-review-news";
-import { clubPenaltyContentDate, latestClubPenaltyReport, newsDate } from "@/lib/penalty-news";
+import { clubPenaltyContentDate, latestClubPenaltyReport } from "@/lib/penalty-news";
 import { publicTakerNote } from "@/lib/penalty-review-tickets";
 import { BASE_URL } from "@/lib/config";
 import {
   CLUB_PENALTY_SEASON,
-  buildClubPenaltyConditionSummary,
   buildClubPenaltyDescription,
   buildClubPenaltyFaq,
   buildClubPenaltyHierarchyNote,
@@ -30,7 +32,6 @@ import {
   getClubPenaltyTeam,
   readClubPenaltyData,
   readAllClubPenaltyTeams,
-  type ClubPenaltyTeam,
 } from "@/lib/club-penalty-takers";
 
 export const revalidate = 43200;
@@ -41,95 +42,6 @@ type PageProps = {
     teamSlug: string;
   }>;
 };
-
-const ACCENTS: Record<string, { badge: string; glow: string; text: string; fill: string }> = {
-  emerald: {
-    badge: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
-    glow: "shadow-[0_24px_80px_rgba(16,185,129,0.10)]",
-    text: "text-emerald-300",
-    fill: "bg-emerald-300",
-  },
-  indigo: {
-    badge: "border-indigo-400/30 bg-indigo-400/10 text-indigo-200",
-    glow: "shadow-[0_24px_80px_rgba(129,140,248,0.10)]",
-    text: "text-indigo-200",
-    fill: "bg-indigo-300",
-  },
-  amber: {
-    badge: "border-amber-400/30 bg-amber-400/10 text-amber-100",
-    glow: "shadow-[0_24px_80px_rgba(245,158,11,0.10)]",
-    text: "text-amber-200",
-    fill: "bg-amber-300",
-  },
-  rose: {
-    badge: "border-rose-400/30 bg-rose-400/10 text-rose-200",
-    glow: "shadow-[0_24px_80px_rgba(248,113,113,0.10)]",
-    text: "text-rose-200",
-    fill: "bg-rose-300",
-  },
-  cyan: {
-    badge: "border-cyan-400/30 bg-cyan-400/10 text-cyan-200",
-    glow: "shadow-[0_24px_80px_rgba(34,211,238,0.10)]",
-    text: "text-cyan-200",
-    fill: "bg-cyan-300",
-  },
-};
-
-function Crest({ team }: { team: ClubPenaltyTeam }) {
-  return (
-    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[24px] border border-slate-700/80 bg-slate-950/90 shadow-[0_12px_30px_rgba(0,0,0,0.2)] sm:h-24 sm:w-24 sm:rounded-[28px]">
-      {team.logoPath ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={team.logoPath} alt={`${team.team} crest`} className="h-14 w-14 object-contain sm:h-16 sm:w-16" />
-      ) : (
-        <span className="font-mono text-lg font-semibold text-slate-300">{team.initials}</span>
-      )}
-    </div>
-  );
-}
-
-function LeagueLogo({ team }: { team: ClubPenaltyTeam }) {
-  return (
-    <span className="inline-flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg border border-slate-300/70 bg-gradient-to-b from-white to-slate-100 align-middle shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={team.leagueLogoPath} alt={team.leagueLabel} className="h-5 w-5 object-contain" />
-    </span>
-  );
-}
-
-function MiniClubLogo({
-  team,
-  size = "card",
-}: {
-  team: ClubPenaltyTeam;
-  size?: "card" | "nav";
-}) {
-  const wrapperClass =
-    size === "nav"
-      ? "inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-700/70 bg-slate-950/80 shadow-[0_8px_18px_rgba(0,0,0,0.18)]"
-      : "inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700/75 bg-slate-950/80 shadow-[0_8px_18px_rgba(0,0,0,0.18)]";
-  const imageClass = size === "nav" ? "h-5 w-5 object-contain" : "h-6 w-6 object-contain";
-
-  return (
-    <span className={wrapperClass}>
-      {team.logoPath ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={team.logoPath} alt={`${team.team} crest`} className={imageClass} />
-      ) : (
-        <span className="font-mono text-[11px] font-semibold text-slate-300">{team.initials}</span>
-      )}
-    </span>
-  );
-}
-
-function MiniLeagueLogo({ team }: { team: ClubPenaltyTeam }) {
-  return (
-    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-gradient-to-b from-white to-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={team.leagueLogoPath} alt={team.leagueLabel} className="h-5 w-5 object-contain" />
-    </span>
-  );
-}
 
 export async function generateStaticParams() {
   const teams = await readAllClubPenaltyTeams();
@@ -191,26 +103,23 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const league = leagues.find((entry) => entry.key === team.leagueKey);
   const leagueTeams = league?.teams ?? [];
   const teamIndex = leagueTeams.findIndex((entry) => entry.slug === team.slug);
-  const previous = teamIndex > 0 ? leagueTeams[teamIndex - 1] : undefined;
-  const next = teamIndex >= 0 && teamIndex < leagueTeams.length - 1 ? leagueTeams[teamIndex + 1] : undefined;
-  const related = leagueTeams.filter((entry) => entry.slug !== team.slug).slice(0, 8);
-  const accent = ACCENTS[team.leagueAccent] ?? ACCENTS.emerald;
+  // The clubs around this one in the list, so every club is linked from others.
+  const related = leagueTeams.length ? Array.from({ length: Math.min(8, leagueTeams.length - (teamIndex < 0 ? 0 : 1)) }, (_, i) => leagueTeams[(teamIndex + 1 + i) % leagueTeams.length]) : [];
+  const [first, ...deputies] = team.verifiedNames;
   const title = buildClubPenaltyTitle(team);
   const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
   const penalties = clubSeasonPenalties(penaltyNews.articles, team.relativeUrl);
   const description = buildClubPenaltyDescription(team, penalties[0]);
   const lead = buildClubPenaltyLead(team, penalties[0]);
   const takerNote = publicTakerNote(team.review, latestPenalty);
-  const conditionSummary = isPublicPenaltyNote(team.conditionNote) ? buildClubPenaltyConditionSummary(team) : "";
-  const latestEvidenceUpdate = team.evidenceUpdates.find(row => isPublicPenaltyNote(`${row.headline} ${row.fullSummary}`));
+  const orderNote = team.isArchived ? "" : penaltyOrderNote(team.relativeUrl, team.verifiedNames);
+  // A check saved in the admin after a new penalty. The older working notes stay in the file.
+  const review = team.isArchived ? undefined : team.evidenceUpdates.find(row => row.type === "editorial_hierarchy_review" && isPublicPenaltyNote(`${row.headline} ${row.fullSummary}`));
   const growthPilot = !team.isArchived && isPenaltyGrowthPage(team.leagueKey, team.slug);
   // Timestamp this cached server render; the client refreshes only the clock, not the feed.
   // eslint-disable-next-line react-hooks/purity -- async Server Component, serialized for stable hydration
   const renderedAt = Date.now();
-  const duplicateEvidence = growthPilot && latestEvidenceUpdate
-    && sameEvidenceText(team.conditionNote, latestEvidenceUpdate.fullSummary);
-  const editorialReview = latestEvidenceUpdate?.type === "editorial_hierarchy_review";
-  const evidenceArticle = editorialReview ? reviewArticle(penaltyNews.articles, team.relativeUrl, latestEvidenceUpdate.articleSource || "", latestEvidenceUpdate.incident) : undefined;
+  const reviewReport = review ? reviewArticle(penaltyNews.articles, team.relativeUrl, review.articleSource || "", review.incident) : undefined;
   const hierarchyNote = buildClubPenaltyHierarchyNote(team);
   const faqItems = buildClubPenaltyFaq(team, penalties[0]);
   const checkedLabel = team.checkedLabel || team.leagueCheckedLabel;
@@ -263,223 +172,63 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f1117] text-slate-100">
+    <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageData) }} />
       {faqData ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqData) }} /> : null}
+      <main className="site-container">
+        <PageHeading title={`${team.team} penalty taker`} crumb={team.team} trail={[{ href: "/penalty-takers", label: "Penalty takers" }, { href: `/penalty-takers/${team.leagueKey}`, label: team.leagueLabel }]}
+          // eslint-disable-next-line @next/next/no-img-element
+          mark={<span className={styles.logo}>{team.logoPath ? <img src={team.logoPath} alt={`${team.team} crest`} width={52} height={52} /> : team.initials}</span>}
+          meta={<><span>{team.leagueLabel}</span><span>Season {team.seasonLabel}</span>{!team.isArchived && recentReview ? <span>Order checked {checkedLabel}</span> : null}</>}>
+          <p>{lead}</p></PageHeading>
 
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-        <section className="public-hub-heading pb-8 pt-5 sm:pb-10">
-          <div className="page-breadcrumb mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400"><PageHomeLink /><span>/</span>
-            <Link href="/penalty-takers" className="hover:text-slate-100">Penalty Takers</Link>
-            <span>/</span>
-            <Link href={`/penalty-takers/${team.leagueKey}`} className="hover:text-slate-100">{team.leagueLabel}</Link>
-            <span>/</span>
-            <span className="text-slate-200">{team.team}</span>
-          </div>
+        <div className={styles.answer}>
+          <section className={styles.panel} aria-labelledby="penalty-order">
+            <h2 id="penalty-order">{team.isArchived ? `Last order, ${team.seasonLabel}` : "Penalty order"}</h2>
+            {first ? <div className={styles.first}><PenaltyTakerPortrait name={first} src={team.portraitUrls[0]} rank={1} size="hero" /><div><small>{PENALTY_RANK_LABELS[0]}</small><strong>{first}</strong></div></div>
+              : <p className={styles.quiet}>We have not named a penalty taker yet.</p>}
+            {first && (deputies.length > 0 || !team.isArchived) ? <ol className={styles.deputies} start={2}>
+              {deputies.map((name, index) => <li key={name}><PenaltyTakerPortrait name={name} src={team.portraitUrls[index + 1]} rank={index + 2} /><div><small>{PENALTY_RANK_LABELS[index + 1]}</small><strong>{name}</strong></div></li>)}
+              {!team.isArchived && team.hierarchyDepth < 3 ? <li>We have not named anyone else yet.</li> : null}
+            </ol> : null}
+            {!team.isArchived && <p className={styles.foot}>{hierarchyNote}</p>}
+          </section>
+          {!team.isArchived && <ClubSeasonPenalties penalties={penalties} season={team.seasonLabel} recordedTo={recordedTo} />}
+        </div>
 
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <article className={`overflow-hidden rounded-2xl border border-slate-800 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_36%),#10151f] p-5 sm:p-7 lg:p-8 ${accent.glow}`}>
-              <div className="flex items-start justify-between gap-4">
-                <Crest team={team} />
-                <div className="flex flex-wrap justify-end gap-2">
-                  <span className={`inline-flex items-center rounded-full border px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] ${accent.badge}`}>
-                    <LeagueLogo team={team} /> <span className="ml-2">{team.leagueLabel}</span>
-                  </span>
-                  <span className="rounded-full border border-slate-700 bg-slate-950/80 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-                    {team.seasonLabel}
-                  </span>
-                </div>
-              </div>
-
-              <h1 className="mt-6 text-[2.15rem] font-semibold leading-[1.02] tracking-tight text-white sm:text-5xl">
-                {team.team} <span className={accent.text}>penalty taker</span>
-              </h1>
-              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">{lead}</p>
-
-              {team.isArchived ? (
-                <p className="mt-5 rounded-2xl border border-slate-700 bg-slate-950/60 px-4 py-3 text-sm leading-6 text-slate-300">
-                  Archived record: {team.team} are not on the current {team.leagueLabel} board. This page preserves the final {team.seasonLabel} hierarchy and URL.
-                </p>
-              ) : conditionSummary ? (
-                <div className={"mt-6 border-l-2 border-emerald-300 pl-4"}>
-                  <div className={"text-sm font-semibold text-emerald-200"}>
-                    Why this order
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-slate-200">{conditionSummary}</p>
-                  {team.conditionNote !== conditionSummary && !duplicateEvidence ? (
-                    <details className="mt-3 text-xs text-slate-400">
-                      <summary className="cursor-pointer font-semibold text-slate-300 hover:text-white">Full evidence note</summary>
-                      <p className="mt-2 leading-6 text-slate-300">{team.conditionNote}</p>
-                    </details>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {!team.isArchived ? <ClubSeasonPenalties penalties={penalties} season={team.seasonLabel} /> : null}
-
-              {!team.isArchived ? (
-                <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-800 pt-4 text-xs text-slate-400">
-                  <span className="font-semibold text-emerald-300">League penalties recorded to <time dateTime={recordedTo}>{newsDate(recordedTo)}</time></span>
-                  {recentReview ? <span>Order reviewed {checkedLabel}</span> : null}
-                  {takerNote ? <p className="basis-full leading-6 text-slate-300">{takerNote}</p> : null}
-                </div>
-              ) : null}
-            </article>
-
-            <aside className={`rounded-2xl border border-slate-700/80 bg-slate-900 p-4 shadow-[0_18px_50px_rgba(0,0,0,0.24)] sm:p-5 lg:sticky lg:top-5`}>
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-400">Who takes them</div>
-                  <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">Penalty order</h2>
-                </div>
-              </div>
-
-              <ol className="mt-4 space-y-2.5">
-                {team.verifiedNames.map((value, index) => {
-                  const rank = index + 1;
-                  return (
-                    <li key={`${rank}-${value}`} className={`rounded-xl border p-3.5 ${rank === 1 ? "border-emerald-300/30 bg-emerald-300/[0.07]" : "border-slate-800 bg-slate-950/55"}`}>
-                      <div className="flex items-center gap-3">
-                        <PenaltyTakerPortrait name={value} src={team.portraitUrls[index]} rank={rank} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[11px] uppercase tracking-[0.16em] text-slate-400">{PENALTY_RANK_LABELS[index]}</span>
-                          <strong className={`mt-1 block break-words text-base font-semibold ${rank === 1 ? accent.text : "text-slate-100"}`}>{value}</strong>
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-                {!team.isArchived && team.hierarchyDepth < 3 ? (
-                  <li className="rounded-xl border border-dashed border-slate-700 bg-slate-950/30 p-3.5 text-sm text-slate-400">
-                    We have not named anyone else yet.
-                  </li>
-                ) : null}
-              </ol>
-              <p className="mt-4 border-t border-slate-800 pt-4 text-xs leading-5 text-slate-400">{hierarchyNote}</p>
-            </aside>
-          </div>
-        </section>
+        {takerNote || orderNote || review ? <section className={`${styles.panel} ${styles.why}`} aria-labelledby="why-order">
+          <h2 id="why-order">Why this order</h2>
+          {takerNote ? <p>{takerNote}</p> : null}
+          {orderNote ? <p>{orderNote}</p> : null}
+          {review ? <><h3>{review.headline}</h3><p><small>{review.dateLabel}{review.match ? `, ${review.match}` : ""}</small></p><p>{review.fullSummary}</p>
+            {reviewReport ? <p><Link href={`/penalty-news/${reviewReport.slug}`} prefetch={false} className={styles.link}>{reviewReport.title}</Link></p> : null}</> : null}
+        </section> : null}
 
         {growthPilot ? <>
           <ClubPenaltyNextFixture fixtures={clubFixtureLinks(fixtureSnapshot, team.leagueKey, team.logoPath, clubLogos)} checkedAt={fixtureSnapshot.checkedAt} expiresAt={fixtureSnapshot.expiresAt} clubUrl={team.relativeUrl} renderedAt={renderedAt} />
           <ClubPenaltyLog clubUrl={team.relativeUrl} club={team.team} />
         </> : <ClubPenaltyReports clubUrl={team.relativeUrl} club={team.team} />}
 
-        <section className={`grid gap-5 ${latestEvidenceUpdate ? "lg:grid-cols-[1.05fr_0.95fr]" : ""}`}>
-          {latestEvidenceUpdate ? <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
-            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">Why this order</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Evidence behind {team.team}&apos;s penalty order</h2>
-            <div className="mt-5 space-y-4 text-sm leading-7 text-slate-300">
-              {latestEvidenceUpdate ? (
-                <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-300">Latest hierarchy evidence</span>
-                    <span className="text-xs text-slate-400">{latestEvidenceUpdate.dateLabel}</span>
-                  </div>
-                  <h3 className="mt-2 font-semibold text-slate-100">{latestEvidenceUpdate.headline}</h3>
-                  {latestEvidenceUpdate.match ? <p className="mt-1 text-xs font-medium text-slate-300">{latestEvidenceUpdate.match}</p> : null}
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{latestEvidenceUpdate.summary}</p>
-                  {editorialReview && (evidenceArticle
-                    ? <Link href={`/penalty-news/${evidenceArticle.slug}`} prefetch={false} className="mt-3 inline-block text-sm font-semibold text-emerald-300 hover:underline">{evidenceArticle.title} ↗</Link>
-                    : <p className="mt-3 text-xs text-slate-400">No matching Il Margine penalty report for this review.</p>)}
-                  {latestEvidenceUpdate.fullSummary !== latestEvidenceUpdate.summary ? (
-                    <details className="mt-3 text-xs text-slate-400">
-                      <summary className="cursor-pointer font-semibold text-emerald-300 hover:text-emerald-200">Full evidence context</summary>
-                      <p className="mt-2 leading-6 text-slate-300">{latestEvidenceUpdate.fullSummary}</p>
-                    </details>
-                  ) : null}
-                </div>
-              ) : null}
-              <p className="border-t border-slate-800 pt-4 text-xs leading-5 text-slate-400">{team.leagueCopy}</p>
-            </div>
-          </div> : null}
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
-            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">Quick reference</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">{team.team} penalty taker FAQ</h2>
-            <div className="mt-5 divide-y divide-slate-800">
-              {faqItems.map((item) => (
-                <div key={item.question} className="py-4 first:pt-0 last:pb-0">
-                  <h3 className="font-semibold text-slate-100">{item.question}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{item.answer}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 border-t border-slate-800 pt-4 text-sm leading-6 text-slate-300">
-              For live goalscorer pricing, compare the filed order with the{" "}
-              <Link href="/fair-odds-lab" className="font-semibold text-emerald-300 hover:text-emerald-200">Goalscorer Fair Odds Lab</Link>.
-            </p>
-          </div>
+        <section className={styles.section} aria-labelledby="club-questions">
+          <h2 id="club-questions">{team.team} penalty taker FAQ</h2>
+          <div className={styles.qa}>{faqItems.map(item => <div key={item.question}><h3>{item.question}</h3><p>{item.answer}</p></div>)}</div>
         </section>
 
-        <section className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
-            <div className="flex items-start gap-3">
-              <MiniLeagueLogo team={team} />
-              <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">More {team.leagueLabel}</div>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">Related club penalty takers</h2>
-              </div>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-2 lg:grid-cols-4">
-              {related.map((relatedTeam) => (
-                <Link
-                  key={relatedTeam.relativeUrl}
-                  href={relatedTeam.relativeUrl}
-                  className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950/70 px-2.5 py-2.5 text-sm text-slate-300 transition hover:border-slate-600 hover:bg-slate-950 hover:text-slate-100 sm:px-3"
-                >
-                  <MiniClubLogo team={relatedTeam} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-slate-100 transition group-hover:text-emerald-300">
-                      {relatedTeam.team}
-                    </span>
-                    <span className="mt-0.5 block truncate text-xs text-slate-400">{relatedTeam.primary}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+        <section className={styles.section} aria-labelledby="other-clubs">
+          <div className={styles.sectionHead}><h2 id="other-clubs">Other {team.leagueLabel} clubs</h2><Link href={`/penalty-takers/${team.leagueKey}`} prefetch={false}>All {leagueTeams.length} clubs</Link></div>
+          <ul className={styles.others}>{related.map(club => <li key={club.relativeUrl}><Link href={club.relativeUrl} prefetch={false}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {club.logoPath && <img src={club.logoPath} alt="" width={34} height={34} loading="lazy" />}<span><strong>{club.team}</strong>{club.primary}</span></Link></li>)}</ul>
         </section>
 
-        <section className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/65 p-4 sm:p-5">
-          <div className="text-sm text-slate-300">
-            <span className="text-slate-100">Keep moving through {team.leagueLabel}:</span> use the previous and next links or return to the full table.
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {previous ? (
-              <Link
-                href={previous.relativeUrl}
-                className="group inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950 py-1.5 pr-3 pl-1.5 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
-              >
-                <MiniClubLogo team={previous} size="nav" />
-                <span>Prev: <span className="font-medium text-slate-100 transition group-hover:text-emerald-300">{previous.team}</span></span>
-              </Link>
-            ) : null}
-            {next ? (
-              <Link
-                href={next.relativeUrl}
-                className="group inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950 py-1.5 pr-3 pl-1.5 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
-              >
-                <MiniClubLogo team={next} size="nav" />
-                <span>Next: <span className="font-medium text-slate-100 transition group-hover:text-emerald-300">{next.team}</span></span>
-              </Link>
-            ) : null}
-            <Link
-              href={`/penalty-takers/${team.leagueKey}`}
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 py-1.5 pr-3 pl-1.5 text-xs text-emerald-100 transition hover:border-emerald-300/40 hover:bg-emerald-400/14"
-            >
-              <MiniLeagueLogo team={team} />
-              <span>All {team.leagueLabel}</span>
-            </Link>
-            <Link
-              href="/penalty-takers/methodology"
-              className="inline-flex items-center rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
-            >
-              How we verify takers
-            </Link>
-          </div>
-        </section>
+        <RelatedLinks title="Useful next" links={[
+          { href: "/fair-odds-lab", title: "Fair Odds Lab", description: "Our goalscorer odds next to the bookmakers’." },
+          { href: "/penalty-takers/methodology", title: "How we verify takers", description: "What changes an order, and what does not.", icon: "method" },
+          { href: "/penalty-news", title: "Penalty News", description: "A report on every league penalty." },
+          { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds for every coming match." },
+        ]} />
       </main>
-
       <Footer />
     </div>
   );
