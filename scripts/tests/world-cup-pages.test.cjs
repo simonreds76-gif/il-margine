@@ -63,3 +63,14 @@ test('short country names in old tips still find a crest',()=>{
 test('a player without a photo shows his country crest, never bare initials',()=>{
  assert.match(read(pages[1]),/photos\[0\] \?\? team\.crest/);assert.match(read(pages[1]),/photos\[1\] \?\? team\.crest/);
 });
+test('the words people search for in Google stay on the pages',async()=>{
+ const teams=await lib.readWorldCupTeams();
+ for(const team of teams){
+  const who=lib.inSentence(team.name),questions=lib.worldCupTeamFaq(team).map(item=>item.question);
+  assert.equal(questions[0],`Who is ${team.name}'s penalty taker?`);
+  assert.equal(questions[1],`Who takes penalties for ${who} at World Cup 2026?`);
+  assert.match(lib.worldCupTeamLead(team),/ penalty taker at the 2026 World Cup, with /);
+ }
+ assert.deepEqual(teams.filter(lib.worldCupOfficialName).map(lib.worldCupOfficialName).sort(),['Cabo Verde','Congo DR',"Cote d'Ivoire",'IR Iran','Korea Republic']);
+ assert.match(read(pages[0]),/\{team\.name\} penalty taker<\/Link>/);assert.match(read(pages[1]),/\{row\.name\} penalty taker/);
+});

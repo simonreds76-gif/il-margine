@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Footer from "@/components/Footer";
 import PageHeading from "@/components/PageHeading";
 import RelatedLinks from "@/components/RelatedLinks";
@@ -6,7 +7,7 @@ import WorldCupBoard from "@/components/WorldCupBoard";
 import WorldCupPenaltyList from "@/components/WorldCupPenaltyList";
 import styles from "@/components/penalty-pages.module.css";
 import { BASE_URL } from "@/lib/config";
-import { inSentence, penaltiesOf, readWorldCupTeams, worldCupPenalties, worldCupShootouts, worldCupTeamName, worldCupTotals, WORLD_CUP_ORDER_DATE, WORLD_CUP_PAGES_UPDATED, WORLD_CUP_PENALTIES_URL, WORLD_CUP_REGIONS } from "@/lib/world-cup-penalties";
+import { inSentence, penaltiesOf, readWorldCupTeams, worldCupPenalties, worldCupResult, worldCupShootouts, worldCupTeamName, worldCupTotals, WORLD_CUP_ORDER_DATE, WORLD_CUP_PAGES_UPDATED, WORLD_CUP_PENALTIES_URL, WORLD_CUP_REGIONS } from "@/lib/world-cup-penalties";
 
 const PAGE_TITLE = "World Cup 2026 Penalty Takers by Nation";
 const PAGE_DESCRIPTION = "Penalty takers for all 48 teams at the 2026 World Cup, first and second choice, and every penalty taken at the tournament: who scored and who missed.";
@@ -21,6 +22,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${PAGE_TITLE} | Il Margine`, description: PAGE_DESCRIPTION, images: [IMAGE] },
   robots: { index: true, follow: true },
 };
+
+// The teams people look for most in Google.
+const SEARCHED = ["Spain", "Argentina", "England", "Morocco", "Mexico", "Netherlands", "France", "Brazil", "Portugal"];
 
 export default async function WorldCup2026PenaltyTakersPage() {
   const teams = await readWorldCupTeams(), totals = worldCupTotals();
@@ -37,7 +41,7 @@ export default async function WorldCup2026PenaltyTakersPage() {
     {json.map((data, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />)}
     <main id="main-content" className="site-container">
       <PageHeading title="World Cup 2026 penalty takers" crumb="World Cup 2026" icon="penalty" trail={[{ href: "/penalty-takers", label: "Penalty takers" }]} meta={<span>Order as it stood on {WORLD_CUP_ORDER_DATE}, before the tournament</span>}>
-        <p>Who takes penalties for each of the 48 teams, first and second choice, and what happened when they got one at the tournament.</p></PageHeading>
+        <p>Who takes penalties for every team at the 2026 FIFA World Cup: the first-choice penalty taker, the second choice, and every penalty scored or missed at the tournament.</p></PageHeading>
       <WorldCupBoard rows={rows} regions={WORLD_CUP_REGIONS} />
       <section className={styles.section} aria-labelledby="every-penalty">
         <h2 id="every-penalty">Every penalty at the 2026 World Cup</h2>
@@ -48,6 +52,11 @@ export default async function WorldCup2026PenaltyTakersPage() {
           <li><b>{totals.first + totals.second} of {totals.taken}</b>taken by our first or second choice</li>
         </ul>
         <WorldCupPenaltyList rows={worldCupPenalties} teams={teams} />
+      </section>
+      <section className={styles.section} aria-labelledby="searched">
+        <h2 id="searched">Who takes penalties for each country?</h2>
+        <p>The teams people ask about most. Every other country is in the table above.</p>
+        <ul className={styles.rules}>{SEARCHED.map(key => teams.find(team => team.key === key)!).map(team => <li key={team.key}><h3><Link href={team.url} prefetch={false}>{team.name} penalty taker</Link></h3><p>{team.first}, then {team.second}. {worldCupResult(team)}</p></li>)}</ul>
       </section>
       <section className={styles.section} aria-labelledby="shoot-outs">
         <h2 id="shoot-outs">Shoot-outs</h2>

@@ -8,7 +8,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import WorldCupPenaltyList from "@/components/WorldCupPenaltyList";
 import styles from "@/components/penalty-pages.module.css";
 import { BASE_URL } from "@/lib/config";
-import { inSentence, penaltiesOf, readWorldCupTeams, shootoutsOf, worldCupTeamDescription, worldCupTeamFaq, worldCupTeamLead, worldCupTeamName, worldCupTeamTitle, WORLD_CUP_ORDER_DATE, WORLD_CUP_PAGES_UPDATED, WORLD_CUP_PATH, WORLD_CUP_PENALTIES_URL } from "@/lib/world-cup-penalties";
+import { inSentence, penaltiesOf, readWorldCupTeams, shootoutsOf, worldCupOfficialName, worldCupTeamDescription, worldCupTeamFaq, worldCupTeamLead, worldCupTeamName, worldCupTeamTitle, WORLD_CUP_ORDER_DATE, WORLD_CUP_PAGES_UPDATED, WORLD_CUP_PATH, WORLD_CUP_PENALTIES_URL } from "@/lib/world-cup-penalties";
 
 type PageProps = { params: Promise<{ teamSlug: string }> };
 
@@ -49,7 +49,7 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
       <PageHeading title={`${team.name} penalty taker`} crumb={team.name} trail={[{ href: "/penalty-takers", label: "Penalty takers" }, { href: WORLD_CUP_PATH, label: "World Cup 2026" }]}
         // eslint-disable-next-line @next/next/no-img-element
         mark={<img src={team.crest} alt={`${team.name} crest`} width={72} height={72} className={styles.crest} />}
-        meta={<><span>World Cup 2026</span><span>Group {team.group}</span><span>Order as it stood on {WORLD_CUP_ORDER_DATE}</span></>}>
+        meta={<><span>World Cup 2026</span><span>Group {team.group}</span>{worldCupOfficialName(team) && <span>Listed by FIFA as {worldCupOfficialName(team)}</span>}<span>Order as it stood on {WORLD_CUP_ORDER_DATE}</span></>}>
         <p>{worldCupTeamLead(team)}</p></PageHeading>
       <div className={styles.answer}>
         <section className={styles.panel} aria-labelledby="penalty-order">
@@ -74,10 +74,10 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
         <div className={styles.qa}>{faq.map(item => <div key={item.question}><h3>{item.question}</h3><p>{item.answer}</p></div>)}</div>
       </section>
       <section className={styles.section} aria-labelledby="other-teams">
-        <div className={styles.sectionHead}><h2 id="other-teams">Other teams</h2><Link href={WORLD_CUP_PATH} prefetch={false}>All 48 teams</Link></div>
+        <div className={styles.sectionHead}><h2 id="other-teams">Other World Cup penalty takers</h2><Link href={WORLD_CUP_PATH} prefetch={false}>All 48 teams</Link></div>
         <ul className={styles.others}>{others.map(row => <li key={row.slug}><Link href={row.url} prefetch={false}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={row.crest} alt="" width={34} height={34} loading="lazy" className={styles.crest} /><span><strong>{row.name}</strong>{row.first}</span></Link></li>)}</ul>
+          <img src={row.crest} alt="" width={34} height={34} loading="lazy" className={styles.crest} /><span><strong>{row.name} penalty taker</strong>{row.first}</span></Link></li>)}</ul>
       </section>
       <RelatedLinks title="Useful next" links={[
         { href: "/penalty-takers", title: "Club penalty takers", description: "All 96 clubs in the top five leagues, this season." },
