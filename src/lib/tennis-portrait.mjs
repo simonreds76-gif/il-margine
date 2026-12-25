@@ -31,8 +31,9 @@ for (const row of recovered) {
 /** @returns {string | null} */
 export const ownTennisPhoto = id => id && Object.hasOwn(own.players, id) ? `/players/atp/${id}.webp` : null;
 for (const [id, names] of Object.entries(own.players)) for (const name of names) {
-  const key = words(name);
-  merged.set(key, { name: merged.get(key)?.name ?? name, src: ownTennisPhoto(id), own: id });
+  const key = words(name), before = merged.get(key);
+  // A player matched by his exact full name stays matched: he now gets our copy, not the outside photo.
+  merged.set(key, { name: before?.name ?? name, src: ownTennisPhoto(id), own: id, ...(before?.atlasFallback === true ? { atlasFallback: true } : {}) });
 }
 // Two names of one player are still one player.
 const single = rows => rows.length === 1 || (rows[0]?.own && rows.every(row => row.own === rows[0].own)) ? rows[0] : null;

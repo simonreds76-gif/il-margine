@@ -5,14 +5,15 @@ import { buildTennisMatchday } from '../../src/lib/tennis-matchday.mjs';
 import { atlasPlayerPortrait } from '../../src/components/return-atlas/atlas-ui.mjs';
 
 test('Basile has one verified portrait across future Matchday fixtures and Challenger Atlas', () => {
-  const url='https://images.wimbledon.com/wide_nobg/atpb0vx.png';
+  // Our own copy, kept under his id. It comes before the outside photo he had before.
+  const url='/players/atp/vbt-84337.webp';
   const basile={id:'vbt-84337',name:'Pierluigi Basile'};
   assert.equal(portrait('P. Basile')?.src,url);
   assert.equal(portrait('Basile P.')?.src,url);
   assert.equal(portrait('Alessio Basile')?.src,null);
   assert.equal(portrait('Basile'),null);
   assert.deepEqual(atlasPlayerPortrait(basile,{}),{url});
-  assert.deepEqual(atlasPlayerPortrait(basile,{'vbt-84337':{url:'/already-verified.png'}}),{url:'/already-verified.png'});
+  assert.deepEqual(atlasPlayerPortrait(basile,{'vbt-84337':{url:'/already-verified.png'}}),{url});
   assert.equal(atlasPlayerPortrait({id:'other',name:'Alessio Basile'},{}),null);
   assert.equal(atlasPlayerPortrait({id:'other',name:'Basile'},{}),null);
   const history={players:[{...basile,portrait:null},{id:'sakamoto',name:'Rei Sakamoto',portrait:null}],matches:[],asOf:'2027-02-01',through:'2027-01-31'};
