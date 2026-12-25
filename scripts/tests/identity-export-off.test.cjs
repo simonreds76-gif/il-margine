@@ -13,7 +13,7 @@ const silhouette = "/images/placeholder-player.svg";
 const shield = "/images/placeholder-shield.svg";
 const imageMap = "./data/identity/map.json.gz";
 const readers = [
-  "/admin/models",
+  "/admin/models", "/admin/player-props",
   "/api/admin/model-signals",
   "/api/admin/bets",
   "/",

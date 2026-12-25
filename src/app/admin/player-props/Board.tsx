@@ -1,0 +1,226 @@
+"use client";
+
+import { Fragment, useMemo, useState } from "react";
+
+import { MARKETS, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
+
+const uk = (iso: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London", ...options });
+const clock = (iso: string) => uk(iso, { hour: "2-digit", minute: "2-digit" });
+const day = (iso: string) => uk(iso, { weekday: "short", day: "numeric", month: "short" });
+const signed = (n: number, digits = 0) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}%`;
+
+const control =
+  "min-h-11 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 text-sm text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300";
+const gradeTone: Record<Grade, string> = {
+  A: "bg-emerald-400 text-emerald-950",
+  B: "bg-sky-300 text-sky-950",
+  C: "bg-slate-600 text-slate-100",
+};
+const teamsText: Record<Match["teams"], string> = { official: "Teams official", expected: "Expected teams", none: "No teams yet" };
+
+function GradeMark({ grade }: { grade: Grade }) {
+  return (
+    <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-bold ${gradeTone[grade]}`}>
+      <span className="sr-only">Grade </span>{grade}
+    </span>
+  );
+}
+
+function OtherOdds({ row }: { row: Row }) {
+  const rest = row.odds.filter((o) => !row.shownBooks.includes(o.book));
+  if (!rest.length) return <span className="text-slate-500">None</span>;
+  return (
+    <span className="flex flex-wrap gap-x-3 gap-y-0.5">
+      {rest.map((o) => (
+        <span key={o.book} className={`whitespace-nowrap ${o.old ? "text-slate-500" : "text-slate-300"}`}>
+          <span className="tabular-nums">{o.odds.toFixed(2)}</span> <span className="text-slate-400">{o.book}{o.old ? ` (${clock(o.read)})` : ""}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Reasons({ row, match }: { row: Row; match: Match }) {
+  const what = MARKETS[row.market].toLowerCase();
+  const rival = row.club === match.home ? match.away : match.home;
+  const facts: [string, string][] = [
+    ["Our chance", `${(100 * row.chance).toFixed(1)}%`],
+    ["Lowest odds to take", row.take.toFixed(2)],
+    ["First shown", `${row.first.odds.toFixed(2)}, ${day(row.first.at)} ${clock(row.first.at)}`],
+  ];
+  if (row.expected != null) facts.push([`Expected ${what}`, row.expected.toFixed(2)]);
+  if (row.rate != null) facts.push([`Recent ${what} per 90 min`, row.rate.toFixed(2)]);
+  if (row.mins != null) facts.push(["Expected minutes when starting", String(row.mins)]);
+  return (
+    <div className="space-y-3 text-sm">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+        {facts.map(([label, value]) => (
+          <div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="mt-0.5 font-medium tabular-nums">{value}</dd></div>
+        ))}
+      </dl>
+      {row.matchup != null && (
+        <p className="max-w-3xl leading-relaxed text-slate-300">
+          Against {rival} the model moves his {what} by {signed(row.matchup, 1)} compared with an average opponent.
+          {row.zone != null && ` ${rival} have recently allowed ${row.zone === 0 ? "an average number of" : `${Math.abs(row.zone)}% ${row.zone > 0 ? "more" : "fewer"}`} ${what} to players in his part of the pitch.`}
+        </p>
+      )}
+      {row.boost && (
+        <p className="max-w-3xl leading-relaxed text-amber-200">
+          Only worth it at Grosvenor with Bench Boost, where his replacement&apos;s {what} count too. The chance shown includes the replacement.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function Board({ snapshot, badges }: { snapshot: Snapshot; badges: Record<string, string> }) {
+  const [filters, setFilters] = useState<Filters>({ grade: "AB", match: "all", market: "all", book: "all", search: "" });
+  const [open, setOpen] = useState<string | null>(null);
+  const set = (change: Partial<Filters>) => setFilters((f) => ({ ...f, ...change }));
+  const matches = useMemo(() => new Map(snapshot.matches.map((m) => [m.id, m])), [snapshot]);
+  const rows = useMemo(() => rowsFor(snapshot, filters), [snapshot, filters]);
+  const small = useMemo(() => rowsFor(snapshot, { ...filters, grade: "all" }).length - rows.length, [snapshot, filters, rows]);
+  const official = snapshot.matches.filter((m) => m.teams === "official").length;
+  const waiting = snapshot.matches.filter((m) => m.teams === "none");
+  const books = Object.keys(snapshot.reads);
+  const badge = (club: string) => (
+    // eslint-disable-next-line @next/next/no-img-element -- Versioned badge or local SVG.
+    <img src={badges[club]} alt="" width={20} height={20} loading="lazy" className="h-5 w-5 shrink-0 object-contain" />
+  );
+  return (
+    <>
+      <section aria-label="Status" className="mb-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm leading-relaxed">
+        <p>
+          <strong>Updated {day(snapshot.at)}, {clock(snapshot.at)} UK.</strong>{" "}
+          {snapshot.matches.length} {snapshot.matches.length === 1 ? "match" : "matches"} in the next 36 hours, {official} with official teams.
+        </p>
+        <p className="mt-1 text-slate-300">
+          First list about 07:00, new odds every hour, final signals about an hour before kick-off when teams are official. Those also go to Telegram.
+        </p>
+        {books.length > 0 && (
+          <p className="mt-1 text-xs text-slate-400">Odds read: {books.map((b) => `${b} ${day(snapshot.reads[b])} ${clock(snapshot.reads[b])}`).join(", ")}.</p>
+        )}
+        {waiting.length > 0 && (
+          <p className="mt-1 text-xs text-amber-200">No teams yet, so no signals: {waiting.map((m) => `${m.home} v ${m.away}`).join(", ")}.</p>
+        )}
+      </section>
+
+      <section aria-label="Filters" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <select aria-label="Grade" className={control} value={filters.grade} onChange={(e) => set({ grade: e.target.value as Filters["grade"] })}>
+          <option value="AB">Grades A and B</option><option value="A">Grade A only</option><option value="all">All grades</option>
+        </select>
+        <select aria-label="Match" className={control} value={filters.match} onChange={(e) => set({ match: e.target.value })}>
+          <option value="all">All matches</option>
+          {snapshot.matches.map((m) => <option key={m.id} value={m.id}>{clock(m.kickoff)} {m.home} v {m.away}</option>)}
+        </select>
+        <select aria-label="Market" className={control} value={filters.market} onChange={(e) => set({ market: e.target.value })}>
+          <option value="all">All markets</option>
+          {Object.entries(MARKETS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+        <select aria-label="Bookmaker" className={control} value={filters.book} onChange={(e) => set({ book: e.target.value })}>
+          <option value="all">Best odds anywhere</option>
+          {books.map((b) => <option key={b} value={b}>{b} only</option>)}
+        </select>
+        <input aria-label="Search player or club" placeholder="Player or club" className={`${control} col-span-2 sm:col-span-1`} value={filters.search} onChange={(e) => set({ search: e.target.value })} />
+      </section>
+
+      <p role="status" className="mb-2 text-sm text-slate-300">
+        {rows.length} {rows.length === 1 ? "signal" : "signals"}
+        {small > 0 && filters.grade !== "all" && <>, {small} lower grade hidden <button type="button" className="ml-1 min-h-11 text-emerald-200 underline underline-offset-4" onClick={() => set({ grade: "all" })}>Show all</button></>}
+      </p>
+
+      {rows.length === 0 ? (
+        <p className="rounded-xl border border-slate-700 p-5 text-slate-300">No signal matches these filters.</p>
+      ) : (
+        <>
+          <div className="hidden overflow-x-auto rounded-xl border border-slate-700 lg:block">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Player signals, best value first</caption>
+              <thead className="bg-slate-900 text-xs text-slate-400">
+                <tr>
+                  {["Grade", "Player", "Bet", "Best odds", "Fair", "EV", "Starts", "Matchup", "Other bookmakers"].map((h, i) => (
+                    <th key={h} scope="col" className={`px-3 py-3 font-medium ${i >= 3 && i <= 7 ? "text-right" : ""}`}>{h}</th>
+                  ))}
+                  <th scope="col" className="px-3 py-3"><span className="sr-only">Details</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => {
+                  const m = matches.get(r.match)!;
+                  return (
+                    <Fragment key={r.id}>
+                      <tr className="border-t border-slate-800 align-middle hover:bg-slate-900/60">
+                        <td className="px-3 py-2.5"><GradeMark grade={r.shownGrade} /></td>
+                        <th scope="row" className="px-3 py-2.5 font-normal">
+                          <span className="flex items-center gap-2">{badge(r.club)}<strong className="font-semibold text-white">{r.player}</strong></span>
+                          <span className="mt-0.5 block text-xs text-slate-400">{day(m.kickoff)} {clock(m.kickoff)}, {m.home} v {m.away}</span>
+                        </th>
+                        <td className="whitespace-nowrap px-3 py-2.5">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="block text-xs text-amber-200">Bench Boost only</span>}</td>
+                        <td className="px-3 py-2.5 text-right"><strong className="text-base tabular-nums text-white">{r.shownOdds.toFixed(2)}</strong><span className="block text-xs text-slate-400">{r.shownBooks.join(", ")}</span></td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{r.fair.toFixed(2)}</td>
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-300">{signed(100 * r.shownEv, 1)}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{m.teams === "official" ? "Yes" : `${Math.round(100 * r.start)}%`}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{r.matchup == null ? "-" : signed(r.matchup)}</td>
+                        <td className="px-3 py-2.5 text-xs"><OtherOdds row={r} /></td>
+                        <td className="px-3 py-2.5 text-right">
+                          <button type="button" aria-expanded={open === r.id} aria-label={`Why ${r.player}`} className="min-h-11 px-2 text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Close" : "Why"}</button>
+                        </td>
+                      </tr>
+                      {open === r.id && <tr className="bg-slate-900/60"><td colSpan={10} className="px-4 py-4"><Reasons row={r} match={m} /></td></tr>}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="space-y-3 lg:hidden">
+            {rows.map((r) => {
+              const m = matches.get(r.match)!;
+              return (
+                <li key={r.id} className="rounded-xl border border-slate-700 bg-slate-900/50 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="flex items-center gap-2 font-semibold text-white">{badge(r.club)}<span className="min-w-0 break-words">{r.player}</span></h2>
+                      <p className="mt-1 text-sm">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="text-amber-200">, Bench Boost only</span>}</p>
+                      <p className="mt-0.5 text-xs text-slate-400">{day(m.kickoff)} {clock(m.kickoff)}, {m.home} v {m.away}. {teamsText[m.teams]}.</p>
+                    </div>
+                    <GradeMark grade={r.shownGrade} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-4 gap-2 border-t border-slate-800 pt-3 text-sm tabular-nums">
+                    <div><dt className="text-xs text-slate-400">Best odds</dt><dd className="font-bold text-white">{r.shownOdds.toFixed(2)}</dd></div>
+                    <div><dt className="text-xs text-slate-400">Fair</dt><dd>{r.fair.toFixed(2)}</dd></div>
+                    <div><dt className="text-xs text-slate-400">EV</dt><dd className="font-semibold text-emerald-300">{signed(100 * r.shownEv)}</dd></div>
+                    <div><dt className="text-xs text-slate-400">Starts</dt><dd>{m.teams === "official" ? "Yes" : `${Math.round(100 * r.start)}%`}</dd></div>
+                  </dl>
+                  <p className="mt-2 text-xs text-slate-300">{r.shownBooks.join(", ")}</p>
+                  <div className="mt-1 text-xs"><OtherOdds row={r} /></div>
+                  <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-sm text-emerald-200">Why this bet</summary><div className="pt-2"><Reasons row={r} match={m} /></div></details>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      <section aria-label="How grades did in tests" className="mt-6 rounded-xl border border-slate-700 p-4 text-sm">
+        <h2 className="font-semibold">What the grades mean</h2>
+        <p className="mt-1 max-w-3xl leading-relaxed text-slate-300">
+          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it.
+        </p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+          {(["A", "B", "C"] as const).map((g) => {
+            const t = snapshot.tested[g];
+            return (
+              <li key={g} className="flex items-start gap-3 rounded-lg bg-slate-900/70 p-3">
+                <GradeMark grade={g} />
+                <span><span className="block">{{ A: "EV 20% or more", B: "EV 10 to 20%", C: "EV 5 to 10%" }[g]}</span><span className="block text-xs tabular-nums text-slate-400">ROI {signed(t.roi, 1)} on {t.bets.toLocaleString("en-GB")} bets, likely range {signed(t.low)} to {signed(t.high)}</span></span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
+  );
+}
