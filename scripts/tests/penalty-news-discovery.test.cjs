@@ -11,7 +11,7 @@ const source = require('../../data/penalty-news/articles.json');
 function load(file, imports = {}) {
   const module = { exports: {} };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
-  vm.runInNewContext(code, { module, exports: module.exports, Request, Response, URL, Intl, Date, console, require: name => Object.hasOwn(imports, name) ? imports[name] : require(name) });
+  vm.runInNewContext(code, { module, exports: module.exports, Request, Response, URL, Intl, Date, console, process, require: name => Object.hasOwn(imports, name) ? imports[name] : require(name) });
   return module.exports;
 }
 const helpers = load('src/lib/penalty-news.ts');
@@ -28,6 +28,9 @@ const shared = { 'next/link': Link, 'next/image': Image, '@/lib/penalty-news': h
 const feed = load('src/components/PenaltyNewsFeed.tsx', shared);
 shared['@/components/PenaltyReportRows'] = load('src/components/PenaltyReportRows.tsx', { ...shared, '@/components/PenaltyNewsFeed': feed }).default;
 
+let idMap;
+const identity = load('src/lib/identity-map.ts', { './player-name-matching': load('src/lib/player-name-matching.ts'), './identity-image-params': load('src/lib/identity-image-params.ts') });
+const takers = load('src/lib/penalty-taker-identity.ts', { 'server-only': {}, './identity-images': { siteIdentities: () => (idMap ??= identity.IdentityMap.load(path.join(root, 'data/identity/map.json.gz'))) }, './player-name-matching': load('src/lib/player-name-matching.ts') });
 const seasonPenalties = load('src/lib/club-season-penalties.ts', { '../../data/goalscorer/club-penalties-2026-27-opening.json': require('../../data/goalscorer/club-penalties-2026-27-opening.json'), './penalty-news': helpers });
 
 test('presentation preserves all source records, dates and incident evidence', () => {
@@ -83,7 +86,7 @@ test('archive metadata is self-canonical, page 1 redirects and invalid pages fai
 });
 
 test('article metadata uses a consistent compact title and preserves the incident dates and URL', async () => {
-  const route = load('src/app/penalty-news/[slug]/page.tsx', { ...shared, '@/components/PenaltyNewsFeed': feed, 'next/navigation': { notFound: () => { throw Error('404'); } }, '@/lib/club-season-penalties': seasonPenalties, '@/lib/club-penalty-takers': { CLUB_PENALTY_SEASON: '2026/27' }, '@/lib/player-name-matching': load('src/lib/player-name-matching.ts') });
+  const route = load('src/app/penalty-news/[slug]/page.tsx', { ...shared, '@/components/PenaltyNewsFeed': feed, 'next/navigation': { notFound: () => { throw Error('404'); } }, '@/lib/club-season-penalties': seasonPenalties, '@/lib/penalty-taker-identity': takers, '@/lib/club-penalty-takers': { CLUB_PENALTY_SEASON: '2026/27' } });
   for (const a of penaltyNews.articles) {
     const meta = await route.generateMetadata({ params: Promise.resolve({ slug: a.slug }) });
     assert.equal(meta.openGraph.title, helpers.newsSeoTitle(a));
@@ -120,7 +123,7 @@ test('the news pages share the new look, and the publishing job can still read t
 });
 
 test('every report shows the taker\'s own penalties this season, with that penalty among them', async () => {
-  const route = load('src/app/penalty-news/[slug]/page.tsx', { ...shared, '@/components/PenaltyNewsFeed': feed, 'next/navigation': { notFound: () => { throw Error('404'); } }, '@/lib/club-season-penalties': seasonPenalties, '@/lib/club-penalty-takers': { CLUB_PENALTY_SEASON: '2026/27' }, '@/lib/player-name-matching': load('src/lib/player-name-matching.ts') });
+  const route = load('src/app/penalty-news/[slug]/page.tsx', { ...shared, '@/components/PenaltyNewsFeed': feed, 'next/navigation': { notFound: () => { throw Error('404'); } }, '@/lib/club-season-penalties': seasonPenalties, '@/lib/penalty-taker-identity': takers, '@/lib/club-penalty-takers': { CLUB_PENALTY_SEASON: '2026/27' } });
   for (const a of penaltyNews.articles) {
     const html = renderToStaticMarkup(await route.default({ params: Promise.resolve({ slug: a.slug }) }));
     const [, scored, taken] = html.match(/this season: (\d+) scored from (\d+)/) ?? [];
@@ -129,10 +132,23 @@ test('every report shows the taker\'s own penalties this season, with that penal
   }
 });
 
-test('one spelling per player at each club, so his record is counted once', () => {
-  const opening = require('../../data/goalscorer/club-penalties-2026-27-opening.json');
+test('takers are matched by our player ID: two spellings count once, two players never do', () => {
+  const date = penaltyNews.checkedThrough.slice(0, 10), opening = require('../../data/goalscorer/club-penalties-2026-27-opening.json');
+  const hull = takers.takerMatcher('Hull City', '/penalty-takers/epl/hull-city', date);
+  assert.ok(hull('Oli McBurnie', 'Oliver McBurnie'));
+  assert.ok(!hull('Oli McBurnie', 'Somebody Else'));
+  const unknown = takers.takerMatcher('No Such Club', '/penalty-takers/epl/no-such-club', date);
+  assert.ok(unknown('Adam Hlozek', 'Adam Hložek') && !unknown('Oli McBurnie', 'Oliver McBurnie'));
   const clubs = {};
   for (const row of [...opening.penalties, ...opening.later, ...source.articles]) (clubs[row.clubUrl] ??= new Set()).add(row.player);
-  assert.equal(clubs['/penalty-takers/epl/hull-city'] && [...clubs['/penalty-takers/epl/hull-city']].filter(name => /McBurnie/.test(name)).length, 1);
-  assert.equal([...clubs['/penalty-takers/epl/brighton']].filter(name => /Gro(ss|ß)/.test(name)).length, 1);
+  const names = Object.fromEntries(source.articles.map(a => [a.clubUrl, a.club])), joined = [];
+  for (const [url, players] of Object.entries(clubs)) {
+    if (!names[url]) continue;
+    const same = takers.takerMatcher(names[url], url, date);
+    [...players].forEach((a, i, all) => all.slice(i + 1).forEach(b => { if (same(a, b)) joined.push([a, b].sort().join(' / ')); }));
+  }
+  // Every pair joined is the same surname: an ID never merges two different men.
+  const surname = name => name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').split(' ').at(-1).toLowerCase();
+  for (const pair of joined) { const [a, b] = pair.split(' / '); assert.equal(surname(a), surname(b), pair); }
+  assert.ok(joined.includes('Oli McBurnie / Oliver McBurnie'));
 });

@@ -10,8 +10,8 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { newsDate, newsImageUrl, newsSeoTitle, newsText } from "@/lib/penalty-news";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { clubSeasonPenalties } from "@/lib/club-season-penalties";
+import { takerMatcher } from "@/lib/penalty-taker-identity";
 import { CLUB_PENALTY_SEASON } from "@/lib/club-penalty-takers";
-import { foldNameText } from "@/lib/player-name-matching";
 import styles from "@/components/PenaltyNews.module.css";
 
 export const dynamic = "force-static";
@@ -34,8 +34,8 @@ export default async function PenaltyReport({ params }: { params: Promise<{ slug
   const [lead, ...text] = newsText(a);
   const sameMatch = penaltyNews.articles.filter(other => other.matchId === a.matchId && other.id !== a.id);
   const sameClub = penaltyNews.articles.filter(other => other.clubUrl === a.clubUrl && other.id !== a.id && !sameMatch.includes(other)).sort((x, y) => y.kickoff.localeCompare(x.kickoff)).slice(0, 4);
-  const plain = (name: string) => foldNameText(name).toLowerCase();
-  const record = clubSeasonPenalties(penaltyNews.articles, a.clubUrl).filter(row => plain(row.player) === plain(a.player));
+  const sameTaker = takerMatcher(a.club, a.clubUrl, penaltyNews.checkedThrough.slice(0, 10));
+  const record = clubSeasonPenalties(penaltyNews.articles, a.clubUrl).filter(row => sameTaker(row.player, a.player));
   const scored = record.filter(row => row.outcome === "scored").length;
   const schema = { "@context": "https://schema.org", "@type": "NewsArticle", headline: a.title,
     mainEntityOfPage: `https://ilmargine.bet/penalty-news/${a.slug}`, datePublished: a.publishedAt, dateModified: a.updatedAt,
