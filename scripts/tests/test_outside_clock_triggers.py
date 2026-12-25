@@ -164,6 +164,7 @@ class OutsideClock(unittest.TestCase):
         self.assertIn("steps.odds.outputs.full == 'yes'", panel["if"])
         self.assertIn("steps.teams.outputs.teams != ''", panel["if"])
         self.assertNotIn("${{", panel["run"])
+        self.assertIn("FOOTBALL_CONTEXT_KEY", panel["env"])
         self.assertEqual([step["name"] for step in steps if "OPS_ALERT_TELEGRAM_BOT_TOKEN" in step.get("env", {})], [panel["name"]])
 
 
