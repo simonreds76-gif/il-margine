@@ -27,7 +27,7 @@ test('initials identify brothers, with punctuation, spacing and accents', () => 
   for (const name of ['F. Cerundolo','F Cerúndolo','Francisco Cerundolo','Cerundolo F.','Cerúndolo F']) assert.equal(portrait(name)?.name,'Francisco Cerundolo');
   for (const name of ['J.M. Cerundolo','J. M. Cerundolo','JM Cerundolo','Cerundolo J.M.','Cerundolo J. M.']) assert.equal(portrait(name)?.name,'Juan Manuel Cerundolo');
   assert.equal(portrait('P. Tsitsipas')?.name,'Petros Tsitsipas');
-  assert.equal(portrait('P. Tsitsipas')?.src,null);
+  assert.equal(portrait('P. Tsitsipas')?.src,'/players/atp/vbt-15061.webp');
   for (const name of ['Tsitsipas','Cerundolo','X. Tsitsipas','S. Tsitsipas / P. Tsitsipas']) assert.equal(portrait(name),null);
 });
 test('our own photo keeps every short name working, also for a player with two known names', () => {
