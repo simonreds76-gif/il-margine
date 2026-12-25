@@ -24,7 +24,7 @@ const tools = [
   { href: "/penalty-takers", name: "Penalty takers", uses: "Who took each penalty, who else was on the pitch, and what managers and players have said. A person checks every change.", limit: "A manager can change his mind on the day. If we do not know who is next, we leave the place empty." },
   { href: "/football-atlas/fixtures", name: "Football Matchday", uses: "The odds of 11 UK bookmakers, read through the day. The chances are the market’s, with the margin taken out.", limit: "These are the market’s chances, not ours." },
   { href: "/return-atlas", name: "Return Atlas", uses: "One unit on every match at the odds recorded before it, for clubs, managers and tennis players. The variance range shows what the same bets would do if the odds were right.", limit: "It is history. Most records sit inside the variance range." },
-  { href: "/bookmakers", name: "Bookmaker margins", uses: "The odds of UK bookmakers on the same matches, checked on the date shown.", limit: "It is a small sample. A low margin on match odds does not mean good odds on player bets." },
+  { href: "/bookmakers", name: "Bookmaker margins", uses: "The home, draw and away odds of UK bookmakers on the same matches, read in the 24 hours before kick-off.", limit: "It is a small sample. A low margin on match odds does not mean good odds on player bets." },
 ];
 
 export default function MethodPage() {

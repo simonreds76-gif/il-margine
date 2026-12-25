@@ -1,0 +1,23 @@
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 44px; }
+.two > section { padding: 24px; border: 1px solid #2b3c46; border-radius: 18px; background: #121c24; }
+.two h2, .faq h2, .partners h2 { margin: 0 0 12px; font-size: 22px; font-weight: 710; letter-spacing: -.02em; color: #f1f5f9; }
+.two p, .two li { font-size: 15.5px; line-height: 1.65; color: #bccad4; }
+.two p + p { margin-top: 11px; }
+.two ul { margin: 0; padding-left: 19px; list-style: disc; }
+.two li + li { margin-top: 8px; }
+.two li::marker { color: #57d196; }
+.two strong { color: #f1f5f9; }
+.two a, .faq a { color: #8ce5bd; text-decoration: underline; text-underline-offset: 3px; }
+.slips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 14px; }
+.slips div { padding: 14px 16px; border-radius: 12px; background: #0c141a; }
+.slips span { display: block; font-size: 14px; color: #a4b5c3; }
+.slips b { display: block; margin-top: 2px; font-size: 25px; font-weight: 740; letter-spacing: -.02em; color: #f1f5f9; }
+.slips div:last-child b { color: #7fe3b6; }
+.partners { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; margin-top: 44px; padding: 22px 24px; border: 1px solid #2b3c46; border-radius: 18px; background: #0f181f; }
+.partners h2 { font-size: 18px; margin-bottom: 5px; }
+.partners p { margin: 0; font-size: 14.5px; line-height: 1.6; color: #a4b5c3; }
+.partners nav { display: flex; flex-wrap: wrap; gap: 9px; }
+.partners nav a { display: inline-flex; align-items: center; gap: 11px; min-height: 52px; padding: 5px 16px 5px 6px; border: 1px solid #2f4350; border-radius: 13px; color: #eef4f7; font-size: 15px; font-weight: 600; }
+.partners nav a:hover { border-color: #57d196; }
+.partners nav a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); margin-top: 32px; } .two > section { padding: 20px 16px; } .partners { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; } }
