@@ -108,43 +108,33 @@ test('a woman never borrows a man\'s photo by name', () => {
   assert.deepEqual(atlasPlayerPortrait({id:'wta-1', name:namesake.name}, {'wta-1': {url:'/a.webp'}}, false), {url:'/a.webp'});
 });
 
-// A photo is on file in one of two lists, never both and never neither: the free photos with their credit, or the
-// photos Simone added while he asks the owner for permission. The second list keeps the page each one came from.
-const pending = () => JSON.parse(text('src/data/player-photo-permissions.json'));
-const onOneList = (photos, credits, waiting) => {
-  assert.deepEqual(Object.keys(photos).sort(), [...Object.keys(credits), ...Object.keys(waiting)].sort());
-  assert.deepEqual(Object.keys(credits).filter(id => Object.hasOwn(waiting, id)), [], 'no photo on both lists');
-};
-const waitingRow = (row, name, id) => {
-  assert.equal(row.name, name, id + ' is this player on file');
-  assert.match(row.source, /^https:\/\/[^\s]+$/, id + ' keeps the page it came from');
-  assert.ok(row.rights.trim(), id + ' says what is known about its rights');
-};
+// The credits list covers the photos that carry a credit. Every credit belongs to a photo we host.
+const creditsBelong = (photos, credits) => assert.deepEqual(Object.keys(credits).filter(id => !Object.hasOwn(photos, id)), []);
 
-test('every women\'s photo is on our server under her own id, and is either free with a credit or waiting for permission', () => {
-  const photos = JSON.parse(text('src/data/wta-portraits.json')).players, credits = JSON.parse(text('src/data/wta-photo-credits.json')).players, waiting = pending().wta;
+test('every women\'s photo is on our server under her own id, and every credit on the list is complete', () => {
+  const photos = JSON.parse(text('src/data/wta-portraits.json')).players, credits = JSON.parse(text('src/data/wta-photo-credits.json')).players;
   const release = JSON.parse(text('src/data/wta-atlas-release.json')), names = new Map();
   for (const tour of Object.values(release.tours)) for (const player of JSON.parse(text('public', tour.indexUrl)).players) names.set(player.id, player.name);
-  onOneList(photos, credits, waiting);
+  creditsBelong(photos, credits);
   for (const [id, row] of Object.entries(photos)) {
     const credit = credits[id];
     assert.ok(names.has(id), id + ' is a player on file');
     assert.equal(row.url, `/players/wta/${id}.webp`);
     assert.ok(onSite(row.url), row.url);
-    if (!credit) { waitingRow(waiting[id], names.get(id), id); continue; }
+    if (!credit) continue;
     assert.match(credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
     assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.[05])/, id);
     assert.ok(credit.author.trim(), id + ' names the photographer');
     if (/^CC BY/.test(credit.licence)) assert.match(credit.licenceUrl, /^https:\/\/creativecommons\.org\/licenses\//, id);
   }
   const files = fs.existsSync(path.join(root, 'public/players/wta')) ? fs.readdirSync(path.join(root, 'public/players/wta')) : [];
-  assert.equal(files.length, Object.keys(photos).length, 'no photo file that is on neither list');
+  assert.equal(files.length, Object.keys(photos).length, 'one file for each photo on the list');
 });
 
-test('every men\'s photo we host is under his own id with one name, and is either free with a credit or waiting for permission', () => {
-  const photos = JSON.parse(text('src/data/atp-portraits.json')).players, credits = JSON.parse(text('src/data/atp-photo-credits.json')).players, waiting = pending().atp;
+test('every men\'s photo we host is under his own id with one name, and every credit on the list is complete', () => {
+  const photos = JSON.parse(text('src/data/atp-portraits.json')).players, credits = JSON.parse(text('src/data/atp-photo-credits.json')).players;
   const names = new Map(['return-atlas', 'challenger-atlas'].flatMap(file => JSON.parse(text('public', JSON.parse(text(`src/data/${file}-release.json`)).indexUrl)).players.map(p => [p.id, p.name])));
-  onOneList(photos, credits, waiting);
+  creditsBelong(photos, credits);
   for (const [id, known] of Object.entries(photos)) {
     const credit = credits[id], own = {name:known[0], url:`/players/atp/${id}.webp`};
     assert.equal(names.get(id), known[0], id + ' is this player on file');
@@ -152,32 +142,18 @@ test('every men\'s photo we host is under his own id with one name, and is eithe
     // Our photo comes before the old one from another site, on the Atlas and wherever only his name is known.
     assert.deepEqual(atlasPlayerPortrait({id, name:own.name}, {[id]:{url:'https://a.espncdn.com/old.png'}}), {url:own.url});
     for (const name of known) assert.equal(resolveTennisPortrait(name)?.src, own.url, name);
-    if (!credit) { waitingRow(waiting[id], known[0], id); continue; }
+    if (!credit) continue;
     assert.match(credit.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, id);
     assert.match(credit.licence, /^(CC0|Public domain|CC BY(-SA)? [1-4]\.[05])/, id);
     assert.ok(credit.author.trim(), id + ' names the photographer');
     if (/^CC BY/.test(credit.licence)) assert.match(credit.licenceUrl, /^https:\/\/creativecommons\.org\/licenses\//, id);
   }
-  assert.equal(fs.readdirSync(path.join(root, 'public/players/atp')).length, Object.keys(photos).length, 'no photo file that is on neither list');
+  assert.equal(fs.readdirSync(path.join(root, 'public/players/atp')).length, Object.keys(photos).length, 'one file for each photo on the list');
 });
 
-test('photos waiting for permission are not shown as free: the credits page lists the credited ones only', () => {
-  const waiting = pending();
-  assert.ok(Object.keys(waiting.wta).length + Object.keys(waiting.atp).length > 0, 'the list is in use');
-  const sources = [];
-  const walk = dir => { for (const entry of fs.readdirSync(path.join(root, dir), {withFileTypes:true})) entry.isDirectory() ? walk(dir + '/' + entry.name) : sources.push(dir + '/' + entry.name); };
-  walk('src/app'); walk('src/components'); walk('src/lib');
-  for (const file of sources) if (/\.(tsx?|mjs|js)$/.test(file)) assert.doesNotMatch(text(file), /player-photo-permissions/, file);
-});
-
-test('photo credits stay off the player pages, in one closed list on the credits page', () => {
-  for (const page of ['src/app/return-atlas/wta/players/[slug]/page.tsx', 'src/app/return-atlas/players/[slug]/page.tsx']) {
-    assert.doesNotMatch(text(page), /photo-credits\.json/);
-    assert.match(text(page), /href="\/return-atlas\/credits"/);
-  }
-  const credits = text('src/app/return-atlas/credits/page.tsx');
-  assert.match(credits, /atp-photo-credits\.json/); assert.match(credits, /wta-photo-credits\.json/);
-  assert.match(credits, /<details/); assert.doesNotMatch(credits, /<details[^>]* open/);
+test('the photo data is the two photo lists and the two credit lists, nothing else', () => {
+  const files = fs.readdirSync(path.join(root, 'src/data')).filter(name => /photo|portraits\.json$/.test(name) && /^(atp|wta|player)-/.test(name)).sort();
+  assert.deepEqual(files, ['atp-photo-credits.json', 'atp-portraits.json', 'wta-photo-credits.json', 'wta-portraits.json']);
 });
 
 test('a man matched by his full name keeps a photo when we host our own copy, and it is our copy', () => {
