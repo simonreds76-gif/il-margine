@@ -6,14 +6,12 @@ This project now includes code-level setup to improve discovery in AI search:
 - `robots.txt` blocks `/admin` and `/api` from indexing
 - `robots.txt` includes `host` and sitemap
 - `X-Robots-Tag: noindex, nofollow, noarchive` on `/api/*` and `/admin/*`
-- `/fair-odds` is indexable by default and included in sitemap (can be disabled with `FAIR_ODDS_INDEXABLE=false`)
 - `llms.txt` and `llms-full.txt` endpoints expose crawler-friendly page indexes
 - GA route tracking now keeps query params (including `utm_*`)
 - Custom GA event `ai_referral_landing` is sent when AI referral is detected
 
 ## Runtime flags
 
-- `FAIR_ODDS_INDEXABLE=true|false` (default: `true`)
 
 ## Manual steps still required (outside code)
 

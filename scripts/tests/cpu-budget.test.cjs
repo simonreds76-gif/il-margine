@@ -106,17 +106,19 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
  assert.equal(error.status,500);assert.equal(error.headers.get('Cache-Control'),'no-store');
  fail=false;assert.equal((await api.GET(new Request('https://example.com/api/public-record?scope=tennis'))).status,200);
 });
-function fairApi(hosted, run) {
+function fairApi(hosted, run, admin=true) {
  const source=fs.readFileSync(path.join(root,'src/app/api/fair-odds/route.ts'),'utf8');
  return compile(source.slice(source.indexOf('const hostedResponseCache =')),{},
- {createBoundedAsyncCache:cache.createBoundedAsyncCache,NextResponse:{json:(p,o)=>Response.json(p,o)},API_TIMEOUT_MS:1000,run,process:{env:hosted?{VERCEL:'1'}:{}}});
+ {createBoundedAsyncCache:cache.createBoundedAsyncCache,NextResponse:{json:(p,o)=>Response.json(p,o)},API_TIMEOUT_MS:1000,run,isAdminSession:async()=>admin,process:{env:hosted?{VERCEL:'1'}:{}}});
 }
 test('hosted fair odds coalesces, clones independently, and local refresh stays direct',async()=>{
  let calls=0;const run=async()=>Response.json({version:++calls});
  const hosted=fairApi(true,run);
  const [a,b]=await Promise.all([hosted.GET(),hosted.GET()]);
  assert.deepEqual(await a.json(),{version:1});assert.deepEqual(await b.json(),{version:1});assert.equal(calls,1);
- assert.match(a.headers.get('Cache-Control'),/s-maxage=30/);
+ assert.equal(a.headers.get('Cache-Control'),'private, no-store');
+ let started=0;const visitor=await fairApi(true,async()=>{started++;return Response.json({})},false).GET();
+ assert.equal(visitor.status,404);assert.equal(started,0);
  const local=fairApi(false,run);await local.GET();await local.GET();assert.equal(calls,3);
 });
 test('hosted fair odds retries failures without caching a false healthy response',async()=>{

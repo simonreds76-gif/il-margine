@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { Bet } from "@/lib/supabase";
 import { getDisplayBetCategory } from "@/lib/bet-category";
 import { formatMatchDate } from "@/lib/format";
+import { groupTipsByMatch, matchName } from "@/lib/tip-match";
 import { publicTipPath } from "@/lib/tip-seo";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
 
@@ -74,42 +75,18 @@ function categoryForBet(bet: Bet): string {
 }
 
 function buildGroups(bets: Bet[], mode: Mode): MatchGroup[] {
-  const map = new Map<string, MatchGroup>();
-  for (const bet of bets) {
-    const event = (bet.event || "Unknown match").trim();
-    const category = categoryForBet(bet);
-    const key = `${category}::${bet.match_date || "no-date"}::${event.toLowerCase()}`;
-    let group = map.get(key);
-    if (!group) {
-      const fixture = parseFixture(event);
-      group = {
-        key,
-        event,
-        category,
-        home: fixture?.home ?? null,
-        away: fixture?.away ?? null,
-        matchDate: bet.match_date ?? null,
-        bets: [],
-        netProfit: 0,
-        won: 0,
-        lost: 0,
-        voided: 0,
-        settledCount: 0,
-      };
-      map.set(key, group);
-    }
-    group.bets.push(bet);
-    if (!group.matchDate && bet.match_date) group.matchDate = bet.match_date;
-    if (bet.status === "won") group.won += 1;
-    else if (bet.status === "lost") group.lost += 1;
-    else if (bet.status === "void") group.voided += 1;
-    if (bet.status !== "pending") {
-      group.settledCount += 1;
-      group.netProfit += Number(bet.profit_loss) || 0;
-    }
-  }
-
-  const groups = Array.from(map.values());
+  const groups = groupTipsByMatch(bets).map((matchBets): MatchGroup => {
+    const event = matchName(matchBets), fixture = parseFixture(event), first = matchBets[0];
+    const count = (status: string) => matchBets.filter(bet => bet.status === status).length;
+    const settled = matchBets.filter(bet => bet.status !== "pending");
+    return {
+      key: `${first.match_date || "no-date"}::${first.id}`,
+      event, category: categoryForBet(first), home: fixture?.home ?? null, away: fixture?.away ?? null,
+      matchDate: matchBets.find(bet => bet.match_date)?.match_date ?? null, bets: matchBets,
+      netProfit: settled.reduce((total, bet) => total + (Number(bet.profit_loss) || 0), 0),
+      won: count("won"), lost: count("lost"), voided: count("void"), settledCount: settled.length,
+    };
+  });
   groups.sort((a, b) => {
     const aTime = a.matchDate ? new Date(`${a.matchDate}T00:00:00`).getTime() : 0;
     const bTime = b.matchDate ? new Date(`${b.matchDate}T00:00:00`).getTime() : 0;

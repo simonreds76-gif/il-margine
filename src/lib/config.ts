@@ -15,9 +15,6 @@ export const LAUNCH_LABEL = "Launching March 2026";
 export const STRIPE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";
 export const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || "";
 
-/** When true: /fair-odds is indexable and included in sitemap. When false (default): noindex and excluded from sitemap. */
-export const FAIR_ODDS_INDEXABLE = process.env.FAIR_ODDS_INDEXABLE === "true";
-
 /** Google Analytics 4 measurement ID (e.g. G-XXXXXXXX). Set NEXT_PUBLIC_GA_MEASUREMENT_ID in Vercel / .env. */
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
 

@@ -3,7 +3,7 @@ import bookmakerSnapshot from "../../data/bookmakers/margin-index.json";
 import managerRelease from "@/data/manager-atlas-release.json";
 import matchupRelease from "@/data/tennis-matchup-release.json";
 import { MetadataRoute } from "next";
-import { BASE_URL, FAIR_ODDS_INDEXABLE } from "@/lib/config";
+import { BASE_URL } from "@/lib/config";
 import { CALCULATORS } from "@/lib/calculators";
 import { RESOURCES } from "@/lib/resources";
 import {
@@ -113,9 +113,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/tools`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/calculator`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
     ...CALCULATORS.map((tool) => ({ url: `${BASE_URL}${tool.href}`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly" as const, priority: 0.8 })),
-    ...(FAIR_ODDS_INDEXABLE
-      ? [{ url: `${BASE_URL}/fair-odds`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: "daily" as const, priority: 0.8 }]
-      : []),
     { url: `${BASE_URL}/the-edge`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/faq`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE_URL}/contact`, lastModified: GUIDES_LAST_MODIFIED, changeFrequency: "yearly", priority: 0.5 },
