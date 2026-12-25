@@ -43,7 +43,7 @@ function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
   );
 }
 
-/** Every line of the player in all four markets. Green is value at 5% or more, the level a signal needs. */
+/** Every line of the player in all four markets. Green is value at 5% or more at odds of 1.30 to 5.00, the range the signals use. Outside it the same value is amber: tests above 5.00 made nothing (1,060 bets, January to October 2026). */
 function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
   const markets = ladderOf(snapshot, row);
   if (!markets.length) return null;
@@ -67,7 +67,7 @@ function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
                   const r = rungs[i];
                   if (!r) return <td key={i} className="px-2 py-2 text-slate-600">-</td>;
                   const signal = market === row.market && r.line === row.line;
-                  const tone = r.ev >= 0.05 ? "text-emerald-300" : r.ev >= 0 ? "text-slate-100" : "text-rose-300";
+                  const tone = r.ev >= 0.05 ? (r.best >= 1.3 && r.best <= 5 ? "text-emerald-300" : "text-amber-300") : r.ev >= 0 ? "text-slate-100" : "text-rose-300";
                   return (
                     <td key={i} className={`px-2 py-2 align-top ${signal ? "bg-emerald-400/10 outline outline-1 -outline-offset-1 outline-emerald-400/60" : ""}`}>
                       <span className={`block text-sm font-bold ${tone}`}>{signed(100 * r.ev)}</span>
@@ -83,7 +83,7 @@ function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
         </table>
       </div>
       <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400">
-        EV first, then the best odds, the bookmaker and our fair odds. The outlined box is the signal. A green box that is not a signal is above 5.00 or below 1.30, a line he has not hit in his last ten starts, or less value than the signal in the same market. High odds are less tested, so treat them with care.
+        EV first, then the best odds, the bookmaker and our fair odds. The outlined box is the signal. Amber looks like value but is outside our odds range of 1.30 to 5.00: above 5.00 such bets made nothing in our tests, so do not back them on this number. A green box that is not outlined is less value than the signal, or a line he has not hit in his last ten starts.
         {row.boost && " Counts are his own only, so the signal box here is without Bench Boost."}
       </p>
     </section>
