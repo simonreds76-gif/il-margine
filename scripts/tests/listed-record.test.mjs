@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { listedRecord, recordGroups, withEarlier } from '../../src/lib/listed-record.mjs';
+import { fullRecord, listedRecord, marketRecord } from '../../src/lib/listed-record.mjs';
 import { RECORD_QUESTIONS } from '../../src/lib/record-questions.mjs';
 
 const bet = (id, date, match, odds, stake, won, category = 'pl', market = 'props') =>
@@ -12,13 +12,10 @@ const rows = [
   bet(5, '2026-02-09', 'G v H', 3, 1, true, 'atp', 'tennis'),
 ];
 
-test('profit, ROI, strike rate and break-even come from the settled bets only', () => {
+test('profit and ROI come from the settled bets only', () => {
   const r = listedRecord([...rows, {...bet(6, '2026-02-10', 'I v J', 2, 1, true), status: 'void', profit: 0}, {...bet(7, '2026-02-11', 'K v L', 2, 1, true), status: 'pending', profit: null}]);
   assert.deepEqual([r.bets, r.wins, r.losses, r.staked, r.from, r.to], [5, 2, 3, 4.5, '2026-02-04', '2026-02-09']);
   assert.ok(Math.abs(r.profit - 1) < 1e-9); assert.ok(Math.abs(r.roi - 100 / 4.5) < 1e-9);
-  assert.equal(r.strikeRate, 40);
-  assert.ok(Math.abs(r.breakEven - (1 / 2.5 + 1 / 2 + 1 / 4 + 1 / 2 + 1 / 3) / 5 * 100) < 1e-9, 'the strike rate these odds need');
-  assert.ok(Math.abs(r.averageOdds - 2.7) < 1e-9); assert.equal(r.averageStake, 0.9);
 });
 
 test('drawdown is the biggest fall from a high at the end of a day, and the losing run counts bets', () => {
@@ -30,30 +27,23 @@ test('drawdown is the biggest fall from a high at the end of a day, and the losi
   assert.equal(down.drawdown.units, 1, 'a record that starts with a loss falls from zero');
 });
 
-test('the variance range treats bets on one match together and never gets narrower for it', () => {
-  const apart = listedRecord(Array.from({length: 40}, (_, i) => bet(i, '2026-03-01', `match ${i}`, 2, 1, i % 2 === 0)));
-  const together = listedRecord(Array.from({length: 40}, (_, i) => bet(i, '2026-03-01', `match ${Math.floor(i / 4)}`, 2, 1, i % 8 < 4)));
-  assert.ok(Math.abs(apart.range.high - 196 / Math.sqrt(40)) < 0.01); assert.equal(apart.range.low, -apart.range.high);
-  assert.ok(together.range.high > apart.range.high * 1.9);
-  assert.equal(apart.position, 'inside');
-  assert.equal(listedRecord([]), null);
+test('the two sports add up to the listed bets', () => {
+  const props = marketRecord(rows, 'props'), tennis = marketRecord(rows, 'tennis');
+  assert.deepEqual([props.bets, tennis.bets, marketRecord([], 'props'), listedRecord([])], [4, 1, null, null]);
+  assert.ok(Math.abs(props.profit + tennis.profit - listedRecord(rows).profit) < 1e-9);
 });
 
-test('groups add up to the whole record', () => {
-  const groups = recordGroups(rows);
-  assert.deepEqual(groups.map(g => [g.market, g.bets, g.competitions.map(c => c.category)]), [['props', 4, ['pl']], ['tennis', 1, ['atp']]]);
-  assert.ok(Math.abs(groups.reduce((s, g) => s + g.profit, 0) - listedRecord(rows).profit) < 1e-9);
+test('the full record is the earlier totals plus the listed bets, the same as the homepage', () => {
+  const all = fullRecord({bets: 1390, wins: 664, losses: 726, staked: 916.2, profit: 76.91, roi: 8.39}, {total_bets: 1227, wins: 693, total_stake: 1227, total_profit: 233.442});
+  assert.deepEqual([all.bets, all.wins, all.losses], [2617, 1357, 1260]);
+  assert.equal(+all.profit.toFixed(2), 310.35); assert.equal(+all.roi.toFixed(1), 14.5); assert.equal(+all.winRate.toFixed(1), 51.9);
 });
 
-test('the total joins listed bets and the earlier summary, and stays the sum of both', () => {
-  const total = withEarlier({bets: 1390, staked: 916.2, profit: 76.91}, {total_bets: 1227, total_stake: 1227, total_profit: 233.442});
-  assert.equal(total.bets, 2617); assert.equal(+total.profit.toFixed(2), 310.35); assert.equal(+total.roi.toFixed(1), 14.5);
-});
-
-test('the page says what is listed and what is only a summary, and its answers keep to it', () => {
+test('the page leads with the full record, never a second ROI, and says why the first bets are totals', () => {
   const page = fs.readFileSync(new URL('../../src/app/track-record/page.tsx', import.meta.url), 'utf8');
   const layout = fs.readFileSync(new URL('../../src/app/track-record/layout.tsx', import.meta.url), 'utf8');
-  assert.match(page, /Earlier summary/); assert.match(page, /id="record-method"/); assert.match(page, /id="monthly"/);
+  assert.match(page, /percent\(all\.roi\)/); assert.doesNotMatch(page, /listed\.roi|listed\.profit/, 'one ROI and one profit for the whole record');
+  assert.match(page, /Telegram channel/); assert.match(page, /id="record-method"/); assert.match(page, /id="monthly"/);
   assert.doesNotMatch(layout + page, /verified/i, 'part of the record is a summary, so the page does not call itself verified');
   const answers = RECORD_QUESTIONS.flatMap(group => group.items);
   assert.equal(new Set(answers.map(item => item.q)).size, answers.length);
