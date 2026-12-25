@@ -10,20 +10,11 @@ function totals(rows) {
   return {bets: rows.length, wins, losses: rows.length - wins, staked, profit, roi: staked ? profit / staked * 100 : 0};
 }
 
-/** Where 95 in 100 records at these odds and stakes would finish with no edge, as ROI. Bets on one match win and lose together, so they count as one result. */
-function varianceRange(rows, staked) {
-  const single = rows.reduce((v, r) => v + (r.odds ? r.stake ** 2 * (r.odds - 1) : r.profit ** 2), 0), matches = new Map();
-  for (const r of rows) { const key = `${r.date}|${r.match}`; matches.set(key, (matches.get(key) ?? 0) + r.profit); }
-  const grouped = [...matches.values()].reduce((v, profit) => v + profit ** 2, 0);
-  const high = 196 * Math.sqrt(Math.max(single, grouped)) / staked;
-  return {low: -high, high};
-}
-
 /** @param {ListedBet[]} all */
 export function listedRecord(all) {
   const rows = settled(all);
   if (!rows.length) return null;
-  const base = totals(rows), priced = rows.filter(r => r.odds > 1), curve = [];
+  const base = totals(rows), curve = [];
   let total = 0, run = 0, losingRun = 0;
   for (const row of rows) {
     total += row.profit;
@@ -36,26 +27,18 @@ export function listedRecord(all) {
     if (day.total >= high.total) high = day;
     else if (high.total - day.total > drawdown.units) drawdown = {units: high.total - day.total, from: high.date, to: day.date};
   }
-  const range = varianceRange(rows, base.staked);
-  return {...base, from: rows[0].date, to: rows.at(-1).date,
-    strikeRate: base.wins / base.bets * 100,
-    breakEven: priced.length ? priced.reduce((s, r) => s + 1 / r.odds, 0) / priced.length * 100 : null,
-    averageOdds: priced.length ? sum(priced, 'odds') / priced.length : null, averageStake: base.staked / base.bets,
-    drawdown, losingRun, curve, range, position: base.roi > range.high ? 'above' : base.roi < range.low ? 'below' : 'inside'};
+  return {...base, from: rows[0].date, to: rows.at(-1).date, drawdown, losingRun, curve};
 }
 
-/** Football first, then tennis, each with its competitions, most bets first. */
-export function recordGroups(all) {
-  const rows = settled(all);
-  return ['props', 'tennis'].flatMap(market => {
-    const mine = rows.filter(r => r.market === market);
-    if (!mine.length) return [];
-    const categories = [...new Set(mine.map(r => r.category))].map(category => ({category, ...totals(mine.filter(r => r.category === category))}));
-    return [{market, ...totals(mine), competitions: categories.sort((a, b) => b.bets - a.bets)}];
-  });
+/** Totals for one sport, or null when it has no settled bets. */
+export function marketRecord(all, market) {
+  const rows = settled(all).filter(r => r.market === market);
+  return rows.length ? totals(rows) : null;
 }
 
-export function withEarlier(listed, earlier) {
-  const bets = (listed?.bets ?? 0) + earlier.total_bets, staked = (listed?.staked ?? 0) + earlier.total_stake, profit = (listed?.profit ?? 0) + earlier.total_profit;
-  return {bets, staked, profit, roi: staked ? profit / staked * 100 : 0};
+/** The full record: the earlier totals plus every bet listed since. This is the one set of figures the site shows. */
+export function fullRecord(listed, earlier) {
+  const bets = (listed?.bets ?? 0) + earlier.total_bets, wins = (listed?.wins ?? 0) + earlier.wins;
+  const staked = (listed?.staked ?? 0) + earlier.total_stake, profit = (listed?.profit ?? 0) + earlier.total_profit;
+  return {bets, wins, losses: bets - wins, staked, profit, roi: staked ? profit / staked * 100 : 0, winRate: bets ? wins / bets * 100 : 0};
 }
