@@ -1,6 +1,6 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 42,
+    "history_rows_added": 0,
     "saved_ladders": {
       "events_with_saved_ladder": 5,
       "ladders_dropped": 0,
@@ -83,7 +83,7 @@
       "current_quotes": 66,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 26,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 5,
@@ -94,17 +94,17 @@
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221516": "2026-12-25T15:46:04Z",
-    "72221522": "2026-12-25T15:46:04Z",
-    "72221524": "2026-12-25T15:46:04Z",
-    "72221528": "2026-12-25T15:46:04Z",
-    "72221534": "2026-12-25T15:46:04Z"
+    "72221516": "2026-12-25T15:54:19Z",
+    "72221522": "2026-12-25T15:54:19Z",
+    "72221524": "2026-12-25T15:54:19Z",
+    "72221528": "2026-12-25T15:54:19Z",
+    "72221534": "2026-12-25T15:54:19Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 5,
   "events_supported": 5,
   "events_with_lines": 5,
-  "generated_at": "2026-12-25T15:46:04Z",
+  "generated_at": "2026-12-25T15:54:19Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -133,7 +133,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 386,
+  "market_inventory_rows_added": 387,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -195,6 +195,14 @@
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
+        "away": "Leeds United",
+        "event_id": "72221516",
+        "home": "Aston Villa",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
         "away": "Sunderland AFC",
         "event_id": "72221522",
         "home": "Everton FC",
@@ -225,14 +233,6 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Leeds United",
-        "event_id": "72221516",
-        "home": "Aston Villa",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {},
@@ -247,7 +247,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-25T15:46:11.615035+00:00",
+    "received_at": "2026-12-25T15:54:23.781503+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -261,6 +261,13 @@
   "rows_added": 45,
   "rows_observed": 45,
   "selected_events": [
+    {
+      "away": "Leeds United",
+      "competition": "England - Premier League",
+      "home": "Aston Villa",
+      "id": 72221516,
+      "kickoff_at": "2026-12-26T12:30:00Z"
+    },
     {
       "away": "Sunderland AFC",
       "competition": "England - Premier League",
@@ -288,13 +295,6 @@
       "home": "Tottenham Hotspur",
       "id": 72221534,
       "kickoff_at": "2026-12-26T15:00:00Z"
-    },
-    {
-      "away": "Leeds United",
-      "competition": "England - Premier League",
-      "home": "Aston Villa",
-      "id": 72221516,
-      "kickoff_at": "2026-12-26T12:30:00Z"
     }
   ],
   "status": "CAPTURED",
