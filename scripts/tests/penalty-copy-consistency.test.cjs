@@ -57,7 +57,7 @@ test('working notes with filing words are never shown to readers', () => {
   assert.equal(api.isPublicPenaltyNote('Mateta scored his last four penalties for Palace.'), true);
   for (const note of ['', undefined, 'Musiala is retained third pending a direct assignment.', 'The order is disputed.', 'Provisional carryover']) assert.equal(api.isPublicPenaltyNote(note), false);
   for (const file of ['src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx', 'src/app/penalty-takers/[leagueSlug]/page.tsx', 'src/app/penalty-takers/PenaltyTakersClient.tsx', 'src/components/PenaltyBoard.tsx',
-    'src/app/penalty-takers/[leagueSlug]/[teamSlug]/opengraph-image.tsx', 'src/components/ClubPenaltyLeagueLinks.tsx', 'src/components/ClubPenaltyLog.tsx'])
+    'src/app/penalty-takers/[leagueSlug]/[teamSlug]/opengraph-image.tsx', 'src/components/ClubPenaltyLog.tsx'])
     assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /clubPenaltyOrderStatus|[Pp]rovisional|[Dd]isputed|[Uu]nconfirmed|[Uu]nder review|not a complete season/, file);
 });
 

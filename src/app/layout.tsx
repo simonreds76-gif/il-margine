@@ -7,7 +7,6 @@ import GlobalNav from "@/components/GlobalNav";
 import StructuredData from "@/components/StructuredData";
 import CookieBanner from "@/components/CookieBanner";
 import SpeedInsightsClient from "@/components/SpeedInsightsClient";
-import RouteScopedOverlays from "@/components/RouteScopedOverlays";
 import { BASE_URL, GA_MEASUREMENT_ID } from "@/lib/config";
 import { CONSENT_PREPAINT_SCRIPT } from "@/lib/cookie-consent";
 
@@ -84,7 +83,6 @@ export default function RootLayout({
         <StructuredData />
         <GlobalNav />
         <PublicSiteFrame>{children}</PublicSiteFrame>
-        <RouteScopedOverlays />
       </body>
     </html>
   );
