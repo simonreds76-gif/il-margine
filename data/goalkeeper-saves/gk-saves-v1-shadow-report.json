@@ -6,7 +6,7 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 0,
-    "priced_lines": 53,
+    "priced_lines": 54,
     "provisional_lines": 0,
     "signals_added": 0,
     "value_ladder_lines": 5
@@ -206,22 +206,22 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "34c1006c4c53bf99489f253b7425bd3e389ed1c7398ce3066075b07727f40ea4",
-      "9898cf549e6a75c6ce5e51f2aaea7741b020f6e29436db4a3b8fe086e1c3ac30",
-      "7ed78aafba45513e0d3976d0e22abc4768ba6e187992ed3f5553c90cbd211a52",
-      "34db77f1b0d62525873e08e5300f9680de74e4955b2591205da0a003d4f1469d",
-      "4eb80c790d797287a70924279bc231bc06566672c6d63d083ce8c1de9a698b50",
-      "d33cb8921bf00db0f718e382d5827bfc278a42987d2e89ff24d7da8aa26e1270"
+      "174628148c4a26a563ca691307694ebbe2375815b19439fd51b9628e08a74ead",
+      "0b37841770cbf81c8bde3e7d17371f813e018e28bfbb0c83a08ccc6f0f609485",
+      "d690e9344abcd966030f8476580f1ce32d76e75a45f7a47f09bc34d40008603e",
+      "1554527a6bb08c0bfa5cafccd243ac24661d45a34d804f6f928907bf6ba22f0e",
+      "9432c15de49b68ab3a2418554f8a43a62fb3614d36bc6267b3799eb87cbe4991",
+      "c7dc1c0c6aabcf13f520b9ac0cf3457d1f31da1634d2f13495bc7a198a121695"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-25T17:54:30.008005+00:00",
+    "checked_at": "2026-12-25T19:55:08.382920+00:00",
     "counts": {
-      "offers_saved": 53
+      "offers_saved": 54
     },
     "saved": 6,
     "status": "CAPTURED"
   },
-  "generated_at": "2026-12-25T17:54:28Z",
+  "generated_at": "2026-12-25T19:55:07Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -259,11 +259,12 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-25T17:54:30.257404+00:00",
+    "generated_at": "2026-12-25T19:55:08.525378+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 53
+      "ineligible_contract_or_input": 53,
+      "superseded_book_board": 1
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -273,11 +274,11 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 53
+      "exact_identity_unavailable": 54
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-25T17:54:30.074569+00:00",
+    "generated_at": "2026-12-25T19:55:08.417458+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,

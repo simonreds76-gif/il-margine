@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T17:54:18+00:00",
+ "generated_at": "2026-12-25T19:54:59+00:00",
  "note": "Bet365 via MoviOdds per-match route; not confirmed, not counted",
  "rows": [
   {
@@ -223,7 +223,29 @@
    "odds_decimal": "10.0000"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
+   "match_date": "2026-12-26",
+   "event_id": "72221522",
+   "kickoff_at": "2026-12-26T15:00:00Z",
+   "capture_mode": "close",
+   "bookmaker": "Bet365",
+   "competition": "England - Premier League",
+   "league": "epl",
+   "home_team": "Everton FC",
+   "away_team": "Sunderland AFC",
+   "player": "Jordan Pickford",
+   "line": "0.5",
+   "under_odds_decimal": "",
+   "home_price": "",
+   "draw_price": "",
+   "away_price": "",
+   "source": "moviodds_bet365_snapshot:missing",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"787544270\",\"player\":\"Jordan Pickford\",\"line\":0.5,\"odds_decimal\":1.0625,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
+   "side": "over",
+   "odds_decimal": "1.0625"
+  },
+  {
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -240,12 +262,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689312\",\"player\":\"Jordan Pickford\",\"line\":1.5,\"odds_decimal\":1.2222,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689312\",\"player\":\"Jordan Pickford\",\"line\":1.5,\"odds_decimal\":1.3333,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
-   "odds_decimal": "1.2222"
+   "odds_decimal": "1.3333"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -262,12 +284,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766584367\",\"player\":\"Jordan Pickford\",\"line\":2.5,\"odds_decimal\":1.6667,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766584367\",\"player\":\"Jordan Pickford\",\"line\":2.5,\"odds_decimal\":2.0,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
-   "odds_decimal": "1.6667"
+   "odds_decimal": "2.0000"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -284,12 +306,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689326\",\"player\":\"Jordan Pickford\",\"line\":3.5,\"odds_decimal\":2.75,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689326\",\"player\":\"Jordan Pickford\",\"line\":3.5,\"odds_decimal\":3.75,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
-   "odds_decimal": "2.7500"
+   "odds_decimal": "3.7500"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -306,9 +328,9 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689338\",\"player\":\"Jordan Pickford\",\"line\":4.5,\"odds_decimal\":5.0,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689338\",\"player\":\"Jordan Pickford\",\"line\":4.5,\"odds_decimal\":8.0,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
-   "odds_decimal": "5.0000"
+   "odds_decimal": "8.0000"
   },
   {
    "captured_at": "2026-12-25T07:07:40Z",
@@ -333,7 +355,7 @@
    "odds_decimal": "11.0000"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -350,12 +372,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689348\",\"player\":\"Robin Roefs\",\"line\":1.5,\"odds_decimal\":1.125,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689348\",\"player\":\"Robin Roefs\",\"line\":1.5,\"odds_decimal\":1.125,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
    "odds_decimal": "1.1250"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -372,12 +394,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689360\",\"player\":\"Robin Roefs\",\"line\":2.5,\"odds_decimal\":1.4444,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689360\",\"player\":\"Robin Roefs\",\"line\":2.5,\"odds_decimal\":1.4,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
-   "odds_decimal": "1.4444"
+   "odds_decimal": "1.4000"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -394,12 +416,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766602146\",\"player\":\"Robin Roefs\",\"line\":3.5,\"odds_decimal\":2.0,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766602146\",\"player\":\"Robin Roefs\",\"line\":3.5,\"odds_decimal\":2.0,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
    "odds_decimal": "2.0000"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -416,12 +438,12 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689371\",\"player\":\"Robin Roefs\",\"line\":4.5,\"odds_decimal\":3.4,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689371\",\"player\":\"Robin Roefs\",\"line\":4.5,\"odds_decimal\":3.4,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
    "odds_decimal": "3.4000"
   },
   {
-   "captured_at": "2026-12-25T07:07:40Z",
+   "captured_at": "2026-12-25T19:23:36Z",
    "match_date": "2026-12-26",
    "event_id": "72221522",
    "kickoff_at": "2026-12-26T15:00:00Z",
@@ -438,7 +460,7 @@
    "draw_price": "",
    "away_price": "",
    "source": "moviodds_bet365_snapshot:missing",
-   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689385\",\"player\":\"Robin Roefs\",\"line\":5.5,\"odds_decimal\":6.5,\"polled_at\":\"2026-12-25T07:07:40Z\",\"read_at\":\"2026-12-25T07:10:38Z\"}",
+   "quote_verification": "{\"version\":\"moviodds_snapshot_v1\",\"site\":\"com\",\"fixture_id\":\"205121581\",\"event_id\":\"72221522\",\"sel_id\":\"766689385\",\"player\":\"Robin Roefs\",\"line\":5.5,\"odds_decimal\":6.5,\"polled_at\":\"2026-12-25T19:23:36Z\",\"read_at\":\"2026-12-25T19:25:20Z\"}",
    "side": "over",
    "odds_decimal": "6.5000"
   },

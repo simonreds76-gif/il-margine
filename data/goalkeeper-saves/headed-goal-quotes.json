@@ -36109,84 +36109,6 @@
       "payload_sha256": "8cbec16b1259f048f04f7d3dbfa2e3940256901e5055f70d5a2d599235c47557",
       "last_price_fingerprint": "0dc588be56b88a26a388e2cd08b8f3048513003f37885de3ca5e5eaa21b5a589"
     },
-    "Grosvenor:1028230599:2727997311:4450406713": {
-      "key": "Grosvenor:1028230599:2727997311:4450406713",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "72513398",
-      "source_event_id": "1028230599",
-      "source_offer_id": "2727997311",
-      "source_outcome_id": "4450406713",
-      "source_participant_id": "1004252060",
-      "source_team_reference": 1000000116,
-      "home": "SV 07 Elversberg",
-      "away": "Hamburger SV",
-      "kickoff": "2026-12-19T14:30:00Z",
-      "player": "Patson Daka",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 10.0,
-      "source_updated_at": "2026-12-18T09:27:57Z",
-      "captured_at": "2026-12-18T19:54:59+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230599.json",
-      "raw_offer": {
-        "id": 2727997311,
-        "closed": "2026-12-19T14:30:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1028230599,
-        "outcomes": [
-          {
-            "id": 4450406713,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 10000,
-            "line": 1000,
-            "participant": "Patson Daka",
-            "type": "OT_YES",
-            "betOfferId": 2727997311,
-            "changedDate": "2026-12-18T09:27:57Z",
-            "participantId": 1004252060,
-            "oddsFractional": "9/1",
-            "oddsAmerican": "900",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000000116,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-18T15:04:31+00:00",
-      "last_seen_at": "2026-12-18T19:54:59+00:00",
-      "last_checked_at": "2026-12-19T14:15:12+00:00",
-      "payload_sha256": "3ec6a0b1d1ead647baeee6b75e8b7bfc912d39e3576a80210d2330f0832251bf",
-      "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
-    },
     "Grosvenor:1028230599:2727997321:4450406733": {
       "key": "Grosvenor:1028230599:2727997321:4450406733",
       "bookmaker": "Grosvenor",
@@ -42523,7 +42445,7 @@
       "status": "OPEN",
       "odds": 13.0,
       "source_updated_at": "2026-12-24T02:49:15Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732791196,
@@ -42576,9 +42498,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072752:2732791199:4465496791": {
@@ -42598,9 +42520,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 8.5,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 8.0,
+      "source_updated_at": "2026-12-25T18:18:08Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732791199,
@@ -42627,15 +42549,15 @@
             "id": 4465496791,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 8500,
+            "odds": 8000,
             "line": 1000,
             "participant": "Nicolas Jackson",
             "type": "OT_YES",
             "betOfferId": 2732791199,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:08Z",
             "participantId": 1008210913,
-            "oddsFractional": "15/2",
-            "oddsAmerican": "750",
+            "oddsFractional": "7/1",
+            "oddsAmerican": "700",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000000045
@@ -42653,10 +42575,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
-      "last_price_fingerprint": "030899ec42c59613958d7d0a2bc2eaaf373aaa0b9cafd28f81bd7e0e3f9ef584"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
+      "last_price_fingerprint": "0dc588be56b88a26a388e2cd08b8f3048513003f37885de3ca5e5eaa21b5a589"
     },
     "Grosvenor:1028072752:2732791202:4465496797": {
       "key": "Grosvenor:1028072752:2732791202:4465496797",
@@ -42676,8 +42598,8 @@
       "settlement_rules": "unverified",
       "status": "OPEN",
       "odds": 14.0,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "source_updated_at": "2026-12-25T18:18:08Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732791202,
@@ -42709,7 +42631,7 @@
             "participant": "Ibrahima Mbaye",
             "type": "OT_YES",
             "betOfferId": 2732791202,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:08Z",
             "participantId": 1001352338,
             "oddsFractional": "13/1",
             "oddsAmerican": "1300",
@@ -42730,9 +42652,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "last_price_fingerprint": "2f08b94ca994b5fb5c95d990bd02d3804da7f3731e0e2e863893e92ef71f8324"
     },
     "Grosvenor:1028072752:2732799909:4465508091": {
@@ -42753,8 +42675,8 @@
       "settlement_rules": "unverified",
       "status": "OPEN",
       "odds": 13.0,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "source_updated_at": "2026-12-25T18:18:08Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732799909,
@@ -42786,7 +42708,7 @@
             "participant": "Taylor Harwood-Bellis",
             "type": "OT_YES",
             "betOfferId": 2732799909,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:08Z",
             "participantId": 1005633232,
             "oddsFractional": "12/1",
             "oddsAmerican": "1200",
@@ -42807,9 +42729,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072752:2732799912:4465508097": {
@@ -42829,9 +42751,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 10.0,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 10.5,
+      "source_updated_at": "2026-12-25T18:14:36Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732799912,
@@ -42858,15 +42780,15 @@
             "id": 4465508097,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 10000,
+            "odds": 10500,
             "line": 1000,
             "participant": "Noah Okafor",
             "type": "OT_YES",
             "betOfferId": 2732799912,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:14:36Z",
             "participantId": 1005683004,
-            "oddsFractional": "9/1",
-            "oddsAmerican": "900",
+            "oddsFractional": "19/2",
+            "oddsAmerican": "950",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000007584
@@ -42884,10 +42806,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
-      "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
+      "last_price_fingerprint": "4963ec823b047adcac5a3c0f1e0561246fda50b205361c7b2ad2592e08320d0f"
     },
     "Grosvenor:1028072752:2732799913:4465508099": {
       "key": "Grosvenor:1028072752:2732799913:4465508099",
@@ -42907,8 +42829,8 @@
       "settlement_rules": "unverified",
       "status": "OPEN",
       "odds": 13.0,
-      "source_updated_at": "2026-12-25T13:57:39Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "source_updated_at": "2026-12-25T18:14:36Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732799913,
@@ -42940,7 +42862,7 @@
             "participant": "Pau Torres",
             "type": "OT_YES",
             "betOfferId": 2732799913,
-            "changedDate": "2026-12-25T13:57:39Z",
+            "changedDate": "2026-12-25T18:14:36Z",
             "participantId": 1002778776,
             "oddsFractional": "12/1",
             "oddsAmerican": "1200",
@@ -42961,9 +42883,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072752:2732799918:4465508109": {
@@ -42983,9 +42905,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 4.5,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 4.6,
+      "source_updated_at": "2026-12-25T18:18:08Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732799918,
@@ -43012,15 +42934,15 @@
             "id": 4465508109,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 4500,
+            "odds": 4600,
             "line": 1000,
             "participant": "Dominic Calvert-Lewin",
             "type": "OT_YES",
             "betOfferId": 2732799918,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:08Z",
             "participantId": 1002637034,
-            "oddsFractional": "7/2",
-            "oddsAmerican": "350",
+            "oddsFractional": "18/5",
+            "oddsAmerican": "360",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000007584
@@ -43038,10 +42960,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
-      "last_price_fingerprint": "21c0e510b4b4ebf9d5ab43a6c38cf548bdd3f809b8f84180811f2189d44fb5dc"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
+      "last_price_fingerprint": "3ede31700ac05e12dce57bf8254b22b3dbc4f82ceb7ee7c9f557069f7a915500"
     },
     "Grosvenor:1028072752:2732799919:4465508111": {
       "key": "Grosvenor:1028072752:2732799919:4465508111",
@@ -43060,9 +42982,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 11.5,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 12.0,
+      "source_updated_at": "2026-12-25T18:18:09Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732799919,
@@ -43089,15 +43011,15 @@
             "id": 4465508111,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 11500,
+            "odds": 12000,
             "line": 1000,
             "participant": "Joe Rodon",
             "type": "OT_YES",
             "betOfferId": 2732799919,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:09Z",
             "participantId": 1004474927,
-            "oddsFractional": "21/2",
-            "oddsAmerican": "1050",
+            "oddsFractional": "11/1",
+            "oddsAmerican": "1100",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000007584
@@ -43115,10 +43037,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
-      "last_price_fingerprint": "b2fdead9d31a07845e9986f184fa72959fed257288e23a43ab819d02e7da6217"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
+      "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072752:2732805602:4465499456": {
       "key": "Grosvenor:1028072752:2732805602:4465499456",
@@ -43137,9 +43059,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 13.0,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 12.0,
+      "source_updated_at": "2026-12-25T18:18:09Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732805602,
@@ -43166,15 +43088,15 @@
             "id": 4465499456,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 13000,
+            "odds": 12000,
             "line": 1000,
             "participant": "Tyrone Mings",
             "type": "OT_YES",
             "betOfferId": 2732805602,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:09Z",
             "participantId": 1001500353,
-            "oddsFractional": "12/1",
-            "oddsAmerican": "1200",
+            "oddsFractional": "11/1",
+            "oddsAmerican": "1100",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000000045
@@ -43192,10 +43114,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
-      "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
+      "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072752:2732805604:4465499460": {
       "key": "Grosvenor:1028072752:2732805604:4465499460",
@@ -43215,8 +43137,8 @@
       "settlement_rules": "unverified",
       "status": "OPEN",
       "odds": 13.0,
-      "source_updated_at": "2026-12-25T13:57:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "source_updated_at": "2026-12-25T18:18:08Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2732805604,
@@ -43248,7 +43170,7 @@
             "participant": "Johan Manzambi",
             "type": "OT_YES",
             "betOfferId": 2732805604,
-            "changedDate": "2026-12-25T13:57:40Z",
+            "changedDate": "2026-12-25T18:18:08Z",
             "participantId": 1030188896,
             "oddsFractional": "12/1",
             "oddsAmerican": "1200",
@@ -43269,9 +43191,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072752:2732853331:4465604252": {
@@ -43347,7 +43269,7 @@
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
       "last_seen_at": "2026-12-25T13:54:14+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "af7d0d841797cf982e850440b5fa08268abb75f58c09e430d2e6b904000f9498",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
@@ -43370,7 +43292,7 @@
       "status": "OPEN",
       "odds": 4.8,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732765235,
@@ -43423,9 +43345,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "c05ee5786ffffa10457b4ca9e04610ca9c15f2ff5da68574c74deeb32152000d"
     },
     "Grosvenor:1028072754:2732765243:4465468110": {
@@ -43447,7 +43369,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732765243,
@@ -43500,9 +43422,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072754:2732765244:4465468112": {
@@ -43524,7 +43446,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-25T03:20:58Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732765244,
@@ -43577,9 +43499,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072754:2732765249:4465468122": {
@@ -43601,7 +43523,7 @@
       "status": "OPEN",
       "odds": 9.5,
       "source_updated_at": "2026-12-25T13:57:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732765249,
@@ -43654,9 +43576,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "ba931e48f3530b818751713ad24ffb375f197f85f9e8ea49c020ee13a939a0a5"
     },
     "Grosvenor:1028072754:2732765252:4465468128": {
@@ -43678,7 +43600,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-25T13:57:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732765252,
@@ -43731,9 +43653,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
     "Grosvenor:1028072754:2732779437:4465473049": {
@@ -43755,7 +43677,7 @@
       "status": "OPEN",
       "odds": 9.0,
       "source_updated_at": "2026-12-25T03:20:58Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732779437,
@@ -43808,9 +43730,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "3dcaeb41f22361965d19c8a6f23c3e270c42265e453439f33819ba3866fadd4d"
     },
     "Grosvenor:1028072754:2732779440:4465473055": {
@@ -43832,7 +43754,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-23T13:44:11Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732779440,
@@ -43885,9 +43807,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072754:2732779442:4465473059": {
@@ -43909,7 +43831,7 @@
       "status": "OPEN",
       "odds": 9.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732779442,
@@ -43962,9 +43884,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "3dcaeb41f22361965d19c8a6f23c3e270c42265e453439f33819ba3866fadd4d"
     },
     "Grosvenor:1028072754:2732779449:4465473073": {
@@ -43986,7 +43908,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-24T13:50:25Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732779449,
@@ -44039,9 +43961,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072754:2732802765:4465487868": {
@@ -44063,7 +43985,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-25T03:20:58Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732802765,
@@ -44116,9 +44038,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
     "Grosvenor:1028072754:2732802775:4465487888": {
@@ -44140,7 +44062,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-25T13:57:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2732802775,
@@ -44193,9 +44115,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072759:2732773778:4465505773": {
@@ -44217,7 +44139,7 @@
       "status": "OPEN",
       "odds": 9.5,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773778,
@@ -44270,9 +44192,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "ba931e48f3530b818751713ad24ffb375f197f85f9e8ea49c020ee13a939a0a5"
     },
     "Grosvenor:1028072759:2732773799:4465505815": {
@@ -44294,7 +44216,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-25T03:30:31Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773799,
@@ -44347,9 +44269,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072759:2732773800:4465505817": {
@@ -44371,7 +44293,7 @@
       "status": "OPEN",
       "odds": 10.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773800,
@@ -44424,9 +44346,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
     },
     "Grosvenor:1028072759:2732773805:4465505827": {
@@ -44448,7 +44370,7 @@
       "status": "OPEN",
       "odds": 10.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773805,
@@ -44501,9 +44423,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
     },
     "Grosvenor:1028072759:2732773806:4465505829": {
@@ -44525,7 +44447,7 @@
       "status": "OPEN",
       "odds": 14.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773806,
@@ -44578,9 +44500,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "2f08b94ca994b5fb5c95d990bd02d3804da7f3731e0e2e863893e92ef71f8324"
     },
     "Grosvenor:1028072759:2732773807:4465505831": {
@@ -44602,7 +44524,7 @@
       "status": "OPEN",
       "odds": 13.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773807,
@@ -44655,9 +44577,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072759:2732794059:4465490971": {
@@ -44679,7 +44601,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-25T03:30:31Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794059,
@@ -44732,9 +44654,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
     "Grosvenor:1028072759:2732794067:4465490987": {
@@ -44756,7 +44678,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794067,
@@ -44809,9 +44731,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
     "Grosvenor:1028072759:2732794080:4465491014": {
@@ -44833,7 +44755,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-24T13:50:27Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794080,
@@ -44886,9 +44808,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072759:2732794081:4465491016": {
@@ -44910,7 +44832,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794081,
@@ -44963,9 +44885,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
     "Grosvenor:1028072759:2732794087:4465491028": {
@@ -44987,7 +44909,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-24T09:15:14Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794087,
@@ -45040,9 +44962,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072759:2732794090:4465491034": {
@@ -45064,7 +44986,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-21T07:15:44Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794090,
@@ -45119,9 +45041,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072759:2732794093:4465491040": {
@@ -45143,7 +45065,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-25T03:30:30Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794093,
@@ -45196,9 +45118,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072759:2732794097:4465491048": {
@@ -45220,7 +45142,7 @@
       "status": "OPEN",
       "odds": 7.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732794097,
@@ -45273,9 +45195,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "27ab2b923dd3ad52b98526365d79e0d43be8aeefe4b3eff2180932f32cacfe2b"
     },
     "Grosvenor:1028072759:2732796884:4465476419": {
@@ -45297,7 +45219,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732796884,
@@ -45350,9 +45272,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
     "Grosvenor:1028072759:2732796907:4465476465": {
@@ -45374,7 +45296,7 @@
       "status": "OPEN",
       "odds": 9.5,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732796907,
@@ -45427,9 +45349,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "ba931e48f3530b818751713ad24ffb375f197f85f9e8ea49c020ee13a939a0a5"
     },
     "Grosvenor:1028072759:2732796909:4465476469": {
@@ -45451,7 +45373,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-24T09:15:14Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732796909,
@@ -45504,9 +45426,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072762:2732765373:4465468389": {
@@ -45528,7 +45450,7 @@
       "status": "OPEN",
       "odds": 10.0,
       "source_updated_at": "2026-12-25T11:06:18Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732765373,
@@ -45581,9 +45503,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
     },
     "Grosvenor:1028072762:2732765380:4465468403": {
@@ -45605,7 +45527,7 @@
       "status": "OPEN",
       "odds": 13.0,
       "source_updated_at": "2026-12-25T11:06:17Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732765380,
@@ -45658,9 +45580,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072762:2732765381:4465468405": {
@@ -45682,7 +45604,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-25T11:06:18Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732765381,
@@ -45735,9 +45657,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072762:2732765384:4465468411": {
@@ -45759,7 +45681,7 @@
       "status": "OPEN",
       "odds": 5.75,
       "source_updated_at": "2026-12-25T13:27:24Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732765384,
@@ -45812,9 +45734,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "d711c43214ed3503d4b0e6b30bac87782ba9b9604f05aceaeb8461e20a345faa"
     },
     "Grosvenor:1028072762:2732779575:4465473346": {
@@ -45836,7 +45758,7 @@
       "status": "OPEN",
       "odds": 14.0,
       "source_updated_at": "2026-12-25T11:06:18Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732779575,
@@ -45889,9 +45811,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "2f08b94ca994b5fb5c95d990bd02d3804da7f3731e0e2e863893e92ef71f8324"
     },
     "Grosvenor:1028072762:2732779581:4465473358": {
@@ -45913,7 +45835,7 @@
       "status": "OPEN",
       "odds": 14.0,
       "source_updated_at": "2026-12-25T13:27:24Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732779581,
@@ -45966,9 +45888,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "2f08b94ca994b5fb5c95d990bd02d3804da7f3731e0e2e863893e92ef71f8324"
     },
     "Grosvenor:1028072762:2732802907:4465488169": {
@@ -45990,7 +45912,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-25T11:06:17Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732802907,
@@ -46043,9 +45965,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072762:2732802908:4465488171": {
@@ -46067,7 +45989,7 @@
       "status": "OPEN",
       "odds": 10.0,
       "source_updated_at": "2026-12-25T11:06:18Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732802908,
@@ -46120,9 +46042,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
     },
     "Grosvenor:1028072762:2732802914:4465488183": {
@@ -46144,7 +46066,7 @@
       "status": "OPEN",
       "odds": 9.5,
       "source_updated_at": "2026-12-22T12:29:34Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732802914,
@@ -46197,9 +46119,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "ba931e48f3530b818751713ad24ffb375f197f85f9e8ea49c020ee13a939a0a5"
     },
     "Grosvenor:1028072762:2732802915:4465488185": {
@@ -46221,7 +46143,7 @@
       "status": "OPEN",
       "odds": 4.5,
       "source_updated_at": "2026-12-25T13:27:23Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732802915,
@@ -46274,9 +46196,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "21c0e510b4b4ebf9d5ab43a6c38cf548bdd3f809b8f84180811f2189d44fb5dc"
     },
     "Grosvenor:1028072762:2732802916:4465488187": {
@@ -46298,7 +46220,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-22T12:29:34Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2732802916,
@@ -46351,9 +46273,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072769:2732759425:4465493804": {
@@ -46375,7 +46297,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-21T07:16:10Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732759425,
@@ -46430,8 +46352,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
@@ -46454,7 +46376,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-22T12:29:34Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732759430,
@@ -46507,8 +46429,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
@@ -46531,7 +46453,7 @@
       "status": "OPEN",
       "odds": 11.0,
       "source_updated_at": "2026-12-24T02:36:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732762291,
@@ -46584,8 +46506,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
@@ -46608,7 +46530,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-24T02:36:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732762292,
@@ -46661,8 +46583,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
@@ -46685,7 +46607,7 @@
       "status": "OPEN",
       "odds": 10.5,
       "source_updated_at": "2026-12-24T02:36:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732762293,
@@ -46738,8 +46660,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "4963ec823b047adcac5a3c0f1e0561246fda50b205361c7b2ad2592e08320d0f"
     },
@@ -46762,7 +46684,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-22T12:29:35Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732762294,
@@ -46815,8 +46737,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
@@ -46839,7 +46761,7 @@
       "status": "OPEN",
       "odds": 16.0,
       "source_updated_at": "2026-12-21T07:16:10Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732762298,
@@ -46894,8 +46816,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
@@ -46918,7 +46840,7 @@
       "status": "OPEN",
       "odds": 9.0,
       "source_updated_at": "2026-12-24T02:36:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732808378,
@@ -46971,8 +46893,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "3dcaeb41f22361965d19c8a6f23c3e270c42265e453439f33819ba3866fadd4d"
     },
@@ -46995,7 +46917,7 @@
       "status": "OPEN",
       "odds": 10.0,
       "source_updated_at": "2026-12-21T07:16:10Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732808381,
@@ -47050,8 +46972,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
     },
@@ -47130,7 +47052,7 @@
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
       "last_seen_at": "2026-12-22T09:58:09.130038+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "d211f2d008cea7f8655b39ea1e5b9fc45e8fc4274f03e6dbbda56f27ffe614ef",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
@@ -47153,7 +47075,7 @@
       "status": "OPEN",
       "odds": 11.5,
       "source_updated_at": "2026-12-24T02:36:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732808388,
@@ -47206,8 +47128,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "b2fdead9d31a07845e9986f184fa72959fed257288e23a43ab819d02e7da6217"
     },
@@ -47230,7 +47152,7 @@
       "status": "OPEN",
       "odds": 7.0,
       "source_updated_at": "2026-12-21T07:16:10Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2732808389,
@@ -47285,8 +47207,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "27ab2b923dd3ad52b98526365d79e0d43be8aeefe4b3eff2180932f32cacfe2b"
     },
@@ -47309,7 +47231,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-25T12:09:35Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732767943,
@@ -47362,9 +47284,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072757:2732767954:4465484996": {
@@ -47384,9 +47306,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 8.0,
-      "source_updated_at": "2026-12-23T16:48:48Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 7.5,
+      "source_updated_at": "2026-12-25T19:54:53Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732767954,
@@ -47413,15 +47335,15 @@
             "id": 4465484996,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 8000,
+            "odds": 7500,
             "line": 1000,
             "participant": "Virgil van Dijk",
             "type": "OT_YES",
             "betOfferId": 2732767954,
-            "changedDate": "2026-12-23T16:48:48Z",
+            "changedDate": "2026-12-25T19:54:53Z",
             "participantId": 1001062099,
-            "oddsFractional": "7/1",
-            "oddsAmerican": "700",
+            "oddsFractional": "13/2",
+            "oddsAmerican": "650",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000000087
@@ -47439,10 +47361,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
-      "last_price_fingerprint": "0dc588be56b88a26a388e2cd08b8f3048513003f37885de3ca5e5eaa21b5a589"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
+      "last_price_fingerprint": "abe393a0cb6bd1f5c8e87b53dd52f541a9b689d93b5aafa6c757560f47f21fde"
     },
     "Grosvenor:1028072757:2732767956:4465485000": {
       "key": "Grosvenor:1028072757:2732767956:4465485000",
@@ -47461,9 +47383,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 13.0,
-      "source_updated_at": "2026-12-25T12:09:36Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 12.5,
+      "source_updated_at": "2026-12-25T19:54:54Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732767956,
@@ -47490,15 +47412,15 @@
             "id": 4465485000,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 13000,
+            "odds": 12500,
             "line": 1000,
             "participant": "Victor Muñoz",
             "type": "OT_YES",
             "betOfferId": 2732767956,
-            "changedDate": "2026-12-25T12:09:36Z",
+            "changedDate": "2026-12-25T19:54:54Z",
             "participantId": 1030358213,
-            "oddsFractional": "12/1",
-            "oddsAmerican": "1200",
+            "oddsFractional": "23/2",
+            "oddsAmerican": "1150",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000000087
@@ -47516,10 +47438,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
-      "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
+      "last_price_fingerprint": "73c2af0059cfa415a181511406a90dd307df6c768df469fb7079da97b977d0fe"
     },
     "Grosvenor:1028072757:2732770847:4465513971": {
       "key": "Grosvenor:1028072757:2732770847:4465513971",
@@ -47540,7 +47462,7 @@
       "status": "OPEN",
       "odds": 13.0,
       "source_updated_at": "2026-12-25T12:09:36Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770847,
@@ -47593,9 +47515,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072757:2732770850:4465513977": {
@@ -47617,7 +47539,7 @@
       "status": "OPEN",
       "odds": 11.5,
       "source_updated_at": "2026-12-25T11:19:14Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770850,
@@ -47670,9 +47592,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "b2fdead9d31a07845e9986f184fa72959fed257288e23a43ab819d02e7da6217"
     },
     "Grosvenor:1028072757:2732770854:4465513985": {
@@ -47694,7 +47616,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-25T12:09:35Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770854,
@@ -47747,9 +47669,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072757:2732770856:4465513989": {
@@ -47769,9 +47691,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 11.0,
-      "source_updated_at": "2026-12-25T12:09:36Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 10.0,
+      "source_updated_at": "2026-12-25T19:54:53Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770856,
@@ -47798,15 +47720,15 @@
             "id": 4465513989,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 11000,
+            "odds": 10000,
             "line": 1000,
             "participant": "Bradley Barcola",
             "type": "OT_YES",
             "betOfferId": 2732770856,
-            "changedDate": "2026-12-25T12:09:36Z",
+            "changedDate": "2026-12-25T19:54:53Z",
             "participantId": 1008119280,
-            "oddsFractional": "10/1",
-            "oddsAmerican": "1000",
+            "oddsFractional": "9/1",
+            "oddsAmerican": "900",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000000087
@@ -47824,10 +47746,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
-      "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
+      "last_price_fingerprint": "3bdc8f35f9dd73a3c47954673c644e727590afbe8bf1cd54a68dc5cbdc17f1ea"
     },
     "Grosvenor:1028072757:2732770860:4465513997": {
       "key": "Grosvenor:1028072757:2732770860:4465513997",
@@ -47848,7 +47770,7 @@
       "status": "OPEN",
       "odds": 16.0,
       "source_updated_at": "2026-12-25T12:09:36Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770860,
@@ -47901,9 +47823,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072757:2732770867:4465514011": {
@@ -47924,8 +47846,8 @@
       "settlement_rules": "unverified",
       "status": "OPEN",
       "odds": 5.5,
-      "source_updated_at": "2026-12-25T15:36:53Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "source_updated_at": "2026-12-25T19:54:53Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770867,
@@ -47957,7 +47879,7 @@
             "participant": "Alexander Isak",
             "type": "OT_YES",
             "betOfferId": 2732770867,
-            "changedDate": "2026-12-25T15:36:53Z",
+            "changedDate": "2026-12-25T19:54:53Z",
             "participantId": 1003123721,
             "oddsFractional": "9/2",
             "oddsAmerican": "450",
@@ -47978,9 +47900,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "b4228e0872b99fb98777a08bcb2ab9e79c5dcc21635f3a61d22c3baefb5b1ba1"
     },
     "Grosvenor:1028072757:2732770870:4465514017": {
@@ -48002,7 +47924,7 @@
       "status": "OPEN",
       "odds": 8.5,
       "source_updated_at": "2026-12-24T19:08:22Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770870,
@@ -48055,9 +47977,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "030899ec42c59613958d7d0a2bc2eaaf373aaa0b9cafd28f81bd7e0e3f9ef584"
     },
     "Grosvenor:1028072757:2732770872:4465514021": {
@@ -48079,7 +48001,7 @@
       "status": "OPEN",
       "odds": 12.0,
       "source_updated_at": "2026-12-23T16:48:48Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770872,
@@ -48132,9 +48054,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     },
     "Grosvenor:1028072757:2732770874:4465514025": {
@@ -48156,7 +48078,7 @@
       "status": "OPEN",
       "odds": 13.0,
       "source_updated_at": "2026-12-25T15:36:53Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732770874,
@@ -48209,9 +48131,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "0005fb66fba9e900f3201da2e77950e541918550c0610a820cae62bde7852805"
     },
     "Grosvenor:1028072757:2732776602:4465478825": {
@@ -48230,10 +48152,10 @@
       "player": "Lucas Herrington",
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 15.0,
-      "source_updated_at": "2026-12-24T19:08:22Z",
-      "captured_at": "2026-12-25T09:57:38.750066+00:00",
+      "status": "OPEN",
+      "odds": 16.0,
+      "source_updated_at": "2026-12-25T19:54:53Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732776602,
@@ -48260,15 +48182,15 @@
             "id": 4465478825,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 15000,
+            "odds": 16000,
             "line": 1000,
             "participant": "Lucas Herrington",
             "type": "OT_YES",
             "betOfferId": 2732776602,
-            "changedDate": "2026-12-24T19:08:22Z",
+            "changedDate": "2026-12-25T19:54:53Z",
             "participantId": 1030199323,
-            "oddsFractional": "14/1",
-            "oddsAmerican": "1400",
+            "oddsFractional": "15/1",
+            "oddsAmerican": "1500",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000066582
@@ -48286,10 +48208,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T09:57:38.750066+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8beba37e9c5a1698d3dccdf665f74fd25ff0868f61c803834c42e6af0bf0a58e",
-      "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
+      "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072757:2732776614:4465478849": {
       "key": "Grosvenor:1028072757:2732776614:4465478849",
@@ -48308,9 +48230,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 15.0,
-      "source_updated_at": "2026-12-24T03:57:04Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 14.0,
+      "source_updated_at": "2026-12-25T19:54:53Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732776614,
@@ -48337,15 +48259,15 @@
             "id": 4465478849,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 15000,
+            "odds": 14000,
             "line": 1000,
             "participant": "Rio Ngumoha",
             "type": "OT_YES",
             "betOfferId": 2732776614,
-            "changedDate": "2026-12-24T03:57:04Z",
+            "changedDate": "2026-12-25T19:54:53Z",
             "participantId": 1030349240,
-            "oddsFractional": "14/1",
-            "oddsAmerican": "1400",
+            "oddsFractional": "13/1",
+            "oddsAmerican": "1300",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000000087
@@ -48363,10 +48285,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
-      "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
+      "last_price_fingerprint": "2f08b94ca994b5fb5c95d990bd02d3804da7f3731e0e2e863893e92ef71f8324"
     },
     "Grosvenor:1028072757:2732776616:4465478853": {
       "key": "Grosvenor:1028072757:2732776616:4465478853",
@@ -48385,9 +48307,9 @@
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
       "status": "OPEN",
-      "odds": 15.0,
-      "source_updated_at": "2026-12-25T14:49:40Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "odds": 16.0,
+      "source_updated_at": "2026-12-25T19:54:53Z",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732776616,
@@ -48414,15 +48336,15 @@
             "id": 4465478853,
             "label": "Yes",
             "englishLabel": "Yes",
-            "odds": 15000,
+            "odds": 16000,
             "line": 1000,
             "participant": "John Egan",
             "type": "OT_YES",
             "betOfferId": 2732776616,
-            "changedDate": "2026-12-25T14:49:40Z",
+            "changedDate": "2026-12-25T19:54:53Z",
             "participantId": 1002075323,
-            "oddsFractional": "14/1",
-            "oddsAmerican": "1400",
+            "oddsFractional": "15/1",
+            "oddsAmerican": "1500",
             "status": "OPEN",
             "cashOutStatus": "DISABLED",
             "eventParticipantId": 1000066582
@@ -48440,10 +48362,10 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
-      "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
+      "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072757:2732776617:4465478855": {
       "key": "Grosvenor:1028072757:2732776617:4465478855",
@@ -48464,7 +48386,7 @@
       "status": "OPEN",
       "odds": 8.0,
       "source_updated_at": "2026-12-21T09:40:11Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732776617,
@@ -48519,9 +48441,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-21T10:01:27.726621+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "0dc588be56b88a26a388e2cd08b8f3048513003f37885de3ca5e5eaa21b5a589"
     },
     "Grosvenor:1028072763:2732768091:4465485290": {
@@ -55360,7 +55282,7 @@
       "status": "OPEN",
       "odds": 8.5,
       "source_updated_at": "2026-12-24T12:56:20Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072752.json",
       "raw_offer": {
         "id": 2733266459,
@@ -55413,9 +55335,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-23T09:58:03.580235+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "last_price_fingerprint": "030899ec42c59613958d7d0a2bc2eaaf373aaa0b9cafd28f81bd7e0e3f9ef584"
     },
     "Grosvenor:1028072762:2733193353:4466856038": {
@@ -55491,7 +55413,7 @@
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-23T09:58:03.580235+00:00",
       "last_seen_at": "2026-12-25T09:57:38.750066+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "bb73741c02a127dc524e62470bc7c1296071a1bea17538803e196a0cddd95b6b",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
@@ -55568,7 +55490,7 @@
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-23T09:58:03.580235+00:00",
       "last_seen_at": "2026-12-25T09:57:38.750066+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "bb73741c02a127dc524e62470bc7c1296071a1bea17538803e196a0cddd95b6b",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
@@ -55591,7 +55513,7 @@
       "status": "OPEN",
       "odds": 15.0,
       "source_updated_at": "2026-12-24T02:36:41Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072769.json",
       "raw_offer": {
         "id": 2733221452,
@@ -55644,8 +55566,8 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-23T09:58:03.580235+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
@@ -55668,7 +55590,7 @@
       "status": "OPEN",
       "odds": 16.0,
       "source_updated_at": "2026-12-25T13:57:42Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072759.json",
       "raw_offer": {
         "id": 2732773797,
@@ -55721,9 +55643,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-24T09:57:59.579071+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072757:2732776613:4465478847": {
@@ -55745,7 +55667,7 @@
       "status": "OPEN",
       "odds": 16.0,
       "source_updated_at": "2026-12-25T12:09:35Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072757.json",
       "raw_offer": {
         "id": 2732776613,
@@ -55798,9 +55720,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-24T09:57:59.579071+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072751:2733617016:4468147498": {
@@ -55899,7 +55821,7 @@
       "status": "OPEN",
       "odds": 16.0,
       "source_updated_at": "2026-12-25T13:57:44Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072754.json",
       "raw_offer": {
         "id": 2734224195,
@@ -55952,9 +55874,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-25T15:46:04+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072762:2734135317:4469952745": {
@@ -55976,7 +55898,7 @@
       "status": "OPEN",
       "odds": 16.0,
       "source_updated_at": "2026-12-25T11:06:22Z",
-      "captured_at": "2026-12-25T17:54:18+00:00",
+      "captured_at": "2026-12-25T19:54:59+00:00",
       "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072762.json",
       "raw_offer": {
         "id": 2734135317,
@@ -56029,9 +55951,9 @@
       "lineup_status": "unknown",
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-25T15:46:04+00:00",
-      "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "last_seen_at": "2026-12-25T19:54:59+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072752:2734200881:4470086701": {
@@ -56050,7 +55972,7 @@
       "player": "Victor Lindelöf",
       "market": "1+ headed goal",
       "settlement_rules": "unverified",
-      "status": "OPEN",
+      "status": "NOT_OBSERVED",
       "odds": 12.0,
       "source_updated_at": "2026-12-25T13:57:44Z",
       "captured_at": "2026-12-25T17:54:18+00:00",
@@ -56107,7 +56029,7 @@
       "lineup_observed_at": null,
       "first_seen_at": "2026-12-25T15:46:04+00:00",
       "last_seen_at": "2026-12-25T17:54:18+00:00",
-      "last_checked_at": "2026-12-25T17:54:18+00:00",
+      "last_checked_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
       "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
     }
@@ -56859,8 +56781,8 @@
     },
     "Grosvenor:1028072752": {
       "event_id": "72221516",
-      "observed_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "5d245371e1dae5e0d3b3024bee78e97b112eadf42adf9e30a2bda945be4f2e2f",
+      "observed_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "0ec7438494f389261a15612145bde78f498ea9d917bed51c86bcf55e45cc450d",
       "seen_contract_ids": [
         "Grosvenor:1028072752:2732791196:4465496785",
         "Grosvenor:1028072752:2732791199:4465496791",
@@ -56872,15 +56794,14 @@
         "Grosvenor:1028072752:2732799919:4465508111",
         "Grosvenor:1028072752:2732805602:4465499456",
         "Grosvenor:1028072752:2732805604:4465499460",
-        "Grosvenor:1028072752:2733266459:4466958597",
-        "Grosvenor:1028072752:2734200881:4470086701"
+        "Grosvenor:1028072752:2733266459:4466958597"
       ],
       "issues": []
     },
     "Grosvenor:1028072754": {
       "event_id": "72221522",
-      "observed_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "317a58cf8e5ad1665bbdc5f1a4843a0bf7ecbb979de386d7c190603d61a50bee",
+      "observed_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "66b6d24ddc823b1e59a2de06c394b9a4e9cf1655cd5302108e15b9e95dce8072",
       "seen_contract_ids": [
         "Grosvenor:1028072754:2732765235:4465468094",
         "Grosvenor:1028072754:2732765243:4465468110",
@@ -56899,8 +56820,8 @@
     },
     "Grosvenor:1028072759": {
       "event_id": "72221524",
-      "observed_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "8bd6b3911b166b9f083eb3326c58a7c8ea5b9c41ffa34f643fe8b345876f118d",
+      "observed_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "248c4763e861a0bb926c62844c3bc703d9b6c1b2b32fbdc78951d1f7681ae1b8",
       "seen_contract_ids": [
         "Grosvenor:1028072759:2732773778:4465505773",
         "Grosvenor:1028072759:2732773797:4465505811",
@@ -56925,8 +56846,8 @@
     },
     "Grosvenor:1028072762": {
       "event_id": "72221528",
-      "observed_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "def06d7b0a6f447a951dbd0fde7c513bd9a545e1a87369cffc8b3a2a6264be7f",
+      "observed_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "f59687ff874111ee2d95aa9d89e47ec78b1c8bdd69ae970b546e49b9aceb879c",
       "seen_contract_ids": [
         "Grosvenor:1028072762:2732765373:4465468389",
         "Grosvenor:1028072762:2732765380:4465468403",
@@ -56945,7 +56866,7 @@
     },
     "Grosvenor:1028072769": {
       "event_id": "72221534",
-      "observed_at": "2026-12-25T17:54:18+00:00",
+      "observed_at": "2026-12-25T19:54:59+00:00",
       "payload_sha256": "e2a31651726c5c94145f3c2804e67fc63c2e9865a4da11c86d3f89f1d2264f6d",
       "seen_contract_ids": [
         "Grosvenor:1028072769:2732759425:4465493804",
@@ -56965,8 +56886,8 @@
     },
     "Grosvenor:1028072757": {
       "event_id": "72221526",
-      "observed_at": "2026-12-25T17:54:18+00:00",
-      "payload_sha256": "4c9d5cbc7171af22322135a1217b1a276afcf6b5490394eff0ed79eaadfc3953",
+      "observed_at": "2026-12-25T19:54:59+00:00",
+      "payload_sha256": "e4cc83b5e40b02997dba597b24534e58f2546f8025c95128bfc858ce9f55ba9e",
       "seen_contract_ids": [
         "Grosvenor:1028072757:2732767943:4465484974",
         "Grosvenor:1028072757:2732767954:4465484996",
@@ -56980,6 +56901,7 @@
         "Grosvenor:1028072757:2732770870:4465514017",
         "Grosvenor:1028072757:2732770872:4465514021",
         "Grosvenor:1028072757:2732770874:4465514025",
+        "Grosvenor:1028072757:2732776602:4465478825",
         "Grosvenor:1028072757:2732776613:4465478847",
         "Grosvenor:1028072757:2732776614:4465478849",
         "Grosvenor:1028072757:2732776616:4465478853",
@@ -57151,6 +57073,6 @@
     }
   },
   "player_registry": {},
-  "generated_at": "2026-12-25T17:54:33.247150+00:00",
+  "generated_at": "2026-12-25T19:54:59+00:00",
   "purpose": "Headed goal quotes only; NOT headed shot on target. Settlement rules unverified. No model, bets or alerts."
 }
