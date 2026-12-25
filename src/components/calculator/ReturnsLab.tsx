@@ -121,7 +121,7 @@ export default function ReturnsLab({ record }: { record: RecordSummary }) {
             value={betCount}
             onChange={(event) => setBetCount(Number(event.target.value))}
           />
-          <small>We have {record.totalBets.toLocaleString("en-GB")} settled bets.</small>
+          <small>We have {record.totalBets.toLocaleString("en-GB")} settled bets listed one by one.</small>
         </label>
 
         <fieldset className="calc-field calc-field-span">
