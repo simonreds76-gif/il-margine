@@ -3,7 +3,7 @@
 .root .head .emblem { width: 52px; height: 52px; flex: 0 0 52px; margin: 0; }
 .root h3 { margin: 0; color: #f1f5f9; font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: -.02em; }
 .root .head p { margin: 4px 0 0; color: #a4b5c3; font-size: 14px; line-height: 1.5; }
-.root .key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 16px 0 10px; color: #a4b5c3; font-size: 12px; line-height: 1.5; }
+.root .key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 16px 0 10px; color: #a4b5c3; font-size: 13px; line-height: 1.5; }
 .keyBand { width: 26px; height: 6px; border-radius: 3px; background: #41606a; }
 .keyDot { width: 10px; height: 10px; margin-left: 10px; border-radius: 50%; background: #eef6f4; }
 
@@ -19,7 +19,7 @@
 .figures { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-variant-numeric: tabular-nums; }
 .figures b { color: #f0a5a5; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .figures b[data-up=true] { color: #7fe3b6; }
-.figures small { color: #a4b5c3; font-size: 12px; white-space: nowrap; }
+.figures small { color: #a4b5c3; font-size: 13px; white-space: nowrap; }
 
 .luck { position: relative; display: block; height: 14px; }
 .luck::before { content: ""; position: absolute; inset: 6px 0; border-radius: 1px; background: #2a3a44; }
@@ -29,7 +29,7 @@
 .luck .dot { top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #eef6f4; box-shadow: 0 0 0 2px #17232c; }
 .luck[data-outside=true] .dot { background: #7fe3b6; }
 .luck[data-below=true] .dot { background: #f0a5a5; }
-.verdict { color: #a4b5c3; font-size: 12px; }
+.verdict { color: #a4b5c3; font-size: 13px; }
 .verdict[data-luck=above] { color: #7fe3b6; font-weight: 650; }
 .verdict[data-luck=below] { color: #f0a5a5; font-weight: 650; }
 

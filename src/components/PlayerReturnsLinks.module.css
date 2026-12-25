@@ -1,8 +1,8 @@
-.root { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: #a4b5c3; font-size: 12.5px; }
+.root { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: #a4b5c3; font-size: 13px; }
 .label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .label svg { width: 15px; height: 15px; color: #8ce5bd; }
 .root ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; min-width: 0; }
-.root a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid #2f4350; border-radius: 8px; background: #17232c; color: #e3ecf0; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.root a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid #2f4350; border-radius: 8px; background: #17232c; color: #e3ecf0; font-size: 13px; font-weight: 600; line-height: 1.2; }
 .root a:hover { border-color: #57d196; }
 .root a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
 .root b { color: #f0a5a5; font-weight: 700; font-variant-numeric: tabular-nums; }

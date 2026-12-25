@@ -39,9 +39,6 @@
 /* ── 2. Public performance record: same place, same content, one surface family with Today's Edge ── */
 .public-site .home-page .hpr-card { padding: 18px 20px; border-color: var(--hp-line); border-radius: 16px; background: linear-gradient(180deg, #14222b, #101920 160px); box-shadow: none; }
 .home-page .hpr-heading { margin-bottom: 8px; }
-.home-page .hpr-heading h2 { color: #88dfba; font-size: 11px; font-weight: 750; letter-spacing: .14em; }
-.home-page .hpr-heading > a { width: 44px; min-height: 44px; border-color: var(--hp-line); }
-.home-page .hpr-heading > a:hover { border-color: var(--hp-mint); }
 .home-page .hpr-switch { border-color: var(--hp-line); border-radius: 12px; background: #0a141d; }
 .home-page .hpr-switch button { min-height: 44px; border-radius: 9px; color: #c3d4dc; font-size: 13px; font-weight: 600; }
 /* Selected sport: fill, underline and weight. aria-pressed carries it for assistive technology. */
@@ -55,13 +52,13 @@
 .home-page .hpr-stats dt { color: var(--hp-muted); }
 .home-page .hpr-stats dd { margin-top: 2px; font-size: 21px; font-weight: 700; white-space: nowrap; }
 .home-page .hpr-comparison { border-color: var(--hp-rule); }
-.home-page .hpr-comparison button > span:first-child small, .home-page .hpr-scale { font-size: 11px; }
+.home-page .hpr-comparison button > span:first-child small, .home-page .hpr-scale { font-size: 13px; }
 .home-page .hpr-basis { border-color: var(--hp-rule); }
 .home-page .hpr-explore { min-height: 44px; }
 /* Render fault at 320px: the "All picks" tab broke onto two lines. */
 @media (max-width: 359px) {
   .public-site .home-page .hpr-card { padding: 16px; }
-  .home-page .hpr-switch button { gap: 4px; padding-inline: 2px; font-size: 11px; white-space: nowrap; }
+  .home-page .hpr-switch button { gap: 4px; padding-inline: 2px; font-size: 13px; white-space: nowrap; }
   .home-page .hpr-switch .performance-filter-icon { flex-basis: 16px; width: 16px; height: 16px; }
 }
 
@@ -90,15 +87,10 @@
   .home-page .home-lead-light .hpr-explore { padding-top: 12px; border-top: 1px solid var(--hp-rule); }
 }
 
-/* ── 3. Latest settled tips ───────────────────────────────────────────────────────────────── */
-.home-page .home-settled .font-mono { font-family: inherit; font-variant-numeric: tabular-nums; }
-.home-page .home-settled :is([class*="text-[9px]"], [class*="text-[10px]"]) { font-size: 11px; }
-.home-page .home-settled [class~="rounded-2xl"][class~="overflow-hidden"] { border-color: var(--hp-line); border-radius: 14px; background: var(--hp-surface); }
-.home-page .home-settled :is(a, button):focus-visible { outline: 2px solid var(--hp-mint); outline-offset: 3px; }
-.home-page .home-settled [class~="justify-center"] > a { display: inline-flex; align-items: center; min-height: 44px; }
-/* The results table needs 1180px. Below that it scrolled sideways inside its card and hid stake, result and P/L;
- * the existing phone cards are used instead until the table fits. */
-@media (min-width: 768px) and (max-width: 1243px) {
-  .home-page .home-settled [class~="md:block"] { display: none; }
-  .home-page .home-settled [class~="md:hidden"] { display: block; }
-}
+/* ── 3. Text links under a section ───────────────────────────────────────────────────────── */
+.home-page .home-more { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 14px; }
+.home-page .home-more a, .home-page .hf-heading > a, .home-page .hf-sport-heading > a, .home-page .hf-empty > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: #8ce5bd; text-decoration: underline; text-decoration-color: #4a7a68; text-underline-offset: 4px; }
+.home-page .hf-heading > a { min-height: 44px; padding: 0; border: 0; background: none; }
+.home-page .home-more a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+.home-page .hf-heading b[data-tone=up] { color: #8ce5bd; }
+.home-page .hf-heading b[data-tone=down] { color: #fda4a4; }

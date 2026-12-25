@@ -3,7 +3,8 @@
 import PerformanceFilterIcon from "@/components/PerformanceFilterIcon";
 import MarketBadge from "@/components/MarketBadge";
 import { useEffect, useMemo, useState } from "react";
-import BookmakerLogo from "@/components/BookmakerLogo";
+import BookmakerMark from "@/components/bookmakers/BookmakerMark";
+import { resolveBookmakerLogo } from "@/lib/bookmaker-logos";
 import styles from "./TodaysEdge.module.css";
 import TrackedLink from "@/components/TrackedLink";
 import type { Bet, Bookmaker } from "@/lib/supabase";
@@ -33,18 +34,6 @@ const londonDate = new Intl.DateTimeFormat("en-GB", {
   month: "short",
 });
 
-const londonTime = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/London",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZoneName: "short",
-});
-
-const publishedDate = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric",
-});
-
 function dateChip(value: string | null, today: string | null): string {
   if (!value) return "Date TBC";
   const date = new Date(`${value}T12:00:00Z`);
@@ -56,12 +45,7 @@ function dateChip(value: string | null, today: string | null): string {
   return londonDate.format(date);
 }
 
-function publishedTime(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Published"
-    : `Posted ${publishedDate.format(date)} · ${londonTime.format(date)}`;
-}
+const bookName = (pick: EdgeBet) => (Array.isArray(pick.bookmaker) ? pick.bookmaker[0] : pick.bookmaker)?.name ?? null;
 
 function selectVisiblePicks(picks: EdgeBet[], filter: Filter): EdgeBet[] {
   const filtered = picks.filter((pick) => filter === "all" || pick.market === filter);
@@ -111,14 +95,14 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
   const visible = useMemo(() => selectVisiblePicks(picks, filter), [filter, picks]);
   const cardRoutes = filter === "all" && counts.props > 0 && counts.tennis > 0
     ? [
-        { href: "/player-props#picks", label: `Football picks (${counts.props})`, filter: "props" },
-        { href: "/tennis-tips#picks", label: `Tennis picks (${counts.tennis})`, filter: "tennis" },
+        { href: "/player-props#picks", label: `Football tips (${counts.props})`, filter: "props" },
+        { href: "/tennis-tips#picks", label: `Tennis tips (${counts.tennis})`, filter: "tennis" },
       ]
     : filter === "props" || (filter === "all" && counts.props > 0)
-      ? [{ href: "/player-props#picks", label: "All football picks", filter: "props" }]
+      ? [{ href: "/player-props#picks", label: "All football tips", filter: "props" }]
       : filter === "tennis" || counts.tennis > 0
-        ? [{ href: "/tennis-tips#picks", label: "All tennis picks", filter: "tennis" }]
-        : [{ href: "/track-record", label: "See the public record", filter: "all" }];
+        ? [{ href: "/tennis-tips#picks", label: "All tennis tips", filter: "tennis" }]
+        : [{ href: "/track-record", label: "See our track record", filter: "all" }];
 
   const setActiveFilter = (next: Filter) => {
     setFilter(next);
@@ -129,25 +113,24 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
     <section aria-labelledby="todays-edge-heading" className={styles.edge}>
       <header className={styles.heading}>
         <div>
-          <p className={styles.eyebrow}>Free betting tips</p>
           <h2 id="todays-edge-heading">Today&apos;s Edge</h2>
-          {picks.length > 0 && <span className={styles.active}><span aria-hidden="true" />{picks.length} active {picks.length === 1 ? "pick" : "picks"}</span>}
+          {picks.length > 0 && <span className={styles.active}><span aria-hidden="true" />{picks.length} free {picks.length === 1 ? "tip" : "tips"} open</span>}
         </div>
         <div className={styles.profit}>
           <span>Last 7 days</span>
           <strong className={last7Profit != null && last7Profit < 0 ? styles.negative : ""}>
-            {last7Profit == null ? "—" : `${last7Profit >= 0 ? "+" : ""}${last7Profit.toFixed(2)}u`}
+            {last7Profit == null ? "No bets" : `${last7Profit >= 0 ? "+" : ""}${last7Profit.toFixed(2)}u`}
           </strong>
-          <small>Settled profit</small>
+          <small>Units of profit</small>
         </div>
       </header>
 
-      {picks.length > 0 && <div className={styles.filters} role="group" aria-label="Filter active picks">
+      {picks.length > 0 && <div className={styles.filters} role="group" aria-label="Sport">
         {([
-          ["all", "All picks"], ["props", "Football"], ["tennis", "Tennis"],
+          ["all", "All tips"], ["props", "Football"], ["tennis", "Tennis"],
         ] as const).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={filter === id}
-            aria-label={`${label}, ${counts[id]} active ${counts[id] === 1 ? "pick" : "picks"}`}
+            aria-label={`${label}, ${counts[id]} ${counts[id] === 1 ? "tip" : "tips"}`}
             onClick={() => setActiveFilter(id)}>
             <PerformanceFilterIcon name={id === "props" ? "football" : id === "tennis" ? "tennis" : "all"} className={styles.filterIcon} />
             <span>{label}</span>
@@ -168,41 +151,39 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
                 <div className={styles.pickHeading}>
                   <span className={styles.sportBadge}>
                     <MarketBadge market={pick.market} category={pick.category} event={pick.event} showLabel compact />
-                    <span className={styles.date}>· {dateChip(pick.match_date, today)}</span>
+                    <span className={styles.date}>{dateChip(pick.match_date, today)}</span>
                   </span>
-                  <span className={styles.open} aria-hidden="true">↗</span>
                 </div>
                 <div className={styles.identityRow}>
                   <TipPortraits playerName={pick.market === "props" ? pick.player : null} portraits={pick.artwork} />
                   <div className={styles.pickText}>
                     <h3>{pick.event}</h3>
-                    <p className={styles.selection}>{pick.market === "tennis" ? tipSelectionLabel(pick) : <>{pick.player ? `${pick.player.trim()} · ` : ""}{pick.selection}</>}</p>
+                    <p className={styles.selection}>{pick.market === "tennis" ? tipSelectionLabel(pick) : <>{pick.player ? `${pick.player.trim()}: ` : ""}{pick.selection}</>}</p>
                   </div>
                 </div>
                 <div className={styles.priceRow}>
-                  <div><small>Recorded odds</small><strong>{formatOdds(pick.odds)}</strong></div>
+                  <div><small>Odds</small><strong>{formatOdds(pick.odds)}</strong></div>
                   <div className={styles.stake}><small>Stake</small><strong>{formatStake(pick.stake)}<span>u</span></strong></div>
-                  <div className={styles.bookmaker}><small>Bookmaker</small><BookmakerLogo bookmaker={pick.bookmaker} size="sm" noLink /></div>
+                  <div className={styles.bookmaker}>{bookName(pick) && <><BookmakerMark name={resolveBookmakerLogo(bookName(pick)!)?.key ?? bookName(pick)!} /><span>{bookName(pick)}</span></>}</div>
                 </div>
-                <div className={styles.pickFooter}><time dateTime={pick.posted_at}>{publishedTime(pick.posted_at)}</time><span>View tip →</span></div>
               </TrackedLink>
             ))}
           </div>
         ) : (
           <div className={styles.empty}>
-            <p>{picks.length === 0 || filter === "all" ? "No active selections right now" : `No active ${filter === "props" ? "football" : "tennis"} picks`}</p>
-            <span>New picks appear here when published. Explore the latest results below.</span>
+            <p>{picks.length === 0 || filter === "all" ? "No open tips right now" : `No open ${filter === "props" ? "football" : "tennis"} tips`}</p>
+            <span>New tips show here as soon as we post them.</span>
           </div>
         )}
       </div>
 
       <footer className={styles.footer}>
-        {counts[filter] > visible.length ? <p className={styles.more}>Showing {visible.length} of {counts[filter]} active picks</p> : null}
+        {counts[filter] > visible.length ? <p className={styles.more}>Showing {visible.length} of {counts[filter]}</p> : null}
         <div className={cardRoutes.length > 1 ? styles.cardRoutes : undefined}>
           {cardRoutes.map((route) => <TrackedLink key={route.href} href={route.href}
             eventName={route.href === "/track-record" ? "track_record_click" : "today_edge_open_full_card"}
             eventParams={{ source: "todays_edge", filter: route.filter }} className={styles.fullCard}>
-            {route.label}<span aria-hidden="true">&#8594;</span>
+            {route.label}
           </TrackedLink>)}
         </div>
         {lastSettled ? <p className={styles.lastSettled}><span>Last settled</span> {lastSettled.event} <b className={Number(lastSettled.profit_loss) < 0 ? styles.negative : ""}>{Number(lastSettled.profit_loss) >= 0 ? "+" : ""}{Number(lastSettled.profit_loss || 0).toFixed(2)}u</b></p> : null}

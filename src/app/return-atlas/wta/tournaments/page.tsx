@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import PageHeading from "@/components/PageHeading";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { bookNote, WTA_TIERS } from "@/components/return-atlas/wta-data.mjs";
 import { SURFACES } from "@/components/return-atlas/atlas-view.mjs";
@@ -73,9 +74,7 @@ export default function WomensTournamentsPage() {
   return <>
     <main className={styles.page}>
       <BreadcrumbSchema crumbs={[{ name: "Return Atlas", url: "https://ilmargine.bet/return-atlas" }, { name: "Women", url: "https://ilmargine.bet/return-atlas/wta" }, { name: "Tournaments", url }]} />
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/return-atlas" prefetch={false}>Return Atlas</Link><span aria-hidden="true">/</span><Link href="/return-atlas/wta" prefetch={false}>Women</Link><span aria-hidden="true">/</span><span>Tournaments</span></nav>
-      <h1>WTA tournament <span>returns</span></h1>
-      <p className={styles.lead}>Two flat bets on the same matches at each event: 1 unit on every favourite, and 1 unit on every underdog. The favourite is the player with the shorter price. Equal prices are in neither. Open a tournament to see every edition.</p>
+      <PageHeading title="WTA tournament returns" icon="tennis" trail={[{ href: "/return-atlas", label: "Return Atlas" }, { href: "/return-atlas/wta", label: "Women" }]} crumb="Tournaments"><p>Two flat bets on the same matches at each event: 1 unit on every favourite, and 1 unit on every underdog. The favourite is the player with the shorter price. Equal prices are in neither. Open a tournament to see every edition.</p></PageHeading>
       <section className={styles.panel} aria-labelledby="rules"><h2 id="rules">How to read it</h2>
         <p>The headline pools the last three finished editions, whatever they returned. An edition joins the pool only if {COVER_MINIMUM}% or more of its finished matches have a price. A rejected edition is not replaced by an older one. Two editions in one year are shown but not pooled. Different surfaces and different cities are never pooled. Under {BAND_MINIMUM} matches we show counts, not an ROI.</p>
         <p>Retirements and walkovers are void. Qualifying is left out. Three to five editions is a small sample: these numbers describe the past and do not predict the next edition. No model is used.</p>

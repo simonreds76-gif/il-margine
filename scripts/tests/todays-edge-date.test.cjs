@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 const source = fs.readFileSync(path.join(__dirname, '../../src/components/TodaysEdge.tsx'), 'utf8');
-const dateSource = source.slice(source.indexOf('const londonDate'), source.indexOf('function publishedTime'));
+const dateSource = source.slice(source.indexOf('const londonDate'), source.indexOf('const bookName'));
 const context = { Intl, Date };
 vm.runInNewContext(ts.transpileModule(dateSource, {
   compilerOptions: { target: ts.ScriptTarget.ES2020 },

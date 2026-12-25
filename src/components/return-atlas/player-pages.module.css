@@ -24,7 +24,7 @@
 .panel { margin-top: 20px; padding: 20px; border: 1px solid var(--edge); border-radius: 14px; background: var(--panel); }
 .panel > p { max-width: 74ch; margin-top: 10px; color: #c2d0d9; font-size: 15px; }
 .page table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
-.page thead th { padding: 8px; border-bottom: 1px solid var(--edge); color: var(--quiet); font-size: 12px; font-weight: 500; text-align: right; vertical-align: bottom; }
+.page thead th { padding: 8px; border-bottom: 1px solid var(--edge); color: var(--quiet); font-size: 13px; font-weight: 500; text-align: right; vertical-align: bottom; }
 .page tbody :is(th, td) { padding: 11px 8px; border-bottom: 1px solid #1f2d36; text-align: right; }
 .page tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .page tr > :first-child { padding-left: 0; text-align: left; }
@@ -32,7 +32,7 @@
 .page tbody th { font-weight: 500; }
 .page tbody th a { color: #d7f7e8; text-decoration: underline; text-decoration-color: #3f6a5a; text-underline-offset: 3px; }
 .page tbody th a:hover { text-decoration-color: currentColor; }
-.page tbody small { display: block; margin-top: 3px; color: var(--quiet); font-size: 12px; font-weight: 400; line-height: 1.5; }
+.page tbody small { display: block; margin-top: 3px; color: var(--quiet); font-size: 13px; font-weight: 400; line-height: 1.5; }
 .page tr[data-small] td { opacity: .62; }
 .chart { margin: 20px 0 0; }
 .plot { position: relative; margin: 0 0 30px 44px; height: 260px; }
@@ -44,8 +44,8 @@
 .up, .down { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
 .up { stroke: #57d196; }
 .down { stroke: #f19789; }
-.unit { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); color: var(--quiet); font-size: 12px; white-space: nowrap; }
-.year { position: absolute; top: calc(100% + 8px); color: var(--quiet); font-size: 12px; }
+.unit { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); color: var(--quiet); font-size: 13px; white-space: nowrap; }
+.year { position: absolute; top: calc(100% + 8px); color: var(--quiet); font-size: 13px; }
 .chart figcaption { color: var(--quiet); font-size: 13px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .actions a, .more { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 14px; }

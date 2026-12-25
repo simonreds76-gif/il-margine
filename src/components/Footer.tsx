@@ -19,13 +19,13 @@ const groups = [
   ] },
   { title: "Betting tools", links: [
     { label: "Fair Odds Lab", href: "/fair-odds-lab" },
-    { label: "Air Control", href: "/fair-odds-lab/aerial", detail: "Height, headers & delivery" },
+    { label: "Air Control", href: "/fair-odds-lab/aerial", detail: "Headers and crosses" },
     { label: "Penalty takers", href: "/penalty-takers" },
     { label: "Mind the Margin", href: "/bookmakers", detail: "Bookmaker margins" },
     { label: "Betting calculators", href: "/calculator" },
     { label: "All betting tools", href: "/tools" },
   ] },
-  { title: "Picks, news & guides", links: [
+  { title: "Tips, news & guides", links: [
     { label: "Football player props", href: "/player-props" },
     { label: "Tennis tips", href: "/tennis-tips" },
     { label: "Track record", href: "/track-record" },
