@@ -534,29 +534,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Bernd Leno",
-        "Kenny Tete",
-        "Calvin Bassey",
-        "Joachim Andersen",
-        "Timothy Castagne",
+        "Alex Iwobi",
         "David Affengruber",
-        "Tom Cairney",
+        "Calvin Bassey",
+        "Kenny Tete",
         "Sander Berge",
-        "Rodrigo Muniz",
-        "Hugo Larsson",
-        "Alex Iwobi"
+        "Tom Cairney",
+        "Kevin",
+        "César Palacios",
+        "Macauley Zepa",
+        "Rodrigo Muniz"
       ],
       "away_players": [
         "Bart Verbruggen",
-        "Pascal Struijk",
-        "Olivier Boscagli",
-        "Ferdi Kadıoğlu",
+        "Maxim De Cuyper",
         "Luka Vušković",
-        "Jack Hinshelwood",
+        "Olivier Boscagli",
+        "Costinha",
         "Pascal Groß",
         "Chema Andrés",
-        "Charalampos Kostoulas",
+        "Ibrahim Osman",
+        "Georginio Rutter",
         "Diego Gómez",
-        "Maxim De Cuyper"
+        "Charalampos Kostoulas"
       ],
       "home_starters": [
         {
@@ -565,98 +565,108 @@
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Kenny Tete",
-          "line_index": 0,
-          "line_size": 3,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Calvin Bassey",
-          "line_index": 0,
-          "line_size": 3,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Joachim Andersen",
-          "line_index": 0,
-          "line_size": 3,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Timothy Castagne",
-          "line_index": 1,
-          "line_size": 4,
-          "role_score": 3,
-          "role_group": "MID",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "David Affengruber",
-          "line_index": 1,
-          "line_size": 4,
-          "role_score": 3,
-          "role_group": "MID",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Tom Cairney",
-          "line_index": 1,
-          "line_size": 4,
-          "role_score": 3,
-          "role_group": "MID",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Sander Berge",
-          "line_index": 1,
-          "line_size": 4,
-          "role_score": 3,
-          "role_group": "MID",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Rodrigo Muniz",
-          "line_index": 2,
-          "line_size": 2,
-          "role_score": 4,
-          "role_group": "AM",
-          "formation": "3-4-2-1",
-          "position_id": ""
-        },
-        {
-          "name": "Hugo Larsson",
-          "line_index": 2,
-          "line_size": 2,
-          "role_score": 4,
-          "role_group": "AM",
-          "formation": "3-4-2-1",
+          "formation": "",
           "position_id": ""
         },
         {
           "name": "Alex Iwobi",
-          "line_index": 3,
-          "line_size": 1,
-          "role_score": 5,
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1aa5bf20fa5b0918d95da432"
+        },
+        {
+          "name": "David Affengruber",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c476203d1015f5d8e1023cb0"
+        },
+        {
+          "name": "Calvin Bassey",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1fb1a027150b793e3540c595"
+        },
+        {
+          "name": "Kenny Tete",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "031facf83aeb782c6f13aa43"
+        },
+        {
+          "name": "Sander Berge",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1b52b3120dc3ace195095841"
+        },
+        {
+          "name": "Tom Cairney",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "267ab743c096828cf055cb11"
+        },
+        {
+          "name": "Kevin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0ad4aab6f27ea4fcd6748fab"
+        },
+        {
+          "name": "César Palacios",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "476e66c99020c17de0f55547"
+        },
+        {
+          "name": "Macauley Zepa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
           "role_group": "FW",
-          "formation": "3-4-2-1",
-          "position_id": ""
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a759779a9c143e460cb27f8"
+        },
+        {
+          "name": "Rodrigo Muniz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "36ad8e7f08729ae9b485749e"
         }
       ],
       "away_starters": [
@@ -666,98 +676,108 @@
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Pascal Struijk",
-          "line_index": 0,
-          "line_size": 4,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Olivier Boscagli",
-          "line_index": 0,
-          "line_size": 4,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Ferdi Kadıoğlu",
-          "line_index": 0,
-          "line_size": 4,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Luka Vušković",
-          "line_index": 0,
-          "line_size": 4,
-          "role_score": 1,
-          "role_group": "DEF",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Jack Hinshelwood",
-          "line_index": 1,
-          "line_size": 2,
-          "role_score": 2,
-          "role_group": "DMC",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Pascal Groß",
-          "line_index": 1,
-          "line_size": 2,
-          "role_score": 2,
-          "role_group": "DMC",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Chema Andrés",
-          "line_index": 2,
-          "line_size": 3,
-          "role_score": 4,
-          "role_group": "AM",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Charalampos Kostoulas",
-          "line_index": 2,
-          "line_size": 3,
-          "role_score": 4,
-          "role_group": "AM",
-          "formation": "4-2-3-1",
-          "position_id": ""
-        },
-        {
-          "name": "Diego Gómez",
-          "line_index": 2,
-          "line_size": 3,
-          "role_score": 4,
-          "role_group": "AM",
-          "formation": "4-2-3-1",
+          "formation": "",
           "position_id": ""
         },
         {
           "name": "Maxim De Cuyper",
-          "line_index": 3,
-          "line_size": 1,
-          "role_score": 5,
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a6f036d3502ca141caa19008"
+        },
+        {
+          "name": "Luka Vušković",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4ceeace2a7e56c6576c9e5ff"
+        },
+        {
+          "name": "Olivier Boscagli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9ffa1296a70fb4dd083dbb75"
+        },
+        {
+          "name": "Costinha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7fa974ba1afeecdd18bc915e"
+        },
+        {
+          "name": "Pascal Groß",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "409aaac5ab811a641aa7bd9b"
+        },
+        {
+          "name": "Chema Andrés",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "942f24ad7b6fec05f8418c1a"
+        },
+        {
+          "name": "Ibrahim Osman",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b9166e8918d1589978ba3262"
+        },
+        {
+          "name": "Georginio Rutter",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
           "role_group": "FW",
-          "formation": "4-2-3-1",
-          "position_id": ""
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "224ab3726e906befdc3585ac"
+        },
+        {
+          "name": "Diego Gómez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0299bac34c5e93516282660f"
+        },
+        {
+          "name": "Charalampos Kostoulas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cf1f8e2c7b24477a477de934"
         }
       ],
       "home_subs": [],
@@ -767,10 +787,10 @@
       "kickoff_utc": "2026-12-26T15:00:00+00:00",
       "home_team": "Fulham",
       "away_team": "Brighton & Hove Albion",
-      "observed_at": "2026-12-26T13:46:28.350894+00:00",
-      "changed_at": "2026-12-26T13:46:28.350894+00:00",
-      "home_formation": "3-4-2-1",
-      "away_formation": "4-2-3-1"
+      "observed_at": "2026-12-26T13:56:40.377508+00:00",
+      "changed_at": "2026-12-26T13:56:40.377508+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
