@@ -83,3 +83,24 @@ test("a line he rarely beats is never an A, at any bookmaker", () => {
   assert.deepEqual(rowsFor(s, { ...all, book: "Bet365" }).map((r) => [r.id, r.shownGrade]), [["few", "B"], ["often", "A"]]);
   assert.deepEqual(rowsFor(s, { ...all, grade: "A" }).map((r) => r.id), ["often"]);
 });
+
+test("shots and shots on target of one player are one tip, also at a chosen bookmaker", () => {
+  const sot = { pid: "x", market: "shots_on_target" };
+  const s = { ...snapshot, picks: [
+    pick("shots", 0.5, { Bet365: 2.6, Grosvenor: 2.3 }, { pid: "x" }),
+    pick("sot", 0.5, { Bet365: 2.4, Grosvenor: 2.5 }, { ...sot, grade: "C", second: true }),
+    pick("fouls", 0.5, { Bet365: 2.5 }, { pid: "x", market: "fouls_committed" }),
+  ] };
+  const grades = (f) => rowsFor(s, { ...all, ...f }).map((r) => [r.id, r.shownGrade, !!r.second]);
+  assert.deepEqual(grades({}), [["shots", "A", false], ["sot", "C", true], ["fouls", "A", false]]);
+  assert.deepEqual(grades({ grade: "AB" }), [["shots", "A", false], ["fouls", "A", false]]);
+  assert.deepEqual(grades({ book: "Grosvenor" }), [["sot", "A", false], ["shots", "C", true]], "there the other one has more value");
+  assert.deepEqual(grades({ book: "Grosvenor", market: "shots" }), [["shots", "C", true]], "a filter never brings the second one back");
+  const only = { ...s, picks: [pick("shots", 0.5, { Bet365: 2.6 }, { pid: "x" }), pick("sot", 0.5, { Grosvenor: 2.5 }, { ...sot, grade: "C", second: true })] };
+  assert.deepEqual(rowsFor(only, { ...all, book: "Grosvenor" }).map((r) => [r.id, r.shownGrade]), [["sot", "A"]], "alone at this bookmaker it is a tip");
+});
+
+test("a player who may not start is no better than a B at any bookmaker", () => {
+  const s = { ...snapshot, picks: [pick("maybe", 0.5, { Bet365: 2.6 }, { doubt: true, grade: "B" })] };
+  assert.deepEqual(rowsFor(s, { ...all, book: "Bet365" }).map((r) => r.shownGrade), ["B"]);
+});
