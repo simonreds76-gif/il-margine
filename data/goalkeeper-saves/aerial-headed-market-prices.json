@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T09:56:39Z",
+  "generated_at": "2026-12-26T11:54:35Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8,13 +8,13 @@
       "home": "Aston Villa",
       "away": "Leeds United",
       "kickoff": "2026-12-26T12:30:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-26T06:17:00.603Z",
+          "updatedAt": "2026-12-26T11:53:40.912Z",
           "odds": [
             {
               "label": "Ao Tanaka",
@@ -29,7 +29,7 @@
             {
               "label": "Dominic Calvert-Lewin",
               "hdp": 0.5,
-              "over": "2.75"
+              "over": "2.70"
             },
             {
               "label": "Emiliano Buendia",
@@ -39,12 +39,12 @@
             {
               "label": "Ian Maatsen",
               "hdp": 0.5,
-              "over": "23.00"
+              "over": "21.00"
             },
             {
               "label": "Johan Manzambi",
               "hdp": 0.5,
-              "over": "4.00"
+              "over": "3.75"
             },
             {
               "label": "John McGinn",
@@ -60,11 +60,6 @@
               "label": "Nicolas Jackson",
               "hdp": 0.5,
               "over": "4.33"
-            },
-            {
-              "label": "Pau Torres",
-              "hdp": 0.5,
-              "over": "6.50"
             },
             {
               "label": "Ross Barkley",
@@ -85,7 +80,7 @@
       "home": "Aston Villa",
       "away": "Leeds United",
       "kickoff": "2026-12-26T12:30:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "moviodds_bet365",
       "markets": [
@@ -203,7 +198,7 @@
             {
               "label": "George Hemmings (1)",
               "hdp": 0.5,
-              "over": 17,
+              "over": 15,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -213,15 +208,15 @@
                 "n2": "Aston Villa",
                 "side": "1+",
                 "line": "George Hemmings",
-                "odds_dec": 17,
-                "odds_frac": "16/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
               "label": "Ian Maatsen (1)",
               "hdp": 0.5,
-              "over": 19,
+              "over": 17,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -231,15 +226,15 @@
                 "n2": "Aston Villa",
                 "side": "1+",
                 "line": "Ian Maatsen",
-                "odds_dec": 19,
-                "odds_frac": "18/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-26T10:05:10.223690974Z"
               }
             },
             {
               "label": "Ibrahim Mbaye (1)",
               "hdp": 0.5,
-              "over": 5,
+              "over": 4.5,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -249,9 +244,9 @@
                 "n2": "Aston Villa",
                 "side": "1+",
                 "line": "Ibrahim Mbaye",
-                "odds_dec": 5,
-                "odds_frac": "4/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
@@ -309,24 +304,6 @@
               }
             },
             {
-              "label": "Leon Goretzka (1)",
-              "hdp": 0.5,
-              "over": 5,
-              "raw_quote": {
-                "fixture_id": "205121578",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "766228537",
-                "n2": "Aston Villa",
-                "side": "1+",
-                "line": "Leon Goretzka",
-                "odds_dec": 5,
-                "odds_frac": "4/1",
-                "ts": "2026-12-25T20:59:32.520626963Z"
-              }
-            },
-            {
               "label": "Matty Cash (1)",
               "hdp": 0.5,
               "over": 23,
@@ -347,7 +324,7 @@
             {
               "label": "Modou Cisse (1)",
               "hdp": 0.5,
-              "over": 4.5,
+              "over": 4.333333333333334,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -357,9 +334,9 @@
                 "n2": "Aston Villa",
                 "side": "1+",
                 "line": "Modou Cisse",
-                "odds_dec": 4.5,
-                "odds_frac": "7/2",
-                "ts": "2026-12-24T15:02:31.35956685Z"
+                "odds_dec": 4.333333333333334,
+                "odds_frac": "10/3",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
@@ -401,7 +378,7 @@
             {
               "label": "Ross Barkley (1)",
               "hdp": 0.5,
-              "over": 10,
+              "over": 9,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -411,9 +388,9 @@
                 "n2": "Aston Villa",
                 "side": "1+",
                 "line": "Ross Barkley",
-                "odds_dec": 10,
-                "odds_frac": "9/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-26T10:05:10.223690974Z"
               }
             },
             {
@@ -471,24 +448,6 @@
               }
             },
             {
-              "label": "Victor Lindelof (1)",
-              "hdp": 0.5,
-              "over": 7,
-              "raw_quote": {
-                "fixture_id": "205121578",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "766228555",
-                "n2": "Aston Villa",
-                "side": "1+",
-                "line": "Victor Lindelof",
-                "odds_dec": 7,
-                "odds_frac": "6/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
-              }
-            },
-            {
               "label": "Alfie Cresswell (2)",
               "hdp": 0.5,
               "over": 6,
@@ -509,7 +468,7 @@
             {
               "label": "Anton Stach (2)",
               "hdp": 0.5,
-              "over": 9,
+              "over": 8,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -519,15 +478,15 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Anton Stach",
-                "odds_dec": 9,
-                "odds_frac": "8/1",
-                "ts": "2026-12-25T20:59:32.520626963Z"
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
               "label": "Ao Tanaka (2)",
               "hdp": 0.5,
-              "over": 6.5,
+              "over": 6,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -537,15 +496,15 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Ao Tanaka",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-26T01:28:05.924678261Z"
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-26T10:05:10.223690974Z"
               }
             },
             {
               "label": "Daniel James (2)",
               "hdp": 0.5,
-              "over": 21,
+              "over": 19,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -555,9 +514,9 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Daniel James",
-                "odds_dec": 21,
-                "odds_frac": "20/1",
-                "ts": "2026-12-25T20:59:32.520626963Z"
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
@@ -581,7 +540,7 @@
             {
               "label": "Gabriel Gudmundsson (2)",
               "hdp": 0.5,
-              "over": 29,
+              "over": 26,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -591,9 +550,9 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Gabriel Gudmundsson",
-                "odds_dec": 29,
-                "odds_frac": "28/1",
-                "ts": "2026-12-25T20:59:32.520626963Z"
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
@@ -707,7 +666,7 @@
             {
               "label": "Joe Rodon (2)",
               "hdp": 0.5,
-              "over": 6.5,
+              "over": 6,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -717,15 +676,15 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Joe Rodon",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-25T20:59:32.520626963Z"
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
               "label": "Lukas Nmecha (2)",
               "hdp": 0.5,
-              "over": 4.5,
+              "over": 4.333333333333334,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -735,9 +694,9 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Lukas Nmecha",
-                "odds_dec": 4.5,
-                "odds_frac": "7/2",
-                "ts": "2026-12-25T20:59:32.520626963Z"
+                "odds_dec": 4.333333333333334,
+                "odds_frac": "10/3",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
@@ -761,7 +720,7 @@
             {
               "label": "Nico Elvedi (2)",
               "hdp": 0.5,
-              "over": 11,
+              "over": 10,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -771,9 +730,9 @@
                 "n2": "Leeds",
                 "side": "1+",
                 "line": "Nico Elvedi",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-25T20:59:32.520626963Z"
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-26T11:37:01.14481739Z"
               }
             },
             {
@@ -957,24 +916,6 @@
               }
             },
             {
-              "label": "Leon Goretzka (1)",
-              "hdp": 1.5,
-              "over": 29,
-              "raw_quote": {
-                "fixture_id": "205121578",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "766278480",
-                "n2": "Aston Villa",
-                "side": "2+",
-                "line": "Leon Goretzka",
-                "odds_dec": 29,
-                "odds_frac": "28/1",
-                "ts": "2026-12-25T20:59:32.520626963Z"
-              }
-            },
-            {
               "label": "Joe Rodon (2)",
               "hdp": 1.5,
               "over": 41,
@@ -1049,7 +990,7 @@
             {
               "label": "Lamare Bogarde (1)",
               "hdp": 1.5,
-              "over": 23,
+              "over": 21,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -1059,9 +1000,9 @@
                 "n2": "Aston Villa",
                 "side": "2+",
                 "line": "Lamare Bogarde",
-                "odds_dec": 23,
-                "odds_frac": "22/1",
-                "ts": "2026-12-24T15:02:31.35956685Z"
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-26T11:53:18.219059911Z"
               }
             },
             {
@@ -1101,24 +1042,6 @@
               }
             },
             {
-              "label": "Victor Lindelof (1)",
-              "hdp": 1.5,
-              "over": 51,
-              "raw_quote": {
-                "fixture_id": "205121578",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "766278496",
-                "n2": "Aston Villa",
-                "side": "2+",
-                "line": "Victor Lindelof",
-                "odds_dec": 51,
-                "odds_frac": "50/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
-              }
-            },
-            {
               "label": "Nicolas Jackson (1)",
               "hdp": 1.5,
               "over": 26,
@@ -1139,7 +1062,7 @@
             {
               "label": "Tyrone Mings (1)",
               "hdp": 1.5,
-              "over": 67,
+              "over": 51,
               "raw_quote": {
                 "fixture_id": "205121578",
                 "group_id": "177727",
@@ -1149,9 +1072,9 @@
                 "n2": "Aston Villa",
                 "side": "2+",
                 "line": "Tyrone Mings",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-23T12:31:46.656804328Z"
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-26T10:05:10.223690974Z"
               }
             },
             {
@@ -1321,11 +1244,11 @@
           "source_event_id": "205121578",
           "source_group_id": "177727",
           "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
-          "captured_at": "2026-12-26T09:55:16.90456977Z",
-          "updatedAt": "2026-12-26T08:22:49.587426086Z",
+          "captured_at": "2026-12-26T11:54:22.166839739Z",
+          "updatedAt": "2026-12-26T11:53:18.219059911Z",
           "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
           "raw_group_status": {
-            "polled_at": "2026-12-26T09:55:16.90456977Z"
+            "polled_at": "2026-12-26T11:54:22.166839739Z"
           },
           "source_site": "com"
         }
@@ -1336,7 +1259,7 @@
       "home": "Everton FC",
       "away": "Sunderland AFC",
       "kickoff": "2026-12-26T15:00:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -1346,7 +1269,7 @@
       "home": "Fulham FC",
       "away": "Brighton & Hove Albion",
       "kickoff": "2026-12-26T15:00:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -1356,7 +1279,7 @@
       "home": "Ipswich Town",
       "away": "Brentford FC",
       "kickoff": "2026-12-26T15:00:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -1366,7 +1289,7 @@
       "home": "Tottenham Hotspur",
       "away": "AFC Bournemouth",
       "kickoff": "2026-12-26T15:00:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -1376,7 +1299,7 @@
       "home": "Hull City",
       "away": "Liverpool FC",
       "kickoff": "2026-12-26T17:30:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -1458,7 +1381,7 @@
       "home": "Hull City",
       "away": "Liverpool FC",
       "kickoff": "2026-12-26T17:30:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -1468,13 +1391,13 @@
       "home": "Newcastle United",
       "away": "Manchester City",
       "kickoff": "2026-12-26T20:00:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-26T08:45:35.986Z",
+          "updatedAt": "2026-12-26T10:20:51.836Z",
           "odds": [
             {
               "label": "Anthony Elanga",
@@ -1514,7 +1437,7 @@
             {
               "label": "Iliman Ndiaye",
               "hdp": 0.5,
-              "over": "15.00"
+              "over": "14.00"
             },
             {
               "label": "Jacob Ramsey",
@@ -1544,7 +1467,7 @@
             {
               "label": "Marc Guehi",
               "hdp": 0.5,
-              "over": "5.50"
+              "over": "6.00"
             },
             {
               "label": "Nico O'Reilly",
@@ -1575,7 +1498,7 @@
       "home": "Newcastle United",
       "away": "Manchester City",
       "kickoff": "2026-12-26T20:00:00Z",
-      "captured_at": "2026-12-26T09:56:39Z",
+      "captured_at": "2026-12-26T11:54:35Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []

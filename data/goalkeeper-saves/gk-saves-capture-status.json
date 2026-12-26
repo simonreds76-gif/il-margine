@@ -1,6 +1,6 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 74,
+    "history_rows_added": 63,
     "saved_ladders": {
       "events_with_saved_ladder": 6,
       "ladders_dropped": 0,
@@ -68,7 +68,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "publication",
+  "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -80,36 +80,37 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 94,
+      "current_quotes": 136,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 21,
+      "price_or_status_changes": 22,
       "rules": "unverified"
     },
     "matched": 7,
     "missing": [],
     "requests": 8,
-    "rows": 637
+    "rows": 629
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221516": "2026-12-26T09:56:39Z",
-    "72221522": "2026-12-26T09:56:39Z",
-    "72221524": "2026-12-26T09:56:39Z",
-    "72221526": "2026-12-26T09:56:39Z",
-    "72221528": "2026-12-26T09:56:39Z",
-    "72221532": "2026-12-26T09:56:39Z",
-    "72221534": "2026-12-26T09:56:39Z"
+    "72221516": "2026-12-26T11:54:35Z",
+    "72221522": "2026-12-26T11:54:35Z",
+    "72221524": "2026-12-26T11:54:35Z",
+    "72221526": "2026-12-26T11:54:35Z",
+    "72221528": "2026-12-26T11:54:35Z",
+    "72221532": "2026-12-26T11:54:35Z",
+    "72221534": "2026-12-26T11:54:35Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 7,
   "events_supported": 7,
   "events_with_lines": 7,
-  "generated_at": "2026-12-26T09:56:39Z",
+  "generated_at": "2026-12-26T11:54:35Z",
   "keeper_display_coverage": {
-    "browser_status": "ReadTimeout",
-    "fixtures": {},
+    "fixtures": {
+      "72221516": "public_card_unavailable"
+    },
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -136,7 +137,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 553,
+  "market_inventory_rows_added": 552,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -205,7 +206,7 @@
         "away": "Leeds United",
         "event_id": "72221516",
         "home": "Aston Villa",
-        "market_polled_at": "2026-12-26T09:56:12.917403206Z",
+        "market_polled_at": "2026-12-26T11:54:33.361666474Z",
         "quote_count": 10,
         "source_event_id": "205121578",
         "source_site": "com",
@@ -271,8 +272,8 @@
       "requests": 2,
       "wrong_fixture": 0
     },
-    "quote_count": 78,
-    "received_at": "2026-12-26T09:56:45.075931+00:00",
+    "quote_count": 74,
+    "received_at": "2026-12-26T11:54:44.228730+00:00",
     "requests": 3,
     "route": "per_match",
     "source": "moviodds_bet365",
