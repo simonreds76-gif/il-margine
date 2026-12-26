@@ -8,6 +8,10 @@ from pathlib import Path
 
 from tennis_qualifying_coverage import event_key, is_upcoming_quote
 from tennis_refresh_freshness import atomic, load, now, sha, timestamp
+from tennis_tournament_category import resolve_category
+
+# OnCourt's stand-ins for a place in the draw that is not decided yet.
+OPEN_PLACES = {"", "0", "3699", "3700"}
 
 
 def record_scrape(rows, snapshot=None):
@@ -32,6 +36,13 @@ def verified_rows(folder, exports, name, required):
 
 
 def scheduled_singles(folder, run_id, clock):
+    """The open singles in this run's own export.
+
+    fixtures: matches with a play date of today or tomorrow.
+    waiting:  matches in a current draw with no play date or an open place yet.
+    later:    any other open match, such as a draw for next week or a match in play.
+    team:     team events (United Cup and similar), which the live models do not price.
+    """
     receipt = load(folder / "extraction-status.json")
     if (not run_id or receipt.get("run_id") != run_id or receipt.get("state") != "VERIFIED"
             or not 0 <= (clock - timestamp(receipt["completed_at"])).total_seconds() <= 7200):
@@ -45,33 +56,46 @@ def scheduled_singles(folder, run_id, clock):
         raise ValueError("missing native identities")
     today = clock.date()
     fields = {"tour_id", "date", "player1_id", "player2_id", "round_id", "result", "complete", "live"}
-    fixtures = {}
+    fixtures, waiting, later, team = {}, 0, 0, 0
     for row in verified_rows(folder, exports, "today_atp.csv", fields):
-        if row["result"].strip() or any(row[k].strip().lower() in ("1", "true") for k in ("live", "complete")):
+        if row["result"].strip():
             continue
         tour = tours[row["tour_id"]]
         rank = int(tour["rank"])
         if rank not in (1, 2, 3, 4):
             continue
+        ids = (row["player1_id"].strip(), row["player2_id"].strip())
+        undecided = any(pid in OPEN_PLACES for pid in ids)
+        names = [] if undecided else [players[pid] for pid in ids]
+        if any("/" in name or "&" in name for name in names):
+            continue
+        category = resolve_category(tour["name"], tour["date"], rank, row["round_id"])
+        if category["category_reason"] == "unsupported_competition_format":
+            team += 1
+            continue
+        if any(row[k].strip().lower() in ("1", "true") for k in ("live", "complete")):
+            later += 1
+            continue
         if row["date"]:
             day = date.fromisoformat(row["date"][:10])
             if not today <= day <= today + timedelta(days=1):
+                later += 1
                 continue
         else:
             # Draws for distant editions can be present weeks before play.
             start = date.fromisoformat(tour["date"][:10])
             if start > today + timedelta(days=4) or start < today - timedelta(days=14):
+                later += 1
                 continue
-        ids = (row["player1_id"], row["player2_id"])
-        names = [players[pid] for pid in ids]
-        if any("/" in name or "&" in name for name in names):
+        if undecided or not row["date"]:
+            waiting += 1
             continue
         pair = tuple(sorted(map(int, ids)))
-        if not all(names) or pair[0] <= 0 or pair[0] == pair[1] or not row["date"]:
+        if not all(names) or pair[0] <= 0 or pair[0] == pair[1]:
             raise ValueError("uncertain scheduled singles")
         key = (int(row["tour_id"]), int(row["round_id"]), *pair)
         fixtures[key] = ("Challenger" if rank == 1 else "ATP", tour["name"], day)
-    return fixtures
+    return {"fixtures": fixtures, "waiting": waiting, "later": later, "team": team}
 
 
 def missing_prices(fixtures, markets, resolve, clock):

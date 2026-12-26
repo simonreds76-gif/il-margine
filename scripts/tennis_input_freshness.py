@@ -321,9 +321,11 @@ def empty_slate(root, item, now):
     stamps the import. Then judge these two rows by that run's own receipts, not by the last match day."""
     receipt = read_json(root / EMPTY_SLATE_RECEIPT) or {}
     seen = parse_time(receipt.get('generated_at'))
-    if receipt.get('status') != 'verified_no_fixtures' or receipt.get('scheduled_singles') != 0 or seen is None:
+    notes = {'verified_no_fixtures': 'No ATP or Challenger singles scheduled: nothing to price',
+             'team_events_only': 'Only team events scheduled: nothing the live models price'}
+    note = notes.get(receipt.get('status'))
+    if note is None or receipt.get('scheduled_singles') != 0 or seen is None:
         return None
-    note = 'No ATP or Challenger singles scheduled: nothing to price'
     result = judge(item, seen, now, note)
     if item.id == 'oncourt_import' and result['state'] == GOOD:
         sync = read_json(root / IMPORT_RECEIPT) or {}

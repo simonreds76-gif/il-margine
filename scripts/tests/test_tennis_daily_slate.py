@@ -42,6 +42,7 @@ class SlateTests(unittest.TestCase):
         self.now = datetime.now(timezone.utc)
         self.date = self.now.date().isoformat()
         self.tomorrow = (self.now.date() + timedelta(days=1)).isoformat()
+        self.far = (self.now.date() + timedelta(days=9)).isoformat()
         self.report = self.data / "backtest/masters-qualifying-coverage.json"
         self.old = self.data / f"pinnacle-odds-{self.date}.csv"
         self.old.write_text("previous good capture")
@@ -55,7 +56,8 @@ class SlateTests(unittest.TestCase):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.write("tours", "id,name,date,rank,court_id", [
             (1, "ATP Beijing", self.date, 2, 1), (2, "Bali Challenger", self.date, 1, 1),
-            (3, "M15 Bali", self.date, 0, 1), (4, "United Cup", "2040-01-01", 2, 1)])
+            (3, "M15 Bali", self.date, 0, 1), (4, "United Cup", "2040-01-01", 2, 1),
+            (5, "United Cup - Australia", self.tomorrow, 2, 1), (6, "ATP Tokyo", self.far, 2, 1)])
         self.write("players", "id,name", [(1, "Alex One"), (2, "Max Two"), (3, "Team A/Team B"),
                                           (4, "Team C/Team D"), (5, "Tim Three")])
         self.schedule()
@@ -165,19 +167,61 @@ class SlateTests(unittest.TestCase):
                        dict(kickoff_iso=self.now.isoformat()), dict(player2_name="Tim Three")):
             with self.subTest(change=change):
                 self.scrape([{**quote, **change}])
-                self.assertNotEqual(self.gate(), 0)
+                self.assertEqual(self.gate(), 0)
+                self.assertEqual(self.read()["singles_without_price"], 1)
 
     def test_scheduled_gap_fails_the_observed_coverage_step(self):
         self.schedule((2,self.tomorrow,1,2,4,0,"",0))
         self.exercise_daily("gap")
 
-    def test_fresh_matching_prices_continue_but_partial_missing_fails(self):
+    def read(self):
+        return json.loads(self.report.read_text())
+
+    def test_a_normal_night_with_some_unpriced_matches_continues_and_names_them(self):
+        # Pinnacle never has every match the night before: 18 of 18 replayed nights (20 Oct to 13 Dec) had gaps.
         self.schedule((1,self.tomorrow,1,2,4,0,"",0))
         self.assertEqual(self.scrape([self.price]), 0)
         self.assertEqual(self.gate(), 0)
         self.assertNotEqual(json.loads(self.report.read_text())["status"], "verified_no_fixtures")
+        self.assertEqual(self.read()["singles_without_price"], 0)
         self.schedule((1,self.tomorrow,1,2,4,0,"",0),(2,self.date,2,5,4,0,"",0))
+        self.assertEqual(self.gate(), 0)
+        self.assertEqual(self.read()["missing_singles"], [[2, 4, 2, 5]])
+
+    def test_an_unpriced_qualifying_match_does_not_stop_the_night(self):
+        self.schedule((1,self.tomorrow,1,2,4,0,"",0),(1,self.date,2,5,1,0,"",0))
+        self.scrape([self.price])
+        self.assertEqual(self.gate(), 0)
+
+    def test_a_draw_without_play_dates_or_with_open_places_continues_when_prices_exist(self):
+        self.schedule((1,self.tomorrow,1,2,4,0,"",0),(1,"",2,5,4,0,"",0),(1,self.date,0,5,4,0,"",0),(1,self.date,3699,5,4,0,"",0))
+        self.scrape([self.price])
+        self.assertEqual(self.gate(), 0)
+        self.assertEqual(self.read()["waiting_singles"], 3)
+
+    def test_a_draw_without_play_dates_is_never_called_empty(self):
+        self.schedule((1,"",1,2,4,0,"",0))
+        self.scrape()
         self.assertNotEqual(self.gate(), 0)
+        self.assertNotEqual(self.read()["status"], "verified_no_fixtures")
+
+    def test_team_events_alone_are_nothing_to_price(self):
+        self.schedule((5,self.tomorrow,1,2,8,0,"",0),(5,"",1,5,8,0,"",0))
+        self.scrape([dict(self.price, league_name="United Cup Men Singles - Round Robin")])
+        self.assertEqual(self.gate(), 0)
+        self.assertEqual((self.read()["status"], self.read()["team_event_singles"]), ("team_events_only", 2))
+
+    def test_any_other_open_match_keeps_pricing_on(self):
+        for other in ((1,self.tomorrow,2,5,4,0,"",0),(1,"",2,5,4,0,"",0),(6,self.far,2,5,4,0,"",0),(2,self.date,2,5,4,0,"",1)):
+            with self.subTest(other=other):
+                self.schedule((5,self.tomorrow,1,2,8,0,"",0), other)
+                self.scrape([self.price])
+                self.assertEqual(self.gate(), 0)
+                self.assertNotEqual(self.read()["status"], "team_events_only")
+
+    def test_team_events_alone_end_the_run_cleanly_before_pricing(self):
+        self.schedule((5,self.tomorrow,1,2,8,0,"",0))
+        self.exercise_daily("team")
 
     def test_failed_scraper_stops_the_orchestrator(self):
         self.exercise_daily("failure")
@@ -188,6 +232,15 @@ class SlateTests(unittest.TestCase):
     def test_nonempty_keeps_fair_odds_synchronization(self):
         self.exercise_daily("priced")
 
+    def test_freshness_reads_a_team_event_night_as_current(self):
+        import tennis_input_freshness as freshness
+        item = next(i for i in freshness.INPUTS if i.id == "pinnacle_daily")
+        for status, found in (("team_events_only", "CURRENT"), ("missing_scheduled_prices", None)):
+            self.report.parent.mkdir(parents=True, exist_ok=True)
+            self.report.write_text(json.dumps(dict(status=status, scheduled_singles=0, generated_at=self.now.isoformat())))
+            result = freshness.empty_slate(self.root, item, self.now)
+            self.assertEqual(result and result["state"], found)
+
     def exercise_daily(self, case):
         calls = []
         def observed(cmd, env, **kw):
@@ -195,7 +248,7 @@ class SlateTests(unittest.TestCase):
             calls.append(name)
             with patch.dict(os.environ, env):
                 if name == "pinnacle-scrape-odds.py":
-                    code = 1 if case == "failure" else self.scrape([self.price] if case == "priced" else [])
+                    code = 1 if case == "failure" else self.scrape([self.price] if case in ("priced", "team") else [])
                 elif name == "supplement-masters-qualifying.py":
                     code = self.gate()
                 else:
@@ -213,7 +266,7 @@ class SlateTests(unittest.TestCase):
                 self.assertEqual(daily.main(), 0)
                 self.assertIn("supplement-masters-qualifying.py", calls)
         self.assertEqual("run-fair-odds-refresh.py" in calls, case == "priced")
-        self.assertEqual("TENNIS_DAILY verified_no_fixtures current" in log.getvalue(), case == "empty")
+        self.assertEqual("TENNIS_DAILY verified_no_fixtures current" in log.getvalue(), case in ("empty", "team"))
         self.assertNotIn("Synced daily_fair_odds:", log.getvalue())
 
 

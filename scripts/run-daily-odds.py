@@ -205,6 +205,14 @@ def main() -> int:
                     refresh_context_research()
                 print(f"TENNIS_DAILY verified_no_fixtures {run_id}")
                 return 0
+            if coverage.get("status") == "team_events_only":
+                # Every open match is a team event the live models do not price. Without this the pricing
+                # step finds nothing, calls it an error and stops every step after it.
+                if not args.on_demand and not args.defer_context_research:
+                    refresh_context_research()
+                print(f"Nothing to price: {coverage.get('team_event_singles')} team-event singles only.")
+                print(f"TENNIS_DAILY verified_no_fixtures {run_id}")
+                return 0
 
     run_cmd(
         [sys.executable, str(ROOT / "scripts" / "tennis_serve_split_check.py")],
