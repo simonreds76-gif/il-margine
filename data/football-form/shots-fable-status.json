@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T21:54:28Z",
+  "generated_at": "2026-12-26T09:57:22Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -10,10 +10,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 93,
+    "signals": 94,
     "settled": 82,
     "void": 0,
-    "pending": 11,
+    "pending": 12,
     "wins": 42,
     "losses": 40,
     "pnl_units": 7.705000000000001,
@@ -22,10 +22,10 @@
     "mean_clv": 0.015165546875,
     "line_roles": {
       "main": {
-        "signals": 53,
+        "signals": 54,
         "settled": 47,
         "void": 0,
-        "pending": 6,
+        "pending": 7,
         "wins": 27,
         "losses": 20,
         "pnl_units": 3.6049999999999995,
@@ -49,14 +49,14 @@
   },
   "history_to": "2026-12-21",
   "latest_scan": {
-    "scored_rows": 0,
-    "scored_fixtures": 0,
+    "scored_rows": 75,
+    "scored_fixtures": 7,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 0,
-      "lookups": 0,
+      "matched": 20,
+      "lookups": 20,
       "legacy_fallbacks": 0
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-21. Left out: stale_price=1907."
+  "explanation": "14 fresh paired contracts; 75 sides scored on the main line; 1 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-21. Match odds: 20 fixtures from this scan's own prices, 0 from the public file. Left out: outside_capture_window=108, stale_price=2367."
 }
