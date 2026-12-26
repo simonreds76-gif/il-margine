@@ -168,11 +168,23 @@ class IdentityReview(unittest.TestCase):
         self.assertFalse(state.exists())
         send.return_value=True
         self.assertTrue(notice.deliver(report,now,state,send))
-        send.assert_called_with("2 names on today's boards need a decision.")
+        send.assert_called_with("Name check, not urgent. 2 players on today's boards are not matched yet between our "
+                                "sources. Send this to Claude to match them.")
         self.assertFalse(notice.deliver(report,now,state,send))
         self.assertFalse(notice.deliver(report,instant("2026-12-15T12:00:00Z"),state,send))
         self.assertNotIn("private spelling",state.read_text())
         self.assertEqual(send.call_count,2)
+
+    def test_alert_names_the_players_and_keeps_them_out_of_the_receipt(self):
+        report={"scheduled":{"a":[SOON],"b":[SOON]},"names":{"a":"Zed Two (South)","b":"Al One (North)"}}
+        state, send = self.archive/"receipt.json", Mock(return_value=True)
+        self.assertTrue(notice.deliver(report,instant("2026-12-11T09:59:00Z"),state,send))
+        self.assertIn("2 players on today's boards are not matched yet between our sources: "
+                      "Al One (North), Zed Two (South).",send.call_args.args[0])
+        self.assertNotIn("Zed Two",state.read_text())
+        self.assertIn("1 player on today's boards is",notice.message({"a":[SOON]},report["names"]))
+        many=notice.message({str(i):[SOON] for i in range(12)},{str(i):f"P{i}" for i in range(12)})
+        self.assertIn(" and 2 more",many)
 
     def test_workflow_gates_report_private_draw_and_existing_ops_alert(self):
         workflow=ROOT/".github/workflows"

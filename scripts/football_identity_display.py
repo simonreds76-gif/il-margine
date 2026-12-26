@@ -131,7 +131,7 @@ def displayed_report(report, review, lab, clubs, pitch, signals=()):
     club_key = club_lookup(clubs)
     visible = displayed_players(lab, signals, club_key)
     sheets = sheet_players(pitch)
-    scheduled = defaultdict(set)
+    scheduled, labels = defaultdict(set), {}
     for key, row in review.items():
         if not is_open(row):
             continue
@@ -143,5 +143,7 @@ def displayed_report(report, review, lab, clubs, pitch, signals=()):
             club, name = club_key(team), board_name(text)
             opponents = visible.get((at, club, name))
             if opponents and (not opponent or club_key(opponent) in opponents):
-                scheduled[fingerprint("displayed-player", club, name)].add(at.isoformat())
-    return dict(report, scheduled={key: sorted(times) for key, times in scheduled.items()})
+                person = fingerprint("displayed-player", club, name)
+                scheduled[person].add(at.isoformat())
+                labels.setdefault(person, f"{text} ({(clubs.get(club) or {}).get('name') or team})")
+    return dict(report, scheduled={key: sorted(times) for key, times in scheduled.items()}, names=labels)
