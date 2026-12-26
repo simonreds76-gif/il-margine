@@ -36,7 +36,7 @@ function harness({ empty = false, queryError = false, savedSquads = false, updat
         for(const [k,v] of cachedValues) if(v.tags.includes(tag)) cachedValues.delete(k);
       }};
       if(id === 'next/server') return {NextResponse:{json:(body,opts)=>Response.json(body,opts)}};
-      if(id === 'next/headers') return {cookies:async()=>({get:()=>({value:unauthorized?'invalid':require('node:crypto').createHmac('sha256','portrait-test-only').update('admin_session').digest('base64url')})})};
+      if(id === 'next/headers') return {cookies:async()=>({get:()=>({value:unauthorized?'invalid':load(path.join(root,'src/lib/admin-token.ts')).makeAdminToken('portrait-test-only')})})};
       if(id === '@/lib/player-props-telegram') return {postPlayerPropTipToTelegram:()=>{if(allowPost)return {status:'posted'};throw new Error('Editing must not send Telegram');}};
       if(id === '@/lib/supabase-server') return {getSupabaseAdmin:()=>({from:()=>({
         select:()=>({eq:()=>({maybeSingle:async()=>{queries++;return {data:empty?null:{...pick},error:queryError ? {message:'unavailable'} : null};},single:async()=>({data:{...pick},error:null})})}),
