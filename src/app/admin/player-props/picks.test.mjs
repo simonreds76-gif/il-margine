@@ -76,3 +76,10 @@ test("a tip that is up is found with or without accents, and bad numbers cannot 
 test("5% of value is a B at 2.00 or shorter, and a C above that", () => {
   assert.deepEqual([gradeOf(0.05, 1.4), gradeOf(0.05, 2), gradeOf(0.05, 2.01), gradeOf(0.1, 3), gradeOf(0.2, 1.8)], ["B", "B", "C", "B", "A"]);
 });
+
+test("a line he rarely beats is never an A, at any bookmaker", () => {
+  assert.deepEqual([gradeOf(0.3, 4, true), gradeOf(0.12, 4, true), gradeOf(0.06, 4, true), gradeOf(0.06, 1.9, true), gradeOf(0.3, 4)], ["B", "B", "C", "B", "A"]);
+  const s = { ...snapshot, picks: [pick("few", 0.5, { Bet365: 2.6 }, { rare: true, landed: [4, 20], grade: "B" }), pick("often", 0.5, { Bet365: 2.6 }, { rare: false, landed: [9, 20] })] };
+  assert.deepEqual(rowsFor(s, { ...all, book: "Bet365" }).map((r) => [r.id, r.shownGrade]), [["few", "B"], ["often", "A"]]);
+  assert.deepEqual(rowsFor(s, { ...all, grade: "A" }).map((r) => r.id), ["often"]);
+});

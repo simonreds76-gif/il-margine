@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import ModelProfitChart from "@/components/model-monitor/ModelProfitChart";
-import { PLAYER_MARKETS, playerHistory, sums, type LoggedPick, type PlayerRecord, type Sums } from "@/lib/player-props-record";
+import { FOULS_WON, PLAYER_MARKETS, playerHistory, sums, type LoggedPick, type PlayerRecord, type Sums } from "@/lib/player-props-record";
 
 const signed = (n: number, digits: number, suffix: string) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}${suffix}`;
 const tone = (n: number | null) => (!n ? "text-slate-200" : n > 0 ? "text-emerald-300" : "text-rose-300");
@@ -12,7 +12,7 @@ const control =
   "min-h-11 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 text-sm text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300";
 
 const splits = {
-  market: (p: LoggedPick) => [PLAYER_MARKETS[p.market] ?? p.market],
+  market: (p: LoggedPick) => [PLAYER_MARKETS[p.market] ?? FOULS_WON[p.market] ?? p.market],
   grade: (p: LoggedPick) => [`Grade ${p.grade}`],
   book: (p: LoggedPick) => p.books,
   league: (p: LoggedPick) => [p.league ?? "League to be confirmed"],
@@ -35,24 +35,30 @@ function Line({ name, s, strong }: { name: string; s: Sums; strong?: boolean }) 
   );
 }
 
-export default function Results({ record }: { record: PlayerRecord }) {
+export default function Results({ record, trial = false }: { record: PlayerRecord; trial?: boolean }) {
+  const markets = trial ? FOULS_WON : PLAYER_MARKETS;
   const [stage, setStage] = useState<LoggedPick["stage"]>("official");
   const [grade, setGrade] = useState<"AB" | "A" | "B" | "C" | "all">("AB");
   const [market, setMarket] = useState("all");
-  const [split, setSplit] = useState<Split>("market");
+  const [split, setSplit] = useState<Split>(trial ? "grade" : "market");
   const [shown, setShown] = useState(30);
   const picks = useMemo(() => record.picks.filter((p) => p.stage === stage && (market === "all" || p.market === market) &&
     (grade === "all" || (grade === "AB" ? p.grade !== "C" : p.grade === grade))), [record, stage, grade, market]);
   const groups = useMemo(() => {
     const m = new Map<string, LoggedPick[]>();
-    if (split === "market" && market === "all") for (const label of Object.values(PLAYER_MARKETS)) m.set(label, []);
+    if (split === "market" && market === "all") for (const label of Object.values(markets)) m.set(label, []);
     for (const p of picks) for (const key of splits[split](p)) m.set(key, [...(m.get(key) ?? []), p]);
     return [...m].sort(([a, x], [b, y]) => (split === "book" || split === "league" ? y.length - x.length : split === "grade" ? a.localeCompare(b) : 0));
-  }, [picks, split, market]);
+  }, [picks, split, market, markets]);
   const total = sums(picks);
-  const name = market === "all" ? "Player props" : `Player ${PLAYER_MARKETS[market].toLowerCase()}`;
+  const name = trial ? "Fouls won" : market === "all" ? "Player props" : `Player ${markets[market].toLowerCase()}`;
   return (
     <>
+      {trial && (
+        <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
+          <strong>Paper test, not for tips.</strong> Fouls won at the best UK odds, on the player&apos;s own count. First look after 100 settled bets, decision after 300.
+        </p>
+      )}
       <section aria-label="Result filters" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
         <select aria-label="Which signals" className={control} value={stage} onChange={(e) => setStage(e.target.value as LoggedPick["stage"])}>
           <option value="official">Final signals</option><option value="expected">First list, before teams</option>
@@ -60,12 +66,12 @@ export default function Results({ record }: { record: PlayerRecord }) {
         <select aria-label="Grade" className={control} value={grade} onChange={(e) => setGrade(e.target.value as typeof grade)}>
           <option value="AB">Grades A and B</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option><option value="all">All grades</option>
         </select>
-        <select aria-label="Market" className={control} value={market} onChange={(e) => setMarket(e.target.value)}>
+        {!trial && <select aria-label="Market" className={control} value={market} onChange={(e) => setMarket(e.target.value)}>
           <option value="all">All markets</option>
-          {Object.entries(PLAYER_MARKETS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
+          {Object.entries(markets).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>}
         <select aria-label="Split by" className={control} value={split} onChange={(e) => setSplit(e.target.value as Split)}>
-          <option value="market">By market</option><option value="grade">By grade</option><option value="book">By bookmaker</option><option value="league">By league</option>
+          {!trial && <option value="market">By market</option>}<option value="grade">By grade</option><option value="book">By bookmaker</option><option value="league">By league</option>
         </select>
       </section>
 
@@ -106,7 +112,7 @@ export default function Results({ record }: { record: PlayerRecord }) {
           {picks.slice(0, shown).map((p) => (
             <li key={`${p.stage}${p.match}${p.player}${p.market}${p.boost}`} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
               <div className="min-w-0">
-                <p className="font-medium text-white">{p.player}, {p.line + 0.5}+ {(PLAYER_MARKETS[p.market] ?? p.market).toLowerCase()}{p.boost && <span className="font-normal text-amber-200">, Bench Boost</span>}</p>
+                <p className="font-medium text-white">{p.player}, {p.line + 0.5}+ {(PLAYER_MARKETS[p.market] ?? FOULS_WON[p.market] ?? p.market).toLowerCase()}{p.boost && <span className="font-normal text-amber-200">, Bench Boost</span>}</p>
                 <p className="mt-0.5 text-xs text-slate-400">{when(p.kickoff)}, {p.teams}. Grade {p.grade}, {p.odds.toFixed(2)} {p.books.join(", ")}, EV {signed(100 * p.ev, 0, "%")}</p>
               </div>
               <p className="shrink-0 text-right tabular-nums">

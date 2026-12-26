@@ -11,6 +11,10 @@ export type Pick = {
   best: number; books: string[]; odds: Odds[]; chance: number; fair: number; ev: number; grade: Grade; take: number;
   start: number; expected: number | null; matchup: number | null; zone: number | null; rate: number | null; mins: number | null;
   first: { at: string; odds: number };
+  /** How often he beat this line in his last starts: [times, starts]. Missing in files saved before 27 December 2026. */
+  landed?: [number, number] | null;
+  /** 4 of his last 20 or fewer: never better than a B. Set by panel.py. */
+  rare?: boolean;
 };
 /** One offered line of a player with a signal: our chance, the best odds and the value, good or bad. */
 export type Rung = { market: Pick["market"]; line: number; chance: number; fair: number; best: number; books: string[]; ev: number };
@@ -24,7 +28,7 @@ export type Snapshot = {
 
 export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles" };
 /** At 2.00 or shorter, 5% of value is enough for a B. The same rule as panel.py in the match archive. */
-export const gradeOf = (ev: number, odds: number): Grade => (ev >= 0.2 - 1e-9 ? "A" : ev >= 0.1 - 1e-9 || odds <= 2 + 1e-9 ? "B" : "C");
+export const gradeOf = (ev: number, odds: number, rare = false): Grade => (ev >= 0.2 - 1e-9 ? (rare ? "B" : "A") : ev >= 0.1 - 1e-9 || odds <= 2 + 1e-9 ? "B" : "C");
 
 /** Refuses a file that is not the one the board expects, so a broken upload shows as an error and never as "no picks". */
 export function readSnapshot(text: string): Snapshot {
@@ -66,7 +70,7 @@ export function rowsFor(s: Snapshot, f: Filters): Row[] {
       const o = p.odds.find((x) => x.book === f.book && !x.old);
       const ev = o ? o.odds * p.chance - 1 : -1;
       if (!o || ev < 0.05 - 1e-9) continue;
-      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev, o.odds) };
+      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev, o.odds, p.rare) };
     }
     if (f.grade === "A" ? row.shownGrade !== "A" : f.grade === "AB" && row.shownGrade === "C") continue;
     rows.push(row);
