@@ -29,8 +29,12 @@ function GradeMark({ grade }: { grade: Grade }) {
   );
 }
 
-/** How often he beat this line in his last starts. Amber when it is rare. */
+/** How often he beat this line in his last starts, amber when it is rare, and why a grade was held back. */
 function Landed({ row }: { row: Row }) {
+  return <><Hits row={row} />{row.second && <span className="block text-xs text-amber-200">Same player, not a second tip</span>}{row.doubt && <span className="block text-xs text-amber-200">May not start: B until the teams are out</span>}</>;
+}
+
+function Hits({ row }: { row: Row }) {
   if (!row.landed) return null;
   return <span className={`block text-xs ${row.rare ? "text-amber-200" : "text-slate-400"}`}>{row.landed[0]} of last {row.landed[1]} starts{row.rare && ", rare"}</span>;
 }
@@ -124,6 +128,11 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
       {row.rare && row.landed && (
         <p className="max-w-3xl leading-relaxed text-amber-200">
           Rare: he beat this line in only {row.landed[0]} of his last {row.landed[1]} starts, so it is never better than a B.
+        </p>
+      )}
+      {row.also && (
+        <p className="max-w-3xl leading-relaxed text-amber-200">
+          {row.second ? `The tip on this player is ${row.also}. Shots and shots on target win and lose together, so this one is for information only.` : `Also on the list, not a second tip: ${row.also}.`}
         </p>
       )}
       {row.matchup != null && (
@@ -292,7 +301,7 @@ export default function Board({ snapshot, badges, bases, post }: {
       <section aria-label="How grades did in tests" className="mt-6 rounded-xl border border-slate-700 p-4 text-sm">
         <h2 className="font-semibold">What the grades mean</h2>
         <p className="mt-1 max-w-3xl leading-relaxed text-slate-300">
-          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B.
+          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B. Before the teams are out, neither is a player under 85% likely to start. Shots and shots on target of the same player are one tip: the one with less value drops to a C.
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-3">
           {(["A", "B", "C"] as const).map((g) => {
