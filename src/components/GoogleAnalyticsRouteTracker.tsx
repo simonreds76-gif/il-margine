@@ -22,6 +22,8 @@ export default function GoogleAnalyticsRouteTracker({ measurementId }: Props) {
     const query = searchParams?.toString();
     const pagePath = query ? `${pathname || "/"}?${query}` : pathname || "/";
     window.gtag("config", measurementId, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
       page_path: pagePath,
       page_location: window.location.href,
       page_referrer: document.referrer || undefined,

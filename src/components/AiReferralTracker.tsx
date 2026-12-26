@@ -107,7 +107,7 @@ export default function AiReferralTracker() {
       }
 
       window.gtag("event", "ai_referral_landing", {
-        source: detected.source,
+        ai_source: detected.source,
         via: detected.via,
         landing_path: landingPath,
         utm_source: params.get("utm_source") || undefined,

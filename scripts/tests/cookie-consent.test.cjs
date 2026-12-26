@@ -135,3 +135,27 @@ test('policy controls can withdraw session-only consent even when every browser 
   buttons[0].props.onClick();
   assert.equal(h.consent.readConsentSnapshot(),'accepted'); assert.equal(reloads,1,'session-only Allow must not reset itself by reloading');
 });
+
+test('the banner says what it is for, and both choices look the same', () => {
+  const html=harness().render(); const text=html.replace(/<[^>]+>/g,' ').replace(/&#x27;|&rsquo;/g,"'");
+  assert.match(text,/Help us improve Il Margine\?/);
+  assert.match(text,/Google Analytics cookies/); assert.match(text,/never for ads/); assert.match(html,/href="\/cookies-policy"/);
+  const buttons=[...html.matchAll(/<button[^>]*class="([^"]+)"[^>]*>([^<]+)</g)];
+  assert.deepEqual(buttons.map(b=>b[2]),['Yes, allow','No, thanks']);
+  assert.equal(buttons[0][1],buttons[1][1],'saying no must be as easy and as visible as saying yes');
+  assert.doesNotMatch(html,/text-xs|sr-only/);
+});
+test('our own private pages never ask and never count', () => {
+  for (const pathname of ['/admin','/admin/models','/model-monitor','/ops/odds-drop-desk','/dev/x'])
+    for (const stored of [null,'1']) assert.equal(harness(stored).render({pathname}),'');
+  assert.match(harness().render({pathname:'/administration'}),/data-consent-banner/);
+});
+test('Google Analytics is set up without its advertising features', () => {
+  const html=harness('1').render();
+  assert.match(html,/allow_google_signals: false/); assert.match(html,/allow_ad_personalization_signals: false/);
+});
+test('no event sends "source": Google reads that name as where the visit came from', () => {
+  const send=/eventParams=\{\{[^}]*\bsource:|gtag\("event"[^)]*\bsource:/s;
+  for (const file of ['src/components/TodaysEdge.tsx','src/components/AiReferralTracker.tsx','src/components/PropsAlertsCta.tsx'])
+    assert.doesNotMatch(fs.readFileSync(file,'utf8'),send,file);
+});
