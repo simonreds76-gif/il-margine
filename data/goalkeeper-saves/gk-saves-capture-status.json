@@ -1,19 +1,19 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 63,
+    "history_rows_added": 11,
     "saved_ladders": {
       "events_with_saved_ladder": 2,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 74
+    "shown_not_counted": 33
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 5,
-      "events_with_save_markets": 7,
-      "named_player_lines": 74,
+      "events_with_observed_save_markets": 1,
+      "events_with_save_markets": 3,
+      "named_player_lines": 33,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 7,
+      "events_with_any_market": 3,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -80,57 +80,32 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 99,
+      "current_quotes": 47,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 5,
+      "price_or_status_changes": 1,
       "rules": "unverified"
     },
     "matched": 3,
-    "missing": [
-      {
-        "id": "72221522",
-        "reason": "no_exact_fixture"
-      },
-      {
-        "id": "72221524",
-        "reason": "no_exact_fixture"
-      },
-      {
-        "id": "72221528",
-        "reason": "no_exact_fixture"
-      },
-      {
-        "id": "72221534",
-        "reason": "no_exact_fixture"
-      }
-    ],
+    "missing": [],
     "requests": 4,
     "rows": 276
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221518": "2026-12-26T14:57:49Z",
-    "72221522": "2026-12-26T14:57:49Z",
-    "72221524": "2026-12-26T14:57:49Z",
-    "72221526": "2026-12-26T14:57:49Z",
-    "72221528": "2026-12-26T14:57:49Z",
-    "72221532": "2026-12-26T14:57:49Z",
-    "72221534": "2026-12-26T14:57:49Z"
+    "72221518": "2026-12-26T15:54:16Z",
+    "72221526": "2026-12-26T15:54:16Z",
+    "72221532": "2026-12-26T15:54:16Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 7,
-  "events_supported": 7,
+  "events_selected": 3,
+  "events_supported": 3,
   "events_with_lines": 3,
-  "generated_at": "2026-12-26T14:57:49Z",
+  "generated_at": "2026-12-26T15:54:16Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "72221522": "public_card_unavailable",
-      "72221524": "public_card_unavailable",
-      "72221526": "browser_unavailable_after_three_pages",
-      "72221528": "public_card_unavailable",
-      "72221534": "browser_unavailable_after_three_pages"
+      "72221526": "public_card_unavailable"
     },
     "verified_cells": 0,
     "verified_events": 0
@@ -142,7 +117,7 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 7,
+      "selected": 3,
       "with_prices": 3
     },
     "la-liga": {
@@ -158,7 +133,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 516,
+  "market_inventory_rows_added": 240,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -221,61 +196,13 @@
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 52,
+    "goalkeeper_display_only": 11,
     "goalkeeper_fixture_coverage": [
-      {
-        "away": "Sunderland AFC",
-        "event_id": "72221522",
-        "home": "Everton FC",
-        "market_polled_at": "2026-12-26T14:57:47.739479432Z",
-        "quote_count": 10,
-        "source_event_id": "205121581",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Brighton & Hove Albion",
-        "event_id": "72221524",
-        "home": "Fulham FC",
-        "market_polled_at": "2026-12-26T14:57:57.511667619Z",
-        "quote_count": 10,
-        "source_event_id": "205121583",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Brentford FC",
-        "event_id": "72221528",
-        "home": "Ipswich Town",
-        "market_polled_at": "2026-12-26T14:57:57.04286767Z",
-        "quote_count": 11,
-        "source_event_id": "205121587",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "AFC Bournemouth",
-        "event_id": "72221534",
-        "home": "Tottenham Hotspur",
-        "market_polled_at": "2026-12-26T14:57:57.394304001Z",
-        "quote_count": 10,
-        "source_event_id": "205121589",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Chelsea FC",
-        "event_id": "72221518",
-        "home": "Coventry City",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
       {
         "away": "Liverpool FC",
         "event_id": "72221526",
         "home": "Hull City",
-        "market_polled_at": "2026-12-26T14:57:55.392328464Z",
+        "market_polled_at": "2026-12-26T15:54:12.379298062Z",
         "quote_count": 11,
         "source_event_id": "205121591",
         "source_site": "com",
@@ -288,22 +215,30 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Chelsea FC",
+        "event_id": "72221518",
+        "home": "Coventry City",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {},
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 10,
+    "market_count": 2,
     "per_match": {
       "deferred_by_cap": 0,
       "deferred_outside_window": 2,
       "errors": {},
-      "read": 5,
-      "requests": 6,
+      "read": 1,
+      "requests": 2,
       "wrong_fixture": 0
     },
-    "quote_count": 332,
-    "received_at": "2026-12-26T14:58:02.913960+00:00",
-    "requests": 7,
+    "quote_count": 73,
+    "received_at": "2026-12-26T15:54:23.745801+00:00",
+    "requests": 3,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -317,41 +252,6 @@
   "rows_observed": 27,
   "selected_events": [
     {
-      "away": "Sunderland AFC",
-      "competition": "England - Premier League",
-      "home": "Everton FC",
-      "id": 72221522,
-      "kickoff_at": "2026-12-26T15:00:00Z"
-    },
-    {
-      "away": "Brighton & Hove Albion",
-      "competition": "England - Premier League",
-      "home": "Fulham FC",
-      "id": 72221524,
-      "kickoff_at": "2026-12-26T15:00:00Z"
-    },
-    {
-      "away": "Brentford FC",
-      "competition": "England - Premier League",
-      "home": "Ipswich Town",
-      "id": 72221528,
-      "kickoff_at": "2026-12-26T15:00:00Z"
-    },
-    {
-      "away": "AFC Bournemouth",
-      "competition": "England - Premier League",
-      "home": "Tottenham Hotspur",
-      "id": 72221534,
-      "kickoff_at": "2026-12-26T15:00:00Z"
-    },
-    {
-      "away": "Chelsea FC",
-      "competition": "England - Premier League",
-      "home": "Coventry City",
-      "id": 72221518,
-      "kickoff_at": "2026-12-27T14:00:00Z"
-    },
-    {
       "away": "Liverpool FC",
       "competition": "England - Premier League",
       "home": "Hull City",
@@ -364,6 +264,13 @@
       "home": "Newcastle United",
       "id": 72221532,
       "kickoff_at": "2026-12-26T20:00:00Z"
+    },
+    {
+      "away": "Chelsea FC",
+      "competition": "England - Premier League",
+      "home": "Coventry City",
+      "id": 72221518,
+      "kickoff_at": "2026-12-27T14:00:00Z"
     }
   ],
   "status": "CAPTURED",
