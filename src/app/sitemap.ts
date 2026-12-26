@@ -1,5 +1,5 @@
 import fixtureBoard from "@/data/atlas-fixtures.json";
-import bookmakerSnapshot from "../../data/bookmakers/margin-index.json";
+import bookmakerMargins from "@/data/bookmaker-margins.json";
 import managerRelease from "@/data/manager-atlas-release.json";
 import matchupRelease from "@/data/tennis-matchup-release.json";
 import { MetadataRoute } from "next";
@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.72,
     })),
     { url: `${BASE_URL}/track-record`, lastModified: contentDate("2026-09-23", ...Object.values(tipSeoState.latestByMarket)), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${BASE_URL}/bookmakers`, lastModified: contentDate("2026-10-07", bookmakerSnapshot.generated_at), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE_URL}/bookmakers`, lastModified: contentDate("2026-12-26", bookmakerMargins.checkedAt), changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/fair-odds-lab`, lastModified: REVIEW_LAST_MODIFIED, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/football-atlas`, lastModified: contentDate("2026-10-01", footballAtlasRelease.checkedAt), changeFrequency: "weekly", priority: 0.8 },
     ...researchClubs.map(({ slug }) => ({ url: `${BASE_URL}/football-atlas/clubs/${slug}`, lastModified: new Date(footballAtlasRelease.checkedAt), changeFrequency: "weekly" as const, priority: 0.6 })),

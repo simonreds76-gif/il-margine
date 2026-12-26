@@ -1,71 +1,52 @@
 import Link from "next/link";
+import Script from "next/script";
+import BookmakerMark from "@/components/bookmakers/BookmakerMark";
+import MarginTable from "@/components/bookmakers/MarginTable";
+import { CalculatorFaq } from "@/components/calculator/CalculatorPage";
 import Footer from "@/components/Footer";
 import PageHeading from "@/components/PageHeading";
-import EditorialIcon from "@/components/EditorialIcon";
-import MarginRemovalCalculator from "@/components/bookmakers/MarginRemovalCalculator";
-import { loadTennisEventComparisons } from "@/lib/bookmakers/event-comparisons";
-import MarginExplorer from "@/components/bookmakers/MarginExplorer";
-import BookmakerMark from "@/components/bookmakers/BookmakerMark";
-import { NOT_MEASURED_MARKETS, capturedLabel, type BookmakerMarginIndex } from "@/lib/bookmakers/margin-index";
-import marginIndexJson from "../../../data/bookmakers/margin-index.json";
-import "./bookmakers.css";
+import RelatedLinks from "@/components/RelatedLinks";
+import marginsJson from "@/data/bookmaker-margins.json";
+import { bestPrice, bookName, joinNames, lowestMargin, measuredOn, type BookmakerMargins } from "@/lib/bookmaker-margins";
+import { pageMetadata } from "@/lib/page-metadata";
+import styles from "./bookmakers.module.css";
 
 export const dynamic = "force-static";
-const index = marginIndexJson as BookmakerMarginIndex;
-const names = Array.from(new Set(index.segments?.flatMap(s => s.operators.map(o => o.name)) ?? []));
-const coverage = index.coverage ?? { target_operators: names.length, discovered_operators: names.length, payload_operators: names.length, qualified_operators: names.length, payload_operator_names: names, qualified_operator_names: names };
-const segments = coverage.payload_operators >= 10 ? index.segments ?? [] : [];
-const FAQ = [
-  { q: "Which UK bookmaker has the lowest margin?", a: "It depends on the market and when you look. Choose football or tennis, then a market, to see the measured order. These are dated observations from a small sample, not a permanent ranking of bookmakers. The lowest market margin also does not guarantee the best price on your selection." },
-  { q: "What is the difference between overround and margin?", a: "Add 1 divided by each decimal price to get the book total, B. Overround is (B − 1) × 100%. The ranking uses normalised margin, (1 − 1/B) × 100%, which puts that excess on a turnover basis under proportional pricing assumptions. Neither tells you the bookmaker’s actual profit or your personal expected loss." },
-  { q: "Are these today’s odds?", a: `No. This is an archived capture from ${capturedLabel(index.generated_at)}. Prices can change substantially. Check the current odds and settlement terms before making any comparison. We do not replace a missing quote with one from an older capture.` },
-  { q: "Why can’t every player-prop market be ranked?", a: "An over-only price cannot reveal the full market margin. We need both sides of the same line, from the same bookmaker and capture. Anytime goalscorer selections overlap, so adding their implied probabilities does not produce a valid market overround." },
-  { q: "Are exchange prices included?", a: "No. Exchange back and lay prices, available liquidity and commission require a different comparison. This table covers fixed-odds sportsbooks only; it does not treat an exchange as a zero-margin bookmaker." },
-  { q: "Do partner links affect the rankings?", a: "No. Rankings are calculated from the recorded prices. Partner links appear separately below and may earn Il Margine a commission. There are no paid positions in the margin table." },
+const margins = marginsJson as unknown as BookmakerMargins;
+const all = margins.groups.all, leaders = lowestMargin(all), lowest = leaders[0], second = all.books[leaders.length], highest = all.books.at(-1)!, best = bestPrice(all), where = measuredOn(margins);
+const day = (value: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
+const title = "Which UK Bookmaker Has the Lowest Margin? Football Odds Compared";
+const description = `We measure the margin of ${all.books.length} UK bookmakers on home, draw and away odds in ${where}. See who takes the smallest cut and who has the best odds.`;
+export const metadata = pageMetadata({ path: "/bookmakers", title, description });
+
+/** William Hill counts page views with this script. It loads here only. */
+const WILLIAM_HILL = "https://campaigns.williamhill.com/S.ashx?btag=a_214702b_1456c_&affid=1744894&siteid=214702&adid=1456&c=";
+const partners = [["William Hill", "/api/go/william-hill"], ["Betway", "/api/go/betway"], ["Bwin", "/api/go/bwin"]];
+const faqs = [
+  { question: "Which UK bookmaker has the lowest margin on football?", answer: `${joinNames(leaders)}, with an average margin of ${lowest.margin.toFixed(1)}% on home, draw and away odds in ${all.matches} matches from ${where}. ${second ? `${bookName(second.book)} is next with ${second.margin.toFixed(1)}%. ` : ""}Measured up to ${day(margins.checkedAt)}.` },
+  { question: "Which bookmaker has the best football odds?", answer: `No single one. ${joinNames(best)} had the highest odds most often, on ${best[0].best}% of home, draw and away prices, ties included. That still leaves ${100 - best[0].best}% where another bookmaker was better, so compare the exact bet before you place it.` },
+  { question: "What is a bookmaker’s margin?", answer: "Turn the home, draw and away odds into percentages and add them up. Fair odds add up to 100%. If they add up to 105%, the margin is 5%. It is also called the overround, the vig or the juice." },
+  { question: "What is a good margin on football match odds?", answer: `Lower is better. On the matches here UK bookmakers run from ${lowest.margin.toFixed(1)}% to ${highest.margin.toFixed(1)}%, so anything near the bottom of that range is good. Smaller leagues and player bets usually have higher margins.` },
+  { question: "Is a low margin the same as good odds?", answer: "Not always. The margin covers all three results. A bookmaker with a low margin can still be short on the team you want. Use the margin to decide where to look first." },
+  { question: "Are betting exchanges included?", answer: "No. An exchange takes commission on winnings and has no fixed margin, so the two cannot go in one table. Betfair here means Betfair Sportsbook." },
+  { question: "Do partner links change the order?", answer: "No. The order comes only from the measured odds. Partner links are in their own box and may earn us a commission." },
 ];
-const partners = [{ name: "William Hill", url: "/api/go/william-hill" }, { name: "Betway", url: "/api/go/betway" }, { name: "Bwin", url: "/api/go/bwin" }];
 
 export default function BookmakersPage() {
-  return <><div className="bookmaker-page min-h-screen bg-[#0f1117] text-slate-100">
-    <main className="site-container pb-12">
-      <PageHeading eyebrow="Independent price comparison" title="UK bookmakers. Mind the margin." icon="margin" parent={{href:"/tools",label:"Betting tools"}} actions={<nav aria-label="Bookmaker page sections" className="bm-jumps"><a href="#compare-margins"><EditorialIcon name="compare" />Compare bookmakers <span aria-hidden="true">↓</span></a><a href="#remove-margin"><EditorialIcon name="bankroll" />Remove the margin <span aria-hidden="true">↓</span></a><Link href="/resources/tennis-retirement-rules"><EditorialIcon name="guide" />Tennis retirement rules <span aria-hidden="true">↗</span></Link></nav>}><p>Same match. Different prices. See which bookmakers built more margin into their football and tennis markets, and what that means when you compare a bet.</p></PageHeading>
-      <section id="compare-margins" className="bm-section" aria-label="Bookmaker margin comparison">
-        <div className="bm-capture"><EditorialIcon name="analysis" /><div><strong>Dated evidence, not a live price board</strong><p>{capturedLabel(index.generated_at)} · {index.summary.events} events · {coverage.qualified_operators} bookmakers measured. Small samples show price differences, not lasting superiority.</p></div></div>
-        <MarginExplorer generatedAt={index.generated_at} segments={segments} notMeasured={NOT_MEASURED_MARKETS} coverage={coverage} summary={index.summary} tennisEvents={loadTennisEventComparisons(index.generated_at, index.capture?.raw_capture_sha256)} />
-      </section>
-      <MarginRemovalCalculator />
-      <aside className="bm-ticket" aria-label="Illustrative two-outcome market">
-          <div className="bm-ticket-head"><EditorialIcon name="markets" className="h-10 w-10" /><span>What’s inside the price?<small>Illustration · equally likely outcomes</small></span></div>
-          <div className="bm-ticket-prices"><div><small>Fair odds</small><strong>2.00 <span>/</span> 2.00</strong></div><div><small>Bookmaker odds</small><strong>1.90 <span>/</span> 1.90</strong></div></div>
-          <div className="bm-ticket-bar"><span>95% priced return</span><b>5%</b></div>
-          <p>At a true 50% win chance, a £10 bet at 1.90 returns £9.50 on average, including stake. The expected cost is <strong>50p</strong>.</p>
-          <span className="bm-ticket-foot">5.26% overround · 5.00% normalised margin</span>
-        </aside>
-      <section id="understand-margins" className="bm-section">
-        <div className="bm-section-title"><EditorialIcon name="guide" className="h-11 w-11" /><div><p className="bm-kicker">Read the price, not the promotion</p><h2>Understand the numbers</h2></div></div>
-        <div className="bm-guide-grid">
-          <article className="bm-card"><EditorialIcon name="markets" /><h3>Overround</h3><p>Turn every decimal price into an implied probability, then add them. A book totalling 106% has a <strong>6% overround</strong>.</p><code>B = 1/home + 1/draw + 1/away</code></article>
-          <article className="bm-card"><EditorialIcon name="analysis" /><h3>The margin we rank</h3><p>Normalising that 106% book gives <strong>5.66%</strong>: 1 − 1/1.06. It is a pricing measure under proportional assumptions, not a report of the bookmaker’s profits.</p><Link href="/calculator">Try the margin calculator →</Link></article>
-          <article className="bm-card"><EditorialIcon name="compare" /><h3>Your selection still matters</h3><p>A bookmaker can have a lower overall margin but a shorter price on your team. Compare the exact selection, line and settlement rules before choosing where to bet.</p><Link href="/resources">Learn about fair odds and value →</Link></article>
-        </div>
-        <div className="bm-price-example">
-          <div><p className="bm-kicker">A difference you can count</p><h3>2.00 or 2.10? On £20, that is £2.</h3><p>Same winning selection, same stake: £40 returned at 2.00 or £42 at 2.10. Both include your stake. Shopping for a price improves the payout; it does not make the selection more likely to win.</p></div>
-          <div className="bm-receipts"><div><small>£20 at 2.00</small><strong>£40</strong><span>Total return if won</span></div><div><small>£20 at 2.10</small><strong>£42</strong><span>£2 more if won</span></div></div>
-        </div>
-      </section>
-      <section id="margin-method" className="bm-section bm-method">
-        <div className="bm-section-title"><EditorialIcon name="method" className="h-11 w-11" /><div><p className="bm-kicker">Behind the comparison</p><h2>How we measure it</h2></div></div>
-        <ol className="bm-steps">
-          <li><span>01</span><div><h3>Complete markets</h3><p>All mutually exclusive outcomes must be present from one bookmaker at the same line. Incomplete prices and exchange markets are excluded.</p></div></li>
-          <li><span>02</span><div><h3>One contribution per event</h3><p>We take the median across each bookmaker’s available alternate lines, then average events equally within each market. Extra lines do not add extra event weight.</p></div></li>
-          <li><span>03</span><div><h3>Show the limits</h3><p>Available line menus can differ between bookmakers. These market-family summaries are not a matched-line betting test. Each row shows its sample count; close positions in this small capture should not be overinterpreted.</p></div></li>
-        </ol>
-      </section>
-      <section className="bm-section" aria-labelledby="bm-faq"><div className="bm-section-title"><EditorialIcon name="about" className="h-11 w-11" /><h2 id="bm-faq">Before you compare</h2></div><div className="bm-faq">{FAQ.map(item => <details key={item.q}><summary>{item.q}<span aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></section>
-      <aside className="bm-partners" aria-label="Commercial partner links">
-        <div><p className="bm-kicker">Commercial links · separate from the rankings</p><h2>Partner bookmakers</h2><p>These links may earn Il Margine a commission. They do not affect the measured order above. Offers, eligibility and terms are set by the operator; check them on the destination site.</p></div>
-        <div className="bm-partner-links">{partners.map(p => <a key={p.name} href={p.url} rel="sponsored nofollow"><BookmakerMark name={p.name} /><span>{p.name}<small>Visit operator ↗</small></span></a>)}</div>
-      </aside>
-    </main>
-  </div><Footer /></>;
+  return <div><Script src={WILLIAM_HILL} strategy="lazyOnload" /><main className="site-container">
+    <PageHeading title="Lowest bookmaker margins" icon="margin" parent={{ href: "/tools", label: "Betting tools" }} meta={<><span>{all.matches} matches in {where}, {day(margins.first)} to {day(margins.last)}</span><span>Updated {day(margins.checkedAt)}</span></>}><p>Every bookmaker builds a cut into its odds. We measure it for {all.books.length} UK bookmakers on the same matches. The lowest is {joinNames(leaders)} at {lowest.margin.toFixed(1)}%, the highest is {bookName(highest.book)} at {highest.margin.toFixed(1)}%.</p></PageHeading>
+    <MarginTable data={margins} />
+    <div className={styles.two}>
+      <section><h2>Why it matters</h2><p>Same match, same pick, £20 stake:</p><div className={styles.slips}><div><span>Win at 2.00</span><b>£40.00</b></div><div><span>Win at 2.10</span><b>£42.00</b></div></div><p>£2 more for one minute of looking. Over a season of bets that can be the difference between a small loss and a small profit.</p><p>Our <Link href="/football-atlas/fixtures">Football Matchday</Link> page shows who has the best odds on each match.</p></section>
+      <section><h2>How we measure it</h2><ul><li>Full-time home, draw and away odds in the Premier League, La Liga, Serie A, Bundesliga and Ligue 1. A league joins once it has odds to compare.</li><li>Each match counts once, at our last reading in the 24 hours before kick-off. Earlier odds carry a bigger margin, so we leave them out.</li><li>Matches from the last 45 days.{all.matches < 50 ? ` ${all.matches} so far, so places close together can still change.` : ""}</li><li>Bookmakers are compared on the same matches. One that priced fewer than 6 in 10 of them is left out.</li><li>BetVictor is not in the table for now. The odds we receive for it do not look right, so we will not judge it on them.</li><li>Boosts, free bets and account limits are not counted.</li></ul></section>
+    </div>
+    <CalculatorFaq faqs={faqs} />
+    <aside className={styles.partners} aria-label="Partner links"><div><h2>Partner bookmakers</h2><p>These links may earn us a commission. They do not change the order above. 18+. Check the terms on the bookmaker’s site.</p></div><nav aria-label="Partner bookmakers">{partners.map(([name, href]) => <a key={name} href={href} rel="sponsored nofollow"><BookmakerMark name={name} />{name}</a>)}</nav></aside>
+    <RelatedLinks title="Useful next" links={[
+      { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds and chances for every coming match." },
+      { href: "/calculator/no-vig", title: "Devig calculator", description: "Take the margin out of any odds." },
+      { href: "/resources/tennis-retirement-rules", title: "Tennis retirement rules", description: "What 16 bookmakers do when a player retires." },
+      { href: "/resources/odds-value-stakes", title: "Four checks before a bet", description: "Odds, margin, value and stake in one example." },
+    ]} />
+  </main><Footer /></div>;
 }
