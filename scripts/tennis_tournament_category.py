@@ -10,6 +10,8 @@ import unicodedata
 
 POLICY_VERSION = "atp-category-20261001-v2-live"
 CALENDAR_2026 = "https://www.atptour.com/en/news/what-is-the-2026-atp-tour-calendar/"
+# ATP Tour and Challenger calendar as of 22 December 2026, checked against the 54 events OnCourt lists.
+CALENDAR_2027 = "https://www.atptour.com/-/media/files/calendar-pdfs/2027/2027-atp-challenger-calendar-as-of-22-december-2026.pdf"
 CALENDAR_CHANGE = "https://www.atptour.com/en/news/2026-atp-tour-calendar-announced"
 
 # Edition-specific calendar names; never carry this mapping into another year.
@@ -33,8 +35,29 @@ CALENDARS = {
             "indian wells", "miami", "monte carlo", "madrid", "rome",
             "montreal", "cincinnati", "shanghai", "paris",
         ),
-    }
+    },
+    2027: {
+        "ATP250": (
+            "brisbane", "hong kong", "adelaide", "auckland", "montpellier",
+            "buenos aires", "delray beach", "santiago", "bucharest", "houston",
+            "marrakech", "geneva", "stuttgart", "s hertogenbosch", "den bosch",
+            "libema", "mallorca", "eastbourne", "bastad", "gstaad", "umag",
+            "kitzbuhel", "estoril", "los cabos", "winston salem", "chengdu",
+            "hangzhou", "almaty", "brussels", "lyon", "stockholm",
+        ),
+        "ATP500": (
+            "dallas", "rotterdam", "doha", "rio de janeiro", "acapulco",
+            "dubai", "barcelona", "munich", "hamburg", "halle", "queen s",
+            "queens", "hsbc championships", "washington", "tokyo", "beijing",
+            "basel", "vienna",
+        ),
+        "Masters 1000": (
+            "indian wells", "miami", "monte carlo", "madrid", "rome",
+            "toronto", "cincinnati", "shanghai", "paris",
+        ),
+    },
 }
+CALENDAR_SOURCES = {2026: CALENDAR_2026, 2027: CALENDAR_2027}
 
 
 def normalized(value):
@@ -88,7 +111,7 @@ def resolve_category(name, edition_date, rank=None, round_id=None):
         matches = {tier for tier, aliases in CALENDARS[year].items()
                    if any(contains(name, alias) for alias in aliases)}
         if len(matches) == 1:
-            category, source = matches.pop(), CALENDAR_2026
+            category, source = matches.pop(), CALENDAR_SOURCES[year]
             result["event_key"] = max((alias for alias in CALENDARS[year][category]
                                        if contains(name, alias)), key=len)
         elif len(matches) > 1:
