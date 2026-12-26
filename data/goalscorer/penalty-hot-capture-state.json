@@ -442,16 +442,13 @@
     "15858868389461544913": "2026-12-26",
     "4057414204426366454": "2026-12-26",
     "13770296856700886624": "2026-12-26",
-    "5419248274987144403": "2026-12-26"
+    "5419248274987144403": "2026-12-26",
+    "3639353787033079499": "2026-12-26",
+    "10694655475173299925": "2026-12-26"
   },
-  "updated_at": "2026-12-26T17:25:40.103278+00:00",
+  "updated_at": "2026-12-26T17:55:58.876729+00:00",
   "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "16066613365097517549",
-      "reason": "No verified penalty source for Brentford at Ipswich Town"
-    }
-  ],
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19868,15 +19865,18 @@
       },
       "date": "2026-12-26",
       "report_key": "3639353787033079499",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-26T16:55:57.745595+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-26T17:55:58.876729+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Brighton & Hove Albion at Fulham",
-      "next_attempt": "2026-12-26T17:55:57.745595+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "private_feed",
+      "verified_at": "2026-12-26T17:55:58.876729+00:00",
+      "penalty_count": 0
     },
     "16066613365097517549": {
       "league": "epl",
@@ -19932,15 +19932,18 @@
       },
       "date": "2026-12-26",
       "report_key": "10694655475173299925",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-26T16:55:57.745595+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-26T17:55:58.876729+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for AFC Bournemouth at Tottenham Hotspur",
-      "next_attempt": "2026-12-26T17:55:57.745595+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "private_feed",
+      "verified_at": "2026-12-26T17:55:58.876729+00:00",
+      "penalty_count": 0
     },
     "13939685571928387112": {
       "league": "epl",
@@ -19957,7 +19960,7 @@
         },
         "status": {
           "utcTime": "2026-12-26T17:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20882,7 +20885,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-26T14:55:44.317487+00:00",
+      "checked_at": "2026-12-26T17:55:58.876729+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -20974,14 +20977,14 @@
     },
     "20261225": {
       "ok": true,
-      "checked_at": "2026-12-26T17:25:40.103278+00:00",
+      "checked_at": "2026-12-26T17:55:58.876729+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-26T17:25:40.103278+00:00",
+      "checked_at": "2026-12-26T17:55:58.876729+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -20998,8 +21001,8 @@
   "coverage": {
     "expected": 450,
     "linked_duplicate_ids": 3,
-    "verified": 443,
-    "pending": 7,
+    "verified": 445,
+    "pending": 5,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
