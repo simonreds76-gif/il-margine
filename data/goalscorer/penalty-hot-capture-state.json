@@ -443,8 +443,8 @@
     "4057414204426366454": "2026-12-26",
     "13770296856700886624": "2026-12-26"
   },
-  "updated_at": "2026-12-26T14:55:44.317487+00:00",
-  "checked_this_run": 1,
+  "updated_at": "2026-12-26T15:24:40.208430+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -19820,7 +19820,7 @@
         },
         "status": {
           "utcTime": "2026-12-26T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19846,7 +19846,7 @@
         },
         "status": {
           "utcTime": "2026-12-26T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19872,7 +19872,7 @@
         },
         "status": {
           "utcTime": "2026-12-26T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19898,7 +19898,7 @@
         },
         "status": {
           "utcTime": "2026-12-26T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20920,7 +20920,7 @@
     },
     "20261222": {
       "ok": true,
-      "checked_at": "2026-12-26T10:54:20.976502+00:00",
+      "checked_at": "2026-12-26T15:24:40.208430+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20941,14 +20941,14 @@
     },
     "20261225": {
       "ok": true,
-      "checked_at": "2026-12-26T14:55:44.317487+00:00",
+      "checked_at": "2026-12-26T15:24:40.208430+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-26T14:55:44.317487+00:00",
+      "checked_at": "2026-12-26T15:24:40.208430+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
