@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import PageHeading from "@/components/PageHeading";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { bookNote } from "@/components/return-atlas/wta-data.mjs";
 import { readWtaArchive } from "@/lib/wta-archive.mjs";
@@ -28,14 +29,12 @@ export default function WomensPlayersPage() {
   return <>
     <main className={styles.page}>
       <BreadcrumbSchema crumbs={[{ name: "Return Atlas", url: "https://ilmargine.bet/return-atlas" }, { name: "Women", url: "https://ilmargine.bet/return-atlas/wta" }, { name: "Players", url }]} />
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/return-atlas" prefetch={false}>Return Atlas</Link><span aria-hidden="true">/</span><Link href="/return-atlas/wta" prefetch={false}>Women</Link><span aria-hidden="true">/</span><span>Players</span></nav>
-      <h1>WTA player betting records</h1>
-      <p className={styles.lead}>What the same stake on every match would have returned for each player with {PAGE_MINIMUM} or more priced WTA main-draw matches since {data.years[0]}. With fewer than {PAGE_MINIMUM}, the return says almost nothing, so those players have no page. Players with no WTA Tour or WTA 125 match in the last year are left out. Most of these returns are within variance, and each page shows the range. {VARIANCE_RANGE}</p>
+      <PageHeading title="WTA player betting records" icon="players" trail={[{ href: "/return-atlas", label: "Return Atlas" }, { href: "/return-atlas/wta", label: "Women" }]} crumb="Players"><p>What the same stake on every match would have returned for each player with {PAGE_MINIMUM} or more priced WTA main-draw matches since {data.years[0]}. With fewer than {PAGE_MINIMUM}, the return says almost nothing, so those players have no page. Players with no WTA Tour or WTA 125 match in the last year are left out. Most of these returns are within variance, and each page shows the range. {VARIANCE_RANGE}</p></PageHeading>
       <p className={wta.price}><strong>Prices.</strong> {bookNote(data.book)} WTA main tour only. No model is used.</p>
       <nav className={styles.letters} aria-label="Jump to letter">{[...letters.keys()].map(letter => <a key={letter} href={`#${letter}`}>{letter}</a>)}</nav>
       {[...letters].map(([letter, players]) => <section key={letter} id={letter} className={styles.letter}>
         <h2>{letter}</h2>
-        <table aria-label={`Players starting with ${letter}`}><thead><tr><th scope="col">Player</th><th scope="col">Matches</th><th scope="col" className={styles.wide}>Won–lost</th><th scope="col">Wins vs expected</th><th scope="col">ROI</th></tr></thead>
+        <table aria-label={`Players starting with ${letter}`}><thead><tr><th scope="col">Player</th><th scope="col">Matches</th><th scope="col" className={styles.wide}>Won and lost</th><th scope="col">Wins vs expected</th><th scope="col">ROI</th></tr></thead>
           <tbody>{players.map(player => {
             const { all } = playerPage(data, player.id), flag = countryFlag(countries.get(player.id));
             return <tr key={player.slug}><th scope="row"><span className={wta.named}>{/* eslint-disable-next-line @next/next/no-img-element */}

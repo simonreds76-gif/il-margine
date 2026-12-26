@@ -44,8 +44,7 @@ function MatchdayLinks({ onPick, current, compact }: { onPick: () => void; curre
   return <>{MATCHDAY_LINKS.map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={onPick} aria-current={current(link.href)}
     className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors ${current(link.href) ? "border-emerald-300/40 bg-emerald-300/15 text-emerald-100" : "border-emerald-300/20 bg-emerald-300/5 text-slate-100 hover:border-emerald-300/40 hover:bg-emerald-300/10"} ${compact ? "min-h-14" : "min-h-16"}`}>
     <Image src={link.image} width={36} height={36} alt="" className="h-9 w-9 shrink-0" unoptimized />
-    <span className="min-w-0 text-sm font-semibold">{link.label}<small className="block text-xs font-normal text-slate-300">{link.description}</small></span>
-    <span className="ml-auto text-emerald-300" aria-hidden="true">→</span>
+    <span className="min-w-0 text-sm font-semibold">{link.label}<small className="block text-[13px] font-normal text-slate-300">{link.description}</small></span>
   </Link>)}</>;
 }
 
@@ -100,13 +99,13 @@ export default function GlobalNav() {
           <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${ATLAS_LINKS.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}>Return Atlas <Chevron /></summary>
           <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{ATLAS_LINKS.map((link) => <div key={link.href}>
             {link.heading && <p className="nav-group-label">{link.heading}</p>}
-            <Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full gap-3 py-2 ${linkClass(link.href)}`}><ToolEmblem small name={link.mark} className="nav-emblem" /><span>{link.label}<small className="block whitespace-nowrap text-xs font-normal text-slate-400">{link.description}</small></span></Link>
+            <Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full gap-3 py-2 ${linkClass(link.href)}`}><ToolEmblem small name={link.mark} className="nav-emblem" /><span>{link.label}<small className="block whitespace-nowrap text-[13px] font-normal text-slate-400">{link.description}</small></span></Link>
           </div>)}</div>
         </details>
         {PRIMARY_LINKS.slice(2).map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={linkClass(link.href)}>{link.label}</Link>)}
         <details name="desktop-site-navigation" onBlur={closeWhenFocusLeaves} className="group relative">
           <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${resources.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}>Tools &amp; guides <Chevron /></summary>
-          <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{resources.map((link) => <div key={link.href}>{link.href === "/calculator" && <p className="nav-group-label">Compare & calculate</p>}{link.href === "/penalty-news" && <p className="nav-group-label">News &amp; guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full ${linkClass(link.href)}`}>{link.label}</Link></div>)}</div>
+          <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{resources.map((link) => <div key={link.href}>{link.href === "/calculator" && <p className="nav-group-label">Compare and calculate</p>}{link.href === "/penalty-news" && <p className="nav-group-label">News and guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full ${linkClass(link.href)}`}>{link.label}</Link></div>)}</div>
         </details>
       </div>
       <details onBlur={closeWhenFocusLeaves} className="group xl:hidden">
@@ -115,13 +114,13 @@ export default function GlobalNav() {
         </summary>
         <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-72px)] overflow-y-auto border-b border-slate-700 bg-[#0f1117] shadow-xl shadow-black/30">
           <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Matchday</p>
+            <p className="mb-2 px-3 text-base font-bold text-slate-100">Matchday</p>
             <div className="grid gap-2 sm:grid-cols-2"><MatchdayLinks onPick={closeMenus} current={current} /></div>
           </div>
           <div className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             {[{ label: "Tips", links: TIP_LINKS }, { label: "Explore", links: PRIMARY_LINKS }, { label: "Return Atlas", links: ATLAS_LINKS }, { label: "Tools & guides", links: resources }].map((group) => <div key={group.label}>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{group.label}</p>
-              <ul className="space-y-1">{group.links.map((link) => <li key={link.href}>{group.label === "Return Atlas" && "heading" in link && Boolean(link.heading) && <p className="nav-group-label">{String(link.heading)}</p>}{group.label === "Tools & guides" && link.href === "/calculator" && <p className="nav-group-label">Compare & calculate</p>}{group.label === "Tools & guides" && link.href === "/penalty-news" && <p className="nav-group-label">News &amp; guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${active(link.href) ? "bg-emerald-400/10 text-emerald-200" : "text-slate-200 hover:bg-slate-800"}`}>{"mark" in link && <ToolEmblem small name={link.mark as ToolEmblemName} className="nav-emblem" />}<span>{link.label}{"description" in link && <small className="block text-xs font-normal text-slate-400">{String(link.description)}</small>}</span></Link></li>)}</ul>
+              <p className="mb-2 px-3 text-base font-bold text-slate-100">{group.label}</p>
+              <ul className="space-y-1">{group.links.map((link) => <li key={link.href}>{group.label === "Return Atlas" && "heading" in link && Boolean(link.heading) && <p className="nav-group-label">{String(link.heading)}</p>}{group.label === "Tools & guides" && link.href === "/calculator" && <p className="nav-group-label">Compare and calculate</p>}{group.label === "Tools & guides" && link.href === "/penalty-news" && <p className="nav-group-label">News and guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${active(link.href) ? "bg-emerald-400/10 text-emerald-200" : "text-slate-200 hover:bg-slate-800"}`}>{"mark" in link && <ToolEmblem small name={link.mark as ToolEmblemName} className="nav-emblem" />}<span>{link.label}{"description" in link && <small className="block text-[13px] font-normal text-slate-400">{String(link.description)}</small>}</span></Link></li>)}</ul>
             </div>)}
           </div>
         </div>

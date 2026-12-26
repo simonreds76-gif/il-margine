@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/Footer";
+import PageHeading from "@/components/PageHeading";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { readAtlasArchive } from "@/lib/atlas-player-archive.mjs";
 import { PAGE_MINIMUM, playerDirectory, playerPage, signed } from "@/lib/atlas-player-pages.mjs";
@@ -23,13 +24,11 @@ export default function PlayersPage() {
   return <>
     <main className={styles.page}>
       <BreadcrumbSchema crumbs={[{ name: "Return Atlas", url: "https://ilmargine.bet/return-atlas" }, { name: "Players", url: "https://ilmargine.bet/return-atlas/players" }]} />
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/return-atlas" prefetch={false}>Return Atlas</Link><span aria-hidden="true">/</span><span>Players</span></nav>
-      <h1>ATP player betting records</h1>
-      <p className={styles.lead}>What the same stake on every match would have returned for each player still on tour with {PAGE_MINIMUM} or more priced ATP main-draw matches since {data.years[0]}. With fewer than {PAGE_MINIMUM}, the return says almost nothing, so those players have no page. Players who have retired, or not played on the ATP or Challenger Tour for a year, are left out. Most of these returns are within variance, and each page shows the range. {VARIANCE_RANGE}</p>
+      <PageHeading title="ATP player betting records" icon="players" trail={[{ href: "/return-atlas", label: "Return Atlas" }]} crumb="Players"><p>What the same stake on every match would have returned for each player still on tour with {PAGE_MINIMUM} or more priced ATP main-draw matches since {data.years[0]}. With fewer than {PAGE_MINIMUM}, the return says almost nothing, so those players have no page. Players who have retired, or not played on the ATP or Challenger Tour for a year, are left out. Most of these returns are within variance, and each page shows the range. {VARIANCE_RANGE}</p></PageHeading>
       <nav className={styles.letters} aria-label="Jump to letter">{[...letters.keys()].map(letter => <a key={letter} href={`#${letter}`}>{letter}</a>)}</nav>
       {[...letters].map(([letter, players]) => <section key={letter} id={letter} className={styles.letter}>
         <h2>{letter}</h2>
-        <table aria-label={`Players starting with ${letter}`}><thead><tr><th scope="col">Player</th><th scope="col">Matches</th><th scope="col" className={styles.wide}>Won–lost</th><th scope="col">Wins vs expected</th><th scope="col">ROI</th></tr></thead>
+        <table aria-label={`Players starting with ${letter}`}><thead><tr><th scope="col">Player</th><th scope="col">Matches</th><th scope="col" className={styles.wide}>Won and lost</th><th scope="col">Wins vs expected</th><th scope="col">ROI</th></tr></thead>
           <tbody>{players.map(player => {
             const { all } = playerPage(data, player.id);
             return <tr key={player.slug}><th scope="row"><Link href={`/return-atlas/players/${player.slug}`} prefetch={false}>{player.name}</Link></th><td>{all.bets}</td><td className={styles.wide}>{all.wins}–{all.losses}</td><td>{signed(all.winsAbove)}</td><td data-tone={all.profit >= 0 ? "up" : "down"}>{signed(all.roi!)}%</td></tr>;

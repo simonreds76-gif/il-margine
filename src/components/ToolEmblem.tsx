@@ -3,7 +3,7 @@ import { useId } from "react";
 import { smallMarks } from "./small-marks";
 import "./tool-emblem.css";
 
-export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "managers" | "rules" | "matchup" | "price" | "football-price" | "margin" | "tennis" | "football" | "lab" | "penalty" | "kelly" | "returns" | "guide" | "record" | "closing" | "tools" | "players" | "faq" | "contact" | "method" | "safer";
+export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "managers" | "rules" | "matchup" | "price" | "football-price" | "margin" | "tennis" | "football" | "lab" | "penalty" | "kelly" | "returns" | "guide" | "record" | "closing" | "tools" | "players" | "faq" | "contact" | "method" | "safer" | "cookies";
 
 const artwork: Partial<Record<ToolEmblemName, string>> = {
   matchday: "/football-atlas/matchday/mark-v1.svg",
@@ -77,6 +77,7 @@ export default function ToolEmblem({ name, className = "", compact = false, smal
         {name === "faq" && <><path d="M62 44h40a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10h-2v14L84 94H62Z" fill={white} /><path d="M18 10h58a12 12 0 0 1 12 12v42a12 12 0 0 1-12 12H40L22 92V76h-4A12 12 0 0 1 6 64V22a12 12 0 0 1 12-12Z" fill={mint} stroke={ink} strokeWidth="3" /><path d="M36 34c0-15 23-14 23 0 0 9-12 9-12 17" stroke={ink} strokeWidth="7" /><circle cx="47" cy="62" r="4.500" fill={ink} /></>}
         {name === "contact" && <><rect x="8" y="24" width="104" height="76" rx="12" fill={white} /><path d="M12 30 60 68l48-38" fill={mint} stroke={ink} strokeWidth="4" /><path d="m12 94 32-30m64 30L76 64" stroke={ink} strokeWidth="4" /></>}
         {name === "method" && <><path d="M60 18v82M36 104h48" stroke={white} strokeWidth="9" /><path d="M20 36h80" stroke={white} strokeWidth="8" /><path d="m22 38-14 34h28ZM98 38 84 72h28Z" stroke="#76939f" strokeWidth="3" /><path d="M4 72h36c-2 20-34 20-36 0Z" fill={mint} /><path d="M80 72h36c-2 20-34 20-36 0Z" fill="#eac77b" /><circle cx="60" cy="18" r="9" fill={mint} stroke={ink} strokeWidth="3" /></>}
+        {name === "cookies" && <><path d="M62 10a50 50 0 1 0 48 56c-10 3-19-3-21-12-13 2-22-8-19-20-8-4-11-14-8-24Z" fill="#eac77b" /><g fill={ink}><circle cx="42" cy="44" r="7" /><circle cx="36" cy="74" r="6" /><circle cx="62" cy="66" r="7" /><circle cx="62" cy="92" r="6" /><circle cx="86" cy="80" r="6" /></g><circle cx="90" cy="24" r="7" fill={mint} /><circle cx="106" cy="42" r="5" fill={mint} /></>}
         {name === "safer" && <><path d="M60 8 104 24v36c0 26-19 42-44 52C35 102 16 86 16 60V24Z" fill={white} /><path d="M60 21 92 33v27c0 19-13 30-32 39Z" fill={mint} /><path d="m40 60 14 15 27-31" stroke={ink} strokeWidth="9" /></>}
       </g>
     </svg>}

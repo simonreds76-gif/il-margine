@@ -13,8 +13,6 @@ type MarketConfig = {
 const DARK_MARK_FILTER =
   "[filter:brightness(0)_invert(1)_drop-shadow(0_0_4px_rgba(255,255,255,0.58))_drop-shadow(0_0_11px_rgba(87,209,150,0.2))]";
 
-const LOW_CONTRAST_MARK_FILTER =
-  "[filter:brightness(1.9)_saturate(1.45)_contrast(1.15)_drop-shadow(0_0_4px_rgba(255,255,255,0.5))_drop-shadow(0_0_10px_rgba(87,209,150,0.18))]";
 
 const NATURAL_MARK_FILTER =
   "[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.32))_drop-shadow(0_0_10px_rgba(87,209,150,0.12))]";
@@ -57,7 +55,7 @@ const MARKET_CONFIG: Record<string, MarketConfig> = {
     containerClassName: "h-8 w-12",
     imageClassName: "max-h-8 w-12 object-contain",
   },
-  pl: { src: "/league-logos/epl.png", label: "Premier League", containerClassName: "h-8 w-8", imageClassName: "h-8 w-8 object-contain", filterClassName: LOW_CONTRAST_MARK_FILTER },
+  pl: { src: "/league-logos/epl.png", label: "Premier League", containerClassName: "h-8 w-8", imageClassName: "h-8 w-8 object-contain", filterClassName: "brightness-0 invert" },
   seriea: { src: "/league-logos/serie-a.png", label: "Serie A", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   laliga: { src: "/league-logos/la-liga.png", label: "La Liga", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   bundesliga: { src: "/league-logos/bundesliga.png", label: "Bundesliga", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
@@ -123,7 +121,7 @@ export default function MarketBadge({ market, category, event, showLabel = false
           className={`${resolvedImageClassName} ${filterClassName ?? ""} shrink-0 ${invertForDark ? "brightness-0" : ""}`}
         />
       </span>
-      {showLabel && <span className="text-xs font-medium text-slate-400">{label}</span>}
+      {showLabel && <span className="text-[13px] font-medium text-slate-400">{label}</span>}
     </span>
   );
 }

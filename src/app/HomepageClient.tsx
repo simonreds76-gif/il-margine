@@ -6,18 +6,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { type Bet, type Bookmaker, type MarketStats } from "@/lib/supabase";
 import { getBaselineDisplayStats } from "@/lib/baseline";
-import BetMobileMeta from "@/components/BetMobileMeta";
-import PublicBetsTable from "@/components/PublicBetsTable";
-import ResultBadge from "@/components/ResultBadge";
+import TipRow from "@/components/tips/TipRow";
+import tips from "@/components/tips/tips.module.css";
+import { signedUnits } from "@/lib/tip-words";
 import TodaysEdge from "@/components/TodaysEdge";
 import ToolEmblem, { emblemForHref } from "@/components/ToolEmblem";
-import "./home-discovery.css";
 import "./home-refine.css";
 import HomePerformanceRecord from "@/components/HomePerformanceRecord";
 import Footer from "@/components/Footer";
 import MonthlyBreakdownSection from "@/components/MonthlyBreakdownSection";
 import type { MonthRow } from "@/components/MonthlyBreakdown";
-import { formatMatchDate } from "@/lib/format";
 import { publicTipPath } from "@/lib/tip-seo";
 
 type HomepageBet = Bet & {
@@ -122,9 +120,8 @@ export default function HomepageClient({
       <section className="home-hero border-b border-slate-800/70 py-7 sm:py-10">
         <div className={`home-lead hf-container ${pendingBets.length > 1 ? "home-lead-busy" : "home-lead-light"}`}>
           <div className="home-lead-intro">
-            <p className="hf-eyebrow">Il Margine · Football &amp; tennis</p>
             <h1>Data driven betting.<br /><span>Tools for sharper decisions.</span></h1>
-            <p className="home-lead-copy">Football and tennis models, published selections and free research tools. Compare player statistics, explore club and manager head to head records, and see how past bets performed at the recorded odds.</p>
+            <p className="home-lead-copy">Free football and tennis betting tips from our own models, and free tools to check a bet yourself. Compare player statistics, club and manager head to head records, and see what our past bets made.</p>
           </div>
           <div className="home-lead-picks"><TodaysEdge picks={pendingBets} lastSettled={recentBets[0] ?? null} last7Profit={last7DaysProfit} /></div>
           <div className="home-lead-record">
@@ -135,89 +132,29 @@ export default function HomepageClient({
       <HomeFixtures />
       <MonthlyBreakdownSection scope="combined" initialPayload={initialMonthly} bySport={initialMonthlyBySport} cards />
       {recentBets.length > 0 ? (
-        <section className="home-settled border-b border-slate-800/30 bg-[#0b0e13] py-9 md:py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-5 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="mb-2 block text-xs font-mono font-bold uppercase tracking-[0.18em] text-[rgba(87,209,150,0.95)]">Latest results</span>
-                <h2 className="text-2xl font-semibold text-slate-100 sm:text-3xl">Latest settled picks</h2>
-              </div>
-              {last7DaysProfit != null && !last7Error && last7DaysCount > 0 ? (
-                <span
-                  className={`tabular-nums text-xs sm:text-sm ${
-                    last7DaysProfit > 0 ? "text-[var(--brand-green)]" : last7DaysProfit < 0 ? "text-red-400" : "text-slate-300"
-                  }`}
-                >
-                  Last 7 days: {last7DaysProfit > 0 ? "+" : ""}{last7DaysProfit.toFixed(2)}u
-                  <span className="ml-1 font-normal text-slate-400">
-                    ({last7DaysCount} bet{last7DaysCount !== 1 ? "s" : ""})
-                  </span>
-                </span>
-              ) : null}
-            </div>
-            <p className="mb-6 text-xs text-slate-400">Stake in units (1u = your standard stake). We typically recommend 0.5u to 2u per pick.</p>
-            <div className="overflow-hidden rounded-2xl border border-slate-700/40 bg-[#0c0f14]">
-              <div className="hidden overflow-x-auto md:block">
-                <PublicBetsTable bets={recentBets.slice(0, 5)} mode="settled" />
-              </div>
-              <div className="divide-y divide-slate-800/40 md:hidden">
-                {recentBets.slice(0, 5).map((bet) => (
-                  <Link
-                    key={bet.id}
-                    href={publicTipPath(bet)}
-                    prefetch={false}
-                    className="block cursor-pointer p-5 hover:bg-slate-800/20 active:bg-slate-800/30"
-                  >
-                    <div className="mb-2 flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="mb-1 flex items-center gap-2">
-                          <span className="text-xs whitespace-nowrap text-slate-400">{formatMatchDate(bet.match_date)}</span>
-                        </div>
-                        <div className="mb-1 font-medium text-slate-200">{bet.event}</div>
-                        <div className="mb-1 text-sm text-slate-300">
-                          {bet.player ? <span>{bet.player}: </span> : null}
-                          {bet.selection}
-                        </div>
-                      </div>
-                      <ResultBadge status={bet.status} size="sm" className="ml-3" />
-                    </div>
-                    <BetMobileMeta tipsLayout
-                      odds={bet.odds}
-                      bookmaker={bet.bookmaker}
-                      stake={bet.stake}
-                      status={bet.status}
-                      profitLoss={bet.profit_loss}
-                      showProfit
-                    />
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
-              <Link href="/tennis-tips#recent-results" className="text-slate-400 transition-colors hover:text-[var(--brand-green)]">
-                Review tennis results -&gt;
-              </Link>
-              <Link href="/player-props#recent-results" className="text-slate-400 transition-colors hover:text-[var(--brand-green)]">
-                Review player props results -&gt;
-              </Link>
-            </div>
+        <section className="site-section" id="results" aria-labelledby="results-title">
+          <div className="hf-container">
+            <div className="hf-heading"><div>
+              <h2 id="results-title">Latest results</h2>
+              <p>{last7DaysProfit != null && !last7Error && last7DaysCount > 0 ? <>Last 7 days: <b data-tone={last7DaysProfit > 0 ? "up" : last7DaysProfit < 0 ? "down" : undefined}>{signedUnits(last7DaysProfit)}</b> from {last7DaysCount} {last7DaysCount === 1 ? "bet" : "bets"}.</> : "Our last five settled tips."}</p>
+            </div><Link className="hf-outline-link" prefetch={false} href="/track-record">Full track record</Link></div>
+            <div className={tips.card}>{recentBets.slice(0, 5).map(bet => <TipRow key={bet.id} tip={{ ...bet, bookmaker: Array.isArray(bet.bookmaker) ? bet.bookmaker[0] : bet.bookmaker }} href={publicTipPath(bet)} match />)}</div>
+            <p className="home-more"><Link href="/player-props#recent-results" prefetch={false}>All football results</Link><Link href="/tennis-tips#recent-results" prefetch={false}>All tennis results</Link></p>
           </div>
         </section>
       ) : null}
 
-
       <section className="site-section" id="tools">
-        <div className="hf-container"><div className="hf-heading"><div><p className="hf-eyebrow">Go deeper</p><h2>Your research desk.</h2><p>Choose the question. Open the tool.</p></div><Link prefetch={false} href="/tools">All tools ↗</Link></div>
+        <div className="hf-container"><div className="hf-heading"><div><h2>Free betting tools</h2><p>Look up the numbers behind a bet yourself.</p></div><Link className="hf-outline-link" prefetch={false} href="/tools">All tools</Link></div>
           <div className="home-compact-directory">{[
-            ["/football-atlas", "Football Return Atlas", "Club returns by season, venue and price."],
-            ["/manager-atlas", "Manager Return Atlas", "Follow managers across clubs and meetings."],
-            ["/return-atlas", "Tennis Return Atlas", "Player returns at the recorded match odds."],
-            ["/tennis-matchup", "Tennis Matchup Lab", "Serve, return and head to head profiles."],
-            ["/fair-odds-lab", "Fair Odds Lab", "Compare goalscorer prices and lineups."],
-            ["/penalty-takers", "Club penalty takers", "First choices, backups and recent penalty history."],
-          ].map(([href,title,copy]) => <Link prefetch={false} href={href} key={href}><ToolEmblem small name={emblemForHref(href)} /><div><h3>{title}</h3><p>{copy}</p></div><span aria-hidden="true">↗</span></Link>)}</div>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><Link href="/resources" className="inline-flex min-h-11 items-center">Betting guides ↗</Link><Link href="/the-edge" className="inline-flex min-h-11 items-center">Our methodology ↗</Link></div>
+            ["/football-atlas", "Football Return Atlas", "What backing each club made or lost, home and away."],
+            ["/manager-atlas", "Manager Return Atlas", "What backing each manager made or lost, club by club."],
+            ["/return-atlas", "Tennis Return Atlas", "What backing each player made or lost."],
+            ["/tennis-matchup", "Tennis Matchup Lab", "Two players side by side: serve, return and past meetings."],
+            ["/fair-odds-lab", "Fair Odds Lab", "Our goalscorer odds next to the bookmakers."],
+            ["/penalty-takers", "Club penalty takers", "Who takes them at every club, and who is next."],
+          ].map(([href,title,copy]) => <Link prefetch={false} href={href} key={href}><ToolEmblem small name={emblemForHref(href)} /><div><h3>{title}</h3><p>{copy}</p></div></Link>)}</div>
+          <p className="home-more"><Link href="/resources" prefetch={false}>Betting guides</Link><Link href="/the-edge" prefetch={false}>How we find our bets</Link></p>
         </div>
       </section>
       </main>
