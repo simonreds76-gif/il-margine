@@ -1,0 +1,238 @@
+{
+  "fetched_at": "2026-09-07T10:44:37Z",
+  "leagues": {
+    "bundesliga": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 10,
+      "api_football_requests_used": 0,
+      "fetch_error": "503 Server Error: Service Temporarily Unavailable for url: https://www.football-data.co.uk/mmz4281/2627/D1.csv",
+      "fixtures": {
+        "2026-09-05|hoffenheim|borussia dortmund": {
+          "away_corners": 3,
+          "away_shots": 11,
+          "away_sot": 4,
+          "away_team": "borussia dortmund",
+          "home_corners": 10,
+          "home_shots": 18,
+          "home_sot": 6,
+          "home_team": "hoffenheim",
+          "match_id": 5881156,
+          "source": "fotmob",
+          "total_corners": 13
+        }
+      },
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 1,
+      "fotmob_latest": "2026-09-05",
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-04",
+        "2026-09-05",
+        "2026-09-06"
+      ],
+      "target_fixture_count": 1,
+      "unresolved_fixture_count": 0
+    },
+    "epl": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 10,
+      "api_football_requests_used": 0,
+      "fetch_error": "503 Server Error: Service Temporarily Unavailable for url: https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+      "fixtures": {
+        "2026-09-05|brentford|sunderland": {
+          "away_corners": 3,
+          "away_shots": 14,
+          "away_sot": 5,
+          "away_team": "sunderland",
+          "home_corners": 4,
+          "home_shots": 12,
+          "home_sot": 2,
+          "home_team": "brentford",
+          "match_id": 5795436,
+          "source": "fotmob",
+          "total_corners": 7
+        },
+        "2026-09-06|everton|man united": {
+          "away_corners": 3,
+          "away_shots": 14,
+          "away_sot": 3,
+          "away_team": "man united",
+          "home_corners": 4,
+          "home_shots": 18,
+          "home_sot": 6,
+          "home_team": "everton",
+          "match_id": 5795438,
+          "source": "fotmob",
+          "total_corners": 7
+        }
+      },
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 2,
+      "fotmob_latest": "2026-09-06",
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-04",
+        "2026-09-05",
+        "2026-09-06",
+        "2026-09-07"
+      ],
+      "target_fixture_count": 2,
+      "unresolved_fixture_count": 0
+    },
+    "la-liga": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 10,
+      "api_football_requests_used": 0,
+      "fetch_error": "503 Server Error: Service Temporarily Unavailable for url: https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
+      "fixtures": {
+        "2026-09-06|espanol|sevilla": {
+          "away_corners": 4,
+          "away_shots": 6,
+          "away_sot": 3,
+          "away_team": "sevilla",
+          "home_corners": null,
+          "home_shots": 12,
+          "home_sot": 3,
+          "home_team": "espanol",
+          "match_id": 5868045,
+          "source": "fotmob",
+          "total_corners": 4
+        },
+        "2026-09-06|valencia|barcelona": {
+          "away_corners": 4,
+          "away_shots": 25,
+          "away_sot": 10,
+          "away_team": "barcelona",
+          "home_corners": 1,
+          "home_shots": 3,
+          "home_sot": 2,
+          "home_team": "valencia",
+          "match_id": 5868049,
+          "source": "fotmob",
+          "total_corners": 5
+        }
+      },
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 2,
+      "fotmob_latest": "2026-09-06",
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-05",
+        "2026-09-06",
+        "2026-09-07"
+      ],
+      "target_fixture_count": 2,
+      "unresolved_fixture_count": 0
+    },
+    "ligue-1": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 10,
+      "api_football_requests_used": 0,
+      "fetch_error": "503 Server Error: Service Temporarily Unavailable for url: https://www.football-data.co.uk/mmz4281/2627/F1.csv",
+      "fixtures": {
+        "2026-09-03|toulouse|lille": {
+          "away_corners": 2,
+          "away_shots": 10,
+          "away_sot": 6,
+          "away_team": "lille",
+          "home_corners": 6,
+          "home_shots": 24,
+          "home_sot": 10,
+          "home_team": "toulouse",
+          "match_id": 5802926,
+          "source": "fotmob",
+          "total_corners": 8
+        },
+        "2026-09-04|lyon|auxerre": {
+          "away_corners": 5,
+          "away_shots": 8,
+          "away_sot": 3,
+          "away_team": "auxerre",
+          "home_corners": 9,
+          "home_shots": 21,
+          "home_sot": 7,
+          "home_team": "lyon",
+          "match_id": 5802922,
+          "source": "fotmob",
+          "total_corners": 14
+        },
+        "2026-09-06|angers|rennes": {
+          "away_corners": 6,
+          "away_shots": 17,
+          "away_sot": 5,
+          "away_team": "rennes",
+          "home_corners": 12,
+          "home_shots": 19,
+          "home_sot": 3,
+          "home_team": "angers",
+          "match_id": 5802919,
+          "source": "fotmob",
+          "total_corners": 18
+        }
+      },
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 3,
+      "fotmob_latest": "2026-09-06",
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-02",
+        "2026-09-03",
+        "2026-09-04",
+        "2026-09-05",
+        "2026-09-06",
+        "2026-09-07"
+      ],
+      "target_fixture_count": 3,
+      "unresolved_fixture_count": 0
+    },
+    "serie-a": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 9,
+      "api_football_requests_used": 1,
+      "fetch_error": "503 Server Error: Service Temporarily Unavailable for url: https://www.football-data.co.uk/mmz4281/2627/I1.csv",
+      "fixtures": {},
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-06",
+        "2026-09-07",
+        "2026-09-08"
+      ],
+      "target_fixture_count": 1,
+      "unresolved_fixture_count": 1
+    }
+  },
+  "snapshot_date": "2026-09-07"
+}

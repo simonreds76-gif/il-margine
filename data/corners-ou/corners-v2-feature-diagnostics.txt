@@ -1,0 +1,132 @@
+Corners V2 Feature Diagnostics
+
+Status: RESEARCH_ONLY. Real Pinnacle prices only. One selected bet per match from corners-real-odds-backtest.py.
+Pre-match pressure features are strictly past-only. Post-match shot buckets are labelled diagnostics only.
+
+selected_rows: 218
+feature_rows_joined: 218
+feature_rows_missing: 0
+overall: n=218 pnl=-3.37 roi=-1.77% avg_clv=-1.30% pos_clv=+27.06%
+over: n=208 roi=+0.00% avg_clv=-1.47%
+under: n=10 roi=-33.75% avg_clv=+2.16%
+
+Main read: a bucket is interesting only if CLV improves, not just ROI. Treat n<30 as noise.
+
+Candidate cells with positive ROI and CLV (not promotion proof)
+field,segment,n,roi,avg_clv,pos_clv,pnl
+none,,,,,,
+
+Trap cells: positive CLV but negative ROI
+field,segment,n,roi,avg_clv,pos_clv,pnl
+none,,,,,,
+
+By selected side
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+over,208,181,+0.00,+0.00%,-1.47%,+26.44%,208,
+under,10,10,-3.38,-33.75%,+2.16%,+40.00%,10,LOW_N
+
+By league
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+serie-a,52,45,-8.26,-18.36%,-1.76%,+25.00%,52,
+la-liga,47,41,-2.42,-5.91%,-0.53%,+31.91%,47,
+ligue-1,44,38,+5.21,+13.70%,-1.26%,+22.73%,44,
+epl,42,37,+2.29,+6.20%,-1.67%,+26.19%,42,
+bundesliga,33,30,-0.19,-0.63%,-1.27%,+30.30%,33,
+
+By side x league
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+over|serie-a,51,44,-9.42,-21.41%,-2.00%,+23.53%,51,
+over|la-liga,43,37,-0.28,-0.75%,-0.82%,+30.23%,43,
+over|ligue-1,43,37,+6.21,+16.77%,-1.29%,+23.26%,43,
+over|epl,41,36,+0.68,+1.90%,-1.75%,+24.39%,41,
+over|bundesliga,30,27,+2.81,+10.41%,-1.37%,+33.33%,30,
+under|la-liga,4,4,-2.15,-53.63%,+2.55%,+50.00%,4,LOW_N
+under|bundesliga,3,3,-3.00,-100.00%,-0.27%,+0.00%,3,LOW_N
+under|epl,1,1,+1.61,+161.00%,+1.56%,+100.00%,1,LOW_N
+under|ligue-1,1,1,-1.00,-100.00%,+0.00%,+0.00%,1,LOW_N
+under|serie-a,1,1,+1.16,+116.00%,+10.63%,+100.00%,1,LOW_N
+
+By line bucket
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+10.0-10.5,108,94,-4.26,-4.54%,-1.81%,+24.07%,108,
+9.0-9.5,50,43,-4.22,-9.81%,-1.54%,+28.00%,50,
+>=11.0,48,43,+10.92,+25.40%,-0.92%,+33.33%,48,
+<=8.5,12,11,-5.81,-52.82%,+2.73%,+25.00%,12,LOW_N
+
+By line type
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+integer,208,181,+0.00,+0.00%,-1.47%,+26.44%,208,
+half,10,10,-3.38,-33.75%,+2.16%,+40.00%,10,LOW_N
+
+By side x line
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+over|10.0-10.5,108,94,-4.26,-4.54%,-1.81%,+24.07%,108,
+over|>=11.0,48,43,+10.92,+25.40%,-0.92%,+33.33%,48,
+over|9.0-9.5,47,40,-5.68,-14.21%,-1.66%,+25.53%,47,
+under|<=8.5,7,7,-4.84,-69.14%,+2.93%,+28.57%,7,LOW_N
+over|<=8.5,5,4,-0.97,-24.25%,+2.45%,+20.00%,5,LOW_N
+under|9.0-9.5,3,3,+1.46,+48.82%,+0.35%,+66.67%,3,LOW_N
+
+By selected EV bucket
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+6-10%,77,63,-17.79,-28.23%,-1.63%,+28.57%,77,
+>=10%,71,63,+10.83,+17.20%,-0.77%,+28.17%,71,
+3-6%,70,65,+3.58,+5.51%,-1.47%,+24.29%,70,
+
+By model-market lambda gap
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+model<market,76,68,-8.31,-12.23%,-1.79%,+25.00%,76,
+aligned,74,64,+19.00,+29.69%,-1.52%,+25.68%,74,
+model<<market,41,36,-10.22,-28.40%,-1.09%,+26.83%,41,
+model>market,20,17,+2.16,+12.71%,-0.70%,+30.00%,20,LOW_N
+model>>market,7,6,-6.00,-100.00%,+3.44%,+57.14%,7,LOW_N
+
+By favourite probability
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+balanced<45,87,77,-3.86,-5.02%,-1.23%,+26.44%,87,
+fav45-55,57,45,+2.22,+4.93%,-1.17%,+24.56%,57,
+fav55-65,38,36,-15.55,-43.20%,-2.45%,+21.05%,38,
+fav>=65,36,33,+13.82,+41.89%,-0.47%,+38.89%,36,
+
+By pre-match shot pressure
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+25-28,128,113,+2.95,+2.61%,-0.95%,+30.47%,128,
+22-25,85,73,-3.36,-4.60%,-1.80%,+22.35%,85,
+>=28,4,4,-1.96,-49.00%,-2.46%,+0.00%,4,LOW_N
+<22,1,1,-1.00,-100.00%,+0.96%,+100.00%,1,LOW_N
+
+By pre-match corner pressure
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+9.5-10.5,110,92,+4.87,+5.29%,-1.45%,+23.64%,110,
+8.5-9.5,86,77,-8.78,-11.41%,-1.17%,+27.91%,86,
+>=10.5,17,17,-1.49,-8.76%,-0.47%,+47.06%,17,LOW_N
+<8.5,5,5,+2.03,+40.61%,-3.09%,+20.00%,5,LOW_N
+
+By pre-match corners per shot
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+0.36-0.42,137,124,+11.66,+9.40%,-1.31%,+27.74%,137,
+0.30-0.36,53,44,-6.72,-15.27%,-1.21%,+24.53%,53,
+>=0.42,28,23,-8.31,-36.14%,-1.43%,+28.57%,28,LOW_N
+
+By recent corner pressure delta
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
++0.25 to +1,63,56,-9.77,-17.44%,-1.11%,+34.92%,63,
+flat,52,46,-2.90,-6.30%,-0.95%,+30.77%,52,
+>=+1,49,41,+9.51,+23.20%,-1.96%,+16.33%,49,
+-1 to -0.25,42,36,+4.17,+11.59%,-1.87%,+21.43%,42,
+<-1,12,12,-4.39,-36.59%,+0.90%,+33.33%,12,LOW_N
+
+By recent shot pressure delta
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+flat,98,86,+2.75,+3.19%,-1.62%,+24.49%,98,
++1 to +3,62,54,-0.34,-0.64%,-0.81%,+32.26%,62,
+-3 to -1,46,40,-9.28,-23.21%,-1.26%,+26.09%,46,
+>=+3,7,6,+2.64,+44.00%,-2.31%,+28.57%,7,LOW_N
+<-3,5,5,+0.87,+17.39%,-0.23%,+20.00%,5,LOW_N
+
+Post-match total shot bucket (diagnostic only)
+segment,n,risked,pnl,roi,avg_clv,pos_clv,clv_n,flag
+25-30,67,56,+4.67,+8.33%,-1.60%,+22.39%,67,
+20-25,56,50,-9.71,-19.43%,-1.86%,+25.00%,56,
+>=30,55,50,+19.20,+38.40%,-1.22%,+27.27%,55,
+<20,40,35,-17.52,-50.07%,-0.14%,+37.50%,40,

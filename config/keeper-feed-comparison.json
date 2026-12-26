@@ -1,0 +1,1087 @@
+{
+  "schema_version": 1,
+  "activated_at": "2026-11-03T18:39:21.192716+00:00",
+  "max_goal_requests": 30,
+  "max_espn_requests": 40,
+  "max_matches": 20,
+  "days_back": 14,
+  "leagues": {
+    "47": {
+      "goal": "cmr77dvkr005nrx06lp7rvp49",
+      "espn": "eng.1"
+    },
+    "87": {
+      "goal": "cmr77dvnt006nrx063v3w622e",
+      "espn": "esp.1"
+    },
+    "55": {
+      "goal": "cmr77dvpd006yrx06zig7907g",
+      "espn": "ita.1"
+    },
+    "54": {
+      "goal": "cmr77dvgm0002rx06rt2uqxii",
+      "espn": "ger.1"
+    },
+    "53": {
+      "goal": "cmr77dvqg007crx06q1kaceyo",
+      "espn": "fra.1"
+    }
+  },
+  "teams": {
+    "10261": {
+      "name": "Newcastle United",
+      "goal": {
+        "id": "cmr7fpx0g2ybhrx06qvp1kldr",
+        "name": "Newcastle"
+      },
+      "espn": {
+        "id": "361",
+        "name": "Newcastle United"
+      },
+      "verified_fixture": "5795503"
+    },
+    "8668": {
+      "name": "Everton",
+      "goal": {
+        "id": "cmr7hvaw43yv8rx0660amc6is",
+        "name": "Everton"
+      },
+      "espn": {
+        "id": "368",
+        "name": "Everton"
+      },
+      "verified_fixture": "5795503"
+    },
+    "8650": {
+      "name": "Liverpool",
+      "goal": {
+        "id": "cmr7hvad33yp7rx06q6tlbmde",
+        "name": "Liverpool"
+      },
+      "espn": {
+        "id": "364",
+        "name": "Liverpool"
+      },
+      "verified_fixture": "5795501"
+    },
+    "9825": {
+      "name": "Arsenal",
+      "goal": {
+        "id": "cmr7foowe2kf3rx06u6eu3rhl",
+        "name": "Arsenal"
+      },
+      "espn": {
+        "id": "359",
+        "name": "Arsenal"
+      },
+      "verified_fixture": "5795501"
+    },
+    "10252": {
+      "name": "Aston Villa",
+      "goal": {
+        "id": "cmr7hvawd3yvgrx06qjdxxr4v",
+        "name": "Aston Villa"
+      },
+      "espn": {
+        "id": "362",
+        "name": "Aston Villa"
+      },
+      "verified_fixture": "5795496"
+    },
+    "9879": {
+      "name": "Fulham",
+      "goal": {
+        "id": "cmr7hvaw63yvarx06ut7n85z0",
+        "name": "Fulham"
+      },
+      "espn": {
+        "id": "370",
+        "name": "Fulham"
+      },
+      "verified_fixture": "5795496"
+    },
+    "8586": {
+      "name": "Tottenham Hotspur",
+      "goal": {
+        "id": "cmr7fp1wl2n8vrx06vpqq7nfg",
+        "name": "Tottenham"
+      },
+      "espn": {
+        "id": "367",
+        "name": "Tottenham Hotspur"
+      },
+      "verified_fixture": "5795504"
+    },
+    "9826": {
+      "name": "Crystal Palace",
+      "goal": {
+        "id": "cmr7hvad43yp8rx06hrv9xvja",
+        "name": "Crystal Palace"
+      },
+      "espn": {
+        "id": "384",
+        "name": "Crystal Palace"
+      },
+      "verified_fixture": "5795504"
+    },
+    "9783": {
+      "name": "Deportivo A CoruÃƒÂ±a",
+      "goal": {
+        "id": "cmr7m55r25ee5rx06izw186sh",
+        "name": "Dep. A Coruna"
+      },
+      "espn": {
+        "id": "90",
+        "name": "Deportivo"
+      },
+      "verified_fixture": "5868113"
+    },
+    "8371": {
+      "name": "Osasuna",
+      "goal": {
+        "id": "cmr7m55ty5efxrx06jrlg7ghy",
+        "name": "Osasuna"
+      },
+      "espn": {
+        "id": "97",
+        "name": "Osasuna"
+      },
+      "verified_fixture": "5868113"
+    },
+    "8315": {
+      "name": "Athletic Club",
+      "goal": {
+        "id": "cmr7foowh2kf5rx06io24hby5",
+        "name": "Ath Bilbao"
+      },
+      "espn": {
+        "id": "93",
+        "name": "Athletic Club"
+      },
+      "verified_fixture": "5868111"
+    },
+    "8560": {
+      "name": "Real Sociedad",
+      "goal": {
+        "id": "cmr7m55u35efzrx06wfbx1eip",
+        "name": "Real Sociedad"
+      },
+      "espn": {
+        "id": "89",
+        "name": "Real Sociedad"
+      },
+      "verified_fixture": "5868111"
+    },
+    "10268": {
+      "name": "Elche",
+      "goal": {
+        "id": "cmr7m55u95eg2rx06mp83a95a",
+        "name": "Elche"
+      },
+      "espn": {
+        "id": "3751",
+        "name": "Elche"
+      },
+      "verified_fixture": "5868114"
+    },
+    "10267": {
+      "name": "Valencia",
+      "goal": {
+        "id": "cmr7m55u55eg0rx062cv0y7sr",
+        "name": "Valencia"
+      },
+      "espn": {
+        "id": "94",
+        "name": "Valencia"
+      },
+      "verified_fixture": "5868114"
+    },
+    "8696": {
+      "name": "Racing Santander",
+      "goal": {
+        "id": "cmr7m55rl5eejrx062tzrza9u",
+        "name": "Racing Santander"
+      },
+      "espn": {
+        "id": "87",
+        "name": "Racing Santander"
+      },
+      "verified_fixture": "5868118"
+    },
+    "8633": {
+      "name": "Real Madrid",
+      "goal": {
+        "id": "cmr7fp1wf2n8srx06b3wila7x",
+        "name": "Real Madrid"
+      },
+      "espn": {
+        "id": "86",
+        "name": "Real Madrid"
+      },
+      "verified_fixture": "5868118"
+    },
+    "8524": {
+      "name": "Atalanta",
+      "goal": {
+        "id": "cmr7m6br15t2mrx06k2tlvofz",
+        "name": "Atalanta"
+      },
+      "espn": {
+        "id": "105",
+        "name": "Atalanta"
+      },
+      "verified_fixture": "5749731"
+    },
+    "10167": {
+      "name": "Parma",
+      "goal": {
+        "id": "cmr7m6brh5t2xrx061j6yk7qx",
+        "name": "Parma"
+      },
+      "espn": {
+        "id": "115",
+        "name": "Parma"
+      },
+      "verified_fixture": "5749731"
+    },
+    "7943": {
+      "name": "Sassuolo",
+      "goal": {
+        "id": "cmr7m6brf5t2vrx06qg58pp46",
+        "name": "Sassuolo"
+      },
+      "espn": {
+        "id": "3997",
+        "name": "Sassuolo"
+      },
+      "verified_fixture": "5749738"
+    },
+    "8535": {
+      "name": "Fiorentina",
+      "goal": {
+        "id": "cmr7fp1wq2n8zrx0609jpw8nd",
+        "name": "Fiorentina"
+      },
+      "espn": {
+        "id": "109",
+        "name": "Fiorentina"
+      },
+      "verified_fixture": "5749738"
+    },
+    "9885": {
+      "name": "Juventus",
+      "goal": {
+        "id": "cmr7dko62210erx06fgyh2kp2",
+        "name": "Juventus"
+      },
+      "espn": {
+        "id": "111",
+        "name": "Juventus"
+      },
+      "verified_fixture": "5749735"
+    },
+    "9875": {
+      "name": "Napoli",
+      "goal": {
+        "id": "cmr7m6br45t2orx06ql4em344",
+        "name": "Napoli"
+      },
+      "espn": {
+        "id": "114",
+        "name": "Napoli"
+      },
+      "verified_fixture": "5749735"
+    },
+    "9888": {
+      "name": "Lecce",
+      "goal": {
+        "id": "cmr7m6brj5t2yrx06ac0z83pm",
+        "name": "Lecce"
+      },
+      "espn": {
+        "id": "113",
+        "name": "Lecce"
+      },
+      "verified_fixture": "5749737"
+    },
+    "10233": {
+      "name": "Genoa",
+      "goal": {
+        "id": "cmr7m6brb5t2srx06d3gaq3jw",
+        "name": "Genoa"
+      },
+      "espn": {
+        "id": "3263",
+        "name": "Genoa"
+      },
+      "verified_fixture": "5749737"
+    },
+    "9810": {
+      "name": "Eintracht Frankfurt",
+      "goal": {
+        "id": "cmr79jabj03zjrx06nu74ehg2",
+        "name": "Eintracht Frankfurt"
+      },
+      "espn": {
+        "id": "125",
+        "name": "Eintracht Frankfurt"
+      },
+      "verified_fixture": "5881210"
+    },
+    "9790": {
+      "name": "Hamburger SV",
+      "goal": {
+        "id": "cmr79jabt03zrrx06jei6hwug",
+        "name": "Hamburger SV"
+      },
+      "espn": {
+        "id": "127",
+        "name": "Hamburg SV"
+      },
+      "verified_fixture": "5881210"
+    },
+    "8149": {
+      "name": "Union Berlin",
+      "goal": {
+        "id": "cmr79jabk03zkrx06rddkkrlt",
+        "name": "Union Berlin"
+      },
+      "espn": {
+        "id": "598",
+        "name": "1. FC Union Berlin"
+      },
+      "verified_fixture": "5881213"
+    },
+    "8722": {
+      "name": "1. FC KÃƒÂ¶ln",
+      "goal": {
+        "id": "cmr79jabf03zgrx06blcl9jom",
+        "name": "FC Koln"
+      },
+      "espn": {
+        "id": "122",
+        "name": "FC Cologne"
+      },
+      "verified_fixture": "5881213"
+    },
+    "9823": {
+      "name": "Bayern MÃƒÂ¼nchen",
+      "goal": {
+        "id": "cmr79jab703zerx06eqilba4s",
+        "name": "Bayern Munich"
+      },
+      "espn": {
+        "id": "132",
+        "name": "Bayern Munich"
+      },
+      "verified_fixture": "5881208"
+    },
+    "9789": {
+      "name": "Borussia Dortmund",
+      "goal": {
+        "id": "cmr79jabe03zfrx061s6b1xiw",
+        "name": "Dortmund"
+      },
+      "espn": {
+        "id": "124",
+        "name": "Borussia Dortmund"
+      },
+      "verified_fixture": "5881208"
+    },
+    "8697": {
+      "name": "Werder Bremen",
+      "goal": {
+        "id": "cmr79jab503zdrx060crzccos",
+        "name": "Werder Bremen"
+      },
+      "espn": {
+        "id": "137",
+        "name": "Werder Bremen"
+      },
+      "verified_fixture": "5881214"
+    },
+    "8226": {
+      "name": "Hoffenheim",
+      "goal": {
+        "id": "cmr79jabo03zorx06atqgohi7",
+        "name": "Hoffenheim"
+      },
+      "espn": {
+        "id": "7911",
+        "name": "TSG Hoffenheim"
+      },
+      "verified_fixture": "5881214"
+    },
+    "8689": {
+      "name": "Lorient",
+      "goal": {
+        "id": "cmr7oa1fu6g0hrx066ymc56f8",
+        "name": "Lorient"
+      },
+      "espn": {
+        "id": "273",
+        "name": "Lorient"
+      },
+      "verified_fixture": "5802975"
+    },
+    "8521": {
+      "name": "Brest",
+      "goal": {
+        "id": "cmr7oa1gc6g0vrx06koloherl",
+        "name": "Brest"
+      },
+      "espn": {
+        "id": "6997",
+        "name": "Brest"
+      },
+      "verified_fixture": "5802975"
+    },
+    "8592": {
+      "name": "Marseille",
+      "goal": {
+        "id": "cmr7oa1gn6g15rx06eirmdm2d",
+        "name": "Marseille"
+      },
+      "espn": {
+        "id": "176",
+        "name": "Marseille"
+      },
+      "verified_fixture": "5802977"
+    },
+    "9941": {
+      "name": "Toulouse",
+      "goal": {
+        "id": "cmr7oa1gq6g18rx06nhqgyww7",
+        "name": "Toulouse"
+      },
+      "espn": {
+        "id": "179",
+        "name": "Toulouse"
+      },
+      "verified_fixture": "5802977"
+    },
+    "6379": {
+      "name": "Paris FC",
+      "goal": {
+        "id": "cmr7oa1gt6g1arx060lt9jl3g",
+        "name": "Paris FC"
+      },
+      "espn": {
+        "id": "6851",
+        "name": "Paris FC"
+      },
+      "verified_fixture": "5802979"
+    },
+    "9829": {
+      "name": "Monaco",
+      "goal": {
+        "id": "cmr7oa1fz6g0lrx0652jsbp0f",
+        "name": "Monaco"
+      },
+      "espn": {
+        "id": "174",
+        "name": "AS Monaco"
+      },
+      "verified_fixture": "5802979"
+    },
+    "9748": {
+      "name": "Lyon",
+      "goal": {
+        "id": "cmr7oa1fy6g0krx06hcnp5hzj",
+        "name": "Lyon"
+      },
+      "espn": {
+        "id": "167",
+        "name": "Lyon"
+      },
+      "verified_fixture": "5802976"
+    },
+    "8121": {
+      "name": "Angers",
+      "goal": {
+        "id": "cmr7oa1gh6g10rx06aiokzdy3",
+        "name": "Angers"
+      },
+      "espn": {
+        "id": "7868",
+        "name": "Angers"
+      },
+      "verified_fixture": "5802976"
+    },
+    "9866": {
+      "name": "Deportivo AlavÃ©s",
+      "goal": {
+        "id": "cmr7m55ue5eg4rx06vdyle9qd",
+        "name": "Alaves"
+      },
+      "espn": {
+        "id": "96",
+        "name": "AlavÃ©s"
+      },
+      "verified_fixture": "5868115",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T17:57:52.426Z",
+        "goal_fixture": "cmu74gu2ro7zfqu077zkkemv1",
+        "kickoff": "2026-10-31T20:00:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401882836",
+        "espn_kickoff": "2026-10-23T19:00Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "9864": {
+      "name": "MÃ¡laga",
+      "goal": {
+        "id": "cmr7m55qw5ee2rx06xyvf2y3b",
+        "name": "Malaga"
+      },
+      "espn": {
+        "id": "99",
+        "name": "MÃ¡laga"
+      },
+      "verified_fixture": "5868112",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T17:58:16.969Z",
+        "goal_fixture": "cmu74gu2so7zhqu07rmy0s8qy",
+        "kickoff": "2026-10-31T17:30:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401882836",
+        "espn_kickoff": "2026-10-23T19:00Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "8686": {
+      "name": "Roma",
+      "goal": {
+        "id": "cmr7m6brt5t37rx06ixsgl3rc",
+        "name": "AS Roma"
+      },
+      "espn": {
+        "id": "104",
+        "name": "AS Roma"
+      },
+      "verified_fixture": "5749739",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T17:59:34.495Z",
+        "goal_fixture": "cmu74gm7ao5ooqu071nqzr1h4",
+        "kickoff": "2026-10-31T17:00:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401874948",
+        "espn_kickoff": "2026-10-24T16:00Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "10203": {
+      "name": "Nottingham Forest",
+      "goal": {
+        "id": "cmr7hvawf3yvhrx06187wlp66",
+        "name": "Nottingham"
+      },
+      "espn": {
+        "id": "393",
+        "name": "Nottingham Forest"
+      },
+      "verified_fixture": "5795497",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T18:02:01.382Z",
+        "goal_fixture": "cmu74gjhno4q8qu07026i6xz3",
+        "kickoff": "2026-10-31T15:00:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401879253",
+        "espn_kickoff": "2026-10-23T19:00Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "8669": {
+      "name": "Coventry City",
+      "goal": {
+        "id": "cmr7huvou3t70rx060qqsehz2",
+        "name": "Coventry"
+      },
+      "espn": {
+        "id": "388",
+        "name": "Coventry City"
+      },
+      "verified_fixture": "5795499",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T18:02:01.382Z",
+        "goal_fixture": "cmu74gjhqo4qaqu07ov9a5x5a",
+        "kickoff": "2026-10-31T15:00:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401879255",
+        "espn_kickoff": "2026-10-24T14:00Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "9902": {
+      "name": "Ipswich Town",
+      "goal": {
+        "id": "cmr7huvom3t6vrx06c9cpxs1a",
+        "name": "Ipswich"
+      },
+      "espn": {
+        "id": "373",
+        "name": "Ipswich Town"
+      },
+      "verified_fixture": "5795500",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T18:02:01.382Z",
+        "goal_fixture": "cmu74gjhso4qcqu07qetoajx3",
+        "kickoff": "2026-10-31T15:00:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401879253",
+        "espn_kickoff": "2026-10-23T19:00Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "10269": {
+      "name": "VfB Stuttgart",
+      "goal": {
+        "id": "cmr79jabg03zhrx06z7qf1z8v",
+        "name": "Stuttgart"
+      },
+      "espn": {
+        "id": "134",
+        "name": "VfB Stuttgart"
+      },
+      "verified_fixture": "5881207",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T18:03:20.207Z",
+        "goal_fixture": "cmu74ghyjo48pqu07wl10q142",
+        "kickoff": "2026-10-31T14:30:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401884761",
+        "espn_kickoff": "2026-10-23T18:30Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "9788": {
+      "name": "Borussia MÃ¶nchengladbach",
+      "goal": {
+        "id": "cmr79jab403zcrx067rkbohyz",
+        "name": "B. Monchengladbach"
+      },
+      "espn": {
+        "id": "268",
+        "name": "Borussia MÃ¶nchengladbach"
+      },
+      "verified_fixture": "5881209",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T18:03:20.207Z",
+        "goal_fixture": "cmu74ghylo48rqu07k74wt0wv",
+        "kickoff": "2026-10-31T14:30:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401884761",
+        "espn_kickoff": "2026-10-23T18:30Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "10189": {
+      "name": "Schalke 04",
+      "goal": {
+        "id": "cmr79j1tx00yvrx06zz1xla9h",
+        "name": "Schalke"
+      },
+      "espn": {
+        "id": "133",
+        "name": "Schalke 04"
+      },
+      "verified_fixture": "5881212",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_observed_at": "2026-11-03T18:03:20.207Z",
+        "goal_fixture": "cmu74ghymo48tqu07sfe321l0",
+        "kickoff": "2026-10-31T14:30:00.000Z",
+        "espn_crosscheck": "2026-11-04 exact fixture calendar",
+        "espn_fixture": "401884756",
+        "espn_kickoff": "2026-10-24T13:30Z",
+        "goal_packet_sha256": "e97a4289dcf375615d23c48a1afeff02a6cf93ba86b4e169daacc0b44ac99810"
+      }
+    },
+    "9905": {
+      "name": "Mainz 05",
+      "goal": {
+        "id": "cmr79jabp03zprx06z98kg586",
+        "name": "Mainz"
+      },
+      "espn": {
+        "id": "2950",
+        "name": "Mainz"
+      },
+      "verified_fixture": "5881202",
+      "reviewed_at": "2026-11-04",
+      "evidence": {
+        "goal_fixture": "cmu74fmmbnubzqu07zqwaoey7",
+        "espn_fixture": "401884757",
+        "kickoff": "2026-10-24T13:30:00.000Z",
+        "calendar_sha256": "1ee1d44d0ef940aa361c409b2cc1d0b2c23b687b55e938efe60ccee249548780",
+        "observed_at": "2026-11-04T17:32:09.029563+00:00"
+      }
+    },
+    "8636": {
+      "name": "Inter",
+      "goal": {
+        "id": "cmr7fp1wj2n8urx061yv6ov5t",
+        "name": "Inter"
+      },
+      "espn": {
+        "id": "110",
+        "name": "Internazionale"
+      },
+      "verified_fixture": "5749714",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fufrnwpxqu07lxfrdfd9",
+        "https://www.espn.com/soccer/match/_/gameId/401875036"
+      ]
+    },
+    "8600": {
+      "name": "Udinese",
+      "goal": {
+        "id": "cmr7m6br95t2qrx068uc0kscj",
+        "name": "Udinese"
+      },
+      "espn": {
+        "id": "118",
+        "name": "Udinese"
+      },
+      "verified_fixture": "5749719",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74g0zynz1qqu07wp5s5l82",
+        "https://www.espn.com/soccer/match/_/gameId/401874779"
+      ]
+    },
+    "8564": {
+      "name": "Milan",
+      "goal": {
+        "id": "cmr7fp1wj2n8trx061joikfn8",
+        "name": "AC Milan"
+      },
+      "espn": {
+        "id": "103",
+        "name": "AC Milan"
+      },
+      "verified_fixture": "5749719",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74g0zynz1qqu07wp5s5l82",
+        "https://www.espn.com/soccer/match/_/gameId/401874779"
+      ]
+    },
+    "9857": {
+      "name": "Bologna",
+      "goal": {
+        "id": "cmr7m6brn5t32rx06bh9mmll4",
+        "name": "Bologna"
+      },
+      "espn": {
+        "id": "107",
+        "name": "Bologna"
+      },
+      "verified_fixture": "5749720",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74g5tuo0ikqu07m07xmbxi",
+        "https://www.espn.com/soccer/match/_/gameId/401874993"
+      ]
+    },
+    "7881": {
+      "name": "Venezia",
+      "goal": {
+        "id": "cmr7m6bx75t4srx06lw7rpf4p",
+        "name": "Venezia"
+      },
+      "espn": {
+        "id": "17530",
+        "name": "Venezia"
+      },
+      "verified_fixture": "5749729",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu2wicb8ysrwob07skurrr7m",
+        "https://www.espn.com/soccer/match/_/gameId/401874773"
+      ]
+    },
+    "8667": {
+      "name": "Hull City",
+      "goal": {
+        "id": "cmr7huvol3t6urx06i4ajp14v",
+        "name": "Hull"
+      },
+      "espn": {
+        "id": "306",
+        "name": "Hull City"
+      },
+      "verified_fixture": "5795490",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fwvhnxftqu07dsdyu741",
+        "https://www.espn.com/soccer/match/_/gameId/401878766"
+      ]
+    },
+    "9937": {
+      "name": "Brentford",
+      "goal": {
+        "id": "cmr7hvaw93yvcrx06dt8w50gk",
+        "name": "Brentford"
+      },
+      "espn": {
+        "id": "337",
+        "name": "Brentford"
+      },
+      "verified_fixture": "5795490",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fwvhnxftqu07dsdyu741",
+        "https://www.espn.com/soccer/match/_/gameId/401878766"
+      ]
+    },
+    "10204": {
+      "name": "Brighton & Hove Albion",
+      "goal": {
+        "id": "cmr7hvawg3yvjrx06k5oxc15a",
+        "name": "Brighton"
+      },
+      "espn": {
+        "id": "331",
+        "name": "Brighton & Hove Albion"
+      },
+      "verified_fixture": "5795492",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fwvknxfvqu07hlz8a4jr",
+        "https://www.espn.com/soccer/match/_/gameId/401878765"
+      ]
+    },
+    "10260": {
+      "name": "Manchester United",
+      "goal": {
+        "id": "cmr7fp1wp2n8yrx061vxmb1a5",
+        "name": "Manchester Utd"
+      },
+      "espn": {
+        "id": "360",
+        "name": "Manchester United"
+      },
+      "verified_fixture": "5795493",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fwvlnxfxqu07kcb82omh",
+        "https://www.espn.com/soccer/match/_/gameId/401879252"
+      ]
+    },
+    "8678": {
+      "name": "AFC Bournemouth",
+      "goal": {
+        "id": "cmr7hvavx3yv2rx06nfvmg7e0",
+        "name": "Bournemouth"
+      },
+      "espn": {
+        "id": "349",
+        "name": "AFC Bournemouth"
+      },
+      "verified_fixture": "5795493",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fwvlnxfxqu07kcb82omh",
+        "https://www.espn.com/soccer/match/_/gameId/401879252"
+      ]
+    },
+    "8472": {
+      "name": "Sunderland",
+      "goal": {
+        "id": "cmr7hvavf3yuprx06temiqo1m",
+        "name": "Sunderland"
+      },
+      "espn": {
+        "id": "366",
+        "name": "Sunderland"
+      },
+      "verified_fixture": "5795494",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fzj5nyfkqu07lml3ji1l",
+        "https://www.espn.com/soccer/match/_/gameId/401878764"
+      ]
+    },
+    "8463": {
+      "name": "Leeds United",
+      "goal": {
+        "id": "cmr7hvaub3ytrrx0630woiniv",
+        "name": "Leeds"
+      },
+      "espn": {
+        "id": "357",
+        "name": "Leeds United"
+      },
+      "verified_fixture": "5795494",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fzj5nyfkqu07lml3ji1l",
+        "https://www.espn.com/soccer/match/_/gameId/401878764"
+      ]
+    },
+    "9746": {
+      "name": "Le Havre",
+      "goal": {
+        "id": "cmr7oa1ft6g0grx06cu8pkpik",
+        "name": "Le Havre"
+      },
+      "espn": {
+        "id": "3236",
+        "name": "Le Havre AC"
+      },
+      "verified_fixture": "5802968",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fziwnyfaqu07g9ytpqam",
+        "https://www.espn.com/soccer/match/_/gameId/401876426"
+      ]
+    },
+    "9847": {
+      "name": "Paris Saint-Germain",
+      "goal": {
+        "id": "cmr7oa1gr6g19rx06g1miy6jr",
+        "name": "PSG"
+      },
+      "espn": {
+        "id": "160",
+        "name": "Paris Saint-Germain"
+      },
+      "verified_fixture": "5802972",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74g100nz1squ074rgb6h4o",
+        "https://www.espn.com/soccer/match/_/gameId/401876422"
+      ]
+    },
+    "9906": {
+      "name": "Atlético Madrid",
+      "goal": {
+        "id": "cmr7fp1we2n8rrx066zdyo70w",
+        "name": "Atl. Madrid"
+      },
+      "espn": {
+        "id": "1068",
+        "name": "Atlético Madrid"
+      },
+      "verified_fixture": "5868103",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fyipnxzhqu07oo9km97s",
+        "https://www.espn.com/soccer/match/_/gameId/401882834"
+      ]
+    },
+    "9910": {
+      "name": "Celta Vigo",
+      "goal": {
+        "id": "cmr7m55ur5eg9rx06xsiwmt0q",
+        "name": "Celta Vigo"
+      },
+      "espn": {
+        "id": "85",
+        "name": "Celta Vigo"
+      },
+      "verified_fixture": "5868104",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fyirnxzjqu07xoqs2fx9",
+        "https://www.espn.com/soccer/match/_/gameId/401882833"
+      ]
+    },
+    "8603": {
+      "name": "Real Betis",
+      "goal": {
+        "id": "cmr7m55uo5eg8rx06hlsjolr6",
+        "name": "Betis"
+      },
+      "espn": {
+        "id": "244",
+        "name": "Real Betis"
+      },
+      "verified_fixture": "5868104",
+      "verified_at": "2026-11-06T16:19:33Z",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fyirnxzjqu07xoqs2fx9",
+        "https://www.espn.com/soccer/match/_/gameId/401882833"
+      ]
+    }
+  },
+  "fixture_player_aliases": {
+    "5795503/188058/goal": "1235443171",
+    "5795503/188058/espn": "198138",
+    "5795503/860975/goal": "2886133965",
+    "5795503/860975/espn": "259517",
+    "5795501/319784/goal": "2717644484",
+    "5795501/671529/espn": "226177",
+    "5795501/795179/espn": "236322",
+    "5795496/258269/goal": "2117781005",
+    "5795496/258269/espn": "204679",
+    "5795496/1656860/goal": "123424423",
+    "5795496/1422593/espn": "409541",
+    "5795504/357880/espn": "104943",
+    "5795504/860920/goal": "1551793337",
+    "5795504/860920/espn": "259486",
+    "5795504/1047676/goal": "3174729574",
+    "5868113/574624/goal": "2489774594",
+    "5868111/940743/goal": "3206867717",
+    "5749738/1712399/goal": "3749548014",
+    "5749735/1355574/goal": "3507542890",
+    "5749737/875672/goal": "526807377",
+    "5749737/942193/goal": "1631320972",
+    "5802975/1180547/goal": "1408412730",
+    "5802979/1239590/goal": "2053407184",
+    "5802976/1060604/goal": "1755278586"
+  },
+  "mapping_evidence": "Frozen 20-match audit, 2026-11-03; exact league, kickoff, home/away and completed score; aliases reviewed per fixture only",
+  "reviewed_published_counts": [
+    {
+      "scope": "source_comparison_only",
+      "match_id": "5881202",
+      "kickoff": "2026-10-24T13:30:00.000Z",
+      "league_id": "54",
+      "player_id": "248437",
+      "team_id": "9905",
+      "goal_player_id": "562863892",
+      "espn_player_id": "156416",
+      "published_saves": 6,
+      "event_saves": 5,
+      "reference_sha256": "ed35939af34e0e51a4a2a30c420e4c52f38580a346e3b6f49d8457a841d315ac",
+      "reviewed_at": "2026-11-04T18:08:43.452684+00:00",
+      "source_urls": [
+        "https://www.fotmob.com/api/data/matchDetails?matchId=5881202",
+        "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884757",
+        "https://api.goal-api.com/v1/fixtures/cmu74fmmbnubzqu07zqwaoey7/statistics"
+      ],
+      "reason": "All three named-player published totals report six saves for the verified full-match Mainz goalkeeper. Fresh FotMob and ESPN event lists enumerate five saves. Accept six as the reviewed published count for source comparison only; the unexplained event discrepancy remains explicit. Do not infer a sixth event or change historical labels, model training inputs or bet settlements."
+    }
+  ],
+  "reviewed_fixture_times": {
+    "5749716": {
+      "scope": "source_comparison_only",
+      "reference_sha256": "99e934d8519dc482d772d498e0b0f4c3b99cedddc355964fb11a443c6246a2d0",
+      "reference_kickoff": "2026-10-25T17:05:00.000Z",
+      "provider_kickoff": "2026-10-25T17:00:00Z",
+      "league_id": "55",
+      "home_team_id": "9888",
+      "away_team_id": "9885",
+      "goal_fixture_id": "cmu74fzzxnypcqu07povedhb8",
+      "espn_fixture_id": "401874772",
+      "reviewed_at": "2026-11-06T16:19:33Z",
+      "reason": "GOAL and ESPN both retain the scheduled 17:00 kickoff; reference keeper history records 17:05. Same exact clubs, date and provider event identities; reference time remains unchanged.",
+      "source_urls": [
+        "https://api.goal-api.com/v1/fixtures/cmu74fzzxnypcqu07povedhb8",
+        "https://www.espn.com/soccer/match/_/gameId/401874772"
+      ]
+    }
+  }
+}

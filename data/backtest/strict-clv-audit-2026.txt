@@ -1,0 +1,89 @@
+Strict CLV Audit vs Captured/Closing Pinnacle Odds
+Generated UTC: 2026-05-30
+Signals file: data\backtest\strict-signals-archive.csv
+Audit bet type: match
+Fallback closing odds file: disabled (captured-history only)
+
+Input coverage
+  Raw strict rows: 219
+  Deduped strict rows: 156
+  Settled strict rows: 156
+  Settled ML rows audited: 109
+  Settled spread rows skipped: 47
+  Unique settled ML match+side keys: 109
+  Signal date range: 2026-03-04 -> 2026-03-28
+  Settled match-date range: 2026-03-08 -> 2026-03-29
+
+Captured-history coverage
+  Enabled: True
+  History rows loaded: 867
+  Supabase rows loaded: 867
+  Local rows loaded: 0
+  Local files scanned: 0
+  History note: window 2026-03-04 -> 2026-03-29; local: missing directory: C:\Users\44746\Downloads\il-margine-tennis-props-push\data\pinnacle-history
+
+Closing-file mapping
+  XLSX fallback enabled: False
+  XLSX matches loaded: 0
+  Closing matches mapped to OnCourt IDs: 0
+  Closing date range: n/a -> n/a
+  XLSX skips: {}
+  Name-map report: {}
+  Closing match skips: {}
+
+Audit matching
+  Matched ML rows: 45 / 109
+  Close coverage rate: 41.28%
+  Unmatched rate: 58.72%
+  Closing sources: {'supabase': 45}
+  Match methods: {'history': 45}
+  Unmatched reasons: {'history_not_found': 64}
+  Unmatched diagnostics rows: 64
+  Unmatched diagnostics file: data\backtest\strict-clv-audit-2026-unmatched.csv
+
+Coverage warning
+  Only 41.28% of settled ML rows have a captured close. Treat historical CLV as low-coverage until the widened capture era has enough settled rows.
+
+CLV summary
+  Avg CLV implied delta: -0.209%
+  Median CLV implied delta: +0.000%
+  Positive CLV share: 10/45 (22.22%)
+  Avg odds move pct: +0.754%
+
+By lag bucket
+      plus_1_day n= 23 avg_clv=-0.239% median=-0.467% pos=9/23
+   plus_2_3_days n=  2 avg_clv=-1.017% median=-1.017% pos=0/2
+        same_day n= 20 avg_clv=-0.093% median=+0.000% pos=1/20
+
+By value bucket
+          10-15% n= 14 avg_clv=-0.438% median=+0.000% pos=4/14
+          15-20% n=  5 avg_clv=-0.779% median=+0.000% pos=1/5
+            20%+ n= 26 avg_clv=+0.025% median=+0.000% pos=5/26
+
+By surface
+            Hard n= 45 avg_clv=-0.209% median=+0.000% pos=10/45
+
+By side
+              P1 n= 26 avg_clv=-0.306% median=+0.000% pos=6/26
+              P2 n= 19 avg_clv=-0.075% median=+0.000% pos=4/19
+
+By line bucket
+             n/a n= 45 avg_clv=-0.209% median=+0.000% pos=10/45
+
+By outcome
+            LOSS n= 25 avg_clv=-0.154% median=+0.000% pos=7/25
+             WIN n= 20 avg_clv=-0.276% median=+0.000% pos=3/20
+
+Best CLV rows
+  2026-03-22 Alejandro Tabilo vs Alex Michelsen P1 scrape=2.790 close=2.490 clv=+4.318%
+  2026-03-18 Zhizhen Zhang vs Adrian Mannarino P2 scrape=1.980 close=1.877 clv=+2.771%
+  2026-03-18 Stefanos Tsitsipas vs Arthur Fery P2 scrape=3.290 close=3.090 clv=+1.967%
+  2026-03-18 Denis Shapovalov vs Botic Van De Zandschulp P2 scrape=2.690 close=2.570 clv=+1.736%
+  2026-03-19 Adam Walton vs Sebastian Baez P2 scrape=1.763 close=1.719 clv=+1.452%
+
+Worst CLV rows
+  2026-03-22 Alexander Shevchenko vs Ugo Humbert P1 scrape=3.510 close=4.330 clv=-5.395%
+  2026-03-23 Jiri Lehecka vs Taylor Harry Fritz P1 scrape=2.650 close=2.840 clv=-2.525%
+  2026-03-20 Zizou Bergs vs Tomas Martin Etcheverry P2 scrape=2.050 close=2.160 clv=-2.484%
+  2026-03-18 Emilio Nava vs Tomas Machac P1 scrape=2.940 close=3.120 clv=-1.962%
+  2026-03-24 Ugo Humbert vs Francisco Cerundolo P2 scrape=1.943 close=2.020 clv=-1.962%

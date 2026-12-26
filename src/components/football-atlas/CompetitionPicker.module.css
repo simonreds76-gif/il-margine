@@ -1,0 +1,29 @@
+.picker { position:relative; width:max-content; max-width:100%; min-width:0; color:#eff4f6; font-size:.875rem; }
+.label { display:block; color:#acbac2; font-size:.76rem; font-weight:600; margin-bottom:.3rem; }
+.trigger, .menu li { display:flex; align-items:center; gap:.65rem; font:inherit; text-align:left; }
+.picker .trigger { width:100%; min-width:12rem; min-height:44px; padding:.35rem .7rem; border:1px solid #455564; border-radius:8px; color:#eff4f6; background:#1a2630; cursor:pointer; font-weight:600; }
+.picker .trigger:focus-visible { outline:2px solid #79e4bc; outline-offset:2px; }
+.crest,.collection { width:28px; height:28px; flex:none; display:inline-grid; place-items:center; border-radius:6px; }
+.crest { background:#f1f4f6; }
+.crest[data-dark] { background:#263345; }
+.crest img { width:23px; height:23px; object-fit:contain; }
+.collection { color:#81dcba; background:#223d38; }
+.arrow { margin-left:auto; flex:none; color:#a9b9c1; }
+.trigger[aria-expanded=true] .arrow { transform:rotate(180deg); }
+.menu:not([hidden]) { display:block; }
+.menu { position:absolute; inset:auto auto auto 0; margin:.3rem 0 0; width:max-content; min-width:100%; max-width:min(19rem,82vw); max-height:17rem; overflow-y:auto; overscroll-behavior:contain;
+  list-style:none; z-index:10; padding:4px; border:1px solid #455564; border-radius:10px; background:#17222a; box-shadow:0 12px 32px #0007; }
+.menu li { cursor:pointer; min-height:42px; padding:.25rem .55rem; border-radius:6px; }
+.menu li svg:last-child { margin-left:auto; flex:none; color:#82e4bd; }
+.menu li:is(:hover,[data-active=true]) { background:#293a43; }
+.menu li[aria-selected=true] { color:#a0efcc; font-weight:650; }
+@media(max-width:600px) {
+  .menu:not([hidden]) { position:relative; inset:auto; width:100%; max-height:15.5rem; box-shadow:none; }
+  .menu li { min-height:48px; }
+}
+
+.face {display:grid;place-items:center;flex:none;width:30px;height:30px;overflow:hidden;border-radius:50%;background:#2e4147;color:#deeee9;font:650 11px/1 system-ui,sans-serif;}
+.face img {width:100%;height:100%;object-fit:cover;}
+.detail {display:block;font-size:.75rem;font-weight:450;color:#bac7cc;}
+.picker .menu[hidden] {display:none;}
+.picker .trigger {min-width:min(12rem,100%);}

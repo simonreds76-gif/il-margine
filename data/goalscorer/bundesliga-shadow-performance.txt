@@ -1,0 +1,39 @@
+Goalscorer Shadow Performance
+=============================
+
+As of:                 2026-12-22T16:11:30Z
+Signals file:          /home/runner/work/il-margine/il-margine/data/goalscorer/bundesliga-shadow-signals.csv
+Clean evaluation start:2026-03-15
+
+All time
+  signals:    529
+  settled:    500
+  unsettled:  29
+  ROI:        -37.36%
+  win rate:   11.60%
+  P/L units:  -187.16
+  Staked:     501.00
+
+Clean sample
+  signals:    529
+  settled:    500
+  unsettled:  29
+  ROI:        -37.36%
+  win rate:   11.60%
+  P/L units:  -187.16
+  Staked:     501.00
+
+Last 7 days
+  signals:    0
+  settled:    0
+  unsettled:  0
+  ROI:        +0.00%
+  win rate:   0.00%
+  P/L units:  +0.00
+  Staked:     0.00
+
+By signal type (clean sample)
+  both             signals=  3 settled=  2 roi=-100.00% win_rate=0.00% pnl=-2.00u
+  penalty_transfer signals= 51 settled= 50 roi=-11.40% win_rate=26.00% pnl=-5.76u
+  shadow_track     signals=469 settled=443 roi=-39.29% win_rate=10.16% pnl=-174.16u
+  stacked          signals=  6 settled=  5 roi=-100.00% win_rate=0.00% pnl=-5.25u

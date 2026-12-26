@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { BASE_URL } from "@/lib/config";
+import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 
-const title = "Player Props Betting Tips | Fouls, Shots, Cards & Value Markets";
+const title = "Football Player Props Tips: Shots, Fouls & Cards";
 const description =
-  "Player props betting tips covering fouls committed, fouls won, shots, shots on target, tackles, yellow cards and situational angles such as super subs.";
+  "Football player props tips for goalkeeper saves, shots, fouls, tackles and cards. Compare recorded odds, stakes and tracked results by market and league.";
 const url = `${BASE_URL}/player-props`;
 
 export const metadata: Metadata = {
@@ -17,13 +18,13 @@ export const metadata: Metadata = {
     siteName: "Il Margine",
     title,
     description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Il Margine - Player Props" }],
+    images: [{ url: "/brand/20260913/social.png", width: 1200, height: 630, alt: "Il Margine - Player Props" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og.png"],
+    images: ["/brand/20260913/social.png"],
   },
 };
 
@@ -32,5 +33,13 @@ export default function PlayerPropsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <BreadcrumbSchema crumbs={[
+        { name: "Home", url: "/" },
+        { name: "Player Props", url: "/player-props" },
+      ]} />
+      {children}
+    </>
+  );
 }

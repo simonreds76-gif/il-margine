@@ -1,3 +1,4 @@
+import type { PropFixtureCrests, TipPortrait } from "./tip-artwork-types";
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -31,6 +32,8 @@ export interface Bookmaker {
 }
 
 export interface Bet {
+  artwork?: TipPortrait[];
+  fixtureCrests?: PropFixtureCrests;
   id: number;
   market: 'props' | 'tennis' | 'betbuilders' | 'atg';
   category: string;
@@ -44,6 +47,7 @@ export interface Bet {
   profit_loss: number | null;
   posted_at: string;
   settled_at: string | null;
+  match_date: string | null; // Date when match is played (YYYY-MM-DD)
   notes: string | null;
   // Joined data
   bookmaker?: Bookmaker;
@@ -60,6 +64,7 @@ export interface MarketStats {
   roi: number;
   avg_odds: number;
   avg_stake: number;
+  total_stake?: number; // sum of stake for won+lost (actual units in play)
 }
 
 export interface CategoryStats {
@@ -73,4 +78,5 @@ export interface CategoryStats {
   total_profit: number;
   roi: number;
   avg_odds: number;
+  total_stake?: number; // sum of stake for won+lost (actual units in play)
 }

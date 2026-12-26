@@ -1,0 +1,27 @@
+{
+  "updated_at": "2026-10-28",
+  "team_shots": {
+    "current_alert_model": "team_shots_v4",
+    "current_alert_label": "Team Shots v4",
+    "research_models": [
+      "opponent",
+      "shots_market_offset_v1"
+    ],
+    "archived_models": [
+      "canonical_form_v1_nb",
+      "canonical_form_v2_pooled_opp_nb",
+      "canonical_form_v3_ema20_nb"
+    ],
+    "ema20_reference_only": true,
+    "reason": "v4 remains the current Telegram selection model. Opponent and calibration are separate research; EMA20 is retained only as a fixed comparison and historical archive. No model promotion or weight change."
+  },
+  "most_aces": {
+    "status": "PAPER_ACTIVE",
+    "new_forecasts": true,
+    "price_capture": true,
+    "settle_existing": true,
+    "telegram_review": true,
+    "reason": "29 October: bounded current-board refresh and count-model paper alerts; Direct remains comparison only. No formula, threshold, real stake or schedule change.",
+    "telegram_signals": "count_model_paper_only"
+  }
+}

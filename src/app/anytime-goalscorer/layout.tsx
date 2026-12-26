@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { BASE_URL } from "@/lib/config";
 
-const title = "Anytime Goalscorer Betting Tips & Analysis";
+const title = "Anytime Goalscorer Picks | Confirmed Starters";
 const description =
-  "Anytime goalscorer betting tips with analytical breakdowns based on roles, xG data and match context.";
+  "Confirmed-starter anytime goalscorer picks from Il Margine's live model, filtered by clean fixtures, disciplined odds bands and public staking rules.";
 const url = `${BASE_URL}/anytime-goalscorer`;
 
 export const metadata: Metadata = {
@@ -17,13 +17,13 @@ export const metadata: Metadata = {
     siteName: "Il Margine",
     title,
     description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Il Margine - Anytime Goalscorer" }],
+    images: [{ url: "/brand/20260913/social.png", width: 1200, height: 630, alt: "Il Margine - Goalscorer Model" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og.png"],
+    images: ["/brand/20260913/social.png"],
   },
 };
 

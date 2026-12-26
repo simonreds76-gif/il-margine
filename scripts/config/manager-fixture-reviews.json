@@ -1,0 +1,193 @@
+{
+  "6525fa7c998ec72b47": {
+    "providerMatchId": "5795367",
+    "date": "2026-08-22",
+    "league": "premier-league",
+    "home": "Nottingham Forest",
+    "away": "Leeds United",
+    "hg": 0,
+    "ag": 1,
+    "coaches": [
+      {
+        "id": "43009",
+        "name": "Oliver Glasner"
+      },
+      {
+        "id": "849545",
+        "name": "Daniel Farke"
+      }
+    ],
+    "reason": "Provider HTML points to a different cup fixture. Dated league match reports independently identify both managers.",
+    "evidence": [
+      "https://www.leedsunited.com/en/news/report-nottingham-forest-0-1-leeds-united",
+      "https://www.skysports.com/football/n-forest-vs-leeds/report/559449"
+    ],
+    "reviewedAt": "2026-09-27"
+  },
+  "7b304f9c547609ebe7": {
+    "providerMatchId": "5749676",
+    "date": "2026-09-13",
+    "league": "serie-a",
+    "home": "Napoli",
+    "away": "Bologna",
+    "hg": 1,
+    "ag": 0,
+    "coaches": [
+      {
+        "id": "129745",
+        "name": "Massimiliano Allegri"
+      },
+      {
+        "id": "853795",
+        "name": "Domenico Tedesco"
+      }
+    ],
+    "source": "https://www.fotmob.com/matches/bologna-vs-napoli/37x04l#5749676",
+    "checkedAt": "2026-09-27T11:46:59.748263+00:00",
+    "payloadSha256": "b688ebc467e1a4d801f01dd9b04a45273d278bab408a1377a194df12f448daa4",
+    "observedCoaches": [
+      {
+        "id": "129745",
+        "name": "Massimiliano Allegri"
+      },
+      {
+        "id": "22122",
+        "name": "Andrea Tarozzi"
+      }
+    ],
+    "reason": "Tarozzi was the touchline stand-in for suspended head coach Tedesco; retain the appointed head coach.",
+    "evidence": [
+      "https://www.ansa.it/sito/notizie/sport/calcio/2026/09/13/serie-a-tarozzi-siamo-sulla-strada-buona-dobbiamo-trovare-equilibrio_756229ac-0530-4c53-89e4-feb1469efadc.html"
+    ],
+    "reviewedAt": "2026-09-27"
+  },
+  "papi-id1000002371945312": {
+    "providerMatchId": "5749705",
+    "date": "2026-10-18",
+    "league": "serie-a",
+    "home": "Juventus",
+    "away": "Lazio",
+    "hg": 0,
+    "ag": 3,
+    "coaches": [
+      {
+        "id": "78584",
+        "name": "Luciano Spalletti"
+      },
+      {
+        "id": "30721",
+        "name": "Gennaro Gattuso"
+      }
+    ],
+    "observedCoaches": [
+      {
+        "id": "1309164",
+        "name": "Marco Domenichini"
+      },
+      {
+        "id": "30721",
+        "name": "Gennaro Gattuso"
+      }
+    ],
+    "reason": "Domenichini was the touchline stand-in for suspended head coach Spalletti; retain the appointed head coach.",
+    "evidence": [
+      "https://www.juventus.com/it/news/articoli/le-parole-di-luciano-spalletti-alla-vigilia-di-juventus-lazio",
+      "https://www.juventus.com/it/news/articoli/serie-a-juventus-lazio-il-tabellino-x9255"
+    ],
+    "source": "https://www.fotmob.com/match/5749705",
+    "reviewedAt": "2026-10-23"
+  },
+  "papi-id1000002371945316": {
+    "providerMatchId": "5749706",
+    "date": "2026-10-19",
+    "league": "serie-a",
+    "home": "Monza",
+    "away": "Cagliari",
+    "hg": 4,
+    "ag": 0,
+    "coaches": [
+      {
+        "id": "41757",
+        "name": "Ivan Jurić"
+      },
+      {
+        "id": "41732",
+        "name": "Fabio Pisacane"
+      }
+    ],
+    "observedCoaches": [
+      {
+        "id": "41757",
+        "name": "Ivan Jurić"
+      },
+      {
+        "id": "2392741",
+        "name": "Giacomo Murelli"
+      }
+    ],
+    "reason": "Murelli was the touchline stand-in for suspended head coach Pisacane; retain the appointed head coach.",
+    "evidence": [
+      "https://www.rainews.it/amp/tgr/sardegna/articoli/2026/10/monza-cagliari-pisacane-non-sara-in-panchina-e79e1f0e-fa3f-4e2f-ac11-4cce01b79211.html",
+      "https://cagliaricalcio.com/news/match-report-monza-cagliari-4-0/"
+    ],
+    "source": "https://www.fotmob.com/match/5749706",
+    "reviewedAt": "2026-10-23"
+  },
+  "fotmob:5868120": {
+    "providerMatchId": "5868120",
+    "date": "2026-10-30",
+    "league": "la-liga",
+    "home": "Villarreal",
+    "away": "Espanyol",
+    "hg": 0,
+    "ag": 1,
+    "coaches": [
+      {
+        "id": "188060",
+        "name": "Inigo Pérez"
+      },
+      {
+        "id": "1381560",
+        "name": "Eder Sarabia"
+      }
+    ],
+    "source": "https://www.fotmob.com/matches/espanyol-vs-villarreal/2wt7o0#5868120",
+    "checkedAt": "2026-11-02",
+    "observedCoaches": [
+      {
+        "id": "188060",
+        "name": "Inigo Pérez"
+      },
+      {
+        "id": "38578",
+        "name": "Sergio García"
+      }
+    ],
+    "touchlineStandIns": [
+      {
+        "side": "away",
+        "id": "38578",
+        "name": "Sergio García",
+        "reason": "Appointed head coach Eder Sarabia was serving a two-match ban."
+      }
+    ],
+    "reason": "Responsible head coach, not the touchline occupant: Espanyol confirms Sarabia already held the appointment; Garcia stood in during suspension. Both clubs identify the exact completed fixture; Villarreal confirms Inigo Perez. The earlier Garcia interim appointment is not extended over Sarabia’s tenure.",
+    "evidence": [
+      "https://villarrealcf.es/es/inigo-perez-no-hemos-estado-lucidos/",
+      "https://www.rcdespanyol.com/en/new/match-report-rcd-espanyol-bounce-back-with-win-over-villarreal-cf/20939",
+      "https://www.rcdespanyol.com/en/new/Eder%20Sarabia%20appointed%20as%20RCD%20Espanyol%20coach/20944",
+      "https://www.rcdespanyol.com/en/new/primera-sessio-per-a-sergio-garcia/20941",
+      "https://www.fotmob.com/players/1381560/eder-sarabia"
+    ],
+    "reviewedAt": "2026-11-02",
+    "evidenceHashes": {
+      "villarreal": "bae1b6dada9065727753ef7a4255e2d4dbc3dbbfd928c1b3b0ee0037e9e65869",
+      "espanyol": "802956789d131a85289323f9cc365c2e475848e88ce9ddfdec0bd8d0bbf9235b"
+    },
+    "roleBoundaryNotes": {
+      "departure": "Manolo Gonzalez departed 2026-10-27.",
+      "interim": "Sergio Garcia interim announced 2026-10-28 13:14:42, before Sarabia announcement at 18:30:12. Exact contractual clock-time boundary not established.",
+      "appointed": "Sarabia appointed 2026-10-28; match-specific report confirms responsible head coach on 2026-10-30."
+    }
+  }
+}

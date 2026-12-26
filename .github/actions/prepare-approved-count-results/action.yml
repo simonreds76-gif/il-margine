@@ -1,0 +1,35 @@
+name: Prepare approved football count evidence
+description: Read confirmed results for open selections into runner temp
+inputs:
+  connection-url:
+    required: true
+  connection-key:
+    required: true
+  pitchapi-key:
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v5
+      with:
+        ref: ${{ github.sha }}
+        path: .count-connection
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /scripts/soccer_data_feed.py
+          /scripts/football_feed_consumers.py
+          /scripts/hosted_match_consumers.py
+          /scripts/hosted_match_store.py
+          /scripts/player_name_matching.py
+          /scripts/pitchapi_lineups.py
+    - shell: bash
+      env:
+        NEXT_PUBLIC_SUPABASE_URL: ${{ inputs.connection-url }}
+        SUPABASE_SERVICE_ROLE_KEY: ${{ inputs.connection-key }}
+        PITCHAPI_API_KEY: ${{ inputs.pitchapi-key }}
+      run: |
+        set -euo pipefail
+        output="$(mktemp "$RUNNER_TEMP/approved-football-counts.XXXXXX")"
+        python scripts/football_count_evidence_capture.py --connection-scripts .count-connection/scripts --out "$output"
+        echo "FOOTBALL_COUNT_SETTLEMENT_FILE=$output" >> "$GITHUB_ENV"

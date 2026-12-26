@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-23T13:54:34Z",
+  "activated_at": "2026-12-07T16:30:00+00:00",
+  "status": "ACTIVE_SHADOW",
+  "display_name": "Shots Fable 5.2",
+  "model": "shots_fable_5_2",
+  "model_version": "shots-fable-5.2-20261207",
+  "count_gate": "FROZEN 7 DEC 2026",
+  "market_gate": "PAPER TRACKING",
+  "promotion_gate": "PAPER ONLY",
+  "live_routing": false,
+  "prospective": {
+    "signals": 84,
+    "settled": 82,
+    "void": 0,
+    "pending": 2,
+    "wins": 42,
+    "losses": 40,
+    "pnl_units": 7.705000000000001,
+    "roi": 0.09396341463414636,
+    "true_close_count": 64,
+    "mean_clv": 0.015165546875,
+    "line_roles": {
+      "main": {
+        "signals": 48,
+        "settled": 47,
+        "void": 0,
+        "pending": 1,
+        "wins": 27,
+        "losses": 20,
+        "pnl_units": 3.6049999999999995,
+        "roi": 0.07670212765957446,
+        "true_close_count": 29,
+        "mean_clv": 0.025562172413793105
+      },
+      "other": {
+        "signals": 36,
+        "settled": 35,
+        "void": 0,
+        "pending": 1,
+        "wins": 15,
+        "losses": 20,
+        "pnl_units": 4.1,
+        "roi": 0.11714285714285713,
+        "true_close_count": 35,
+        "mean_clv": 0.0065512
+      }
+    }
+  },
+  "history_to": "2026-12-21",
+  "latest_scan": {
+    "scored_rows": 0,
+    "scored_fixtures": 0,
+    "club_matching": {
+      "source": "confirmed-only",
+      "matched": 0,
+      "lookups": 0,
+      "legacy_fallbacks": 0
+    }
+  },
+  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-21. Left out: stale_price=567."
+}

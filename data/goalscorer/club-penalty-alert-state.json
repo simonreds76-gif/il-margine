@@ -1,0 +1,894 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-20T16:11:25.519238Z",
+  "items": {
+    "2026-08-23|la-liga|barcelona|elche|raphinha": {
+      "alerted_at": "2026-08-27T19:48:05Z",
+      "date": "2026-08-23",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Elche",
+      "actual_taker": "Raphinha"
+    },
+    "2026-08-23|epl|liverpool|newcastleunited|dominikszoboszlai": {
+      "alerted_at": "2026-08-27T19:48:05Z",
+      "date": "2026-08-23",
+      "league": "epl",
+      "team": "Liverpool",
+      "opponent": "Newcastle United",
+      "actual_taker": "Dominik Szoboszlai"
+    },
+    "2026-08-23|la-liga|villarreal|atleticomadrid|gerardmoreno": {
+      "alerted_at": "2026-08-27T19:48:05Z",
+      "date": "2026-08-23",
+      "league": "la-liga",
+      "team": "Villarreal",
+      "opponent": "Atlético Madrid",
+      "actual_taker": "Gerard Moreno"
+    },
+    "2026-08-23|la-liga|villarreal|atleticomadrid|georgesmikautadze": {
+      "alerted_at": "2026-08-27T19:48:05Z",
+      "date": "2026-08-23",
+      "league": "la-liga",
+      "team": "Villarreal",
+      "opponent": "Atlético Madrid",
+      "actual_taker": "Georges Mikautadze"
+    },
+    "2026-08-29|epl|nottinghamforest|liverpool|morgangibbswhite": {
+      "alerted_at": "2026-08-29T14:39:15.045261Z",
+      "date": "2026-08-29",
+      "league": "epl",
+      "team": "Nottingham Forest",
+      "opponent": "Liverpool",
+      "actual_taker": "Morgan Gibbs-White"
+    },
+    "2026-08-29|bundesliga|hoffenheim|1fckoln|maxmoerstedt": {
+      "alerted_at": "2026-09-01T14:17:33.894368Z",
+      "date": "2026-08-29",
+      "league": "bundesliga",
+      "team": "Hoffenheim",
+      "opponent": "1. FC Köln",
+      "actual_taker": "Max Moerstedt"
+    },
+    "2026-08-30|ligue-1|rennes|lemans|estebanlepaul": {
+      "alerted_at": "2026-09-03T13:44:43.115006Z",
+      "date": "2026-08-30",
+      "league": "ligue-1",
+      "team": "Rennes",
+      "opponent": "Le Mans",
+      "actual_taker": "Estéban Lepaul"
+    },
+    "2026-09-05|ligue-1|lehavre|brest|rayanfofana": {
+      "alerted_at": "2026-09-08T13:43:52.639242Z",
+      "date": "2026-09-05",
+      "league": "ligue-1",
+      "team": "Le Havre",
+      "opponent": "Brest",
+      "actual_taker": "Rayan Fofana"
+    },
+    "2026-09-05|epl|sunderland|brentford|enzolefee": {
+      "alerted_at": "2026-09-08T13:43:52.639242Z",
+      "date": "2026-09-05",
+      "league": "epl",
+      "team": "Sunderland",
+      "opponent": "Brentford",
+      "actual_taker": "Enzo Le Fée"
+    },
+    "2026-09-12|bundesliga|mainz05|eintrachtfrankfurt|nadiemamiri": {
+      "date": "2026-09-12",
+      "league": "bundesliga",
+      "team": "Mainz 05",
+      "opponent": "Eintracht Frankfurt",
+      "actual_taker": "Nadiem Amiri",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|bundesliga|1fckoln|werderbremen|thijsdallinga": {
+      "date": "2026-09-12",
+      "league": "bundesliga",
+      "team": "1. FC Köln",
+      "opponent": "Werder Bremen",
+      "actual_taker": "Thijs Dallinga",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|epl|arsenal|sunderland|bukayosaka": {
+      "date": "2026-09-12",
+      "league": "epl",
+      "team": "Arsenal",
+      "opponent": "Sunderland",
+      "actual_taker": "Bukayo Saka",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|epl|sunderland|arsenal|enzolefee": {
+      "date": "2026-09-12",
+      "league": "epl",
+      "team": "Sunderland",
+      "opponent": "Arsenal",
+      "actual_taker": "Enzo Le Fée",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|la-liga|realmadrid|rayovallecano|kylianmbappe": {
+      "date": "2026-09-12",
+      "league": "la-liga",
+      "team": "Real Madrid",
+      "opponent": "Rayo Vallecano",
+      "actual_taker": "Kylian Mbappé",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|la-liga|elche|athleticclub|facundobuonanotte": {
+      "date": "2026-09-12",
+      "league": "la-liga",
+      "team": "Elche",
+      "opponent": "Athletic Club",
+      "actual_taker": "Facundo Buonanotte",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|serie-a|genoa|frosinone|lorenzocolombo": {
+      "date": "2026-09-12",
+      "league": "serie-a",
+      "team": "Genoa",
+      "opponent": "Frosinone",
+      "actual_taker": "Lorenzo Colombo",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-12|serie-a|cagliari|atalanta|danielmaldini": {
+      "date": "2026-09-12",
+      "league": "serie-a",
+      "team": "Cagliari",
+      "opponent": "Atalanta",
+      "actual_taker": "Daniel Maldini",
+      "resolved_at": "2026-09-13T11:59:02+00:00",
+      "resolution": "closed_by_owner_review"
+    },
+    "2026-09-13|la-liga|barcelona|levante|lamineyamal": {
+      "alerted_at": "2026-09-16T13:44:46.235248Z",
+      "date": "2026-09-13",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Levante",
+      "actual_taker": "Lamine Yamal"
+    },
+    "2026-09-13|la-liga|atleticomadrid|realsociedad|alejandrogrimaldo": {
+      "alerted_at": "2026-09-16T13:44:46.235248Z",
+      "date": "2026-09-13",
+      "league": "la-liga",
+      "team": "Atlético Madrid",
+      "opponent": "Real Sociedad",
+      "actual_taker": "Alejandro Grimaldo"
+    },
+    "2026-09-16|la-liga|barcelona|racingsantander|raphinha": {
+      "alerted_at": "2026-09-19T12:42:29.756319Z",
+      "date": "2026-09-16",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Racing Santander",
+      "actual_taker": "Raphinha"
+    },
+    "2026-09-16|la-liga|barcelona|racingsantander|lamineyamal": {
+      "alerted_at": "2026-09-19T12:42:29.756319Z",
+      "date": "2026-09-16",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Racing Santander",
+      "actual_taker": "Lamine Yamal"
+    },
+    "2026-09-17|la-liga|villarreal|malaga|papegueye": {
+      "alerted_at": "2026-09-20T13:13:32.947754Z",
+      "date": "2026-09-17",
+      "league": "la-liga",
+      "team": "Villarreal",
+      "opponent": "Málaga",
+      "actual_taker": "Pape Gueye"
+    },
+    "2026-09-18|serie-a|monza|sassuolo|gustavovarela": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-18",
+      "league": "serie-a",
+      "team": "Monza",
+      "opponent": "Sassuolo",
+      "actual_taker": "Gustavo Varela"
+    },
+    "2026-09-19|epl|newcastleunited|hullcity|yoanewissa": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-19",
+      "league": "epl",
+      "team": "Newcastle United",
+      "opponent": "Hull City",
+      "actual_taker": "Yoane Wissa"
+    },
+    "2026-09-19|bundesliga|borussiamonchengladbach|mainz05|shutomachino": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-19",
+      "league": "bundesliga",
+      "team": "Borussia Mönchengladbach",
+      "opponent": "Mainz 05",
+      "actual_taker": "Shuto Machino"
+    },
+    "2026-09-19|bundesliga|borussiamonchengladbach|mainz05|kevindiks": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-19",
+      "league": "bundesliga",
+      "team": "Borussia Mönchengladbach",
+      "opponent": "Mainz 05",
+      "actual_taker": "Kevin Diks"
+    },
+    "2026-09-19|la-liga|celtavigo|racingsantander|hugogonzalez": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-19",
+      "league": "la-liga",
+      "team": "Celta Vigo",
+      "opponent": "Racing Santander",
+      "actual_taker": "Hugo González"
+    },
+    "2026-09-19|ligue-1|toulouse|lehavre|caspertengstedt": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-19",
+      "league": "ligue-1",
+      "team": "Toulouse",
+      "opponent": "Le Havre",
+      "actual_taker": "Casper Tengstedt"
+    },
+    "2026-09-19|serie-a|venezia|lazio|johnyeboah": {
+      "alerted_at": "2026-09-22T13:41:26.621752Z",
+      "date": "2026-09-19",
+      "league": "serie-a",
+      "team": "Venezia",
+      "opponent": "Lazio",
+      "actual_taker": "John Yeboah"
+    },
+    "2026-09-20|la-liga|atleticomadrid|realmadrid|alejandrogrimaldo": {
+      "alerted_at": "2026-09-23T13:52:32.001411Z",
+      "date": "2026-09-20",
+      "league": "la-liga",
+      "team": "Atlético Madrid",
+      "opponent": "Real Madrid",
+      "actual_taker": "Alejandro Grimaldo"
+    },
+    "2026-09-20|la-liga|realsociedad|valencia|carlossoler": {
+      "alerted_at": "2026-09-23T13:52:32.001411Z",
+      "date": "2026-09-20",
+      "league": "la-liga",
+      "team": "Real Sociedad",
+      "opponent": "Valencia",
+      "actual_taker": "Carlos Soler"
+    },
+    "2026-10-10|serie-a|napoli|frosinone|kevindebruyne": {
+      "alerted_at": "2026-10-13T16:27:40.318184Z",
+      "date": "2026-10-10",
+      "league": "serie-a",
+      "team": "Napoli",
+      "opponent": "Frosinone",
+      "actual_taker": "Kevin De Bruyne"
+    },
+    "2026-10-10|ligue-1|parissaintgermain|lemans|lucasberaldo": {
+      "alerted_at": "2026-10-13T16:27:40.318184Z",
+      "date": "2026-10-10",
+      "league": "ligue-1",
+      "team": "Paris Saint-Germain",
+      "opponent": "Le Mans",
+      "actual_taker": "Lucas Beraldo"
+    },
+    "2026-10-10|ligue-1|parissaintgermain|lemans|desiredoue": {
+      "alerted_at": "2026-10-13T16:27:40.318184Z",
+      "date": "2026-10-10",
+      "league": "ligue-1",
+      "team": "Paris Saint-Germain",
+      "opponent": "Le Mans",
+      "actual_taker": "Désiré Doué"
+    },
+    "2026-10-11|la-liga|realbetis|osasuna|isco": {
+      "alerted_at": "2026-10-14T14:02:15.323003Z",
+      "date": "2026-10-11",
+      "league": "la-liga",
+      "team": "Real Betis",
+      "opponent": "Osasuna",
+      "actual_taker": "Isco"
+    },
+    "2026-10-11|ligue-1|marseille|troyes|himadabdelli": {
+      "alerted_at": "2026-10-14T14:02:15.323003Z",
+      "date": "2026-10-11",
+      "league": "ligue-1",
+      "team": "Marseille",
+      "opponent": "Troyes",
+      "actual_taker": "Himad Abdelli"
+    },
+    "2026-10-12|epl|coventrycity|newcastleunited|jackrudoni": {
+      "alerted_at": "2026-10-15T13:51:30.447841Z",
+      "date": "2026-10-12",
+      "league": "epl",
+      "team": "Coventry City",
+      "opponent": "Newcastle United",
+      "actual_taker": "Jack Rudoni"
+    },
+    "2026-10-17|epl|ipswichtown|manchestercity|zianflemming": {
+      "alerted_at": "2026-10-20T13:51:10.046270Z",
+      "date": "2026-10-17",
+      "league": "epl",
+      "team": "Ipswich Town",
+      "opponent": "Manchester City",
+      "actual_taker": "Zian Flemming"
+    },
+    "2026-10-17|serie-a|napoli|venezia|kevindebruyne": {
+      "alerted_at": "2026-10-20T13:51:10.046270Z",
+      "date": "2026-10-17",
+      "league": "serie-a",
+      "team": "Napoli",
+      "opponent": "Venezia",
+      "actual_taker": "Kevin De Bruyne"
+    },
+    "2026-10-17|bundesliga|augsburg|elversberg|michaelgregoritsch": {
+      "alerted_at": "2026-10-20T13:51:10.046270Z",
+      "date": "2026-10-17",
+      "league": "bundesliga",
+      "team": "Augsburg",
+      "opponent": "Elversberg",
+      "actual_taker": "Michael Gregoritsch"
+    },
+    "2026-10-17|bundesliga|augsburg|elversberg|fabianrieder": {
+      "alerted_at": "2026-10-20T13:51:10.046270Z",
+      "date": "2026-10-17",
+      "league": "bundesliga",
+      "team": "Augsburg",
+      "opponent": "Elversberg",
+      "actual_taker": "Fabian Rieder"
+    },
+    "2026-10-17|bundesliga|elversberg|augsburg|noelfutkeu": {
+      "alerted_at": "2026-10-20T13:51:10.046270Z",
+      "date": "2026-10-17",
+      "league": "bundesliga",
+      "team": "Elversberg",
+      "opponent": "Augsburg",
+      "actual_taker": "Noel Futkeu"
+    },
+    "2026-10-17|bundesliga|elversberg|augsburg|lukaspetkov": {
+      "alerted_at": "2026-10-20T13:51:10.046270Z",
+      "date": "2026-10-17",
+      "league": "bundesliga",
+      "team": "Elversberg",
+      "opponent": "Augsburg",
+      "actual_taker": "Lukas Petkov"
+    },
+    "2026-10-21|la-liga|athleticclub|levante|alexberenguer": {
+      "alerted_at": "2026-10-22T04:56:59.291846Z",
+      "date": "2026-10-21",
+      "league": "la-liga",
+      "team": "Athletic Club",
+      "opponent": "Levante",
+      "actual_taker": "Alex Berenguer"
+    },
+    "2026-10-24|la-liga|elche|rayovallecano|fernino": {
+      "alerted_at": "2026-10-24T12:55:53.975434Z",
+      "date": "2026-10-24",
+      "league": "la-liga",
+      "team": "Elche",
+      "opponent": "Rayo Vallecano",
+      "actual_taker": "Fer Niño"
+    },
+    "2026-10-24|la-liga|elche|rayovallecano|federicoredondo": {
+      "alerted_at": "2026-10-24T12:55:53.975434Z",
+      "date": "2026-10-24",
+      "league": "la-liga",
+      "team": "Elche",
+      "opponent": "Rayo Vallecano",
+      "actual_taker": "Federico Redondo"
+    },
+    "2026-10-24|la-liga|rayovallecano|elche|patheciss": {
+      "alerted_at": "2026-10-24T12:55:53.975434Z",
+      "date": "2026-10-24",
+      "league": "la-liga",
+      "team": "Rayo Vallecano",
+      "opponent": "Elche",
+      "actual_taker": "Pathé Ciss"
+    },
+    "2026-10-24|la-liga|valencia|villarreal|pepelu": {
+      "alerted_at": "2026-10-25T04:50:25.516989Z",
+      "date": "2026-10-24",
+      "league": "la-liga",
+      "team": "Valencia",
+      "opponent": "Villarreal",
+      "actual_taker": "Pepelu"
+    },
+    "2026-10-24|serie-a|bologna|cagliari|federicobernardeschi": {
+      "alerted_at": "2026-10-25T04:50:25.516989Z",
+      "date": "2026-10-24",
+      "league": "serie-a",
+      "team": "Bologna",
+      "opponent": "Cagliari",
+      "actual_taker": "Federico Bernardeschi"
+    },
+    "2026-10-25|serie-a|atalanta|frosinone|ederson": {
+      "alerted_at": "2026-10-25T18:57:57.916192Z",
+      "date": "2026-10-25",
+      "league": "serie-a",
+      "team": "Atalanta",
+      "opponent": "Frosinone",
+      "actual_taker": "Éderson"
+    },
+    "2026-10-25|serie-a|inter|fiorentina|piotrzielinski": {
+      "alerted_at": "2026-10-25T18:57:57.916192Z",
+      "date": "2026-10-25",
+      "league": "serie-a",
+      "team": "Inter",
+      "opponent": "Fiorentina",
+      "actual_taker": "Piotr Zieliński"
+    },
+    "2026-10-25|ligue-1|lehavre|marseille|joshmaja": {
+      "alerted_at": "2026-10-25T20:06:38.662808Z",
+      "date": "2026-10-25",
+      "league": "ligue-1",
+      "team": "Le Havre",
+      "opponent": "Marseille",
+      "actual_taker": "Josh Maja"
+    },
+    "2026-10-25|epl|hullcity|brentford|olimcburnie": {
+      "alerted_at": "2026-10-25T20:06:38.662808Z",
+      "date": "2026-10-25",
+      "league": "epl",
+      "team": "Hull City",
+      "opponent": "Brentford",
+      "actual_taker": "Oli McBurnie"
+    },
+    "2026-10-27|serie-a|lazio|sassuolo|mattiazaccagni": {
+      "alerted_at": "2026-10-27T20:40:19.508393Z",
+      "date": "2026-10-27",
+      "league": "serie-a",
+      "team": "Lazio",
+      "opponent": "Sassuolo",
+      "actual_taker": "Mattia Zaccagni"
+    },
+    "2026-10-27|serie-a|lazio|sassuolo|davidefrattesi": {
+      "alerted_at": "2026-10-27T20:40:19.508393Z",
+      "date": "2026-10-27",
+      "league": "serie-a",
+      "team": "Lazio",
+      "opponent": "Sassuolo",
+      "actual_taker": "Davide Frattesi"
+    },
+    "2026-10-27|serie-a|cagliari|roma|mbalanzola": {
+      "alerted_at": "2026-10-28T00:29:19.250316Z",
+      "date": "2026-10-27",
+      "league": "serie-a",
+      "team": "Cagliari",
+      "opponent": "Roma",
+      "actual_taker": "M'Bala Nzola"
+    },
+    "2026-10-28|serie-a|parma|udinese|adrianbernabe": {
+      "alerted_at": "2026-10-28T21:38:23.249403Z",
+      "date": "2026-10-28",
+      "league": "serie-a",
+      "team": "Parma",
+      "opponent": "Udinese",
+      "actual_taker": "Adrián Bernabé"
+    },
+    "2026-10-30|ligue-1|rennes|nice|boulayedia": {
+      "alerted_at": "2026-10-30T21:28:39.627341Z",
+      "date": "2026-10-30",
+      "league": "ligue-1",
+      "team": "Rennes",
+      "opponent": "Nice",
+      "actual_taker": "Boulaye Dia"
+    },
+    "2026-10-31|serie-a|monza|bologna|gustavovarela": {
+      "alerted_at": "2026-10-31T14:50:22.198283Z",
+      "date": "2026-10-31",
+      "league": "serie-a",
+      "team": "Monza",
+      "opponent": "Bologna",
+      "actual_taker": "Gustavo Varela"
+    },
+    "2026-10-31|serie-a|monza|bologna|patrickcutrone": {
+      "alerted_at": "2026-10-31T19:57:10.178350Z",
+      "date": "2026-10-31",
+      "league": "serie-a",
+      "team": "Monza",
+      "opponent": "Bologna",
+      "actual_taker": "Patrick Cutrone"
+    },
+    "2026-10-31|bundesliga|rbleipzig|schalke04|antonionusa": {
+      "alerted_at": "2026-10-31T19:57:10.178350Z",
+      "date": "2026-10-31",
+      "league": "bundesliga",
+      "team": "RB Leipzig",
+      "opponent": "Schalke 04",
+      "actual_taker": "Antonio Nusa"
+    },
+    "2026-10-31|serie-a|bologna|monza|federicobernardeschi": {
+      "alerted_at": "2026-10-31T19:57:10.178350Z",
+      "date": "2026-10-31",
+      "league": "serie-a",
+      "team": "Bologna",
+      "opponent": "Monza",
+      "actual_taker": "Federico Bernardeschi"
+    },
+    "2026-10-31|epl|sunderland|coventrycity|enzolefee": {
+      "alerted_at": "2026-10-31T19:57:10.178350Z",
+      "date": "2026-10-31",
+      "league": "epl",
+      "team": "Sunderland",
+      "opponent": "Coventry City",
+      "actual_taker": "Enzo Le Fée"
+    },
+    "2026-10-31|epl|astonvilla|fulham|johnmcginn": {
+      "alerted_at": "2026-10-31T23:21:27.636528Z",
+      "date": "2026-10-31",
+      "league": "epl",
+      "team": "Aston Villa",
+      "opponent": "Fulham",
+      "actual_taker": "John McGinn"
+    },
+    "2026-11-01|ligue-1|strasbourg|auxerre|conradharder": {
+      "alerted_at": "2026-11-01T15:27:43.532871Z",
+      "date": "2026-11-01",
+      "league": "ligue-1",
+      "team": "Strasbourg",
+      "opponent": "Auxerre",
+      "actual_taker": "Conrad Harder"
+    },
+    "2026-11-01|la-liga|athleticclub|realsociedad|alexberenguer": {
+      "alerted_at": "2026-11-02T00:46:28.943361Z",
+      "date": "2026-11-01",
+      "league": "la-liga",
+      "team": "Athletic Club",
+      "opponent": "Real Sociedad",
+      "actual_taker": "Alex Berenguer"
+    },
+    "2026-11-06|la-liga|sevilla|deportivoalaves|rubenvargas": {
+      "alerted_at": "2026-11-06T23:04:50.001269Z",
+      "date": "2026-11-06",
+      "league": "la-liga",
+      "team": "Sevilla",
+      "opponent": "Deportivo Alavés",
+      "actual_taker": "Rubén Vargas"
+    },
+    "2026-11-07|bundesliga|paderborn|eintrachtfrankfurt|marvinpieringer": {
+      "alerted_at": "2026-11-07T20:28:54.242556Z",
+      "date": "2026-11-07",
+      "league": "bundesliga",
+      "team": "Paderborn",
+      "opponent": "Eintracht Frankfurt",
+      "actual_taker": "Marvin Pieringer"
+    },
+    "2026-11-07|serie-a|parma|bologna|vincentsierro": {
+      "alerted_at": "2026-11-07T20:28:54.242556Z",
+      "date": "2026-11-07",
+      "league": "serie-a",
+      "team": "Parma",
+      "opponent": "Bologna",
+      "actual_taker": "Vincent Sierro"
+    },
+    "2026-11-08|epl|ipswichtown|afcbournemouth|jackclarke": {
+      "alerted_at": "2026-11-08T15:36:35.332096Z",
+      "date": "2026-11-08",
+      "league": "epl",
+      "team": "Ipswich Town",
+      "opponent": "AFC Bournemouth",
+      "actual_taker": "Jack Clarke"
+    },
+    "2026-11-08|epl|astonvilla|manchesterunited|johnmcginn": {
+      "alerted_at": "2026-11-08T21:07:17.146150Z",
+      "date": "2026-11-08",
+      "league": "epl",
+      "team": "Aston Villa",
+      "opponent": "Manchester United",
+      "actual_taker": "John McGinn"
+    },
+    "2026-11-08|ligue-1|brest|lyon|ludovicajorque": {
+      "alerted_at": "2026-11-08T21:07:17.146150Z",
+      "date": "2026-11-08",
+      "league": "ligue-1",
+      "team": "Brest",
+      "opponent": "Lyon",
+      "actual_taker": "Ludovic Ajorque"
+    },
+    "2026-11-08|epl|crystalpalace|liverpool|edwardnketiah": {
+      "alerted_at": "2026-11-08T21:07:17.146150Z",
+      "date": "2026-11-08",
+      "league": "epl",
+      "team": "Crystal Palace",
+      "opponent": "Liverpool",
+      "actual_taker": "Edward Nketiah"
+    },
+    "2026-11-21|ligue-1|strasbourg|brest|martialgodo": {
+      "alerted_at": "2026-11-21T23:09:46.898132Z",
+      "date": "2026-11-21",
+      "league": "ligue-1",
+      "team": "Strasbourg",
+      "opponent": "Brest",
+      "actual_taker": "Martial Godo"
+    },
+    "2026-11-21|ligue-1|parissaintgermain|nice|sennymayulu": {
+      "alerted_at": "2026-11-21T23:09:46.898132Z",
+      "date": "2026-11-21",
+      "league": "ligue-1",
+      "team": "Paris Saint-Germain",
+      "opponent": "Nice",
+      "actual_taker": "Senny Mayulu"
+    },
+    "2026-11-22|la-liga|barcelona|villarreal|lamineyamal": {
+      "alerted_at": "2026-11-22T16:40:00.518351Z",
+      "date": "2026-11-22",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Villarreal",
+      "actual_taker": "Lamine Yamal"
+    },
+    "2026-11-22|serie-a|juventus|venezia|randalkolomuani": {
+      "alerted_at": "2026-11-22T16:40:00.518351Z",
+      "date": "2026-11-22",
+      "league": "serie-a",
+      "team": "Juventus",
+      "opponent": "Venezia",
+      "actual_taker": "Randal Kolo Muani"
+    },
+    "2026-11-22|ligue-1|lorient|rennes|noahcadiou": {
+      "alerted_at": "2026-11-22T20:11:18.965961Z",
+      "date": "2026-11-22",
+      "league": "ligue-1",
+      "team": "Lorient",
+      "opponent": "Rennes",
+      "actual_taker": "Noah Cadiou"
+    },
+    "2026-11-22|serie-a|inter|atalanta|petarsucic": {
+      "alerted_at": "2026-11-22T23:34:51.854544Z",
+      "date": "2026-11-22",
+      "league": "serie-a",
+      "team": "Inter",
+      "opponent": "Atalanta",
+      "actual_taker": "Petar Sučić"
+    },
+    "2026-11-23|serie-a|monza|fiorentina|gustavovarela": {
+      "alerted_at": "2026-11-23T20:34:10.316999Z",
+      "date": "2026-11-23",
+      "league": "serie-a",
+      "team": "Monza",
+      "opponent": "Fiorentina",
+      "actual_taker": "Gustavo Varela"
+    },
+    "2026-11-28|bundesliga|paderborn|schalke04|gabrielvidovic": {
+      "alerted_at": "2026-11-28T18:13:41.984289Z",
+      "date": "2026-11-28",
+      "league": "bundesliga",
+      "team": "Paderborn",
+      "opponent": "Schalke 04",
+      "actual_taker": "Gabriel Vidović"
+    },
+    "2026-11-28|la-liga|atleticomadrid|elche|alejandrogrimaldo": {
+      "alerted_at": "2026-11-28T21:31:59.805483Z",
+      "date": "2026-11-28",
+      "league": "la-liga",
+      "team": "Atlético Madrid",
+      "opponent": "Elche",
+      "actual_taker": "Alejandro Grimaldo"
+    },
+    "2026-11-28|serie-a|inter|genoa|petarsucic": {
+      "alerted_at": "2026-11-28T21:53:36.602285Z",
+      "date": "2026-11-28",
+      "league": "serie-a",
+      "team": "Inter",
+      "opponent": "Genoa",
+      "actual_taker": "Petar Sučić"
+    },
+    "2026-11-28|ligue-1|lorient|parissaintgermain|ibrahimabalde": {
+      "alerted_at": "2026-11-28T21:53:36.602285Z",
+      "date": "2026-11-28",
+      "league": "ligue-1",
+      "team": "Lorient",
+      "opponent": "Paris Saint-Germain",
+      "actual_taker": "Ibrahima Baldé"
+    },
+    "2026-11-29|epl|newcastleunited|brightonhovealbion|harveybarnes": {
+      "alerted_at": "2026-11-29T16:24:01.151078Z",
+      "date": "2026-11-29",
+      "league": "epl",
+      "team": "Newcastle United",
+      "opponent": "Brighton & Hove Albion",
+      "actual_taker": "Harvey Barnes"
+    },
+    "2026-11-29|epl|fulham|afcbournemouth|rodrigomuniz": {
+      "alerted_at": "2026-11-29T16:24:01.151078Z",
+      "date": "2026-11-29",
+      "league": "epl",
+      "team": "Fulham",
+      "opponent": "AFC Bournemouth",
+      "actual_taker": "Rodrigo Muniz"
+    },
+    "2026-11-29|ligue-1|marseille|auxerre|igorpaixao": {
+      "alerted_at": "2026-11-29T16:24:01.151078Z",
+      "date": "2026-11-29",
+      "league": "ligue-1",
+      "team": "Marseille",
+      "opponent": "Auxerre",
+      "actual_taker": "Igor Paixão"
+    },
+    "2026-11-29|bundesliga|freiburg|rbleipzig|maximilianeggestein": {
+      "alerted_at": "2026-11-29T16:53:32.574668Z",
+      "date": "2026-11-29",
+      "league": "bundesliga",
+      "team": "Freiburg",
+      "opponent": "RB Leipzig",
+      "actual_taker": "Maximilian Eggestein"
+    },
+    "2026-11-29|ligue-1|rennes|toulouse|estebanlepaul": {
+      "alerted_at": "2026-11-30T08:34:57.418304Z",
+      "date": "2026-11-29",
+      "league": "ligue-1",
+      "team": "Rennes",
+      "opponent": "Toulouse",
+      "actual_taker": "Estéban Lepaul"
+    },
+    "2026-12-02|epl|hullcity|nottinghamforest|olivermcburnie": {
+      "alerted_at": "2026-12-04T10:57:33.551929Z",
+      "date": "2026-12-02",
+      "league": "epl",
+      "team": "Hull City",
+      "opponent": "Nottingham Forest",
+      "actual_taker": "Oliver McBurnie"
+    },
+    "2026-12-02|la-liga|barcelona|atleticomadrid|raphinha": {
+      "alerted_at": "2026-12-04T11:03:58.226316Z",
+      "date": "2026-12-02",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Atlético Madrid",
+      "actual_taker": "Raphinha"
+    },
+    "2026-12-05|bundesliga|hamburgsv|1fcunionberlin|fabiovieira": {
+      "alerted_at": "2026-12-05T16:54:58.963288Z",
+      "date": "2026-12-05",
+      "league": "bundesliga",
+      "team": "Hamburg SV",
+      "opponent": "1. FC Union Berlin",
+      "actual_taker": "Fabio Vieira"
+    },
+    "2026-12-05|epl|coventrycity|manchesterunited|jackrudoni": {
+      "alerted_at": "2026-12-05T19:54:37.891358Z",
+      "date": "2026-12-05",
+      "league": "epl",
+      "team": "Coventry City",
+      "opponent": "Manchester United",
+      "actual_taker": "Jack Rudoni"
+    },
+    "2026-12-05|ligue-1|lille|ajauxerre|ayaseueda": {
+      "alerted_at": "2026-12-05T19:54:37.891358Z",
+      "date": "2026-12-05",
+      "league": "ligue-1",
+      "team": "Lille",
+      "opponent": "AJ Auxerre",
+      "actual_taker": "Ayase Ueda"
+    },
+    "2026-12-05|serie-a|napoli|lecce|scottmctominay": {
+      "alerted_at": "2026-12-06T00:57:54.610209Z",
+      "date": "2026-12-05",
+      "league": "serie-a",
+      "team": "Napoli",
+      "opponent": "Lecce",
+      "actual_taker": "Scott McTominay"
+    },
+    "2026-12-06|epl|sunderland|newcastleunited|traihume": {
+      "alerted_at": "2026-12-06T19:24:20.310695Z",
+      "date": "2026-12-06",
+      "league": "epl",
+      "team": "Sunderland",
+      "opponent": "Newcastle United",
+      "actual_taker": "Trai Hume"
+    },
+    "2026-12-06|la-liga|valencia|getafe|pepelu": {
+      "alerted_at": "2026-12-07T01:11:21.622184Z",
+      "date": "2026-12-06",
+      "league": "la-liga",
+      "team": "Valencia",
+      "opponent": "Getafe",
+      "actual_taker": "Pepelu"
+    },
+    "2026-12-12|la-liga|barcelona|malaga|raphinha": {
+      "alerted_at": "2026-12-13T02:00:24.180815Z",
+      "date": "2026-12-12",
+      "league": "la-liga",
+      "team": "Barcelona",
+      "opponent": "Málaga",
+      "actual_taker": "Raphinha"
+    },
+    "2026-12-12|ligue-1|troyes|brest|kandetdiawara": {
+      "alerted_at": "2026-12-13T02:00:24.180815Z",
+      "date": "2026-12-12",
+      "league": "ligue-1",
+      "team": "Troyes",
+      "opponent": "Brest",
+      "actual_taker": "Kandet Diawara"
+    },
+    "2026-12-12|la-liga|alaves|levante|tonimartinez": {
+      "alerted_at": "2026-12-13T02:00:24.180815Z",
+      "date": "2026-12-12",
+      "league": "la-liga",
+      "team": "Alavés",
+      "opponent": "Levante",
+      "actual_taker": "Toni Martínez"
+    },
+    "2026-12-13|epl|arsenal|afcbournemouth|martindegaard": {
+      "alerted_at": "2026-12-14T00:38:54.593613Z",
+      "date": "2026-12-13",
+      "league": "epl",
+      "team": "Arsenal",
+      "opponent": "AFC Bournemouth",
+      "actual_taker": "Martin Ødegaard"
+    },
+    "2026-12-13|epl|arsenal|afcbournemouth|kaihavertz": {
+      "alerted_at": "2026-12-14T00:38:54.593613Z",
+      "date": "2026-12-13",
+      "league": "epl",
+      "team": "Arsenal",
+      "opponent": "AFC Bournemouth",
+      "actual_taker": "Kai Havertz"
+    },
+    "2026-12-13|serie-a|fiorentina|parma|francomastantuono": {
+      "alerted_at": "2026-12-14T00:38:54.593613Z",
+      "date": "2026-12-13",
+      "league": "serie-a",
+      "team": "Fiorentina",
+      "opponent": "Parma",
+      "actual_taker": "Franco Mastantuono"
+    },
+    "2026-12-13|bundesliga|tsghoffenheim|bayernmunich|fisnikasllani": {
+      "alerted_at": "2026-12-14T00:38:54.593613Z",
+      "date": "2026-12-13",
+      "league": "bundesliga",
+      "team": "TSG Hoffenheim",
+      "opponent": "Bayern Munich",
+      "actual_taker": "Fisnik Asllani"
+    },
+    "2026-12-13|bundesliga|tsghoffenheim|bayernmunich|adamhlozek": {
+      "alerted_at": "2026-12-14T00:38:54.593613Z",
+      "date": "2026-12-13",
+      "league": "bundesliga",
+      "team": "TSG Hoffenheim",
+      "opponent": "Bayern Munich",
+      "actual_taker": "Adam Hlozek"
+    },
+    "2026-12-14|epl|hullcity|tottenhamhotspur|olivermcburnie": {
+      "alerted_at": "2026-12-14T22:25:07.584344Z",
+      "date": "2026-12-14",
+      "league": "epl",
+      "team": "Hull City",
+      "opponent": "Tottenham Hotspur",
+      "actual_taker": "Oliver McBurnie"
+    },
+    "2026-12-14|la-liga|espanyol|celtavigo|javierpuado": {
+      "alerted_at": "2026-12-15T09:50:08.543747Z",
+      "date": "2026-12-14",
+      "league": "la-liga",
+      "team": "Espanyol",
+      "opponent": "Celta Vigo",
+      "actual_taker": "Javier Puado"
+    },
+    "2026-12-19|serie-a|juventus|asroma|nickwoltemade": {
+      "alerted_at": "2026-12-19T21:56:56.309131Z",
+      "date": "2026-12-19",
+      "league": "serie-a",
+      "team": "Juventus",
+      "opponent": "AS Roma",
+      "actual_taker": "Nick Woltemade"
+    },
+    "2026-12-20|serie-a|bologna|fiorentina|robertopiccoli": {
+      "alerted_at": "2026-12-20T14:11:08.510117Z",
+      "date": "2026-12-20",
+      "league": "serie-a",
+      "team": "Bologna",
+      "opponent": "Fiorentina",
+      "actual_taker": "Roberto Piccoli"
+    },
+    "2026-12-20|serie-a|torino|cagliari|rolandomandragora": {
+      "alerted_at": "2026-12-20T16:11:25.519238Z",
+      "date": "2026-12-20",
+      "league": "serie-a",
+      "team": "Torino",
+      "opponent": "Cagliari",
+      "actual_taker": "Rolando Mandragora"
+    }
+  }
+}

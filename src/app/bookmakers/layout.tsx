@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { BASE_URL } from "@/lib/config";
 
-const title = "Recommended Bookmakers | Best Betting Sites for Tips";
+const title = "UK Bookmaker Margin Index | Football & Tennis";
 const description =
-  "Where to place your bets. We recommend bookmakers based on market coverage, odds quality, betting limits, and account management.";
+  "Compare UK bookmakers including Bet365, Sky Bet, Paddy Power and William Hill by football and tennis market. Dated margin rankings, sample sizes and practical price examples.";
 const url = `${BASE_URL}/bookmakers`;
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  robots: { index: false, follow: true },
+  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_GB",
@@ -18,20 +19,29 @@ export const metadata: Metadata = {
     siteName: "Il Margine",
     title,
     description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Il Margine - Recommended Bookmakers" }],
+    images: [{ url: `${BASE_URL}/banner.png`, width: 1200, height: 400, alt: "Il Margine UK bookmaker margin index", type: "image/png" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og.png"],
+    images: [`${BASE_URL}/banner.png`],
   },
 };
+
+/** William Hill affiliate impression script (S.ashx). Loads on /bookmakers so William Hill can track page views. */
+const WH_IMPRESSION_SCRIPT =
+  "https://campaigns.williamhill.com/S.ashx?btag=a_214702b_1456c_&affid=1744894&siteid=214702&adid=1456&c=";
 
 export default function BookmakersLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return (
+    <>
+      <Script src={WH_IMPRESSION_SCRIPT} strategy="lazyOnload" />
+      {children}
+    </>
+  );
 }

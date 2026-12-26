@@ -1,0 +1,73 @@
+/*
+ * Tips page head, filter toolbar and Return Atlas link. Fable, 17 Nov 2026. PREVIEW.
+ * Used by TipsHubIntro.tsx and TipsCompetitionToolbar.tsx on the football and tennis tips pages only.
+ * Same class names as before. The reserved empty space under the title and intro is removed and the head
+ * takes the compact metrics of the research pages, so the current tips sit higher on the page.
+ * The shared PageHeading component is not edited; its parts are reached by structure from .hero.
+ */
+
+/* ── Head ─────────────────────────────────────────────────────────────────────────────────── */
+.hero { padding: 0 0 6px; }
+/* Render polish. The shared heading keeps 24 to 28px under its intro; on the tips pages that left a loose gap before the filter. */
+:global(.public-site) .hero.hero header { padding-bottom: 10px; }
+:global(.public-site) .hero.hero header nav[aria-label="Breadcrumb"] { margin-bottom: 4px; }
+:global(.public-site) .hero.hero header > div:first-of-type { min-height: 54px; gap: 14px; }
+:global(.public-site) .hero.hero header :global(.tool-emblem) { flex: 0 0 54px; width: 54px; height: 54px; }
+:global(.public-site) .hero.hero header h1 { min-height: 0; margin: 0; font-size: 34px; line-height: 1.12; }
+:global(.public-site) .hero.hero header h1 + p { margin-top: 5px; font-size: 11px; }
+:global(.public-site) .hero .intro.intro { min-height: 0; margin: 10px 0 0; }
+:global(.public-site) .hero .intro.intro p { max-width: 780px; margin: 0; font-size: 14px; line-height: 1.55; }
+
+/* ── Filter toolbar: what the filter does, and where to jump ──────────────────────────────── */
+.filterToolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+.filterToolbar p { margin: 0; color: #d9e5eb; font-size: 14px; font-weight: 650; }
+.filterToolbar p span { color: #a4b5c3; font-weight: 400; }
+.sectionLinks { display: flex; overflow: hidden; border: 1px solid #2b3c46; border-radius: 11px; background: #121c24; font-size: 13px; font-weight: 650; }
+.sectionLinks a {
+  display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 14px;
+  border-left: 1px solid #2b3c46; color: #d9e5eb; white-space: nowrap;
+}
+.sectionLinks a:first-child { border-left: 0; background: linear-gradient(120deg, #1b352d, #142621); color: #b2f5d8; font-weight: 750; box-shadow: inset 0 -2px #8ce5bd; }
+.sectionLinks a:hover { background: #18262f; }
+.sectionLinks a:first-child:hover { background: linear-gradient(120deg, #21443a, #18302a); }
+.sectionLinks a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: -3px; }
+
+/* ── Return Atlas link under the tips ─────────────────────────────────────────────────────── */
+.research { padding: 16px 0; border-bottom: 1px solid #263139; }
+.details { display: grid; grid-template-columns: minmax(0, 440px); align-items: center; }
+.atlasLink {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px; align-items: center; gap: 12px; min-height: 72px; padding: 10px 14px;
+  border: 1px solid #2b3c46; border-radius: 12px; background: #121c24; color: #edf8f4;
+}
+.atlasIcon { display: grid; place-items: center; width: 44px; height: 44px; }
+.hero .atlasEmblem, .research .atlasEmblem { width: 38px; height: 38px; }
+.atlasLabel { min-width: 0; }
+.atlasLabel small { display: block; color: #88dfba; font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
+.atlasLabel small span { white-space: nowrap; }
+.atlasLabel strong { display: block; margin-top: 2px; font-size: 15px; line-height: 1.3; }
+.atlasLabel > span { display: block; margin-top: 2px; color: #a4b5c3; font-size: 12px; line-height: 1.45; }
+.arrow { display: grid; place-items: center; width: 24px; height: 24px; color: #8ce5bd; }
+.arrow svg { width: 20px; height: 20px; }
+.atlasLink:hover { border-color: #8ce5bd; background: #18262f; }
+.atlasLink:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 3px; }
+
+@media (max-width: 639px) {
+  .hero { padding-bottom: 10px; }
+  :global(.public-site) .hero.hero header > div:first-of-type { min-height: 44px; gap: 10px; align-items: flex-start; }
+  :global(.public-site) .hero.hero header :global(.tool-emblem) { flex-basis: 44px; width: 44px; height: 44px; }
+  :global(.public-site) .hero.hero header h1 { font-size: 26px; line-height: 1.15; }
+  :global(.public-site) .hero .intro.intro { margin-top: 8px; }
+  :global(.public-site) .hero .intro.intro p { font-size: 13px; }
+  .sectionLinks { width: 100%; font-size: 12px; }
+  .sectionLinks a { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .details { grid-template-columns: minmax(0, 1fr); }
+}
+/* Render fault at 320px: three equal thirds were narrower than "Current picks" plus its arrow, so the labels ran into each other.
+ * Below 360px each link takes the width its label needs and the decorative arrows (aria-hidden) are dropped. Labels, links and 44px height unchanged. */
+@media (max-width: 359px) {
+  .sectionLinks a { flex: 1 1 auto; padding: 0 6px; }
+  .sectionLinks a span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlasLink, .sectionLinks a { transition: border-color .15s, background-color .15s; }
+}

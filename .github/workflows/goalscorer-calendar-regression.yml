@@ -1,0 +1,51 @@
+name: Goalscorer calendar regression
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [golden-with-speed-insights]
+    paths:
+      - scripts/goalscorer-live-hosted.py
+      - scripts/goalscorer-live-schedule.py
+      - scripts/tests/test_goalscorer_lineup_resilience.py
+      - scripts/goalscorer-live-compare.py
+      - scripts/fair_odds_board.py
+      - scripts/goalscorer_prematch.py
+      - scripts/lineup_cross_check.py
+      - scripts/statshub_upcoming_lineups.py
+      - scripts/tests/test_lineup_cross_check.py
+      - scripts/tests/test_statshub_upcoming_lineups.py
+      - scripts/tests/test_confirmed_starter_identities.py
+      - scripts/feed_upcoming_lineups.py
+      - scripts/fotmob_saved_formations.py
+      - scripts/tests/test_fair_odds_lineup_incident.py
+      - scripts/tests/test_archived_feed_formations.py
+      - scripts/tests/test_fotmob_saved_formations.py
+      - scripts/fotmob-fetch-lineups.py
+      - scripts/tests/test_goalscorer_roster_population.py
+      - scripts/tests/test_goalscorer_lineup_contract.py
+      - .github/workflows/goalscorer-calendar-regression.yml
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - run: |
+          python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_resilience.py
+          python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_contract.py
+          python -B -m unittest discover -s scripts/tests -p test_goalscorer_roster_population.py
+          python -B -m unittest discover -s scripts/tests -p test_fair_odds_lineup_incident.py
+          python -B -m unittest discover -s scripts/tests -p test_lineup_cross_check.py
+          python -B -m unittest discover -s scripts/tests -p test_statshub_upcoming_lineups.py
+          python -B -m unittest discover -s scripts/tests -p test_confirmed_starter_identities.py
+          python -B -m unittest discover -s scripts/tests -p test_archived_feed_formations.py
+          python -B -m unittest discover -s scripts/tests -p test_fotmob_saved_formations.py

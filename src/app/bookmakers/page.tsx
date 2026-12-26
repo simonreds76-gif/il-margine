@@ -1,636 +1,71 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import BookmakerLogo from "@/components/BookmakerLogo";
-import { supabase, Bookmaker } from "@/lib/supabase";
-import { useEffect } from "react";
-import { TELEGRAM_CHANNEL_URL } from "@/lib/config";
+import Footer from "@/components/Footer";
+import PageHeading from "@/components/PageHeading";
+import EditorialIcon from "@/components/EditorialIcon";
+import MarginRemovalCalculator from "@/components/bookmakers/MarginRemovalCalculator";
+import { loadTennisEventComparisons } from "@/lib/bookmakers/event-comparisons";
+import MarginExplorer from "@/components/bookmakers/MarginExplorer";
+import BookmakerMark from "@/components/bookmakers/BookmakerMark";
+import { NOT_MEASURED_MARKETS, capturedLabel, type BookmakerMarginIndex } from "@/lib/bookmakers/margin-index";
+import marginIndexJson from "../../../data/bookmakers/margin-index.json";
+import "./bookmakers.css";
 
-interface BookmakerRecommendation {
-  id: string;
-  name: string;
-  short_name: string;
-  bestFor: string[];
-  pros: string[];
-  cons?: string[];
-  rating: number;
-  notes?: string;
-}
+export const dynamic = "force-static";
+const index = marginIndexJson as BookmakerMarginIndex;
+const names = Array.from(new Set(index.segments?.flatMap(s => s.operators.map(o => o.name)) ?? []));
+const coverage = index.coverage ?? { target_operators: names.length, discovered_operators: names.length, payload_operators: names.length, qualified_operators: names.length, payload_operator_names: names, qualified_operator_names: names };
+const segments = coverage.payload_operators >= 10 ? index.segments ?? [] : [];
+const FAQ = [
+  { q: "Which UK bookmaker has the lowest margin?", a: "It depends on the market and when you look. Choose football or tennis, then a market, to see the measured order. These are dated observations from a small sample, not a permanent ranking of bookmakers. The lowest market margin also does not guarantee the best price on your selection." },
+  { q: "What is the difference between overround and margin?", a: "Add 1 divided by each decimal price to get the book total, B. Overround is (B − 1) × 100%. The ranking uses normalised margin, (1 − 1/B) × 100%, which puts that excess on a turnover basis under proportional pricing assumptions. Neither tells you the bookmaker’s actual profit or your personal expected loss." },
+  { q: "Are these today’s odds?", a: `No. This is an archived capture from ${capturedLabel(index.generated_at)}. Prices can change substantially. Check the current odds and settlement terms before making any comparison. We do not replace a missing quote with one from an older capture.` },
+  { q: "Why can’t every player-prop market be ranked?", a: "An over-only price cannot reveal the full market margin. We need both sides of the same line, from the same bookmaker and capture. Anytime goalscorer selections overlap, so adding their implied probabilities does not produce a valid market overround." },
+  { q: "Are exchange prices included?", a: "No. Exchange back and lay prices, available liquidity and commission require a different comparison. This table covers fixed-odds sportsbooks only; it does not treat an exchange as a zero-margin bookmaker." },
+  { q: "Do partner links affect the rankings?", a: "No. Rankings are calculated from the recorded prices. Partner links appear separately below and may earn Il Margine a commission. There are no paid positions in the margin table." },
+];
+const partners = [{ name: "William Hill", url: "/api/go/william-hill" }, { name: "Betway", url: "/api/go/betway" }, { name: "Bwin", url: "/api/go/bwin" }];
 
-interface NewAccountOffer {
-  id: string;
-  bookmaker: string;
-  short_name: string;
-  offer: string;
-  description: string;
-  terms?: string;
-  expiry?: string;
-}
-
-export default function Bookmakers() {
-  const [bookmakers, setBookmakers] = useState<Bookmaker[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchBookmakers();
-  }, []);
-
-  const fetchBookmakers = async () => {
-    const { data, error } = await supabase
-      .from("bookmakers")
-      .select("*")
-      .eq("active", true)
-      .order("name");
-    
-    if (data) setBookmakers(data);
-    if (error) console.error("Error fetching bookmakers:", error);
-    setLoading(false);
-  };
-
-  // Recommendations based on bet type
-  const recommendations: Record<string, BookmakerRecommendation[]> = {
-    props: [
-      {
-        id: "bet365",
-        name: "bet365",
-        short_name: "bet365",
-        bestFor: ["Player Props", "Wide Market Coverage", "Competitive Odds"],
-        pros: [
-          "Extensive player prop markets across all major leagues",
-          "Competitive odds on props, often better than match odds",
-          "High betting limits for props",
-          "Excellent live betting options",
-        ],
-        cons: ["Can be restrictive for winning accounts"],
-        rating: 5,
-        notes: "Best overall for player props. Wide coverage of Serie A, Premier League, and Champions League.",
-      },
-      {
-        id: "betfair",
-        name: "Betfair",
-        short_name: "Betfair",
-        bestFor: ["Exchange Odds", "No Restrictions", "Best Prices"],
-        pros: [
-          "Exchange often offers better odds than traditional bookmakers",
-          "No account restrictions regardless of profitability",
-          "Can lay bets (bet against outcomes)",
-          "Transparent commission structure",
-        ],
-        cons: ["Requires understanding of exchange mechanics", "Commission on winnings"],
-        rating: 5,
-        notes: "Essential for serious bettors. Exchange odds often beat traditional bookmakers.",
-      },
-      {
-        id: "pinnacle",
-        name: "Pinnacle",
-        short_name: "Pinnacle",
-        bestFor: ["CLV Reference", "Sharp Odds", "No Limits", "Professional Bettors"],
-        pros: [
-          "Sharpest odds in the industry - used as closing line value (CLV) reference",
-          "No betting limits or restrictions",
-          "Welcomes winning players",
-          "Low margins",
-          "Essential for odds comparison and value identification",
-        ],
-        cons: ["Not directly available in UK (accessible via brokers)", "Limited prop markets compared to bet365", "Requires larger stakes for value"],
-        rating: 5,
-        notes: "Pinnacle odds are the industry benchmark for closing line value. While not directly available in the UK, many bettors access Pinnacle through brokers. We use Pinnacle odds as our reference point for identifying value at other bookmakers.",
-      },
-    ],
-    tennis: [
-      {
-        id: "bet365",
-        name: "bet365",
-        short_name: "bet365",
-        bestFor: ["Tennis Markets", "Live Betting", "Game Handicaps"],
-        pros: [
-          "Extensive pre-match and live tennis markets",
-          "Competitive odds on game handicaps and totals",
-          "Excellent live streaming",
-          "Good coverage of ATP, Challenger, and Grand Slams",
-        ],
-        cons: ["Can restrict accounts after consistent wins"],
-        rating: 5,
-        notes: "Best overall for tennis betting. Excellent market depth and competitive pricing.",
-      },
-      {
-        id: "pinnacle",
-        name: "Pinnacle",
-        short_name: "Pinnacle",
-        bestFor: ["CLV Reference", "Sharp Odds", "No Restrictions", "Professional Play"],
-        pros: [
-          "Sharpest tennis odds available - used as closing line value (CLV) reference",
-          "No account restrictions",
-          "Welcomes professional bettors",
-          "Low margins on all markets",
-          "Essential for odds comparison and value identification",
-        ],
-        cons: ["Not directly available in UK (accessible via brokers)", "Limited live betting options", "Requires larger stakes"],
-        rating: 5,
-        notes: "Pinnacle odds are the industry benchmark for closing line value in tennis. While not directly available in the UK, many bettors access Pinnacle through brokers. We use Pinnacle odds as our reference point for identifying value at other bookmakers.",
-      },
-      {
-        id: "betfair",
-        name: "Betfair",
-        short_name: "Betfair",
-        bestFor: ["Exchange Odds", "Lay Betting", "Best Prices"],
-        pros: [
-          "Exchange often beats traditional bookmaker odds",
-          "Can lay bets (bet against players)",
-          "No restrictions on winning accounts",
-          "Good liquidity on major tournaments",
-        ],
-        cons: ["Commission on winnings", "Lower liquidity on smaller tournaments"],
-        rating: 4,
-        notes: "Exchange odds often superior, especially for favorites. Essential tool.",
-      },
-    ],
-    betbuilders: [
-      {
-        id: "bet365",
-        name: "bet365",
-        short_name: "bet365",
-        bestFor: ["Bet Builders", "Same Game Combos", "Flexible Builders"],
-        pros: [
-          "Industry-leading bet builder interface",
-          "Wide selection of markets for builders",
-          "Competitive odds on combinations",
-          "Easy to use builder tool",
-        ],
-        cons: ["Can restrict accounts"],
-        rating: 5,
-        notes: "The best bet builder in the industry. Unmatched market selection and interface.",
-      },
-      {
-        id: "skybet",
-        name: "Sky Bet",
-        short_name: "SkyBet",
-        bestFor: ["Request a Bet", "Custom Builders", "Flexible Options"],
-        pros: [
-          "Request a Bet feature for custom combinations",
-          "Good odds on requested bets",
-          "Wide market coverage",
-        ],
-        cons: ["Not all requests accepted", "Can be slower to process"],
-        rating: 4,
-        notes: "Request a Bet feature allows custom combinations. Good alternative to bet365.",
-      },
-    ],
-  };
-
-  const getBookmakerFromDb = (shortName: string): Bookmaker | undefined => {
-    return bookmakers.find(b => 
-      b.short_name.toLowerCase() === shortName.toLowerCase() || 
-      b.name.toLowerCase() === shortName.toLowerCase()
-    );
-  };
-
-  return (
-    <div className="min-h-screen bg-[#0f1117] text-slate-100">
-      {/* Nav */}
-            {/* Navigation is now in GlobalNav component in layout.tsx */}
-
-
-      {/* Hero */}
-      <section className="py-12 md:py-20 border-b border-slate-800/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-4">
-            <Link href="/" className="text-sm text-slate-500 hover:text-slate-300">Home</Link>
-            <span className="text-slate-600">/</span>
-            <span className="text-sm text-emerald-400">Bookmakers</span>
-          </div>
-          
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">Recommended Bookmakers</h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
-            Where to place your bets. We recommend bookmakers based on market coverage, odds quality, betting limits, and account management. These are the bookmakers we use ourselves.
-          </p>
+export default function BookmakersPage() {
+  return <><div className="bookmaker-page min-h-screen bg-[#0f1117] text-slate-100">
+    <main className="site-container pb-12">
+      <PageHeading eyebrow="Independent price comparison" title="UK bookmakers. Mind the margin." icon="margin" parent={{href:"/tools",label:"Betting tools"}} actions={<nav aria-label="Bookmaker page sections" className="bm-jumps"><a href="#compare-margins"><EditorialIcon name="compare" />Compare bookmakers <span aria-hidden="true">↓</span></a><a href="#remove-margin"><EditorialIcon name="bankroll" />Remove the margin <span aria-hidden="true">↓</span></a><Link href="/resources/tennis-retirement-rules"><EditorialIcon name="guide" />Tennis retirement rules <span aria-hidden="true">↗</span></Link></nav>}><p>Same match. Different prices. See which bookmakers built more margin into their football and tennis markets, and what that means when you compare a bet.</p></PageHeading>
+      <section id="compare-margins" className="bm-section" aria-label="Bookmaker margin comparison">
+        <div className="bm-capture"><EditorialIcon name="analysis" /><div><strong>Dated evidence, not a live price board</strong><p>{capturedLabel(index.generated_at)} · {index.summary.events} events · {coverage.qualified_operators} bookmakers measured. Small samples show price differences, not lasting superiority.</p></div></div>
+        <MarginExplorer generatedAt={index.generated_at} segments={segments} notMeasured={NOT_MEASURED_MARKETS} coverage={coverage} summary={index.summary} tennisEvents={loadTennisEventComparisons(index.generated_at, index.capture?.raw_capture_sha256)} />
+      </section>
+      <MarginRemovalCalculator />
+      <aside className="bm-ticket" aria-label="Illustrative two-outcome market">
+          <div className="bm-ticket-head"><EditorialIcon name="markets" className="h-10 w-10" /><span>What’s inside the price?<small>Illustration · equally likely outcomes</small></span></div>
+          <div className="bm-ticket-prices"><div><small>Fair odds</small><strong>2.00 <span>/</span> 2.00</strong></div><div><small>Bookmaker odds</small><strong>1.90 <span>/</span> 1.90</strong></div></div>
+          <div className="bm-ticket-bar"><span>95% priced return</span><b>5%</b></div>
+          <p>At a true 50% win chance, a £10 bet at 1.90 returns £9.50 on average, including stake. The expected cost is <strong>50p</strong>.</p>
+          <span className="bm-ticket-foot">5.26% overround · 5.00% normalised margin</span>
+        </aside>
+      <section id="understand-margins" className="bm-section">
+        <div className="bm-section-title"><EditorialIcon name="guide" className="h-11 w-11" /><div><p className="bm-kicker">Read the price, not the promotion</p><h2>Understand the numbers</h2></div></div>
+        <div className="bm-guide-grid">
+          <article className="bm-card"><EditorialIcon name="markets" /><h3>Overround</h3><p>Turn every decimal price into an implied probability, then add them. A book totalling 106% has a <strong>6% overround</strong>.</p><code>B = 1/home + 1/draw + 1/away</code></article>
+          <article className="bm-card"><EditorialIcon name="analysis" /><h3>The margin we rank</h3><p>Normalising that 106% book gives <strong>5.66%</strong>: 1 − 1/1.06. It is a pricing measure under proportional assumptions, not a report of the bookmaker’s profits.</p><Link href="/calculator">Try the margin calculator →</Link></article>
+          <article className="bm-card"><EditorialIcon name="compare" /><h3>Your selection still matters</h3><p>A bookmaker can have a lower overall margin but a shorter price on your team. Compare the exact selection, line and settlement rules before choosing where to bet.</p><Link href="/resources">Learn about fair odds and value →</Link></article>
+        </div>
+        <div className="bm-price-example">
+          <div><p className="bm-kicker">A difference you can count</p><h3>2.00 or 2.10? On £20, that is £2.</h3><p>Same winning selection, same stake: £40 returned at 2.00 or £42 at 2.10. Both include your stake. Shopping for a price improves the payout; it does not make the selection more likely to win.</p></div>
+          <div className="bm-receipts"><div><small>£20 at 2.00</small><strong>£40</strong><span>Total return if won</span></div><div><small>£20 at 2.10</small><strong>£42</strong><span>£2 more if won</span></div></div>
         </div>
       </section>
-
-      {/* Player Props Recommendations */}
-      <section className="py-16 border-b border-slate-800/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-xs font-mono text-emerald-400 tracking-wider">PLAYER PROPS</span>
-          </div>
-          
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 flex items-center gap-3">
-            <span className="text-3xl sm:text-4xl">⚽</span>
-            Best Bookmakers for Player Props
-          </h2>
-          <p className="text-base text-slate-300 mb-8 sm:mb-10 max-w-2xl">
-            Player props require bookmakers with wide market coverage and competitive odds. These are our top recommendations.
-          </p>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recommendations.props.map((rec) => {
-              const dbBookmaker = getBookmakerFromDb(rec.short_name);
-              return (
-                <div key={rec.id} className="bg-slate-900/60 rounded-xl border border-slate-800/50 p-6 hover:border-slate-700 transition-all">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <BookmakerLogo 
-                        bookmaker={dbBookmaker || { id: 0, name: rec.name, short_name: rec.short_name, affiliate_link: null, active: true }}
-                        size="md"
-                      />
-                      <h3 className="font-semibold text-lg">{rec.name}</h3>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <svg key={i} className={`w-4 h-4 ${i < rec.rating ? 'text-emerald-400' : 'text-slate-700'}`} fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="mb-4">
-                    <span className="text-xs font-mono text-emerald-400 mb-2 block">BEST FOR</span>
-                    <div className="flex flex-wrap gap-2">
-                      {rec.bestFor.map((item, i) => (
-                        <span key={i} className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 mb-4">
-                    <div>
-                      <span className="text-xs text-slate-500 mb-1 block">Pros</span>
-                      <ul className="space-y-1">
-                        {rec.pros.map((pro, i) => (
-                          <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                            <span className="text-emerald-400 mt-1">✓</span>
-                            <span>{pro}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    {rec.cons && rec.cons.length > 0 && (
-                      <div>
-                        <span className="text-xs text-slate-500 mb-1 block">Cons</span>
-                        <ul className="space-y-1">
-                          {rec.cons.map((con, i) => (
-                            <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
-                              <span className="text-red-400 mt-1">×</span>
-                              <span>{con}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  {rec.notes && (
-                    <div className="mt-4 pt-4 border-t border-slate-800/50">
-                      <p className="text-xs text-slate-400 italic">{rec.notes}</p>
-                    </div>
-                  )}
-
-                  {dbBookmaker?.affiliate_link && (
-                    <a
-                      href={dbBookmaker.affiliate_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 block w-full bg-emerald-500 hover:bg-emerald-400 text-black font-medium px-4 py-2.5 rounded-lg text-center transition-colors"
-                    >
-                      Visit {rec.name}
-                    </a>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <section id="margin-method" className="bm-section bm-method">
+        <div className="bm-section-title"><EditorialIcon name="method" className="h-11 w-11" /><div><p className="bm-kicker">Behind the comparison</p><h2>How we measure it</h2></div></div>
+        <ol className="bm-steps">
+          <li><span>01</span><div><h3>Complete markets</h3><p>All mutually exclusive outcomes must be present from one bookmaker at the same line. Incomplete prices and exchange markets are excluded.</p></div></li>
+          <li><span>02</span><div><h3>One contribution per event</h3><p>We take the median across each bookmaker’s available alternate lines, then average events equally within each market. Extra lines do not add extra event weight.</p></div></li>
+          <li><span>03</span><div><h3>Show the limits</h3><p>Available line menus can differ between bookmakers. These market-family summaries are not a matched-line betting test. Each row shows its sample count; close positions in this small capture should not be overinterpreted.</p></div></li>
+        </ol>
       </section>
-
-      {/* Tennis Recommendations */}
-      <section className="py-16 border-b border-slate-800/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-xs font-mono text-emerald-400 tracking-wider">TENNIS</span>
-          </div>
-          
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 flex items-center gap-3">
-            <span className="text-3xl sm:text-4xl">🎾</span>
-            Best Bookmakers for Tennis
-          </h2>
-          <p className="text-base text-slate-300 mb-8 sm:mb-10 max-w-2xl">
-            Tennis betting requires sharp odds and good market depth. These bookmakers excel in tennis markets.
-          </p>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recommendations.tennis.map((rec) => {
-              const dbBookmaker = getBookmakerFromDb(rec.short_name);
-              return (
-                <div key={rec.id} className="bg-slate-900/60 rounded-xl border border-slate-800/50 p-6 hover:border-slate-700 transition-all">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <BookmakerLogo 
-                        bookmaker={dbBookmaker || { id: 0, name: rec.name, short_name: rec.short_name, affiliate_link: null, active: true }}
-                        size="md"
-                      />
-                      <h3 className="font-semibold text-lg">{rec.name}</h3>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <svg key={i} className={`w-4 h-4 ${i < rec.rating ? 'text-emerald-400' : 'text-slate-700'}`} fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="mb-4">
-                    <span className="text-xs font-mono text-emerald-400 mb-2 block">BEST FOR</span>
-                    <div className="flex flex-wrap gap-2">
-                      {rec.bestFor.map((item, i) => (
-                        <span key={i} className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 mb-4">
-                    <div>
-                      <span className="text-xs text-slate-500 mb-1 block">Pros</span>
-                      <ul className="space-y-1">
-                        {rec.pros.map((pro, i) => (
-                          <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                            <span className="text-emerald-400 mt-1">✓</span>
-                            <span>{pro}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    {rec.cons && rec.cons.length > 0 && (
-                      <div>
-                        <span className="text-xs text-slate-500 mb-1 block">Cons</span>
-                        <ul className="space-y-1">
-                          {rec.cons.map((con, i) => (
-                            <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
-                              <span className="text-red-400 mt-1">×</span>
-                              <span>{con}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  {rec.notes && (
-                    <div className="mt-4 pt-4 border-t border-slate-800/50">
-                      <p className="text-xs text-slate-400 italic">{rec.notes}</p>
-                    </div>
-                  )}
-
-                  {dbBookmaker?.affiliate_link && (
-                    <a
-                      href={dbBookmaker.affiliate_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 block w-full bg-emerald-500 hover:bg-emerald-400 text-black font-medium px-4 py-2.5 rounded-lg text-center transition-colors"
-                    >
-                      Visit {rec.name}
-                    </a>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* New Account Offers Section */}
-      <section className="py-16 border-b border-slate-800/50 bg-slate-900/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-xs font-mono text-emerald-400 tracking-wider">NEW ACCOUNTS</span>
-          </div>
-          
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 flex items-center gap-3">
-            <span className="text-3xl sm:text-4xl">💰</span>
-            New Account Offers
-          </h2>
-          <p className="text-base text-slate-300 mb-8 sm:mb-10 max-w-2xl">
-            Opening a new betting account? Check the latest welcome offers and promotions from our recommended bookmakers.
-          </p>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {(() => {
-              const offers: NewAccountOffer[] = [
-                {
-                  id: "bet365",
-                  bookmaker: "bet365",
-                  short_name: "bet365",
-                  offer: "Bet £10 Get £30",
-                  description: "New customers only. Place a qualifying bet of £10 to receive £30 in free bets. Free bets credited as 3x £10 bets.",
-                  terms: "18+. New customers only. Min deposit £5. Bet credits available for use upon settlement of bets to value of qualifying deposit. Min odds, bet and payment method exclusions apply. Returns exclude Bet Credits stake. T&Cs, time limits & exclusions apply.",
-                },
-                {
-                  id: "betfair",
-                  bookmaker: "Betfair",
-                  short_name: "Betfair",
-                  offer: "Up to £100 in Free Bets",
-                  description: "New customers only. Get up to £100 in free bets when you place your first bet. Free bets credited based on stake amount.",
-                  terms: "18+. New customers only. Min deposit £10. Free bets credited as bet credits. Min odds apply. T&Cs apply.",
-                },
-                {
-                  id: "paddypower",
-                  bookmaker: "Paddy Power",
-                  short_name: "Paddy",
-                  offer: "£20 Risk-Free Bet",
-                  description: "New customers only. Place your first bet and if it loses, get your stake back as a free bet up to £20.",
-                  terms: "18+. New customers only. Place your first bet on sportsbook markets and if it loses, get your stake back as a free bet. Max £20. T&Cs apply.",
-                },
-                {
-                  id: "williamhill",
-                  bookmaker: "William Hill",
-                  short_name: "WH",
-                  offer: "Bet £10 Get £40",
-                  description: "New customers only. Place a qualifying bet of £10 to receive £40 in free bets. Free bets split as £30 sportsbook + £10 casino.",
-                  terms: "18+. New customers only. Min deposit £10. Qualifying bet must be placed at odds of 1/1 or greater. Free bets credited as 2x £15 sportsbook + £10 casino. T&Cs apply.",
-                },
-                {
-                  id: "skybet",
-                  bookmaker: "Sky Bet",
-                  short_name: "SkyBet",
-                  offer: "Bet £5 Get £20",
-                  description: "New customers only. Place a qualifying bet of £5 to receive £20 in free bets. No wagering requirements on free bets.",
-                  terms: "18+. New customers only. Min deposit £5. Qualifying bet must be placed at odds of 1/1 or greater. Free bets credited as 4x £5 bets. T&Cs apply.",
-                },
-                {
-                  id: "unibet",
-                  bookmaker: "Unibet",
-                  short_name: "Unibet",
-                  offer: "£40 Welcome Bonus",
-                  description: "New customers only. Get £40 in free bets when you deposit and bet £10. Free bets credited as 2x £20 bets.",
-                  terms: "18+. New customers only. Min deposit £10. Qualifying bet must be placed at odds of 1/1 or greater. Free bets credited as 2x £20. T&Cs apply.",
-                },
-              ];
-
-              return offers.map((offer) => {
-                const dbBookmaker = getBookmakerFromDb(offer.short_name);
-                return (
-                  <div key={offer.id} className="bg-gradient-to-br from-slate-900/80 to-slate-800/60 rounded-xl border-2 border-emerald-500/30 p-6 hover:border-emerald-500/60 transition-all relative overflow-hidden">
-                    {/* Decorative background elements */}
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl -mr-16 -mt-16"></div>
-                    <div className="absolute bottom-0 left-0 w-24 h-24 bg-amber-500/5 rounded-full blur-2xl -ml-12 -mb-12"></div>
-                    
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <BookmakerLogo 
-                            bookmaker={dbBookmaker || { id: 0, name: offer.bookmaker, short_name: offer.short_name, affiliate_link: null, active: true }}
-                            size="md"
-                          />
-                          <h3 className="font-semibold text-lg">{offer.bookmaker}</h3>
-                        </div>
-                        <div className="text-3xl">🎁</div>
-                      </div>
-                      
-                      <div className="mb-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-2xl">💵</span>
-                          <div className="text-2xl font-bold text-emerald-400">{offer.offer}</div>
-                        </div>
-                        <p className="text-sm text-slate-300 leading-relaxed">{offer.description}</p>
-                      </div>
-
-                      {offer.terms && (
-                        <div className="mt-4 pt-4 border-t border-slate-800/50">
-                          <p className="text-xs text-slate-500 leading-relaxed">{offer.terms}</p>
-                        </div>
-                      )}
-
-                      {dbBookmaker?.affiliate_link ? (
-                        <a
-                          href={dbBookmaker.affiliate_link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-4 block w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black font-bold px-4 py-3 rounded-lg text-center transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 flex items-center justify-center gap-2"
-                        >
-                          <span>🎉</span>
-                          Claim Offer Now
-                        </a>
-                      ) : (
-                        <button
-                          disabled
-                          className="mt-4 w-full bg-slate-800 text-slate-500 font-medium px-4 py-2.5 rounded-lg text-center cursor-not-allowed"
-                        >
-                          Offer Available
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              });
-            })()}
-          </div>
-        </div>
-      </section>
-
-      {/* Bet Builders Section */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-6">
-            <span className="text-xs font-mono text-emerald-400 tracking-wider">BET BUILDERS</span>
-          </div>
-          
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 flex items-center gap-3">
-            <span className="text-3xl sm:text-4xl">🎯</span>
-            Best Bookmakers for Bet Builders
-          </h2>
-          <p className="text-base text-slate-300 mb-8 sm:mb-10 max-w-2xl">
-            Same-game combinations require flexible bet builder tools. These bookmakers offer the best builder interfaces.
-          </p>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recommendations.betbuilders.map((rec) => {
-              const dbBookmaker = getBookmakerFromDb(rec.short_name);
-              return (
-                <div key={rec.id} className="bg-slate-900/60 rounded-xl border border-slate-800/50 p-6 hover:border-slate-700 transition-all">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <BookmakerLogo 
-                        bookmaker={dbBookmaker || { id: 0, name: rec.name, short_name: rec.short_name, affiliate_link: null, active: true }}
-                        size="md"
-                      />
-                      <h3 className="font-semibold text-lg">{rec.name}</h3>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <svg key={i} className={`w-4 h-4 ${i < rec.rating ? 'text-emerald-400' : 'text-slate-700'}`} fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="mb-4">
-                    <span className="text-xs font-mono text-emerald-400 mb-2 block">BEST FOR</span>
-                    <div className="flex flex-wrap gap-2">
-                      {rec.bestFor.map((item, i) => (
-                        <span key={i} className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 mb-4">
-                    <div>
-                      <span className="text-xs text-slate-500 mb-1 block">Pros</span>
-                      <ul className="space-y-1">
-                        {rec.pros.map((pro, i) => (
-                          <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                            <span className="text-emerald-400 mt-1">✓</span>
-                            <span>{pro}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    {rec.cons && rec.cons.length > 0 && (
-                      <div>
-                        <span className="text-xs text-slate-500 mb-1 block">Cons</span>
-                        <ul className="space-y-1">
-                          {rec.cons.map((con, i) => (
-                            <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
-                              <span className="text-red-400 mt-1">×</span>
-                              <span>{con}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  {rec.notes && (
-                    <div className="mt-4 pt-4 border-t border-slate-800/50">
-                      <p className="text-xs text-slate-400 italic">{rec.notes}</p>
-                    </div>
-                  )}
-
-                  {dbBookmaker?.affiliate_link && (
-                    <a
-                      href={dbBookmaker.affiliate_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 block w-full bg-emerald-500 hover:bg-emerald-400 text-black font-medium px-4 py-2.5 rounded-lg text-center transition-colors"
-                    >
-                      Visit {rec.name}
-                    </a>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+      <section className="bm-section" aria-labelledby="bm-faq"><div className="bm-section-title"><EditorialIcon name="about" className="h-11 w-11" /><h2 id="bm-faq">Before you compare</h2></div><div className="bm-faq">{FAQ.map(item => <details key={item.q}><summary>{item.q}<span aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></section>
+      <aside className="bm-partners" aria-label="Commercial partner links">
+        <div><p className="bm-kicker">Commercial links · separate from the rankings</p><h2>Partner bookmakers</h2><p>These links may earn Il Margine a commission. They do not affect the measured order above. Offers, eligibility and terms are set by the operator; check them on the destination site.</p></div>
+        <div className="bm-partner-links">{partners.map(p => <a key={p.name} href={p.url} rel="sponsored nofollow"><BookmakerMark name={p.name} /><span>{p.name}<small>Visit operator ↗</small></span></a>)}</div>
+      </aside>
+    </main>
+  </div><Footer /></>;
 }

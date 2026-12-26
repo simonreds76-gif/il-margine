@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "provider_limits": {
+    "matchday_coach_sources": {
+      "label": "Public coach verification pages",
+      "source": "One current roster read and, per listed club, at most one official page or official-appointment search per run."
+    },
+    "matchday_lab_board": {
+      "label": "Matchday public board reads",
+      "source": "One published Fair Odds Lab snapshot per thumbnail check."
+    },
+    "sharp_feed": {
+      "label": "Sharp feed health and private odds desk",
+      "requests_per_day": 5000,
+      "source": "scripts/odds_drop.py and scripts/sharp_quotes_logger.py on main",
+      "shared_daily_cap": {
+        "requests_per_day": 4500,
+        "workflows": ["odds-drop-day.yml"]
+      },
+      "note": "One request per scheduled run is reserved for health checks. The 23:55 UK summary reads the archive only. The private desk shares 4,500 requests per rolling day across its runs. Health checks and any manual logger traffic must fit the remaining 500."
+    },
+    "feed_lineups": {
+      "label": "Private feed line-up corroboration",
+      "requests_per_day": 7500,
+      "source": "Football feed daily request ceiling used by this review",
+      "note": "At most three event-list pages and 48 line-up reads per tick, gated by the 75-minute fixture window."
+    },
+    "referee_booking_reads": {
+      "label": "Referee and player booking screen",
+      "source": "At most 220 research reads per daily screen, with a 20 minute screening deadline."
+    },
+    "tennis_board": {
+      "label": "Tennis pre-match board requests",
+      "source": "One board request per claimed quarter-hour; an already claimed slot is not fetched again."
+    },
+    "football_research": {
+      "label": "Football research tool reads",
+      "source": "212 research reads and a shared 28-read verification ledger per London edition. The per-trigger ceiling conservatively reserves verification twice."
+    },
+    "oddspapi": {
+      "label": "OddsPapi account-specific archive allowance",
+      "source": "football_atlas_weekly.py: account quota check; 5 leagues, at most 200 fixtures each, 3 attempts per endpoint",
+      "note": "Conservative request envelope, not a purchased quota or a target. Cached and already published fixtures skip history requests."
+    },
+    "odds_api_io": {
+      "label": "Odds-API.io free plan",
+      "requests_per_hour": 100,
+      "requests_per_day": 500,
+      "bookmaker_scope": "recreational only",
+      "effective_from": "2026-07-26",
+      "source": "https://docs.odds-api.io/changelog#free-tier-changes"
+    },
+    "api_football": {
+      "label": "API-Football free-plan allowance",
+      "requests_per_day": 100,
+      "source": "repository hard cap"
+    },
+    "moviodds": {
+      "label": "MoviOdds free plan (Bet365)",
+      "requests_per_day": 165,
+      "source": "https://moviodds.com/ free plan: 5,000 requests a month, 30 a minute; 165 a day is the even monthly share",
+      "shared_daily_cap": {
+        "requests_per_day": 160,
+        "workflows": ["goalscorer-hot-live.yml", "moviodds-live-windows.yml"]
+      },
+      "note": "The two hosted schedules share the existing 160-request meter. It preserves the keeper and live-window reservations. The provider totals here cover scheduled GitHub jobs."
+    }
+  },
+  "expected_disabled_workflows": ["johnny-cards.yml"],
+  "github_workflows": [
+    {
+      "file": "matchday-coach-and-thumbnails.yml",
+      "models": ["football_atlas", "fair_odds_lab"],
+      "pending_activation": true,
+      "season_gate": "Monday checks all listed coaches against club and independent evidence; other days cross-check changed or recently appointed coaches. Portraits are checked daily on London-date boards.",
+      "database_mode": "no database calls; public coach sources and boards, GitHub review items and Ops Telegram",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "12 10 * * *", "request_caps": {"matchday_coach_sources": 97, "matchday_lab_board": 1}}
+      ]
+    },
+    {
+      "file": "referee-booking-scan.yml",
+      "models": ["referee_booking_watch"],
+      "season_gate": "upcoming senior fixtures between consecutive 09:00 London editions",
+      "database_mode": "private object storage for the edition, delivery receipt and OAuth rotation",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [{"cron": "0,25 9 * * *", "request_caps": {"referee_booking_reads": 220}}]
+    },
+    {
+      "file": "tennis-sharp-feed.yml",
+      "models": ["drop_shot_desk"],
+      "season_gate": "one claimed pre-match board per UTC quarter-hour",
+      "database_mode": "private object storage and variable read-only fixture and settlement lookups",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": 0,
+      "schedules": [{"cron": "2,17,32,47 * * * *", "request_caps": {"tennis_board": 1}}]
+    },
+    {
+      "file": "football-atlas-weekly.yml",
+      "models": ["football_atlas", "manager_atlas"],
+      "season_gate": "completed domestic league fixtures; unchanged archives do not deploy",
+      "database_mode": "none; validated static archive publication",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [{"cron": "35 8 * * 2", "request_caps": {"oddspapi": 3018}}]
+    },
+    {
+      "file": "assist-value-shadow.yml",
+      "models": ["assist_v1"],
+      "season_gate": "August-May",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {
+          "cron": "10 7 * * 0,5,6",
+          "request_caps": {"odds_api_io": 10}
+        }
+      ]
+    },
+    {
+      "file": "club-penalty-weekly-evidence.yml",
+      "models": ["club_penalty_evidence"],
+      "season_gate": "always",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "20 0 * * *", "request_caps": {}},
+        {"cron": "20 6 * * 1", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "goalscorer-expected-refresh.yml",
+      "models": ["goalscorer_v2", "fair_odds_lab"],
+      "season_gate": "August-May with no-fixture-safe outputs",
+      "database_mode": "blob_publish_with_optional_snapshot_upload",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 2,
+      "schedules": [
+        {"cron": "45 6 * * *", "request_caps": {"odds_api_io": 15}}
+      ]
+    },
+    {
+      "file": "moviodds-live-windows.yml",
+      "models": ["goalscorer_v2", "fair_odds_lab"],
+      "pending_activation": true,
+      "season_gate": "only when a saved fixture is due for a T-50 or T-10 read",
+      "database_mode": "shared provider allowance ledger; price snapshots go to the private archive",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": 96,
+      "schedules": [
+        {"cron": "20,40,50 10-22 * * *", "request_caps": {"moviodds": 12}}
+      ]
+    },
+    {
+      "file": "goalscorer-hot-live.yml",
+      "models": ["goalscorer_v2", "fair_odds_lab"],
+      "season_gate": "fixture-window gate per league",
+      "database_mode": "close_tier_only_with_optional_snapshot_upload",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 7,
+      "schedules": [
+        {"cron": "10 10-22 * * *", "request_caps": {"odds_api_io": 15, "moviodds": 12}},
+        {
+          "cron": "40 10-22 * * *",
+          "request_caps": {},
+          "db_reads_max_per_run": 0,
+          "db_writes_max_per_run": 0
+        }
+      ]
+    },
+    {
+      "file": "goalscorer-prematch-refresh.yml",
+      "models": ["fair_odds_lab"],
+      "season_gate": "saved fixture slate T-75 to kickoff+15 inclusive; existing football feeds stop at kickoff. StatsHub gets one line-up call per unresolved fixture per ten-minute slot and stops at quorum; enable at rollout",
+      "database_mode": "shared football fixture/line-up cache and quota ledger; no model snapshots",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": null,
+      "schedules": [
+        {"cron": "5,15,25,35,45,55 * * * *", "request_caps": {"feed_lineups": 51}}
+      ]
+    },
+    {
+      "file": "goalscorer-settlement.yml",
+      "models": ["goalscorer_v2", "fair_odds_lab", "club_penalty_evidence"],
+      "season_gate": "August-May",
+      "database_mode": "settlement_read_with_optional_snapshot_upload",
+      "db_reads_max_per_run": 2,
+      "db_writes_max_per_run": 2,
+      "schedules": [
+        {"cron": "45 8 * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "football-counts-vnext-shadow.yml",
+      "models": ["team_shots_v4", "corners_v3", "team_fouls_f2"],
+      "season_gate": "from 2026-08-01",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "outside_clock_scans": {
+        "note": "Near-kickoff scans follow the quarter-hourly clock started from outside GitHub (workflow_run), not a GitHub cron: the :45 tick of every second hour from 09:45 to 21:45 UTC.",
+        "runs_per_day": 7,
+        "request_caps": {"odds_api_io": 13}
+      },
+      "schedules": [
+        {
+          "cron": "15 8 * * *",
+          "request_caps": {"odds_api_io": 54, "api_football": 90}
+        }
+      ]
+    },
+    {
+      "file": "ops-alert-check.yml",
+      "models": ["operations_health"],
+      "season_gate": "always",
+      "database_mode": "read_with_conditional_orphan_cleanup",
+      "db_reads_max_per_run": 2,
+      "db_writes_max_per_run": 1,
+      "schedules": [
+        {"cron": "15 * * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "tennis-input-freshness.yml",
+      "models": ["operations_health", "tennis_inputs"],
+      "pending_activation": true,
+      "season_gate": "always; one daily read-only check after the PC morning snapshot",
+      "database_mode": "read-only table date probes; one Monitor snapshot upsert",
+      "db_reads_max_per_run": 34,
+      "db_writes_max_per_run": 1,
+      "schedules": [
+        {"cron": "47 10 * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "tennis-softbook-capture.yml",
+      "models": ["tennis_2027_research"],
+      "pending_activation": true,
+      "season_gate": "always; started by the 15-minute tennis clock, captures once per 08:15, 14:15 and 20:15 UK slot (cron is a spare); ATP and Challenger singles only; research tier of the shared meter, after GK saves and scorer reservations",
+      "database_mode": "shared provider allowance ledger; price files go to the private archive",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": 12,
+      "schedules": [
+        {"cron": "15 8,14,20 * * *", "request_caps": {"moviodds": 1, "odds_api_io": 11}}
+      ]
+    },
+    {
+      "file": "live-data-to-golden.yml",
+      "models": ["operations_health"],
+      "season_gate": "always",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "17 */3 * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "nightly-production-deploy.yml",
+      "models": ["operations_health"],
+      "season_gate": "once a night at 21:xx London; no build when ilmargine.bet already serves golden HEAD",
+      "database_mode": "none; Vercel deployment API and the private ops Telegram",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "41 20 * * *", "request_caps": {}},
+        {"cron": "41 21 * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "ops-run-alerts.yml",
+      "models": ["operations_health"],
+      "season_gate": "always",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "47 */2 * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "pinnacle-capture-history.yml",
+      "models": ["tennis_ml_clv", "tennis_spread_clv"],
+      "season_gate": "always",
+      "database_mode": "append_only_history_and_run_status",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 3,
+      "schedules": [
+        {"cron": "*/30 * * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "team-fouls-source-agreement.yml",
+      "models": ["team_fouls_f2"],
+      "season_gate": "always",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "35 7 * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "tennis-props-bet365-refresh.yml",
+      "models": ["tennis_aces", "tennis_double_faults"],
+      "season_gate": "main-tour events only",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "25 8 * * *", "request_caps": {"odds_api_io": 8}},
+        {"cron": "25 11 * * *", "request_caps": {"odds_api_io": 8}, "conditional": "skip when the morning file has usable rows"},
+        {"cron": "25 15 * * *", "request_caps": {"odds_api_io": 8}}
+      ]
+    },
+    {
+      "file": "weekly-research-report.yml",
+      "models": ["all_model_evidence"],
+      "season_gate": "always",
+      "database_mode": "read_only_with_local_fallback",
+      "db_reads_max_per_run": 6,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "30 11 * * 2", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "odds-drop-day.yml",
+      "models": ["odds_drop_desk"],
+      "pending_activation": true,
+      "season_gate": "UK 09:00 to 23:00 with spare capacity from 07:00. Single writer across all leagues in both sports. Hourly triggers share one rolling ledger.",
+      "database_mode": "private encrypted object snapshots and runner-local SQLite, no database API calls",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "46 6-22 * * *", "timezone": "Europe/London", "request_caps": {"sharp_feed": 4500}}
+      ]
+    },
+    {
+      "file": "sharp-feed-health.yml",
+      "models": ["sharp_feed_health"],
+      "season_gate": "always, every 10 minutes with a 23:55 UK summary",
+      "database_mode": "none, health history and alert state in the private match archive",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "*/10 * * * *", "request_caps": {"sharp_feed": 1}},
+        {"cron": "55 23 * * *", "timezone": "Europe/London", "request_caps": {"sharp_feed": 1}}
+      ]
+    },
+    {
+      "file": "football-book-prices.yml",
+      "models": ["football_book_prices"],
+      "season_gate": "always; runs after each 15-minute tennis capture, hourly backup",
+      "database_mode": "private object storage, read only; writes go to a separate private repository",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "7 * * * *", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "match-archive-backup.yml",
+      "models": ["match_archive_copy"],
+      "season_gate": "always; copies only files not yet in the private copy",
+      "database_mode": "private object storage, read only; writes go to a separate private repository",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "41 3 * * *", "request_caps": {}}
+      ]
+    }
+  ],
+  "local_windows_tasks": [
+    {"name": "IlMargine-Daily", "schedule": "daily 22:30 local", "models": ["tennis_all"], "database_mode": "quick_sync_and_append_only_clv"},
+    {"name": "IlMargine-Daily-AM", "schedule": "daily 10:05 local", "models": ["tennis_all"], "database_mode": "quick_sync_and_append_only_clv"},
+    {"name": "IlMargine-Tennis-Close-Capture", "schedule": "daily 08:00 local", "models": ["tennis_clv"], "database_mode": "append_only_clv"},
+    {"name": "IlMargine-Tennis-Health-AM", "schedule": "daily 11:15 local", "models": ["tennis_health"], "database_mode": "none"},
+    {"name": "IlMargine-Tennis-Health-PM", "schedule": "daily 23:15 local", "models": ["tennis_health"], "database_mode": "none"},
+    {"name": "IlMargine-Weekly", "schedule": "Sunday 03:00 local", "models": ["tennis_weekly_research"], "database_mode": "full_sync_and_read_only_clv_audits"}
+  ]
+}

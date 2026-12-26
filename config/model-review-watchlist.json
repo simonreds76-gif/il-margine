@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-11",
+  "review_cadence": "Saturday weekly review after the Tuesday research report; deeper review on first Saturday of each month",
+  "automatic_promotion": false,
+  "families": [
+    {
+      "id": "tennis_ml",
+      "report_key": "tennis_model_evidence",
+      "scope": "Strict, Volume, Challenger ML v2, spread, grass, clay and CPI controls"
+    },
+    {
+      "id": "tennis_gaps",
+      "report_key": "tennis_ml_gap_guard",
+      "scope": "Strict and Volume gap experiments"
+    },
+    {
+      "id": "tennis_aces_df",
+      "report_key": "tennis_props_shadow_decision",
+      "scope": "Aces and double faults"
+    },
+    {
+      "id": "astra_aces_df",
+      "report_key": "tennis_rate_trend",
+      "scope": "Astra Aces and Astra DF, paired baseline/candidate",
+      "surface_comparison": {
+        "id": "df-surface-forward-v1",
+        "comparison_report": "tennis_rate_trend.df_surface_forward",
+        "forward_report": "data/tennis-props/shadow/df-surface-forward-v1/report.json",
+        "review": "Compare surface-weighted DF, Astra and control on identical fresh two-sided odds. Include no-bets in calibration, and use the recorded odds for 1u paper ROI. Check source coverage, duplicates, settlement, eligibility and time since registration weekly. Review at 200 settled fixtures, at least four editions and 56 days.",
+        "actual_stake": 0,
+        "automatic_promotion": false
+      }
+    },
+    {
+      "id": "tennis_props",
+      "report_key": "tennis_props_v3",
+      "scope": "Props v3/v4, venue ace and most-aces experiments",
+      "paired_comparisons": [
+        {
+          "id": "most_aces_fixed_reference_v1",
+          "report_key": "tennis_most_aces_reference",
+          "scope": "Frozen forward gate comparison inside Most Aces; Count primary, Direct descriptive; best fresh price across checked configured books; first exact fixture only, no-bets retained; 1u paper and zero real stake; no extra alerts. Both arms, P/L curves, ROI and paired/selected calibration in existing Monitor and weekly report.",
+          "milestones": [
+            50,
+            100
+          ],
+          "automatic_promotion": false
+        }
+      ],
+      "single_source_cohorts": [
+        {
+          "id": "most_aces_single_book_v1",
+          "report_key": "tennis_most_aces_single",
+          "scope": "Prospective single-book current-gate evidence inside Most Aces Count and Direct; includes no-bets. ROI, calibration, P/L graphs and outcomes separate from paired consensus and source-row records; overlap derived, never summed. Zero real stake, no alerts.",
+          "milestones": [
+            50,
+            100
+          ],
+          "automatic_promotion": false
+        }
+      ]
+    },
+    {
+      "id": "tennis_breaks",
+      "report_key": "tennis_breaks_v1",
+      "scope": "Service breaks and break-point markets; price capture and settlement"
+    },
+    {
+      "id": "football_counts",
+      "report_key": "football_counts_vnext",
+      "scope": "Team shots and corners, warm-up and legacy controls kept separate"
+    },
+    {
+      "id": "team_fouls",
+      "report_key": "team_fouls_v1",
+      "scope": "Team fouls and source agreement"
+    },
+    {
+      "id": "gk_saves",
+      "report_key": "goalkeeper_saves_v1",
+      "scope": "GK Saves, distinguish shadow from value ladder",
+      "paired_half_adjustment": "First verified named full-match board, including no-bets. Score both keepers at four saves. Compare paired Brier, log loss and 0.5u hypothetical ROI across matchweeks. Frozen at half the matchup adjustment, zero real stake. Review only."
+    },
+    {
+      "id": "goalscorers",
+      "report_key": "goalscorer_v2",
+      "scope": "Goalscorer and fair-odds research; full record, not winning examples"
+    },
+    {
+      "id": "assists",
+      "report_key": "assist_value_v1",
+      "scope": "Assists, market coverage and settlement"
+    },
+    {
+      "id": "infrastructure",
+      "report_key": "automation_budget",
+      "scope": "Workflow health, stale evidence, API budget and hosting impact"
+    },
+    {
+      "id": "tennis_full_refresh",
+      "report_key": "tennis_full_refresh",
+      "scope": "Completed input upgrade. Stop new old-versus-fresh comparisons; settle retained forecasts. Verify daily current-history status, ATP/WTA coverage and source-version results.",
+      "capture_status": "RETIRED_SETTLEMENT_ONLY"
+    },
+    {
+      "id": "keeper_watch",
+      "report_key": "goalkeeper_saves_v1.keeper_watch",
+      "scope": "GK Saves Keeper Watch v1 forward-only paired comparison. Current control and fixed keeper-history candidate, 0.5u paper / zero real stake. Review paired fixture Brier/log loss before ROI at 50 and 100 independent settled fixtures. Review capture freshness, missing history, pending/overdue and source conflicts. Never auto-promote or refit; no replay included.",
+      "status": "CONNECTED_AWAITING_FIRST_CAPTURE",
+      "report_path": "data/goalkeeper-saves/keeper-watch/report.json"
+    },
+    {
+      "id": "ace_compass",
+      "report_key": "tennis_ace_compass",
+      "scope": "Frozen opponent-only ATP/Challenger aces, first pre-match quotes, 1u paper stakes. Paired research reference and unique player-match count bias by tour/phase. Historical 19 bets excluded. Review at 50 and 100 independent settled fixtures; no automatic promotion."
+    },
+    {
+      "id": "sisal_5050",
+      "report_key": "tennis_sisal_5050",
+      "scope": "Fixed 50/50 model and margin-free Sisal ATP aces O/U, paper only; no betting alerts. First valid pre-match pair, one contract per player/fixture. Full ROI plus paired calibration and count bias; BO3/BO5 separate. Review at 50/100 independent fixtures and season end. No automatic promotion."
+    },
+    {
+      "id": "elo_rebuild_v1",
+      "report_key": "tennis_elo_rebuild",
+      "scope": "Raw K22 rebuilt Elo retired by user; no new forecasts or scheduled rebuilds. Frozen evidence retained; existing pending fixtures use the unchanged exact-fixture settler.",
+      "forward_report": "data/tennis-elo-rebuild/report.json",
+      "review_milestones_settled_fixtures": [],
+      "automatic_promotion": false,
+      "next_action": "No further raw K22 testing or promotion. Preserve evidence and finish existing pending settlements only.",
+      "published_source_arm": {
+        "report_path": "published_source",
+        "scope": "Published overall/surface ratings plus dependent opponent averages in unchanged full model; incumbent-all/current-paired/published-paired, ATP and Challenger separate. K22 Challenger stop unchanged. No live rating writes.",
+        "review": "300 independent settled pairs and >=10 editions per tier; sparse Challenger coverage explicit. Paired log loss/Brier before ROI. No automatic promotion.",
+        "roi": "Flat1u hypothetical available Strict gates primary; EV>=5% diagnostic separately; exact fresh Pinnacle quotes. H0 handicap gates and push refunds retained.",
+        "health": "Verify observed source date, all player/opponent ratings, current activity parity, immutable dependency hashes, exact results and quote coverage. Never backdate.",
+        "status": "PAUSED_SHARED_COLLECTOR",
+        "next_action": "Independent published-source research retained, not rejected. Dependency review and a separately validated capture route are required before restart; do not bypass frozen guards."
+      },
+      "status": "RETIRED",
+      "retired_on": "2026-11-06"
+    },
+    {
+      "id": "tennis_indoor_paper",
+      "report_key": "tennis_indoor_paper",
+      "scope": "Indoor Scout; Masters ML including qualifying; core Strict gates, optional overlays excluded; 1u paper, zero real stake; paired Brier/log loss and ROI; review at 50/100 independent settled fixtures; no automatic promotion"
+    },
+    {
+      "id": "tennis_breakpoint_c",
+      "report_key": "tennis_breakpoint_c",
+      "scope": "Frozen ATP BO3 break-point chances C, including qualifying; Grosvenor paired prices; paper only; zero real stake; no betting alerts",
+      "milestones": [
+        20,
+        100,
+        300,
+        600
+      ],
+      "decision": "20 integrity, 100 descriptive, 300 with 12 editions formal review, 600 second review. No automatic promotion. Native outcomes are not bookmaker grading."
+    },
+    {
+      "id": "match_shape",
+      "report_key": "tennis_match_shape",
+      "scope": "Frozen ATP BO3 total-games/handicap comparison; current pricing, raw C, C0 and T1. Same fresh contracts. All surfaces/qualifying. 1u paper, zero real stake, no alerts. Check ROI, W/L/push/exclusions/pending/overdue, paired calibration and length bias. Review 50/100 independent settled fixtures; no automatic promotion."
+    },
+    {
+      "id": "tennis_indoor_expansion",
+      "report_key": "tennis_indoor_expansion",
+      "scope": "Indoor Scout ATP250/500 including qualifying. Prospective only from 11 November 2026; Masters and replay separate. Same fixed gates; 1u paper, zero real stake. Paired Brier/log loss vs margin-adjusted market, W/L, stake, P/L, ROI, pending/overdue, category/qualifying mix, capture health and 50/100 settled-fixture manual reviews; no alerts or automatic promotion."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "shots_market_offset_v1",
+      "label": "Team Shots calibrated research",
+      "family": "football_counts",
+      "status": "FROZEN_PROSPECTIVE_RESEARCH",
+      "prospective_capture_status": "EXISTING_PAIRED_COLLECTOR",
+      "live_routing": false,
+      "actual_stake": 0,
+      "artifact": "data/team-shots/shots-market-offset-v1.json",
+      "ledger": "data/football-form/team-shots-paired-reference.jsonl",
+      "version": "paired-market-offset-20260930-v2",
+      "evaluation": "New cohort only. Compare matched probabilities with market and controls. Review 50/150 settled fixtures; no automatic promotion."
+    },
+    {
+      "id": "shots_paired_reference_20260930",
+      "label": "EMA20 v3 / v4 / Opponent paired comparison",
+      "status": "FIXED_PROSPECTIVE_COMPARISON",
+      "prospective_capture_status": "DAILY_EXISTING_FOOTBALL_COUNTS_WORKFLOW",
+      "live_routing": false,
+      "actual_stake": 0,
+      "artifact": "data/football-form/team-shots-paired-reference-status.json",
+      "ledger": "data/football-form/team-shots-paired-reference.jsonl",
+      "evidence": "docs/audits/football-reference-review-20260930.md",
+      "evaluation": "Use matched first-quote forecasts and independent fixture counts. Inspect bias, MAE, paired Brier/log loss and market scores. ROI is secondary and selection samples differ. Review at 50 and 150 settled fixtures; no automatic promotion. StatsHub and closing-price comparison are not yet connected.",
+      "family": "football_counts"
+    },
+    {
+      "id": "astra_volume_context_v1",
+      "label": "Astra Volume",
+      "model_id": "astra-tennis-context-v2-raw-research",
+      "model_sha256": "d2fa88cb767faa7a4a2659e9d415eac239801c246703c2836308c1904af66c9a",
+      "profile": "volume_200_hard",
+      "status": "FROZEN_VOLUME_RESEARCH",
+      "prospective_capture_status": "CONNECTED_FIRST_CAPTURE_VERIFIED",
+      "live_routing": false,
+      "actual_stake": 0,
+      "historical_replay": {
+        "from": "2026-06-05",
+        "through": "2026-09-08",
+        "bets": 69,
+        "wins": 32,
+        "losses": 37,
+        "stake_units": 105.5,
+        "profit_units": 7.6475,
+        "roi_pct": 7.248815165876778,
+        "kind": "previously_inspected_reconstructed_replay_not_prospective"
+      },
+      "artifact": "data/tennis-ml-research/context-20260909/fixed-history/candidate-2026-raw.json",
+      "evidence": "docs/audits/tennis-context-fixed-calibration-20260909.md",
+      "next_action": "First real capture verified 2026-10-03: seven pre-match fixtures, one candidate selection, zero settled. Inspect new capture status, exact-fixture settlements and paired scores weekly; first 50/100 settled fixtures are review milestones. Keep 69 historical replay bets separate; no promotion or stake change.",
+      "evaluation": "Assess Volume independently of Strict; retain fixed policy and weights. Track sample size, W/L, flat and tier ROI, CLV coverage, calibration, uncertainty and freshness. Selection of this lane followed inspection of 2026 results and requires genuinely new evidence.",
+      "forward_report": "data/tennis-ml-research/context-forward-v1/report.json"
+    },
+    {
+      "id": "opponent_shots_20260912",
+      "label": "Opponent Shots",
+      "model_id": "opponent-shots-20260912",
+      "status": "ACTIVE_SHADOW",
+      "prospective_capture_status": "CONNECTED_EXISTING_FOOTBALL_COUNTS_WORKFLOW",
+      "live_routing": false,
+      "actual_stake": 0,
+      "historical_replay": {
+        "bets": 97,
+        "wins": 59,
+        "losses": 38,
+        "roi_pct": 12.69072165,
+        "profit_units": 12.31,
+        "kind": "retrospective_replay_not_forward"
+      },
+      "artifact": "data/team-shots/team-shots-opponent-config.json",
+      "evidence": "docs/audits/team-shots-served-comparison-20260912.md",
+      "next_action": "Collect fixed-policy forward evidence; show pending, W/L, ROI and closing-price coverage weekly. No automatic promotion.",
+      "evaluation": "Manual review after 150 settled fixtures and eight weeks; assess calibration, ROI, positive CLV and at least 70% true-close coverage.",
+      "family": "football_counts"
+    },
+    {
+      "id": "astrissimo_v1",
+      "label": "Astrissimo",
+      "status": "FORWARD_PAPER_ONLY",
+      "actual_stake": 0,
+      "automatic_promotion": false,
+      "forward_report": "data/tennis-ml-research/astrissimo-v1/report.json",
+      "scope": "ATP main draw on all supported surfaces; Challenger and qualifying excluded",
+      "review_milestones_settled_fixtures": [
+        50,
+        100
+      ],
+      "next_action": "Compare identical-fixture Brier/log loss against margin-removed Pinnacle, then full 1u paper ROI; investigate capture failures and overdue settlements. Frozen weights. ATP-only subset chosen after retrospective research. Never combine 24 historical bets with new forecasts."
+    },
+    {
+      "id": "hardcourt_scout",
+      "report_key": "tennis_hardcourt_scout",
+      "scope": "Frozen Challenger outdoor Hard baseline plus Fable correction in the same first-capture packets/report. Both 1u paper, zero real stake. Same locked prices/exact outcomes. Paired Brier/log loss and probability bins, separate ROI/W-L/stakes/pending/void/overdue. New comparison starts at registration; no historical enrolment. Missing history falls back to baseline; source/code failures unavailable. Review at 50/100 paired fixtures alongside existing Scout milestones. No new tracker/schedule/alerts; no auto-promotion.",
+      "comparison_report": "tennis_hardcourt_scout.fable_comparison"
+    },
+    {
+      "id": "match_shape_j1_exploratory_v1",
+      "label": "ATP J1 score correction",
+      "family": "match_shape",
+      "report_key": "tennis_match_shape.exploratory",
+      "status": "FORWARD_PAPER_ONLY",
+      "actual_stake": 0,
+      "automatic_promotion": false,
+      "alerts": false,
+      "forward_report": "data/tennis-ml-research/match-shape-v1/j1-exploratory-v1/report.json",
+      "scope": "New paired current reference/MJ1/MJ1-S; ATP BO3 totals and handicaps, all surfaces and qualifying. First fixture batch; same-time full-match winner and games prices; strictly prior quote-day history. Original Match Shape records remain separate.",
+      "review_milestones_settled_fixtures": [
+        100,
+        400,
+        800
+      ],
+      "maximum_months": 12,
+      "next_action": "Inspect fresh capture/missing-input coverage, exact-fixture settlement and overdue results. Compare identical-row fixture-weighted paired log loss against same-book market first, Brier and separate 1u ROI second. Include fixture and tournament-edition uncertainty. Historical A/B gate failed; no historical rows counted forward. Manual review only; no refitting or promotion."
+    },
+    {
+      "id": "shots_strength_exploratory_v1",
+      "label": "Opponent Shots + frozen strength",
+      "family": "football_counts",
+      "report_key": "shots_strength_comparison",
+      "status": "FORWARD_PAPER_ONLY",
+      "actual_stake": 0,
+      "automatic_promotion": false,
+      "alerts": false,
+      "forward_report": "data/football-form/shots-strength-v1/report.json",
+      "scope": "New paired Opponent/Opponent+Strength cohort inside existing shots comparison. First-batch same-book exact event and contract; complete 1X2 at/before both shots quotes and at most three hours old. Original four models retained.",
+      "review_milestones_settled_fixtures": [
+        100,
+        400,
+        800
+      ],
+      "maximum_months": 12,
+      "next_action": "Compare paired log loss against same-book market first, Brier and separate 1u ROI second; report missing as-of strength, no-bets, pending/overdue/excluded and fixture uncertainty. Leakage-safe historical test did not establish improvement. No retrospective rescue, refit, promotion or new alerts."
+    }
+  ],
+  "review_checks": [
+    "Separate historical, reconstructed, shadow and actually published evidence",
+    "Compare lifetime and recent samples with previous review; retain losing and inactive models in the register",
+    "Check data timestamps, workflow completion, price coverage and overdue settlements",
+    "Do not equate missing collection with zero qualifying signals",
+    "Record keep collecting, investigate, paused or ready for review with an explicit reason",
+    "Never change live stakes or promote automatically from a small positive ROI",
+    "Avoid repeated full backtests when data and code are unchanged"
+  ]
+}

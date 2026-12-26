@@ -1,0 +1,149 @@
+{
+  "fetched_at": "2026-09-17T13:32:07Z",
+  "leagues": {
+    "bundesliga": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 2,
+      "fetch_error": "HTTPConnectionPool(host='127.0.0.1', port=80): Max retries exceeded with url: /mmz4281/2627/D1.csv (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "fixtures": {},
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-17",
+        "2026-09-18",
+        "2026-09-19",
+        "2026-09-20"
+      ],
+      "target_fixture_count": 2,
+      "unresolved_fixture_count": 2
+    },
+    "epl": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 8,
+      "api_football_requests_remaining_after_league": 6,
+      "api_football_requests_used": 2,
+      "fetch_error": "HTTPConnectionPool(host='127.0.0.1', port=80): Max retries exceeded with url: /mmz4281/2627/E0.csv (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "fixtures": {},
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-17",
+        "2026-09-18",
+        "2026-09-19",
+        "2026-09-20",
+        "2026-09-21"
+      ],
+      "target_fixture_count": 4,
+      "unresolved_fixture_count": 4
+    },
+    "la-liga": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 6,
+      "api_football_requests_remaining_after_league": 2,
+      "api_football_requests_used": 4,
+      "fetch_error": "HTTPConnectionPool(host='127.0.0.1', port=80): Max retries exceeded with url: /mmz4281/2627/SP1.csv (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "fixtures": {
+        "2026-09-16|ath madrid|osasuna": {
+          "away_corners": null,
+          "away_shots": 3,
+          "away_sot": 1,
+          "away_team": "osasuna",
+          "home_corners": 8,
+          "home_shots": 27,
+          "home_sot": 11,
+          "home_team": "ath madrid",
+          "match_id": 5868062,
+          "source": "fotmob",
+          "total_corners": 8
+        }
+      },
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 1,
+      "fotmob_latest": "2026-09-16",
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-15",
+        "2026-09-16",
+        "2026-09-17",
+        "2026-09-18",
+        "2026-09-19",
+        "2026-09-20",
+        "2026-09-21"
+      ],
+      "target_fixture_count": 6,
+      "unresolved_fixture_count": 5
+    },
+    "ligue-1": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 2,
+      "api_football_requests_remaining_after_league": 0,
+      "api_football_requests_used": 2,
+      "fetch_error": "HTTPConnectionPool(host='127.0.0.1', port=80): Max retries exceeded with url: /mmz4281/2627/F1.csv (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "fixtures": {},
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-17",
+        "2026-09-18",
+        "2026-09-19",
+        "2026-09-20",
+        "2026-09-21"
+      ],
+      "target_fixture_count": 4,
+      "unresolved_fixture_count": 4
+    },
+    "serie-a": {
+      "api_football_count": 0,
+      "api_football_error": null,
+      "api_football_latest": null,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 0,
+      "api_football_requests_used": 0,
+      "fetch_error": "HTTPConnectionPool(host='127.0.0.1', port=80): Max retries exceeded with url: /mmz4281/2627/I1.csv (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=80): Failed to establish a new connection: [Errno 111] Connection refused\"))",
+      "fixtures": {},
+      "football_data_count": 0,
+      "football_data_latest": null,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "lag_days": null,
+      "source": "football-data",
+      "source_latest": null,
+      "target_dates": [
+        "2026-09-19",
+        "2026-09-20",
+        "2026-09-21"
+      ],
+      "target_fixture_count": 1,
+      "unresolved_fixture_count": 1
+    }
+  },
+  "snapshot_date": "2026-09-17"
+}

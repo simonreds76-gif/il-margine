@@ -1,0 +1,140 @@
+{
+  "fetched_at_utc": "2026-11-29T16:10:00+00:00",
+  "overall_decision": "PASS_SOURCE_LAYER",
+  "production_guard": "research_only_no_public_assist_picks_authorised",
+  "rotowire_scope_caveat": "RotoWire set-piece weeks can exceed domestic league matchweeks; use the feed for current role inference, not as a league-only historical volume source.",
+  "rotowire": {
+    "pass": true,
+    "teams_ok": 96,
+    "teams_total": 96,
+    "role_rows": 809,
+    "by_league": {
+      "epl": {
+        "teams": 20,
+        "ok": 20,
+        "role_rows": 161,
+        "max_latest_week": 17
+      },
+      "bundesliga": {
+        "teams": 18,
+        "ok": 18,
+        "role_rows": 129,
+        "max_latest_week": 16
+      },
+      "ligue-1": {
+        "teams": 18,
+        "ok": 18,
+        "role_rows": 157,
+        "max_latest_week": 17
+      },
+      "la-liga": {
+        "teams": 20,
+        "ok": 20,
+        "role_rows": 185,
+        "max_latest_week": 19
+      },
+      "serie-a": {
+        "teams": 20,
+        "ok": 20,
+        "role_rows": 177,
+        "max_latest_week": 18
+      }
+    }
+  },
+  "fpl_api": {
+    "source": "fpl_api",
+    "ok": true,
+    "reason": "ok",
+    "source_season": "2026/27",
+    "fetched_at_utc": "2026-11-29T16:10:00+00:00",
+    "valid_until_utc": "2026-12-06T16:10:00+00:00",
+    "max_age_days": 7,
+    "teams": 20,
+    "team_names": [
+      "Arsenal",
+      "Aston Villa",
+      "Bournemouth",
+      "Brentford",
+      "Brighton",
+      "Chelsea",
+      "Coventry City",
+      "Crystal Palace",
+      "Everton",
+      "Fulham",
+      "Hull City",
+      "Ipswich Town",
+      "Leeds",
+      "Liverpool",
+      "Man City",
+      "Man Utd",
+      "Newcastle",
+      "Nott'm Forest",
+      "Spurs",
+      "Sunderland"
+    ],
+    "canonical_team_names": [
+      "Arsenal",
+      "Aston Villa",
+      "Bournemouth",
+      "Brentford",
+      "Brighton",
+      "Chelsea",
+      "Coventry City",
+      "Crystal Palace",
+      "Everton",
+      "Fulham",
+      "Hull City",
+      "Ipswich Town",
+      "Leeds",
+      "Liverpool",
+      "Manchester City",
+      "Manchester United",
+      "Newcastle United",
+      "Nottingham Forest",
+      "Sunderland",
+      "Tottenham"
+    ],
+    "expected_team_names": [
+      "Arsenal",
+      "Aston Villa",
+      "Bournemouth",
+      "Brentford",
+      "Brighton",
+      "Chelsea",
+      "Coventry City",
+      "Crystal Palace",
+      "Everton",
+      "Fulham",
+      "Hull City",
+      "Ipswich Town",
+      "Leeds",
+      "Liverpool",
+      "Manchester City",
+      "Manchester United",
+      "Newcastle United",
+      "Nottingham Forest",
+      "Sunderland",
+      "Tottenham"
+    ],
+    "team_set_matches": true,
+    "missing_expected_teams": [],
+    "unexpected_live_teams": [],
+    "players": 674,
+    "players_with_roles": 148,
+    "pass": true
+  },
+  "setpiecetakers": {
+    "pass": false,
+    "pages_checked": 15,
+    "stale_pages": 0,
+    "csv_disabled_pages": 0
+  },
+  "outputs": {
+    "rotowire_roles": "/home/runner/work/il-margine/il-margine/data/assist-value/rotowire-setpiece-roles.csv",
+    "rotowire_status": "/home/runner/work/il-margine/il-margine/data/assist-value/rotowire-source-status.csv",
+    "fpl_roles": "/home/runner/work/il-margine/il-margine/data/assist-value/fpl-setpiece-roles.csv",
+    "fpl_roster": "/home/runner/work/il-margine/il-margine/data/assist-value/fpl-player-roster.csv",
+    "fpl_status": "/home/runner/work/il-margine/il-margine/data/assist-value/fpl-source-status.json",
+    "setpiecetakers_status": "/home/runner/work/il-margine/il-margine/data/assist-value/setpiecetakers-source-status.csv"
+  }
+}

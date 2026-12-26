@@ -1,0 +1,37 @@
+.retirement-table table { min-width:0; }
+.retirement-table thead th { text-align:center; vertical-align:bottom; }
+.retirement-table thead tr:first-child th:first-child { text-align:left; }
+.retirement-table td { text-align:center; font-weight:650; vertical-align:middle; }
+.retirement-table th[scope=row] { vertical-align:middle; }
+.retirement-table td:nth-child(4),.retirement-table thead tr:first-child th:nth-child(3),.retirement-table thead tr:nth-child(2) th:nth-child(3) { border-left:1px solid #2b3a43; }
+.retirement-refund { color:#c1ccd5; }
+.retirement-paid { color:#99ebca; }
+.retirement-loses { color:#f2b5a6; }
+.guide-copy .retirement-coverage { font-size:14px; color:#a5b9c6; margin-top:20px; }
+.retirement-entry { scroll-margin-top:160px; border-top:1px solid #2b3a43; padding:24px 0 8px; }
+.retirement-entry:first-child { border-top:0; padding-top:0; }
+.retirement-entry header { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.guide-copy .retirement-entry h3 { margin:0; font-size:19px; }
+.guide-copy .retirement-entry p { font-size:16px; line-height:1.7; margin:0 0 12px; }
+.guide-copy .retirement-entry p strong { color:#e7f1ee; font-weight:600; }
+.guide-copy .retirement-entry .retirement-family { display:flex; align-items:center; gap:6px; margin:4px 0 0; font-size:13px; line-height:1.5; color:#a3b9bc; }
+.retirement-rule-icon { display:block; width:22px; height:22px; flex-shrink:0; }
+.guide-copy .retirement-entry .retirement-sources { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:#a5b9c6; }
+.retirement-example-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:22px; }
+.retirement-example-grid > div { border:1px solid #3e5c58; background:linear-gradient(145deg,#18332e,#131d28); padding:19px; border-radius:15px; }
+.guide-copy .retirement-example-grid h3 { font-size:17px; margin:0 0 17px; }
+.retirement-example-grid dl { margin:0; }
+.retirement-example-grid dl > div { display:flex; justify-content:space-between; align-items:baseline; gap:14px; border-top:1px solid #35504b; padding:10px 0; font-size:13px; }
+.retirement-example-grid dd { margin:0; white-space:nowrap; color:#b3efd6; font-size:14px; font-weight:700; }
+.retirement-faq details { border-bottom:1px solid #31434c; padding:16px 0; }
+.retirement-faq summary { display:flex; justify-content:space-between; align-items:center; gap:15px; cursor:pointer; list-style:none; min-height:34px; color:#edf5f2; font-weight:600; line-height:1.6; }
+.retirement-faq summary::-webkit-details-marker { display:none; }
+.retirement-faq summary:focus-visible { outline:2px solid #a0ebcd; outline-offset:4px; }
+.retirement-faq p { margin:14px 0 0; font-size:15px; }
+@media(max-width:600px) {
+  .retirement-table table { font-size:13px; }
+  .retirement-table th,.retirement-table td { padding:12px 5px; }
+  .retirement-table th:first-child { padding-left:12px; }
+  .retirement-table thead th { font-size:11px; line-height:1.4; letter-spacing:-.01em; padding-inline:2px; }
+  .retirement-example-grid { grid-template-columns:1fr; }
+}

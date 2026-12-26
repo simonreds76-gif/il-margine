@@ -1,0 +1,60 @@
+{
+  "rule": "Bet365 keeper saves from MoviOdds' per-match route count in trackers only after at least 30 keeper checks on bet365.com over at least 7 days, the latest within 7 days, all with labels aligned. Any labels_aligned false closes the gate. Set by Simone 11 Dec 2026.",
+  "checked_by": "Dot, bet365.com UK site; screenshots in D:\\IlMargine\\benchmark\\bet365-keeper-check\\",
+  "checks": [
+    {
+      "checked_at": "2026-12-11T16:35:35Z",
+      "fixture": "Hamburger SV v FC Schalke 04",
+      "keeper": "Loris Karius",
+      "labels_aligned": true,
+      "rungs": 6,
+      "exact_prices": 5,
+      "note": "5 of 6 match MoviOdds 14:26 read; 16:26 read slightly shorter (price moved)"
+    },
+    {
+      "checked_at": "2026-12-11T16:35:35Z",
+      "fixture": "Hamburger SV v FC Schalke 04",
+      "keeper": "Daniel Fernandes",
+      "labels_aligned": true,
+      "rungs": 5,
+      "exact_prices": 1,
+      "note": "site slightly longer than MoviOdds 16:26 read (price moved)"
+    },
+    {
+      "checked_at": "2026-12-11T16:35:44Z",
+      "fixture": "Borussia Dortmund v FC Augsburg",
+      "keeper": "Gregor Kobel",
+      "labels_aligned": true,
+      "rungs": 5,
+      "exact_prices": 4,
+      "note": "2+ 2/9 on site vs 1.20 at MoviOdds 10:27"
+    },
+    {
+      "checked_at": "2026-12-11T16:35:44Z",
+      "fixture": "Borussia Dortmund v FC Augsburg",
+      "keeper": "Finn Dahmen",
+      "labels_aligned": true,
+      "rungs": 7,
+      "exact_prices": 7,
+      "note": ""
+    },
+    {
+      "checked_at": "2026-12-11T16:35:56Z",
+      "fixture": "Arsenal v Bournemouth",
+      "keeper": "David Raya",
+      "labels_aligned": true,
+      "rungs": 4,
+      "exact_prices": 4,
+      "note": ""
+    },
+    {
+      "checked_at": "2026-12-11T16:35:56Z",
+      "fixture": "Arsenal v Bournemouth",
+      "keeper": "Djordje Petrovic",
+      "labels_aligned": true,
+      "rungs": 6,
+      "exact_prices": 6,
+      "note": ""
+    }
+  ]
+}

@@ -3,18 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node scripts/dev-with-hosted-sync.mjs",
+    "dev:next": "node scripts/run-next.mjs dev --webpack",
+    "dev:turbo": "node scripts/run-next.mjs dev",
+    "daily-odds": "python scripts/run-daily-odds.py",
+    "prebuild": "node scripts/build-fixture-thumbnails.cjs && npm run check:covered-history && node scripts/build-tennis-matchday-history.mjs && python scripts/audit-vercel-isr-policy.py && node --test scripts/tests/cpu-budget.test.cjs && node --test scripts/tests/vercel-build-policy.test.cjs && node --test scripts/tests/tip-portraits.test.cjs scripts/tests/tip-identity-dry-run.test.cjs scripts/tests/tip-identity-migration.test.cjs scripts/tests/site-images.test.cjs scripts/tests/identity-images.test.cjs scripts/tests/identity-image-retry.test.cjs scripts/tests/identity-export-off.test.cjs scripts/tests/identity-traces.test.cjs scripts/tests/admin-football-identity.test.cjs",
+    "build": "node scripts/check-monitor-text.mjs && node scripts/run-next.mjs build && node scripts/scope-identity-traces.mjs && node scripts/check-vercel-trace.mjs && node scripts/compress-matchup-output.mjs",
+    "start": "node scripts/run-next.mjs start",
     "lint": "eslint",
     "create-logos": "node scripts/create-placeholder-logos.js",
-    "download-logos": "node scripts/download-real-logos.js"
+    "download-logos": "node scripts/download-real-logos.js",
+    "check-last7": "node scripts/check-last7.js",
+    "check:covered-history": "python scripts/atlas_covered_history.py --offline --if-stale && node scripts/check-covered-history.mjs",
+    "test:matchday-coaches": "npm run check:covered-history && node --test scripts/tests/matchday-manager-review.test.mjs scripts/tests/matchday-thumbnails.test.cjs",
+    "check:vercel-trace": "node scripts/check-vercel-trace.mjs",
+    "check:vercel-isr": "python scripts/audit-vercel-isr-policy.py",
+    "check:wc-penalties": "python scripts/validate-world-cup-penalty-page.py",
+    "check:club-penalties": "python scripts/validate-club-penalty-pages.py",
+    "check:monitor-text": "node scripts/check-monitor-text.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.94.0",
+    "@vercel/analytics": "^1.6.1",
+    "@vercel/functions": "3.5.0",
+    "@vercel/speed-insights": "^1.3.1",
     "next": "16.1.6",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -23,6 +39,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "png-to-ico": "^3.0.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

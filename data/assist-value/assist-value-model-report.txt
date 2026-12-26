@@ -1,0 +1,28 @@
+Assist Value Model Report
+generated_at_utc: 2026-11-30T23:22:57Z
+
+Status
+model_status: ASSIST_RESEARCH_V1
+public_signal_status: DISABLED
+settlement_status: VALIDATED_INSTRUMENTED_SAMPLE
+backtest_status: PASSED_2025_2026_HOLDOUT
+
+Counts
+priced_rows: 671
+shadow_signals: 0
+watch_rows: 0
+shadow_signals_by_league: none
+
+Model
+p_assist = 1 - exp(-lambda)
+lambda = blended player xA/assist rate per90 * expected_minutes * team_attack_scale + setpiece_role_boost
+Probability is Platt-calibrated using 2023-24 and 2024-25, with 2025-26 held out.
+Expected minutes use the median of the last five appearances and confirmed-lineup state.
+A shadow signal requires a confirmed starter; predicted or unknown lineups remain watch-only.
+Market probability is 1 / Bet365 decimal odds; no vig adjustment because only one side is available.
+
+Top shadow signals
+ - none
+
+Guardrail
+These are private model candidates only. Do not publish until every reactivation gate passes.

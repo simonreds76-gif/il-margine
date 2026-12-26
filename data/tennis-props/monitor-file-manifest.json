@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "snapshot_path": "data/tennis-props/tennis-evidence-snapshot.json",
+  "snapshot_key": "tennis_evidence_v1",
+  "required_files": [
+    "data/tennis-props/player-props-board.csv",
+    "data/tennis-props/pipeline-health.json"
+  ],
+  "files": [
+    "data/tennis-props/player-props-board.csv",
+    "data/tennis-props/player-props-baseline.csv",
+    "data/tennis-props/slam-venue-factors.csv",
+    "data/tennis-props/model-monitor-summary.csv",
+    "data/tennis-props/model-monitor-report.txt",
+    "data/tennis-props/pipeline-health.json",
+    "data/tennis-props/experiments/break-point-feature-audit.json",
+    "data/tennis-props/shadow/aces-dfs-shadow-signals.csv",
+    "data/tennis-props/shadow/aces-dfs-shadow-performance.txt",
+    "data/tennis-props/shadow/aces-v3-shadow-signals.csv",
+    "data/tennis-props/shadow/aces-over-v4-observations.csv",
+    "data/tennis-props/backtest/aces-over-v4-weekly-report.json",
+    "data/tennis-props/shadow/most-aces-1x2-board.csv",
+    "data/tennis-props/shadow/most-aces-direct-1x2-board.csv",
+    "data/tennis-props/shadow/most-aces-1x2-observations.csv",
+    "data/tennis-props/backtest/most-aces-1x2-stage0.json",
+    "data/tennis-props/experiments/most-aces-direct-1x2/result.json",
+    "data/tennis-props/shadow/most-aces-direct-1x2-live-parity.json",
+    "data/tennis-props/shadow/most-aces-1x2-forecasts.csv",
+    "data/tennis-props/shadow/most-aces-1x2-forecast-report.json",
+    "data/tennis-props/shadow/market-observations.csv",
+    "data/tennis-props/shadow/market-observations-report.txt",
+    "data/tennis-props/backtest/aces-dfs-totals-gate.json",
+    "data/tennis-props/backtest/aces-dfs-v2-rung1-gate.json",
+    "data/tennis-props/backtest/aces-dfs-service-points-gate.json",
+    "data/tennis-props/backtest/aces-opponent-return-gate.json",
+    "data/tennis-props/backtest/aces-dfs-rate-recency-gate.json",
+    "data/tennis-props/backtest/aces-dfs-v3-all-tour-gate.json",
+    "data/vnext/tennis-derivatives-evidence-status.json",
+    "data/vnext/tennis-derivatives-evidence-report.txt",
+    "data/tennis-props/shadow/rate-trend-v1/report.json",
+    "data/tennis-props/shadow/rate-trend-v1/observations.jsonl",
+    "data/tennis-props/shadow/rate-trend-v1/outcomes.json",
+    "data/tennis-props/shadow/full-refresh-v1/report.json",
+    "data/tennis-props/shadow/full-refresh-v1/milestones.json"
+  ],
+  "dated_files": [
+    {
+      "directory": "data/tennis-props",
+      "prefix": "comparison"
+    },
+    {
+      "directory": "data/tennis-props/inbox",
+      "prefix": "tennis-props-lines"
+    },
+    {
+      "directory": "data/tennis-props/inbox",
+      "prefix": "bet365-lines"
+    },
+    {
+      "directory": "data/tennis-props/inbox",
+      "prefix": "bet365-tennis-market-audit"
+    }
+  ]
+}

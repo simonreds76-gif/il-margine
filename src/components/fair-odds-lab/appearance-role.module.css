@@ -1,0 +1,6 @@
+.badge,.unknown { display: flex; align-items: center; gap: 3px; width: max-content; max-width: 100%; margin-top: 3px; border-radius: 4px; white-space: nowrap; font-size:.72rem; line-height:1.4; }
+.badge { padding: 2px 5px; font-size:.72rem; font-weight:650; line-height:1.35; }
+.badge[data-started=true] { color: #b8f3d4; background: #1c3d33; }
+.badge[data-started=false] { color:#cfddf4; background:#233347; }
+.badge svg { flex:none; }
+.unknown { color:#a5b0ba; font-size:.72rem; }

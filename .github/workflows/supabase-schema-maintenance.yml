@@ -1,0 +1,109 @@
+name: Supabase Schema Maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Schema maintenance task"
+        required: true
+        default: "bookmaker-history-schedule"
+        type: choice
+        options:
+          - bookmaker-history-schedule
+          - run-status-active-cadence
+          - telegram-clicks
+          - football-image-retry
+          - football-image-takedowns
+          - football-tip-identities
+          - football-tip-identity-expanded
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    if: inputs.task != 'football-image-retry' && inputs.task != 'football-image-takedowns' && inputs.task != 'football-tip-identities' && inputs.task != 'football-tip-identity-expanded'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          token: ${{ github.token }}
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install psycopg2-binary
+
+      - name: Create .env.local
+        run: |
+          : > .env.local
+          if [ -n "${{ secrets.DATABASE_URL }}" ]; then
+            echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" >> .env.local
+          elif [ -n "${{ secrets.SUPABASE_DB_URL }}" ]; then
+            echo "SUPABASE_DB_URL=${{ secrets.SUPABASE_DB_URL }}" >> .env.local
+          fi
+
+      - name: Verify DB credentials
+        run: |
+          if [ ! -s .env.local ]; then
+            echo "DATABASE_URL/SUPABASE_DB_URL secret missing. Add one before running schema maintenance."
+            exit 2
+          fi
+
+      - name: Apply bookmaker history schedule columns
+        if: inputs.task == 'bookmaker-history-schedule'
+        run: python scripts/migrate-bookmaker-odds-history-schedule.py
+
+      - name: Apply active run-status cadence
+        if: inputs.task == 'run-status-active-cadence'
+        run: python scripts/migrate-run-status-active-cadence.py
+
+      - name: Apply Telegram click tracking
+        if: inputs.task == 'telegram-clicks'
+        run: python scripts/migrate-telegram-clicks.py
+
+  football-image-schema:
+    if: >-
+      github.ref == 'refs/heads/golden-with-speed-insights' &&
+      (inputs.task == 'football-image-retry' || inputs.task == 'football-image-takedowns' || inputs.task == 'football-tip-identities' || inputs.task == 'football-tip-identity-expanded')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            db/migrations
+            scripts/tests
+      - name: Apply the selected football migration and verify committed schema
+        env:
+          SCHEMA_TASK: ${{ inputs.task }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PGCONNECT_TIMEOUT: 10
+          PGSSLMODE: require
+        run: |
+          set -euo pipefail
+          test -n "$DATABASE_URL"
+          case "$SCHEMA_TASK" in
+            football-image-retry)
+              sql=db/migrations/20261210_football_image_retry.sql
+              verify=scripts/tests/football-image-schema.sql ;;
+            football-image-takedowns)
+              sql=db/migrations/20261211_football_image_takedowns.sql
+              verify=scripts/tests/football-image-takedown-schema.sql ;;
+            football-tip-identities)
+              sql=db/migrations/20261211_football_tip_identities.sql
+              verify=scripts/tests/football-tip-identity-schema.sql ;;
+            football-tip-identity-expanded)
+              sql=db/migrations/20261211_football_tip_identity_expanded.sql
+              verify=scripts/tests/football-tip-identity-schema.sql ;;
+            *) exit 2 ;;
+          esac
+          psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f "$sql" -f "$verify" -c "notify pgrst, 'reload schema'"
+          PGOPTIONS='-c default_transaction_read_only=on' psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$verify"

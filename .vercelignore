@@ -1,0 +1,32 @@
+data/goalscorer/live-history
+data/goalscorer/*/live-history
+data/goalscorer/*/fotmob-*.json
+data/goalscorer/inbox
+data/goalscorer/match-results
+data/goalscorer/test-run
+data/goalscorer/all-leagues-live-board.json
+data/goalscorer/goalscorer-odds-history.csv
+data/oncourt
+tml-data
+data/pinnacle-html
+data/diagnostics
+data/brand/newlogoilmargine-20260913.png
+data/backtest/*.xlsx
+docs/backups
+scripts/__pycache__
+.venv
+
+# Local all-candidate ML research snapshots; never upload to Git or Vercel.
+data/tennis-ml-research/
+
+# Private quote research is collected by Python, never used by site functions.
+data/goalkeeper-saves/headed-goal-quotes.json
+data/goalkeeper-saves/headed-goal-quote-history/
+data/aerial/paddy/
+data/aerial/moviodds/
+data/team-shots/moviodds/
+scripts/paddy_source_runtime/
+research/tennis-matchup
+research/manager-atlas
+data/aerial
+public/fair-odds-lab/aerial-check.json

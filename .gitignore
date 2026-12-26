@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.venv
 /.pnp
 .pnp.*
 .yarn/*
@@ -30,6 +31,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# local backup artifacts
+*.bak
+*.bak-*
+
 # env files (can opt-in for committing if needed)
 .env*
 
@@ -42,3 +47,170 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+# local generated data / diagnostics
+data/backtest/*.bak-*.csv
+data/backtest/*.pre-*.bak
+data/backtest/*-audit.csv
+data/backtest/backtest-results-*-claycal.csv
+data/backtest/challenger-calibration-audit-predictions.csv
+data/backtest/clay-prob-calibration.json
+data/backtest/strict-policy-performance-clay2026-weekly.csv
+data/backtest/strict-policy-performance-clay2026-weekly.txt
+data/backtest/signals-current.json
+data/backtest/strict-signals-*-archive.csv
+data/backtest/strict-signals-*-live.csv
+data/backtest/strict-signals-archive.csv
+data/backtest/strict-signals-claycal.csv
+data/backtest/strict-signals-claycal-internal.csv
+data/backtest/strict-signals-live.csv
+data/backtest/tennis-health-status.json
+data/backtest/tennis-health.log
+data/backtest/tennis-daily-signal-digest.txt
+data/backtest/tennis-daily-signal-digest-state.json
+data/backtest/tournament-pace-families.json
+data/backtest/model-variants-shadow-picks.csv
+data/backtest/spread-real-scored-*
+data/backtest/ml-real-scored-*
+data/backtest/challenger-ml-v2-nearmiss.csv
+data/backtest/strict-signals-challenger-ml-v2.csv
+data/sackmann/player-context.csv
+data/football-form/*.csv
+!data/football-form/team-match-base.csv
+data/team-shots/understat/event-cache/
+data/goalscorer/backtest/goalscorer-context-ablation.csv
+!data/football-form/team-shots-v3-ema20-published-picks.csv
+!data/football-form/team-shots-v3-ema20-clv-monitor.csv
+!data/football-form/corners-v0-published-picks.csv
+!data/football-form/corners-v0-clv-monitor.csv
+!data/football-form/team-shots-v4-shadow-signals.csv
+!data/football-form/team-shots-v4-shadow-clv.csv
+!data/football-form/corners-v3-shadow-signals.csv
+!data/football-form/corners-v3-shadow-clv.csv
+!data/football-form/football-counts-vnext-candidates.csv
+!data/football-form/api-football-counts.csv
+data/pinnacle-history/*.csv
+data/pinnacle-odds-*.csv
+data/oncourt-*.log
+data/oncourt/stat_atp.*.tmp
+data/tennis-props/inbox/*.csv
+data/tennis-props/comparison-*.csv
+data/tennis-props/slam-venue-factors.csv
+data/tennis-props/tour-surface-baselines.csv
+data/tennis-props/player-props-baseline.csv
+data/tennis-props/player-props-board.csv
+data/tennis-props/model-monitor-summary.csv
+data/tennis-props/model-monitor-report.txt
+data/oncourt/stat_wta.csv
+data/oncourt/games_wta.csv
+data/pinnacle-close-capture.log
+data/pinnacle-corners-local-capture.log
+data/pinnacle-close-capture-heartbeat.json
+data/oncourt-am-refresh.log
+data/oncourt-settle-nightly.log
+
+# local caches / temp files
+.cleanup-backups/
+.codex-cleanup/
+.codex-worktrees/
+.edge-codex*/
+.tmp-*
+codex-appx-registry-backups/
+scripts/__pycache__/
+scripts/**/__pycache__/
+src/**/__pycache__/
+tests/**/__pycache__/
+tmp/
+tmp-*
+tmp-*.json
+tmp-*.png
+
+# generated goalscorer outputs / caches
+data/goalscorer/.understat-progress-*.json
+data/goalscorer/*-confirmed-lineups.json
+data/goalscorer/*-penalty-baseline-evidence.json
+data/goalscorer/*-penalty-duty-*.csv
+data/goalscorer/*-penalty-duty-*.json
+data/goalscorer/*-player-match-logs-*.csv
+data/goalscorer/*-public-performance.txt
+data/goalscorer/*-public-signals.csv
+data/goalscorer/*-shadow-performance.txt
+data/goalscorer/*-shadow-signals.csv
+data/goalscorer/all-leagues-live-board.json
+data/goalscorer/confirmed-lineups.json
+data/goalscorer/goalscorer-*.csv
+data/goalscorer/goalscorer-*.txt
+data/goalscorer/goalscorer-*.json
+data/goalscorer/goalscorer-*.log
+data/goalscorer/live-board.json
+data/goalscorer/penalty-baseline-evidence.json
+data/goalscorer/penalty-duty-*.csv
+data/goalscorer/penalty-duty-*.json
+data/goalscorer/understat-*.log
+data/goalscorer/bundesliga/
+data/goalscorer/epl/
+data/goalscorer/la-liga/
+data/goalscorer/ligue-1/
+data/goalscorer/serie-a/
+data/goalscorer/live-history/
+data/goalscorer/match-results/
+data/goalscorer/inbox/
+data/goalscorer/test-run/
+
+# research/source caches kept off the deploy branch
+data/oncourt/
+tml-data/
+data/pinnacle-html/
+data/diagnostics/
+docs/backups/
+data/backtest/*.xlsx
+data/backtest/backtest-results-*-h2h-n2-shrunk.csv
+data/backtest/backtest-results-*-fatigue-x1.5.csv
+data/backtest/backtest-results-*-tournament-form-caps-up.csv
+data/locks/
+
+# local diagnostics
+data/diagnostics/reddit-intel/
+data/diagnostics/reddit-intel-seed.json
+
+env.local
+# local tennis proof reports
+data/backtest/tennis-shadow-proof-report.csv
+data/backtest/tennis-shadow-proof-report.txt
+
+# tennis vNext generated research artifacts
+data/vnext/serve-counts-*.csv.gz
+data/vnext/serve-counts-*.parquet
+data/vnext/params-*.json
+data/vnext/*-predictions.csv
+data/vnext/*-features.csv
+data/vnext/*-fold-predictions.csv
+data/backtest/backtest-results-*-vnext-idclean.csv
+
+# generated automation-budget audit artifacts (uploaded by Actions)
+data/ops/automation-budget-report.json
+data/ops/automation-budget-report.md
+data/tennis-props/player-props-activity.csv
+data/tennis-props/backtest/breaks-stage0-rows.csv
+
+# generated Masters qualifying coverage audit
+data/backtest/masters-qualifying-coverage.json
+
+# Local all-candidate ML research snapshots; never upload to Git or Vercel.
+data/tennis-ml-research/
+
+# Private Skyline state is retained in Supabase, not this public repository.
+data/aerial/skyline/forecasts/
+data/aerial/skyline/outcomes/
+data/aerial/skyline/report.json
+data/aerial/skyline/health.json
+data/aerial/paddy/
+data/aerial/moviodds/
+data/team-shots/moviodds/
+scripts/paddy_source_runtime/
+
+# Licensed comparison evidence stays in the existing private server snapshot.
+data/goalkeeper-saves/source-comparison/
+public/fair-odds-lab/aerial-check.json
+# Small manager UI portraits are regenerated before every build.
+/public/manager-atlas/portrait-thumbs-v1/

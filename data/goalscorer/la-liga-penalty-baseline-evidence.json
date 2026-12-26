@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-22T16:12:56Z",
+  "league": "la-liga",
+  "row_count": 2,
+  "rows": [
+    {
+      "team": "Espanyol",
+      "team_key": "espanyol",
+      "player_name": "Javier Puado",
+      "player_key": "javier puado",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-14"
+    },
+    {
+      "team": "Real Madrid",
+      "team_key": "real madrid",
+      "player_name": "Kylian Mbappé",
+      "player_key": "kylian mbapp",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-20"
+    }
+  ]
+}

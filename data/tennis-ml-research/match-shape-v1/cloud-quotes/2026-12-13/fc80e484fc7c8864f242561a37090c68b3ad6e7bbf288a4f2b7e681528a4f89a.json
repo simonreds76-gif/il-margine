@@ -1,0 +1,798 @@
+{
+  "bookmaker": "Grosvenor",
+  "captured_at": "2026-12-13T06:00:22+00:00",
+  "events": [
+    {
+      "captured_at": "2026-12-13T06:00:22+00:00",
+      "payload": {
+        "betOffers": [
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729414792,
+            "outcomes": [
+              {
+                "betOfferId": 2729414792,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4455008914,
+                "label": "Over",
+                "line": 25500,
+                "odds": 2630,
+                "oddsAmerican": "163",
+                "oddsFractional": "13/8",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729414792,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4455008915,
+                "label": "Under",
+                "line": 25500,
+                "odds": 1460,
+                "oddsAmerican": "-220",
+                "oddsFractional": "4/9",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729414794,
+            "outcomes": [
+              {
+                "betOfferId": 2729414794,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:37:53Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4455008918,
+                "label": "Over",
+                "line": 24500,
+                "odds": 2230,
+                "oddsAmerican": "123",
+                "oddsFractional": "6/5",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729414794,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:37:53Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4455008919,
+                "label": "Under",
+                "line": 24500,
+                "odds": 1620,
+                "oddsAmerican": "-162",
+                "oddsFractional": "8/13",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729414795,
+            "outcomes": [
+              {
+                "betOfferId": 2729414795,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4455008920,
+                "label": "Over",
+                "line": 22500,
+                "odds": 1740,
+                "oddsAmerican": "-136",
+                "oddsFractional": "8/11",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729414795,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4455008921,
+                "label": "Under",
+                "line": 22500,
+                "odds": 2020,
+                "oddsAmerican": "102",
+                "oddsFractional": "Evens",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Handicap",
+              "id": 1,
+              "name": "Handicap"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Game Handicap",
+              "id": 1001427539,
+              "label": "Game Handicap",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729414796,
+            "outcomes": [
+              {
+                "betOfferId": 2729414796,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Martin Landaluce",
+                "id": 4455008923,
+                "label": "Martin Landaluce",
+                "line": -4500,
+                "odds": 2150,
+                "oddsAmerican": "115",
+                "oddsFractional": "23/20",
+                "participant": "Martin Landaluce",
+                "participantId": 1028323513,
+                "status": "OPEN",
+                "type": "OT_ONE"
+              },
+              {
+                "betOfferId": 2729414796,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Darwin Blanch",
+                "id": 4455008922,
+                "label": "Darwin Blanch",
+                "line": 4500,
+                "odds": 1660,
+                "oddsAmerican": "-152",
+                "oddsFractional": "13/20",
+                "participant": "Darwin Blanch",
+                "participantId": 1028233748,
+                "status": "OPEN",
+                "type": "OT_TWO"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Handicap",
+              "id": 1,
+              "name": "Handicap"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Game Handicap",
+              "id": 1001427539,
+              "label": "Game Handicap",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729414797,
+            "outcomes": [
+              {
+                "betOfferId": 2729414797,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:37:53Z",
+                "displayOrder": 0,
+                "englishLabel": "Martin Landaluce",
+                "id": 4455008925,
+                "label": "Martin Landaluce",
+                "line": -2500,
+                "odds": 1480,
+                "oddsAmerican": "-210",
+                "oddsFractional": "12/25",
+                "participant": "Martin Landaluce",
+                "participantId": 1028323513,
+                "status": "OPEN",
+                "type": "OT_ONE"
+              },
+              {
+                "betOfferId": 2729414797,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:37:53Z",
+                "displayOrder": 1,
+                "englishLabel": "Darwin Blanch",
+                "id": 4455008924,
+                "label": "Darwin Blanch",
+                "line": 2500,
+                "odds": 2550,
+                "oddsAmerican": "155",
+                "oddsFractional": "31/20",
+                "participant": "Darwin Blanch",
+                "participantId": 1028233748,
+                "status": "OPEN",
+                "type": "OT_TWO"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "MAIN_LINE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Handicap",
+              "id": 1,
+              "name": "Handicap"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Game Handicap",
+              "id": 1001427539,
+              "label": "Game Handicap",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729429030,
+            "outcomes": [
+              {
+                "betOfferId": 2729429030,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Martin Landaluce",
+                "id": 4454991075,
+                "label": "Martin Landaluce",
+                "line": -3500,
+                "odds": 1720,
+                "oddsAmerican": "-139",
+                "oddsFractional": "7/10",
+                "participant": "Martin Landaluce",
+                "participantId": 1028323513,
+                "status": "OPEN",
+                "type": "OT_ONE"
+              },
+              {
+                "betOfferId": 2729429030,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Darwin Blanch",
+                "id": 4454991074,
+                "label": "Darwin Blanch",
+                "line": 3500,
+                "odds": 2060,
+                "oddsAmerican": "106",
+                "oddsFractional": "21/20",
+                "participant": "Darwin Blanch",
+                "participantId": 1028233748,
+                "status": "OPEN",
+                "type": "OT_TWO"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Handicap",
+              "id": 1,
+              "name": "Handicap"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Game Handicap",
+              "id": 1001427539,
+              "label": "Game Handicap",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457706,
+            "outcomes": [
+              {
+                "betOfferId": 2729457706,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Martin Landaluce",
+                "id": 4454999789,
+                "label": "Martin Landaluce",
+                "line": -1500,
+                "odds": 1360,
+                "oddsAmerican": "-278",
+                "oddsFractional": "7/20",
+                "participant": "Martin Landaluce",
+                "participantId": 1028323513,
+                "status": "OPEN",
+                "type": "OT_ONE"
+              },
+              {
+                "betOfferId": 2729457706,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Darwin Blanch",
+                "id": 4454999788,
+                "label": "Darwin Blanch",
+                "line": 1500,
+                "odds": 3050,
+                "oddsAmerican": "205",
+                "oddsFractional": "41/20",
+                "participant": "Darwin Blanch",
+                "participantId": 1028233748,
+                "status": "OPEN",
+                "type": "OT_TWO"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457707,
+            "outcomes": [
+              {
+                "betOfferId": 2729457707,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4454999790,
+                "label": "Over",
+                "line": 26500,
+                "odds": 3100,
+                "oddsAmerican": "210",
+                "oddsFractional": "21/10",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729457707,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4454999791,
+                "label": "Under",
+                "line": 26500,
+                "odds": 1340,
+                "oddsAmerican": "-295",
+                "oddsFractional": "1/3",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457709,
+            "outcomes": [
+              {
+                "betOfferId": 2729457709,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4454999794,
+                "label": "Over",
+                "line": 20500,
+                "odds": 1540,
+                "oddsAmerican": "-186",
+                "oddsFractional": "8/15",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729457709,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4454999795,
+                "label": "Under",
+                "line": 20500,
+                "odds": 2380,
+                "oddsAmerican": "138",
+                "oddsFractional": "11/8",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Handicap",
+              "id": 1,
+              "name": "Handicap"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Game Handicap",
+              "id": 1001427539,
+              "label": "Game Handicap",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457710,
+            "outcomes": [
+              {
+                "betOfferId": 2729457710,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:37:53Z",
+                "displayOrder": 0,
+                "englishLabel": "Martin Landaluce",
+                "id": 4454999797,
+                "label": "Martin Landaluce",
+                "line": -5500,
+                "odds": 2950,
+                "oddsAmerican": "195",
+                "oddsFractional": "39/20",
+                "participant": "Martin Landaluce",
+                "participantId": 1028323513,
+                "status": "OPEN",
+                "type": "OT_ONE"
+              },
+              {
+                "betOfferId": 2729457710,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:37:53Z",
+                "displayOrder": 1,
+                "englishLabel": "Darwin Blanch",
+                "id": 4454999796,
+                "label": "Darwin Blanch",
+                "line": 5500,
+                "odds": 1370,
+                "oddsAmerican": "-275",
+                "oddsFractional": "4/11",
+                "participant": "Darwin Blanch",
+                "participantId": 1028233748,
+                "status": "OPEN",
+                "type": "OT_TWO"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457713,
+            "outcomes": [
+              {
+                "betOfferId": 2729457713,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4454999802,
+                "label": "Over",
+                "line": 21500,
+                "odds": 1640,
+                "oddsAmerican": "-157",
+                "oddsFractional": "16/25",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729457713,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4454999803,
+                "label": "Under",
+                "line": 21500,
+                "odds": 2180,
+                "oddsAmerican": "118",
+                "oddsFractional": "59/50",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Over/Under",
+              "id": 6,
+              "name": "Over/Under"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Total Games",
+              "id": 1001159891,
+              "label": "Total Games",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457715,
+            "outcomes": [
+              {
+                "betOfferId": 2729457715,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 0,
+                "englishLabel": "Over",
+                "id": 4454999806,
+                "label": "Over",
+                "line": 23500,
+                "odds": 1920,
+                "oddsAmerican": "-109",
+                "oddsFractional": "10/11",
+                "status": "OPEN",
+                "type": "OT_OVER"
+              },
+              {
+                "betOfferId": 2729457715,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:38:22Z",
+                "displayOrder": 1,
+                "englishLabel": "Under",
+                "id": 4454999807,
+                "label": "Under",
+                "line": 23500,
+                "odds": 1830,
+                "oddsAmerican": "-121",
+                "oddsFractional": "41/50",
+                "status": "OPEN",
+                "type": "OT_UNDER"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "MAIN_LINE",
+              "BET_BUILDER"
+            ]
+          },
+          {
+            "betOfferType": {
+              "englishName": "Match",
+              "id": 2,
+              "name": "Match"
+            },
+            "cashOutStatus": "ENABLED",
+            "criterion": {
+              "englishLabel": "Match Odds",
+              "id": 1001159551,
+              "label": "Match Odds",
+              "order": [
+                1
+              ]
+            },
+            "eventId": 1030196268,
+            "id": 2729457714,
+            "outcomes": [
+              {
+                "betOfferId": 2729457714,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:36:52Z",
+                "displayOrder": 0,
+                "englishLabel": "Martin Landaluce",
+                "id": 4454999804,
+                "label": "Martin Landaluce",
+                "odds": 1280,
+                "oddsAmerican": "-360",
+                "oddsFractional": "7/25",
+                "participant": "Martin Landaluce",
+                "participantId": 1028323513,
+                "status": "OPEN",
+                "type": "OT_ONE"
+              },
+              {
+                "betOfferId": 2729457714,
+                "cashOutStatus": "ENABLED",
+                "changedDate": "2026-12-13T05:36:52Z",
+                "displayOrder": 1,
+                "englishLabel": "Darwin Blanch",
+                "id": 4454999805,
+                "label": "Darwin Blanch",
+                "odds": 3700,
+                "oddsAmerican": "270",
+                "oddsFractional": "27/10",
+                "participant": "Darwin Blanch",
+                "participantId": 1028233748,
+                "status": "OPEN",
+                "type": "OT_TWO"
+              }
+            ],
+            "tags": [
+              "OFFERED_PREMATCH",
+              "OFFERED_LIVE",
+              "BET_BUILDER",
+              "MAIN"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "awayName": "Darwin Blanch",
+            "englishName": "Martin Landaluce - Darwin Blanch",
+            "group": "Next Gen Finals",
+            "groupId": 2000109263,
+            "groupSortOrder": 7002024000000000000,
+            "homeName": "Martin Landaluce",
+            "id": 1030196268,
+            "name": "Martin Landaluce - Darwin Blanch",
+            "nameDelimiter": "-",
+            "nonLiveBoCount": 45,
+            "path": [
+              {
+                "englishName": "Tennis",
+                "id": 1000093193,
+                "name": "Tennis",
+                "termKey": "tennis"
+              },
+              {
+                "englishName": "ATP",
+                "id": 1000093324,
+                "name": "ATP",
+                "termKey": "atp"
+              },
+              {
+                "englishName": "Next Gen Finals",
+                "id": 2000109263,
+                "name": "Next Gen Finals",
+                "termKey": "next_gen_finals"
+              }
+            ],
+            "prematchEnd": "2026-12-13T16:00:00Z",
+            "sport": "TENNIS",
+            "start": "2026-12-13T16:00:00Z",
+            "state": "NOT_STARTED",
+            "tags": [
+              "OFFERED_LIVE",
+              "BET_BUILDER",
+              "MATCH"
+            ]
+          }
+        ]
+      },
+      "requested_id": "1030196268"
+    }
+  ],
+  "source": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk"
+}

@@ -1,0 +1,20 @@
+#im-pitch-lab .ip-research-lead {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: 18px; margin: 12px 0; padding: 18px 22px; border: 1px solid #34494a;
+  border-left: 3px solid #88e3bc; border-radius: 12px; background: #142023; text-decoration: none;
+}
+#im-pitch-lab .ip-research-teams { display: flex; align-items: center; gap: 4px; }
+#im-pitch-lab .ip-research-lead small { display: block; color: #b2c5c5; font-size: .77rem; }
+#im-pitch-lab .ip-research-lead strong { display: block; margin-top: 3px; color: #f4f7f8; font-size: clamp(1.1rem, 2.2vw, 1.55rem); line-height: 1.2; letter-spacing: -.035em; }
+#im-pitch-lab .ip-research-lead i { color: #9eafaf; font-size: .78em; font-weight: 450; }
+#im-pitch-lab .ip-research-lead > span, #im-pitch-lab .ip-profile-link { color: #98e9c7; font-weight: 650; font-size: .88rem; }
+#im-pitch-lab .ip-research-inline { display: flex; flex-wrap: wrap; gap: 5px 18px; justify-content: space-between; margin: 14px 16px; color: #a4edcd; font-weight: 650; }
+#im-pitch-lab .ip-research-inline span { color: #c4d2d9; font-size: .86em; font-weight: 450; }
+#im-pitch-lab .ip-profile-link { display: inline-block; margin: 8px 0; text-underline-offset: 3px; text-decoration: underline; }
+#im-pitch-lab .ip-research-lead:focus-visible, #im-pitch-lab .ip-profile-link:focus-visible, .fm-row .fm-club-profile:focus-visible { outline: 2px solid #9ee6cd; outline-offset: 3px; }
+@media (max-width: 620px) {
+  #im-pitch-lab .ip-research-lead { grid-template-columns: auto 1fr; gap: 4px 12px; padding: 13px; }
+  #im-pitch-lab .ip-research-teams { grid-row: span 2; }
+  #im-pitch-lab .ip-research-teams img { width: 27px; height: 27px; }
+  #im-pitch-lab .ip-research-lead > span { grid-column: 2; font-size: .8rem; }
+}

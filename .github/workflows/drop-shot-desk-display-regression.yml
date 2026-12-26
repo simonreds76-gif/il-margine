@@ -1,0 +1,35 @@
+name: Drop Shot Desk display regression
+
+on:
+  pull_request:
+    branches: [golden-with-speed-insights]
+    paths:
+      - '.github/workflows/drop-shot-desk-display-regression.yml'
+      - 'src/app/drop-shot-desk/**'
+      - 'src/data/tennis-tournament-countries.json'
+      - 'src/lib/tennis-tournament-country.*'
+      - 'scripts/tests/tennis-tournament-country.test.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  display:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /package.json
+            /src/app/drop-shot-desk/
+            /src/data/tennis-tournament-countries.json
+            /src/lib/tennis-tournament-country.mjs
+            /src/lib/tennis-tournament-country.d.mts
+            /scripts/tests/tennis-tournament-country.test.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test src/app/drop-shot-desk/*.test.mjs scripts/tests/tennis-tournament-country.test.mjs

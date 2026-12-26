@@ -1,0 +1,38 @@
+Strict CLV Audit vs Captured/Closing Pinnacle Odds
+Generated UTC: 2026-04-14
+Signals file: C:\Users\44746\Downloads\il-margine\data\backtest\strict-signals-volume200-archive.csv
+Closing odds file: C:\Users\44746\Downloads\il-margine\data\backtest\atp-2026.xlsx
+
+Input coverage
+  Raw strict rows: 0
+  Deduped strict rows: 0
+  Settled strict rows: 0
+  Settled ML rows audited: 0
+  Settled spread rows skipped: 0
+  Unique settled ML match+side keys: 0
+  Signal date range: n/a -> n/a
+  Settled match-date range: n/a -> n/a
+
+Captured-history coverage
+  Enabled: False
+  History rows loaded: 0
+  Supabase rows loaded: 0
+  Local rows loaded: 0
+  Local files scanned: 0
+  History note: window n/a -> n/a
+
+Closing-file mapping
+  XLSX matches loaded: 69
+  Closing matches mapped to OnCourt IDs: 68
+  Closing date range: 2026-01-04 -> 2026-01-13
+  XLSX skips: {'missing_pinnacle_odds': 447, 'non_completed': 17}
+  Name-map report: {'source_names': 74, 'mapped_names': 73, 'unmapped_names': 1, 'oncourt_index_players': 41918, 'method_counts': {'initial_last_short': 59, 'short_popularity': 9, 'last_only_short': 4, 'short_fuzzy': 1}, 'unmapped_examples': ['Munar J.']}
+  Closing match skips: {'unmapped_winner': 1}
+
+Audit matching
+  Matched ML rows: 0 / 0
+  Closing sources: {}
+  Match methods: {}
+  Unmatched reasons: {}
+
+No matched ML rows to summarize.

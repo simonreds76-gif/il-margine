@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-23T15:26:41.916006Z",
+  "source_file": [
+    "data/goalscorer/all-leagues-live-board.json",
+    "data/goalscorer/epl/goalscorer-live-comparison.csv"
+  ],
+  "team_form_source": "/home/runner/work/_temp/football-form/team-match-base.csv",
+  "edge_threshold_pp": 6.0,
+  "public_filters": {
+    "min_model_prob_pct": 20.0,
+    "max_market_odds": 6.0,
+    "max_model_market_gap_pp": 10.0,
+    "max_model_market_probability_ratio": 1.5,
+    "max_signals": 5,
+    "official_lineup_window_minutes": 0,
+    "require_confirmed_starter": false,
+    "defensive_positions_hidden": [
+      "CB",
+      "D",
+      "DC",
+      "DEF",
+      "DL",
+      "DR",
+      "FB",
+      "GK",
+      "LB",
+      "LWB",
+      "RB",
+      "RWB"
+    ],
+    "post_kickoff_visibility_minutes": 150,
+    "completed_fixture_filter": "fotmob_status_with_150_minute_fallback"
+  },
+  "fixtures_evaluated": 5,
+  "signals_qualifying": 0,
+  "safety_exclusions": {
+    "incomplete_prediction_roster": 8
+  },
+  "extreme_gap_quarantine": {
+    "eligible_rows": 0,
+    "added_by_league": {},
+    "settlement_policy": "zero_stake_shadow_1u_evaluation",
+    "file_pattern": "data/goalscorer/fair-odds-lab-<league>-quarantine.csv"
+  },
+  "leagues_covered": [],
+  "featured_signal_id": null,
+  "signals": []
+}

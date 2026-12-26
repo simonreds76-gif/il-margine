@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-16T23:46:18Z",
+  "sources": {
+    "Bet365": {
+      "status": "SOURCE_FAILED",
+      "quotes": 0,
+      "checked_at": "2026-11-16T23:46:18Z",
+      "error_types": [
+        "HTTPError"
+      ]
+    },
+    "Grosvenor": {
+      "status": "NO_VERIFIED_MARKETS",
+      "quotes": 0,
+      "checked_at": "2026-11-16T23:46:15.409831+00:00",
+      "error_types": []
+    },
+    "Sisal IT": {
+      "status": "QUOTES_CAPTURED",
+      "quotes": 7,
+      "checked_at": "2026-11-16T23:46:18.289002+00:00",
+      "error_types": []
+    }
+  },
+  "artifacts": {
+    "props": {
+      "name": "bet365-lines-2026-11-16.csv",
+      "sha256": "1e9da4d1f28fa10593492cbfe1ae311856c352e8a4ab412295702739d782da23"
+    },
+    "most_aces": {
+      "name": "betmgm-most-aces-1x2-2026-11-16.csv",
+      "sha256": "5287d54705bb04a69bfc9d32b04353f448b098be1933972834daf033e379077c"
+    },
+    "most_df": {
+      "name": "most-df-1x2-2026-11-16.csv",
+      "sha256": "5287d54705bb04a69bfc9d32b04353f448b098be1933972834daf033e379077c"
+    }
+  },
+  "scope": "Configured tennis props sources only; no assertion of full bookmaker catalogue coverage.",
+  "all_sources_checked": true
+}

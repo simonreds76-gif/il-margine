@@ -1,0 +1,69 @@
+/*
+ * ── 7. Tour control: ATP / Challenger sample switch (Fable, 30 Nov 2026, PREVIEW) ──
+ * APPEND to the end of src/app/return-atlas/return-atlas-consistency.css. Change nothing else.
+ * Markup assumed: [data-tc-route] > fieldset.tc-seg > label[data-tour] > input[type=radio] + span, followed by .tc-sample.
+ * The input + label sibling pattern is also covered. No generated copy: every word comes from the markup.
+ */
+.public-site .return-atlas [data-tc-route]:has(> .tc-seg) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; margin: 0 0 12px; }
+.public-site .return-atlas .tc-seg {
+  --tc-accent: #8ce5bd; --tc-accent-bg: #173328;
+  position: relative; display: inline-flex; flex: none; gap: 2px; min-width: 0; max-width: 100%;
+  margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: #111b24;
+}
+.public-site .return-atlas .tc-seg label {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 0; min-height: 38px; margin: 0; padding: 0 16px; border-radius: 9px;
+  font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none;
+  color: #cbd5e1; white-space: nowrap; cursor: pointer; -webkit-user-select: none; user-select: none;
+}
+/* Native radios stay in the tab order and keep arrow-key behaviour; only the glyph is hidden. */
+.public-site .return-atlas .tc-seg input[type=radio] {
+  position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0;
+  opacity: 0; pointer-events: none; -webkit-appearance: none; appearance: none;
+}
+.public-site .return-atlas .tc-seg label:hover { color: #fff; }
+.public-site .return-atlas .tc-seg label:has(input:checked) { background: var(--tc-accent-bg); color: #dbf8ea; box-shadow: inset 0 0 0 1px #2f6650; }
+.public-site .return-atlas .tc-seg input:checked + label { background: var(--tc-accent-bg); color: #dbf8ea; box-shadow: inset 0 0 0 1px #2f6650; }
+.public-site .return-atlas .tc-seg label:has(input:focus-visible) { outline: 2px solid var(--tc-accent); outline-offset: 1px; }
+.public-site .return-atlas .tc-seg input:focus-visible + label { outline: 2px solid var(--tc-accent); outline-offset: 1px; }
+.public-site .return-atlas .tc-seg label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.public-site .return-atlas .tc-seg input:disabled + label { opacity: .45; cursor: not-allowed; }
+
+/* Sample line: which matches the numbers below describe. */
+.public-site .return-atlas .tc-sample { min-width: 0; margin: 0; font-size: 12px; line-height: 1.5; color: #94a3b8; }
+.public-site .return-atlas .tc-seg + .tc-sample { margin-top: 8px; }
+.public-site .return-atlas [data-tc-route]:has(> .tc-seg) > .tc-sample { flex: 1 1 200px; margin: 0; }
+.public-site .return-atlas .tc-sample :is(b, strong, [data-tour]) { font-weight: 600; color: #cbd5e1; }
+
+@media (pointer: coarse) {
+  .public-site .return-atlas .tc-seg label { min-height: 44px; }
+}
+@media (max-width: 540px) {
+  .public-site .return-atlas [data-tc-route]:has(> .tc-seg) { gap: 8px; }
+  .public-site .return-atlas .tc-seg { display: flex; width: 100%; }
+  .public-site .return-atlas .tc-seg label { flex: 1 1 0; min-height: 44px; padding: 0 8px; }
+  .public-site .return-atlas [data-tc-route]:has(> .tc-seg) > .tc-sample { flex-basis: 100%; }
+}
+@media (max-width: 380px) {
+  .public-site .return-atlas .tc-seg label { padding: 0 5px; font-size: 12px; }
+}
+/* Browsers without :has() still show the selected and focused segment. */
+@supports not selector(:has(*)) {
+  .public-site .return-atlas .tc-seg input:checked + span { color: #fff; box-shadow: 0 2px 0 var(--tc-accent); }
+  .public-site .return-atlas .tc-seg input:focus-visible + span { outline: 2px solid var(--tc-accent); outline-offset: 4px; }
+}
+@media (forced-colors: active) {
+  .public-site .return-atlas .tc-seg label:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
+  .public-site .return-atlas .tc-seg input:checked + label { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
+}
+
+.return-atlas .atlas-sample-dates {color:#aebdc9;font-size:12px;line-height:1.6;margin:0 0 16px;}
+
+.return-atlas .tc-players { white-space:nowrap; }
+.return-atlas .tc-players::before { content:" · "; }
+@media(max-width:540px) {
+  .public-site .return-atlas .workspace > .section-heading { align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .public-site .return-atlas .workspace > .section-heading h2 { white-space:nowrap; }
+  .public-site .return-atlas .workspace > .section-heading p { flex-shrink:1; margin:0; font-size:11px; }
+  .return-atlas .tc-players { display:inline-block; }
+}
