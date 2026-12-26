@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T14:56:00Z",
+  "updated_at": "2026-12-26T15:25:04Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
@@ -15,15 +15,15 @@
       "next_kickoff_utc": ""
     },
     "epl": {
-      "last_successful_run_at": "2026-12-26T14:11:02Z",
-      "last_price_run_at": "2026-12-26T13:25:00Z",
+      "last_successful_run_at": "2026-12-26T15:25:04Z",
+      "last_price_run_at": "2026-12-26T15:25:04Z",
       "last_detail_run_at": "2026-12-26T07:10:21Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip epl: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "board",
+      "last_decision": "ran",
+      "last_message": "Ran epl in board tier (cadence 55m, fixtures 8).",
+      "next_kickoff_utc": "2026-12-26T17:30:00Z"
     },
     "la-liga": {
       "last_successful_run_at": "2026-12-21T19:27:01Z",
