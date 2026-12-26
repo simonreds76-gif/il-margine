@@ -23,7 +23,8 @@ export type Snapshot = {
 };
 
 export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles" };
-export const gradeOf = (ev: number): Grade => (ev >= 0.2 - 1e-9 ? "A" : ev >= 0.1 - 1e-9 ? "B" : "C");
+/** At 2.00 or shorter, 5% of value is enough for a B. The same rule as panel.py in the match archive. */
+export const gradeOf = (ev: number, odds: number): Grade => (ev >= 0.2 - 1e-9 ? "A" : ev >= 0.1 - 1e-9 || odds <= 2 + 1e-9 ? "B" : "C");
 
 /** Refuses a file that is not the one the board expects, so a broken upload shows as an error and never as "no picks". */
 export function readSnapshot(text: string): Snapshot {
@@ -65,7 +66,7 @@ export function rowsFor(s: Snapshot, f: Filters): Row[] {
       const o = p.odds.find((x) => x.book === f.book && !x.old);
       const ev = o ? o.odds * p.chance - 1 : -1;
       if (!o || ev < 0.05 - 1e-9) continue;
-      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev) };
+      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev, o.odds) };
     }
     if (f.grade === "A" ? row.shownGrade !== "A" : f.grade === "AB" && row.shownGrade === "C") continue;
     rows.push(row);

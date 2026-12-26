@@ -288,7 +288,7 @@ export default function Board({ snapshot, badges, bases, post }: {
             return (
               <li key={g} className="flex items-start gap-3 rounded-lg bg-slate-900/70 p-3">
                 <GradeMark grade={g} />
-                <span><span className="block">{{ A: "EV 20% or more", B: "EV 10 to 20%", C: "EV 5 to 10%" }[g]}</span><span className="block text-xs tabular-nums text-slate-400">ROI {signed(t.roi, 1)} on {t.bets.toLocaleString("en-GB")} bets, likely range {signed(t.low)} to {signed(t.high)}</span></span>
+                <span><span className="block">{{ A: "EV 20% or more", B: "EV 10 to 20%, or 5% and more at 2.00 or shorter", C: "EV 5 to 10%, longer than 2.00" }[g]}</span><span className="block text-xs tabular-nums text-slate-400">ROI {signed(t.roi, 1)} on {t.bets.toLocaleString("en-GB")} bets, likely range {signed(t.low)} to {signed(t.high)}</span></span>
               </li>
             );
           })}
