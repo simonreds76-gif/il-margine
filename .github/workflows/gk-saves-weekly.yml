@@ -1,0 +1,62 @@
+name: GK Saves weekly check
+run-name: GK Saves weekly check
+# Mondays after the outside clock's 11:30 tick, when Sunday's bets are settled: one private Telegram message with the
+# GK Saves v1 results of the last 4 and 12 weeks against what the model expected. Reads one saved file, changes nothing.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/gk-saves-weekly.yml
+      - scripts/gk_saves_weekly.py
+      - scripts/tests/test_gk_saves_weekly.py
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gk-saves-weekly-${{ github.event_name == 'pull_request' && github.event.number || 'main' }}
+  cancel-in-progress: false
+jobs:
+  check:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.ref == 'refs/heads/main' &&
+       (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         endsWith(github.event.workflow_run.display_title, 'T11:30:00Z'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/gk_saves_weekly.py
+            /scripts/tests/test_gk_saves_weekly.py
+      - name: Read the saved bets
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: site
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts/tests/test_gk_saves_weekly.py
+      - name: Send the check
+        if: github.event_name != 'pull_request'
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+        run: python scripts/gk_saves_weekly.py --ledger site/data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv $BY_HAND
