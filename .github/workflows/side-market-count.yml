@@ -1,0 +1,46 @@
+name: Side market count
+# One-off: one read, counts only. This branch is deleted afterwards.
+on:
+  push:
+    branches: [claude/side-market-count]
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: python3 -m pip install --quiet requests
+      - env:
+          FEED_URL: ${{ secrets.TENNIS_SHARP_FEED_URL }}
+          FEED_ACCESS: ${{ secrets.TENNIS_SHARP_FEED_KEY }}
+        run: |
+          cat > /tmp/count.py <<'PY'
+          import collections, os, re, requests, statistics
+          from datetime import datetime, timezone
+          r = requests.get(os.environ["FEED_URL"].rstrip("/") + "/kit/v1/prematch/fixtures", params={"sport_id": 1},
+                           headers={"x-portal-apikey": os.environ["FEED_ACCESS"]}, timeout=40, allow_redirects=False)
+          print("status", r.status_code, "kB", len(r.content) // 1000)
+          if r.status_code != 200: raise SystemExit(1)
+          now = datetime.now(timezone.utc)
+          C = collections.Counter
+          seen, odds, kinds, lines, hours, leagues = C(), C(), collections.defaultdict(C), collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(set)
+          for e in r.json()["events"]:
+              m = [re.search(r" \(([A-Za-z0-9 ]{1,24})\)$", str(e.get(k) or "")) for k in ("home", "away")]
+              label = m[0].group(1) if all(m) and m[0].group(1) == m[1].group(1) else "match"
+              seen[label] += 1
+              p = (e.get("periods") or {}).get("num_0") or {}
+              if not e.get("is_have_odds") or not p: continue
+              odds[label] += 1
+              leagues[label].add(e.get("league_name"))
+              for k, v in p.items():
+                  if isinstance(v, dict) and v: kinds[label][k] += 1
+              lines[label].append(len(p.get("totals") or {}))
+              try: hours[label].append((datetime.fromisoformat(e["starts"].replace("Z", "+00:00")) - now).total_seconds() / 3600)
+              except Exception: pass
+          for label, n in seen.most_common(20):
+              h = sorted(hours[label]) or [0]
+              print(repr(label), "entries", n, "with odds", odds[label], "leagues", len(leagues[label]), "markets", dict(kinds[label].most_common(6)),
+                    "totals lines, median", statistics.median(lines[label] or [0]), "hours to start", round(h[0]), round(h[len(h)//2]), round(h[-1]))
+          PY
+          python3 /tmp/count.py
