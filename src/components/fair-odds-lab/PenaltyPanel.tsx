@@ -13,6 +13,6 @@ export function PenaltyPanel({ club, penalty, lineup }: { club: string; penalty:
     {penalty.order.length > 0 && <ol>{penalty.order.map((o, i) => <li key={o.name} data-in={o.inXI ?? undefined}>
       <span>{labels[i]}</span><b>{o.name}</b>{o.inXI === true && <em>starts</em>}{o.inXI === false && <em>not in XI</em>}</li>)}</ol>}
     <p>{penaltySummary(penalty, lineup)}</p>
-    {penalty.href && <Link prefetch={false} href={penalty.href}>{club} penalty guide ↗</Link>}
+    {penalty.href && <Link prefetch={false} href={penalty.href}>{club} penalty guide</Link>}
   </div>;
 }

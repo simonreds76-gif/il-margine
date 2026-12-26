@@ -25,10 +25,10 @@ export type PitchSide = {
 
 export function PitchKey() {
   return <ul className={styles.pitchKey} aria-label="How to read the line-ups">
-    <li><strong className={styles.bookKey}>UK bookmaker price</strong> above each player</li>
+    <li><strong className={styles.bookKey}>Best UK odds</strong> above each player</li>
     <li><strong className={styles.fairKey}>Our fair</strong> below the name</li>
     <li><span className={styles.evKey}>+/−%</span> EV, shown only for a current comparison</li>
-    <li><i>P</i> first-choice penalty taker · <i>P2</i> highest listed taker starting</li>
+    <li><i>P</i> first penalty taker, <i>P2</i> next in line when he is out</li>
   </ul>;
 }
 

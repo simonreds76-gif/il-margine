@@ -30,7 +30,7 @@
 .public-site .return-atlas .tc-seg input:disabled + label { opacity: .45; cursor: not-allowed; }
 
 /* Sample line: which matches the numbers below describe. */
-.public-site .return-atlas .tc-sample { min-width: 0; margin: 0; font-size: 12px; line-height: 1.5; color: #94a3b8; }
+.public-site .return-atlas .tc-sample { min-width: 0; margin: 0; font-size: 13px; line-height: 1.5; color: #94a3b8; }
 .public-site .return-atlas .tc-seg + .tc-sample { margin-top: 8px; }
 .public-site .return-atlas [data-tc-route]:has(> .tc-seg) > .tc-sample { flex: 1 1 200px; margin: 0; }
 .public-site .return-atlas .tc-sample :is(b, strong, [data-tour]) { font-weight: 600; color: #cbd5e1; }
@@ -45,7 +45,7 @@
   .public-site .return-atlas [data-tc-route]:has(> .tc-seg) > .tc-sample { flex-basis: 100%; }
 }
 @media (max-width: 380px) {
-  .public-site .return-atlas .tc-seg label { padding: 0 5px; font-size: 12px; }
+  .public-site .return-atlas .tc-seg label { padding: 0 5px; font-size: 13px; }
 }
 /* Browsers without :has() still show the selected and focused segment. */
 @supports not selector(:has(*)) {
@@ -57,13 +57,13 @@
   .public-site .return-atlas .tc-seg input:checked + label { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
 }
 
-.return-atlas .atlas-sample-dates {color:#aebdc9;font-size:12px;line-height:1.6;margin:0 0 16px;}
+.return-atlas .atlas-sample-dates {color:#aebdc9;font-size:13px;line-height:1.6;margin:0 0 16px;}
 
 .return-atlas .tc-players { white-space:nowrap; }
 .return-atlas .tc-players::before { content:" · "; }
 @media(max-width:540px) {
   .public-site .return-atlas .workspace > .section-heading { align-items:baseline; gap:8px; flex-wrap:wrap; }
   .public-site .return-atlas .workspace > .section-heading h2 { white-space:nowrap; }
-  .public-site .return-atlas .workspace > .section-heading p { flex-shrink:1; margin:0; font-size:11px; }
+  .public-site .return-atlas .workspace > .section-heading p { flex-shrink:1; margin:0; font-size:13px; }
   .return-atlas .tc-players { display:inline-block; }
 }

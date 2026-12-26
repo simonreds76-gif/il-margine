@@ -4,7 +4,7 @@
 .public-site .return-atlas .detail-stat small { display: block; margin-top: 5px; color: var(--muted); }
 .public-site .return-atlas .ra-now-showing { margin: 16px 0 10px; outline: 0; }
 .public-site .return-atlas .ra-now-showing button {
-  min-height: 32px; margin-left: 4px; padding: 0 10px; border: 1px solid #36534f; border-radius: 8px; background: #15242b; color: #adf5d8; font-size: 12px;
+  min-height: 32px; margin-left: 4px; padding: 0 10px; border: 1px solid #36534f; border-radius: 8px; background: #15242b; color: #adf5d8; font-size: 13px;
 }
 
 .public-site .return-atlas .ra-luck,
@@ -19,7 +19,7 @@
 .public-site .return-atlas .ra-luck p strong { color: var(--text); }
 .public-site .return-atlas .ra-luck p:last-child,
 .public-site .return-atlas .ra-moves p.ra-foot { margin-bottom: 0; }
-.public-site .return-atlas .ra-moves p.ra-foot { margin-top: 12px; font-size: 12px; }
+.public-site .return-atlas .ra-moves p.ra-foot { margin-top: 12px; font-size: 13px; }
 
 .public-site .return-atlas .ra-luck-track { position: relative; height: 34px; border-radius: 10px; background: #0b1219; }
 .public-site .return-atlas .ra-luck-zone { position: absolute; top: 8px; bottom: 8px; border-radius: 6px; background: #3a4a5a; }
@@ -27,15 +27,15 @@
 .public-site .return-atlas .ra-luck-dot {
   position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px #0b1219;
 }
-.public-site .return-atlas .ra-luck-scale { position: relative; height: 18px; margin-top: 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.public-site .return-atlas .ra-luck-scale { position: relative; height: 18px; margin-top: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .public-site .return-atlas .ra-luck-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 
-.public-site .return-atlas .ra-moves td small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.public-site .return-atlas .ra-moves td small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
 .public-site .return-atlas .ra-moves td { font-variant-numeric: tabular-nums; }
 .public-site .return-atlas .ra-moves tr[data-move=toFavourite] td { border-top: 2px solid var(--line); }
 
 .public-site .return-atlas .ra-grid table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
-.public-site .return-atlas dialog .ra-grid thead th { padding: 0 0 6px; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 500; text-align: center; letter-spacing: 0; text-transform: none; }
+.public-site .return-atlas dialog .ra-grid thead th { padding: 0 0 6px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 500; text-align: center; letter-spacing: 0; text-transform: none; }
 .public-site .return-atlas dialog .ra-grid tbody th { width: 44px; padding: 0; border: 0; background: none; letter-spacing: 0; text-transform: none; color: var(--text); font-size: 13px; font-weight: 500; text-align: left; font-variant-numeric: tabular-nums; }
 .public-site .return-atlas .ra-grid th:first-child { width: 44px; }
 .public-site .return-atlas .ra-grid td { padding: 0; border: 0; }
@@ -44,7 +44,7 @@
   background: color-mix(in srgb, var(--tone, transparent) var(--heat, 0%), #1a2530); color: var(--text); font-variant-numeric: tabular-nums;
 }
 .public-site .return-atlas .ra-cell strong { font-size: 14px; font-weight: 600; }
-.public-site .return-atlas .ra-cell small { color: #c3d0d6; font-size: 11px; }
+.public-site .return-atlas .ra-cell small { color: #c3d0d6; font-size: 13px; }
 .public-site .return-atlas .ra-cell.is-small strong { color: var(--muted); font-weight: 500; }
 .public-site .return-atlas .ra-cell.is-empty { background: none; color: #5d6d78; }
 .public-site .return-atlas button.ra-cell:hover { border-color: #6f8794; }
@@ -57,7 +57,7 @@
 /* Profit chart: luck range and years. */
 .public-site .return-atlas [data-luck-band] { fill: #8ea3b5; opacity: .17; }
 .public-site .return-atlas [data-time-tick] { stroke: var(--line); }
-.public-site .return-atlas .profit-years { position: relative; height: 18px; margin: 10px 0 16px 60px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.public-site .return-atlas .profit-years { position: relative; height: 18px; margin: 10px 0 16px 60px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .public-site .return-atlas .profit-years span { position: absolute; white-space: nowrap; }
 .public-site .return-atlas .luck-toggle {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; text-align: left;
@@ -65,11 +65,11 @@
 .public-site .return-atlas .luck-toggle i { flex: 0 0 26px; height: 16px; border: 1px solid #8ea3b5; border-radius: 4px; }
 .public-site .return-atlas .luck-toggle[aria-pressed=true] i { background: #8ea3b555; }
 .public-site .return-atlas .luck-toggle strong { display: block; font-size: 13px; font-weight: 600; }
-.public-site .return-atlas .luck-toggle small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.public-site .return-atlas .luck-toggle small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.45; }
 
 /* Ranking table. */
-.public-site .return-atlas .ra-expected-col small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; white-space: nowrap; }
-.public-site .return-atlas .ra-beyond { display: inline-block; margin-top: 5px; padding: 2px 7px; border: 1px solid #4a6a7d; border-radius: 6px; color: #b9d9ea; font-size: 11px; font-style: normal; white-space: nowrap; }
+.public-site .return-atlas .ra-expected-col small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.public-site .return-atlas .ra-beyond { display: inline-block; margin-top: 5px; padding: 2px 7px; border: 1px solid #4a6a7d; border-radius: 6px; color: #b9d9ea; font-size: 13px; font-style: normal; white-space: nowrap; }
 
 @media (max-width: 540px) {
   /* The fifth cell of each phone card, and its sort chip. */
@@ -95,7 +95,7 @@
 .public-site .return-atlas .ra-record-filters > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 600; list-style: none; }
 .public-site .return-atlas .ra-record-filters > summary::-webkit-details-marker { display: none; }
 .public-site .return-atlas .ra-record-filters > summary .ra-glyph { width: 20px; height: 20px; flex: 0 0 20px; color: var(--accent); }
-.public-site .return-atlas .ra-record-filters > summary small { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 400; }
+.public-site .return-atlas .ra-record-filters > summary small { flex: 1; min-width: 0; color: var(--muted); font-size: 13px; font-weight: 400; }
 .public-site .return-atlas .ra-record-filters[open] > summary .ra-chevron { transform: rotate(180deg); }
 .public-site .return-atlas .ra-record-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 14px 14px; }
 .public-site .return-atlas .ra-record-fields select { width: 100%; min-height: 44px; text-overflow: ellipsis; }
@@ -110,7 +110,7 @@
 .public-site .return-atlas .filter-field select:disabled { opacity: .55; }
 @media (max-width: 560px) {
   .public-site .return-atlas .ra-record-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 12px 12px; }
-  .public-site .return-atlas .ra-share :is(button, a) { flex: 1 1 auto; gap: 6px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+  .public-site .return-atlas .ra-share :is(button, a) { flex: 1 1 auto; gap: 6px; padding: 0 8px; font-size: 13px; white-space: nowrap; }
 }
 
 .public-site .return-atlas .ra-lower { display: inline-block; min-height: 44px; margin: 10px; padding: 0 16px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 14px; }
@@ -121,7 +121,7 @@
 @media (max-width: 560px) {
   .public-site .return-atlas .ra-record-fields .filter-field:has([data-record-filter=opponent], [data-record-filter=tournament]) { grid-column: 1 / -1; }
 }
-.public-site .return-atlas .detail-stat .sample-note { min-height: 0; padding: 2px 6px; border-radius: 5px; font-size: 10px; line-height: 1.4; vertical-align: middle; }
+.public-site .return-atlas .detail-stat .sample-note { min-height: 0; padding: 2px 6px; border-radius: 5px; font-size: 13px; line-height: 1.4; vertical-align: middle; }
 @media (max-width: 560px) {
   .public-site .return-atlas .filters .field-tournament,
   .public-site .return-atlas .filters .field-activity { grid-column: 1 / -1; }
