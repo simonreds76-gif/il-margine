@@ -146,7 +146,7 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
               <TrackedLink key={pick.id} href={publicTipPath(pick)}
                 prefetch={false}
                 eventName="homepage_to_pick_click"
-                eventParams={{ bet_id: pick.id, market: pick.market, source: "todays_edge" }}
+                eventParams={{ bet_id: pick.id, market: pick.market, placement: "todays_edge" }}
                 className={styles.pick}>
                 <div className={styles.pickHeading}>
                   <span className={styles.sportBadge}>
@@ -182,7 +182,7 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
         <div className={cardRoutes.length > 1 ? styles.cardRoutes : undefined}>
           {cardRoutes.map((route) => <TrackedLink key={route.href} href={route.href}
             eventName={route.href === "/track-record" ? "track_record_click" : "today_edge_open_full_card"}
-            eventParams={{ source: "todays_edge", filter: route.filter }} className={styles.fullCard}>
+            eventParams={{ placement: "todays_edge", filter: route.filter }} className={styles.fullCard}>
             {route.label}
           </TrackedLink>)}
         </div>
