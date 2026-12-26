@@ -62,7 +62,7 @@ class Board:
             held[market, line] = max(held.get((market, line), 0), seen or at)
 
     def receipts(self, folder):
-        """The four full readings a day: corners and cards of every match, with Pinnacle's stake limit."""
+        """The full readings before kick-offs, four a day at most: corners and cards of every match, with Pinnacle's stake limit."""
         first = str((datetime.fromtimestamp(self.now, timezone.utc) - timedelta(days=DAYS)).date())
         last, own = 0, {}
         for path in sorted(p for d in folder.glob("20*") if d.name >= first for p in d.glob("*.json.gz")):

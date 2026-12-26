@@ -40,8 +40,9 @@ jobs:
             echo "due=yes" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          case "$(TZ=Europe/London date +%H%M)" in
-            13[345]?|14[012]?|16??|18[345]?|19[012]?|21??) echo "due=yes" >> "$GITHUB_OUTPUT" ;;
+          # At most four readings a day, placed before the day's kick-offs by scripts/corner_times.py.
+          case "$(TZ=Europe/London date +%H)" in
+            0[89]|1?|2[01]) echo "due=yes" >> "$GITHUB_OUTPUT" ;;
           esac
       - uses: actions/checkout@v5
         if: steps.clock.outputs.due == 'yes'
@@ -82,6 +83,8 @@ jobs:
       - name: Read in source order or verify a reviewed refusal
         id: plan
         if: steps.slot.outputs.due == 'yes'
+        env:
+          SLOT: ${{ steps.slot.outputs.slot }}
         run: python3 -B scripts/private_corner_prices.py plan .private-prices "$RUNNER_TEMP/direct.py"
       - name: Install the same HTTP client as the Desk
         if: steps.plan.outputs.reserved != ''

@@ -239,7 +239,6 @@ def read_sharp(info=None):
 
 TARGET_BOOK_ID = 5
 READER_SHA = "9d500d1e11678f4e292c8472c47947756d01886905b5ef4448f6c3d2477f5174"
-WINDOWS = (810, 960, 1110, 1260)  # UK minutes from midnight
 
 
 def now():
@@ -254,21 +253,30 @@ def parse(value):
         return None
 
 
-def window(t, folder, reserved=None):
-    local = t.astimezone(ZoneInfo("Europe/London"))
-    minute = local.hour * 60 + local.minute
-    for start in WINDOWS:
-        if 0 <= minute-start < 60:
-            slot = f"{local.date()}-{start}"
-            if reserved != slot and (folder / str(t.date()) / "attempts" / (slot + ".json")).exists():
-                return None
-            for receipt in (folder / str(t.date())).glob("*.json.gz"):
-                if not verified(receipt):
-                    raise ValueError("Invalid private receipt")
-                if json.loads(gzip.decompress(receipt.read_bytes())).get("window") == slot:
-                    return None
-            return slot
-    return None
+def finished(day):
+    return {json.loads(gzip.decompress(r.read_bytes())).get("window") for r in day.glob("*.json.gz")}
+
+
+def window(t, folder):
+    """A name for this reading when now is one of today's best times before kick-offs, else None."""
+    from corner_times import due
+
+    day = folder / str(t.date())
+    for receipt in day.glob("*.json.gz"):
+        if not verified(receipt):
+            raise ValueError("Invalid private receipt")
+    # An unfinished attempt may have used its call. The allowance blocks the rest of the day too.
+    if {p.stem for p in (day / "attempts").glob("*.json")} - finished(day):
+        return None
+    return f"{t.date()}-{t.hour * 60 + t.minute}" if due(folder, t) else None
+
+
+def held(slot, t):
+    """The name given by the check a few minutes ago, still good for this run."""
+    found = re.fullmatch(r"(\d{4}-\d\d-\d\d)-(\d{1,4})", slot or "")
+    if not found or found[1] != str(t.date()) or not 0 <= t.hour * 60 + t.minute - int(found[2]) <= 15:
+        raise ValueError("Expired window")
+    return slot
 
 
 def pair_direct(rows, at):
@@ -470,8 +478,9 @@ def plan(root, reader, start, slot, *, review=False):
 def complete(root, reservation, at, *, review=False):
     from corner_allowance import STOP
     folder = root / "prices/football-corners"
-    expected = review_slot(at) if review else window(at, folder, reservation)
-    if not reservation or expected != reservation:
+    expected = review_slot(at) if review else held(reservation, at)
+    done = not review and reservation in finished(folder / str(at.date()))
+    if not reservation or expected != reservation or done:
         raise ValueError("Expired window")
     attempt = folder / str(at.date()) / "attempts" / (reservation+".json")
     snapshot = json.loads(attempt.read_bytes())
@@ -568,11 +577,15 @@ def main(args):
     if args[0] == "complete":
         snapshot = complete(root, args[2], start, review=review)
     else:
-        slot = review_slot(start) if review else window(start, folder)
+        if review:
+            slot = review_slot(start)
+        else:
+            slot = held(os.environ.get("SLOT"), start) if args[0] == "plan" else window(start, folder)
         if not slot:
             return
         if args[0] == "check":
             emit("due", "yes")
+            emit("slot", slot)
             return
         if args[0] != "plan":
             raise ValueError("Unknown command")

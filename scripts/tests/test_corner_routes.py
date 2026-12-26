@@ -4,7 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from test_private_corner_prices import c, T
 
@@ -74,13 +74,25 @@ class Routes(unittest.TestCase):
             self.assertFalse(c.pair_direct(rows, T))
         self.assertFalse(c.pair_direct([row, under], T+timedelta(minutes=1)))
 
-    def test_window_and_duplicate(self):
-        with tempfile.TemporaryDirectory() as tmp:
+    def test_window_is_named_once_and_held_for_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("corner_times.due", return_value=True):
             folder = Path(tmp)
-            self.assertIsNone(c.window(T.replace(hour=11), folder))
-            self.assertIsNotNone(c.window(T, folder))
-            c.store(folder, {"observed_at": c.stamp(T), "window": c.window(T, folder), "lines":[]})
-            self.assertIsNone(c.window(T+timedelta(minutes=1), folder))
+            slot = c.window(T, folder)
+            self.assertEqual(c.held(slot, T + timedelta(minutes=3)), slot)
+            for late in (T - timedelta(minutes=1), T + timedelta(minutes=16), T + timedelta(days=1)):
+                with self.assertRaises(ValueError):
+                    c.held(slot, late)
+            for bad in (None, "", "2030-01-02", slot + "/../x"):
+                with self.assertRaises(ValueError):
+                    c.held(bad, T)
+            attempts = folder / str(T.date()) / "attempts"
+            attempts.mkdir(parents=True)
+            (attempts / (slot + ".json")).write_text("{}")
+            self.assertIsNone(c.window(T + timedelta(minutes=15), folder))
+            c.store(folder, {"observed_at": c.stamp(T), "window": slot, "lines": []})
+            self.assertIsNotNone(c.window(T + timedelta(minutes=15), folder))
+        with tempfile.TemporaryDirectory() as tmp, patch("corner_times.due", return_value=False):
+            self.assertIsNone(c.window(T, Path(tmp)))
 
 if __name__ == "__main__":
     unittest.main()

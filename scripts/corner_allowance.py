@@ -34,7 +34,7 @@ def spare(root, at, reservation=None, *, review=False):
                 reported = max(reported, used)
     if not latest or at-latest > timedelta(minutes=30):
         raise ValueError("No fresh health records")
-    # UK windows are all after midday. Their UTC and UK dates agree all year.
+    # Readings only happen while the UTC and UK dates agree (corner_times.py).
     folder = root / "prices/football-corners" / day
     pending = {p.stem for p in (folder/"attempts").glob("*.json")}
     corners, left = 0, None
