@@ -56,7 +56,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
     <>
       {trial && (
         <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
-          <strong>Paper test, not for tips.</strong> Fouls won at the best UK odds, on the player&apos;s own count. First look after 100 settled bets, decision after 300.
+          <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. First look after 100 settled bets, decision after 300.
         </p>
       )}
       <section aria-label="Result filters" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -71,7 +71,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
           {Object.entries(markets).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>}
         <select aria-label="Split by" className={control} value={split} onChange={(e) => setSplit(e.target.value as Split)}>
-          {!trial && <option value="market">By market</option>}<option value="grade">By grade</option><option value="book">By bookmaker</option><option value="league">By league</option>
+          {!trial && <option value="market">By market</option>}<option value="grade">By grade</option>{!trial && <option value="book">By bookmaker</option>}<option value="league">By league</option>
         </select>
       </section>
 
@@ -92,7 +92,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
             </table>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            One unit on each signal, at the best odds of every UK bookmaker we read when it was shown. A non-starter is void. The likely range appears after 30 matches.
+            One unit on each signal, {trial ? "at Bet365's odds" : "at the best odds of every UK bookmaker we read"} when it was shown. A non-starter is void. The likely range appears after 30 matches.
             {split === "book" && " A signal with the same best odds at two bookmakers counts for both, so the rows add up to more than the total."}
             {total.held > 0 && ` ${total.held} held because the substitutions were unclear.`}
           </p>
@@ -117,7 +117,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
               </div>
               <p className="shrink-0 text-right tabular-nums">
                 {p.state === "settled" ? (
-                  <><span className={`font-semibold ${tone(p.units)}`}>{p.units! > 0 ? "Won" : "Lost"} {signed(p.units!, 2, "u")}</span><span className="block text-xs text-slate-400">He had {p.hit}</span></>
+                  <><span className={`font-semibold ${tone(p.units)}`}>{p.units! > 0 ? "Won" : "Lost"} {signed(p.units!, 2, "u")}</span><span className="block text-xs text-slate-400">{trial ? "He and his substitute had" : "He had"} {p.hit}</span></>
                 ) : <span className="text-slate-400">{{ void: "Void", held: "On hold", waiting: "Waiting" }[p.state]}</span>}
               </p>
             </li>
