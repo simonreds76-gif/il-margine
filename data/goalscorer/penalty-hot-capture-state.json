@@ -441,18 +441,19 @@
     "7341764857327068641": "2026-12-25",
     "15858868389461544913": "2026-12-26",
     "4057414204426366454": "2026-12-26",
-    "13770296856700886624": "2026-12-26"
+    "13770296856700886624": "2026-12-26",
+    "5419248274987144403": "2026-12-26"
   },
-  "updated_at": "2026-12-26T16:38:53.470596+00:00",
+  "updated_at": "2026-12-26T16:55:57.745595+00:00",
   "checked_this_run": 3,
   "errors": [
     {
-      "match_id": "11236345758553118575",
-      "reason": "unresolved_player_timeline"
+      "match_id": "10694655475173299925",
+      "reason": "No verified penalty source for AFC Bournemouth at Tottenham Hotspur"
     },
     {
-      "match_id": "2036462142731469393",
-      "reason": "unresolved_player_timeline"
+      "match_id": "3639353787033079499",
+      "reason": "No verified penalty source for Brighton & Hove Albion at Fulham"
     }
   ],
   "fixtures": {
@@ -19830,15 +19831,24 @@
         "status": {
           "utcTime": "2026-12-26T15:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-26",
       "report_key": "5419248274987144403",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
-      "pending_since": "2026-12-26T02:37:45.850830+00:00"
+      "pending_since": "2026-12-26T02:37:45.850830+00:00",
+      "last_attempt": "2026-12-26T16:55:57.745595+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-26T16:55:57.745595+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "3639353787033079499": {
       "league": "epl",
@@ -19856,7 +19866,7 @@
         "status": {
           "utcTime": "2026-12-26T15:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -19864,7 +19874,13 @@
       "report_key": "3639353787033079499",
       "state": "pending",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
-      "pending_since": "2026-12-26T02:37:45.850830+00:00"
+      "pending_since": "2026-12-26T02:37:45.850830+00:00",
+      "last_attempt": "2026-12-26T16:55:57.745595+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Brighton & Hove Albion at Fulham",
+      "next_attempt": "2026-12-26T17:55:57.745595+00:00"
     },
     "16066613365097517549": {
       "league": "epl",
@@ -19908,7 +19924,7 @@
         "status": {
           "utcTime": "2026-12-26T15:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -19916,7 +19932,13 @@
       "report_key": "10694655475173299925",
       "state": "pending",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
-      "pending_since": "2026-12-26T02:37:45.850830+00:00"
+      "pending_since": "2026-12-26T02:37:45.850830+00:00",
+      "last_attempt": "2026-12-26T16:55:57.745595+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for AFC Bournemouth at Tottenham Hotspur",
+      "next_attempt": "2026-12-26T17:55:57.745595+00:00"
     },
     "13939685571928387112": {
       "league": "epl",
@@ -20894,7 +20916,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-26T13:24:32.326473+00:00",
+      "checked_at": "2026-12-26T16:55:57.745595+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20950,14 +20972,14 @@
     },
     "20261225": {
       "ok": true,
-      "checked_at": "2026-12-26T16:38:53.470596+00:00",
+      "checked_at": "2026-12-26T16:55:57.745595+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-26T16:38:53.470596+00:00",
+      "checked_at": "2026-12-26T16:55:57.745595+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -20974,8 +20996,8 @@
   "coverage": {
     "expected": 450,
     "linked_duplicate_ids": 3,
-    "verified": 442,
-    "pending": 8,
+    "verified": 443,
+    "pending": 7,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
