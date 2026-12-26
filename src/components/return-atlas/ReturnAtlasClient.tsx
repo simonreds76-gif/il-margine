@@ -15,7 +15,7 @@ import "@/app/return-atlas/atlas-record.css";
 
 const prettyDay = (iso:string) => new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));
 const tours = [
-  {id:"atp", label:"ATP", note:"Main tour & Slams"},
+  {id:"atp", label:"ATP", note:"Main tour and Slams"},
   {id:"challenger", label:"Challenger", note:"Challenger Tour"},
   {id:"combined", label:"All", note:"Both tours together"}
 ] as const;
@@ -122,21 +122,21 @@ export default function ReturnAtlasClient({indexUrl,detailsBase,version,checkedA
     return ()=>{controller.abort();dispose?.()};
   },[tour,ready,attempt,indexUrl,checkedAt,detailsBase,version]);
   return <section data-tour-sample={tour} className="ra-scope"><div data-tc-route="return-atlas" data-tour={tour}>
-    <p className="ra-eyebrow"><span aria-hidden="true">Tour sample</span><span className="ra-eyebrow__note">{tours.find(t=>t.id===tour)?.note}</span></p>
-    <fieldset className="tc-seg tc-seg--tour"><legend className="sr-only">Tour sample</legend>
+    <p className="ra-eyebrow"><span aria-hidden="true">Tour</span><span className="ra-eyebrow__note">{tours.find(t=>t.id===tour)?.note}</span></p>
+    <fieldset className="tc-seg tc-seg--tour"><legend className="sr-only">Tour</legend>
       {tours.map(t=><label key={t.id} className="tc-seg__option" data-tour={t.id}>
         <input className="tc-seg__input" type="radio" name="return-tour" value={t.id} checked={tour===t.id} onChange={()=>change(t.id)}/>
         <span>{t.label}</span>
         <TourMark id={t.id}/>
       </label>)}</fieldset>
     <p className="tc-sample" role="status"><strong className="tc-sample__tour">{tour==="combined"?"ATP + Challenger":tours.find(t=>t.id===tour)?.label}</strong>
-      <span className="tc-sample__detail"> · {error ? "Archive unavailable" : summary || "Loading records…"}</span>{summary && <span className="tc-players">{playerCount.toLocaleString("en-GB")} players</span>}</p>
+      <span className="tc-sample__detail">: {error ? "not available right now" : summary || "Loading records…"}</span>{summary && <span className="tc-players">{playerCount.toLocaleString("en-GB")} players</span>}</p>
     {summary && !error && <span className="tc-meter" aria-hidden="true"><i style={{width:share+"%"}}/></span>}</div>
     {error && <div role="alert">The selected archive couldn’t load. <button type="button" onClick={()=>setAttempt(x=>x+1)}>Try again</button></div>}
     {summary && !error && <p className="atlas-sample-dates">
       {tour!=="challenger" && <>ATP priced through {prettyDay(atpRelease.through)}. </>}
       {tour!=="atp" && <>Challenger priced through {prettyDay(challenger.through)}{challenger.through===challenger.resultsThrough?" (same as results)":", results through "+prettyDay(challenger.resultsThrough)}. </>}
-      2021 uses opening odds. Later seasons use recorded pre-match odds.
+      2021 uses opening odds, later seasons the last odds before the match.
     </p>}
     <div ref={root} hidden={error}/>
     <noscript>Enable JavaScript to explore the three tour samples.</noscript>

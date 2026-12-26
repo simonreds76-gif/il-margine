@@ -94,8 +94,8 @@ export default function WtaAtlasClient({ tours, pages, checkedAt }: Props) {
   }, [tour, book, ready, key, tours, pages, checkedAt]);
   const tourLabel = tourChoices.find(choice => choice.id === tour)!;
   return <section data-tour-sample={tour} className="ra-scope"><div data-tc-route="return-atlas" data-tour={tour}>
-    <p className="ra-eyebrow"><span aria-hidden="true">Tour sample</span><span className="ra-eyebrow__note">{tourLabel.note}</span></p>
-    <fieldset className="tc-seg tc-seg--tour" style={two}><legend className="sr-only">Tour sample</legend>
+    <p className="ra-eyebrow"><span aria-hidden="true">Tour</span><span className="ra-eyebrow__note">{tourLabel.note}</span></p>
+    <fieldset className="tc-seg tc-seg--tour" style={two}><legend className="sr-only">Tour</legend>
       {tourChoices.map(choice => <label key={choice.id} className="tc-seg__option" data-tour={choice.id}>
         <input className="tc-seg__input" type="radio" name="wta-tour" value={choice.id} checked={tour === choice.id} onChange={() => change({ tour: choice.id, book })} />
         <span>{choice.label}</span>
@@ -109,7 +109,7 @@ export default function WtaAtlasClient({ tours, pages, checkedAt }: Props) {
         <span className="tc-mark tc-mark--book" data-book={choice.id} aria-hidden="true"><img src={choice.logo} alt="" width={66} height={28} decoding="async" draggable={false} /></span>
       </label>)}</fieldset>}
     <p className="tc-sample" role="status"><strong className="tc-sample__tour">{tourLabel.label}</strong>
-      <span className="tc-sample__detail"> · {error ? "Archive unavailable" : summary?.text || "Loading records…"}</span>{summary && <span className="tc-players">{summary.players.toLocaleString("en-GB")} players</span>}</p>
+      <span className="tc-sample__detail">: {error ? "not available right now" : summary?.text || "Loading records…"}</span>{summary && <span className="tc-players">{summary.players.toLocaleString("en-GB")} players</span>}</p>
     {summary && !error && <span className="tc-meter" aria-hidden="true"><i style={{ width: summary.share + "%" }} /></span>}</div>
     {error && <div role="alert">The selected archive couldn’t load. <button type="button" onClick={() => setAttempt(x => x + 1)}>Try again</button></div>}
     {summary && !error && <p className="atlas-sample-dates">Prices: {summary.note} {tour === "main" ? "WTA 125 is a separate sample." : "The main tour is a separate sample."}</p>}

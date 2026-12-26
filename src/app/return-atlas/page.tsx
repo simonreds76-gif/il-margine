@@ -44,13 +44,12 @@ export default function ReturnAtlasPage() {
     <main className={`return-atlas ${frame.page}`} data-look="ledger">
       <AtlasPageHeader edition="tennis" description="What 1u on every match would have returned, player by player, on the ATP and Challenger tours.">
         <AtlasTourLinks current="men" />
-        <details className={frame.help}><summary>How it works &amp; coverage</summary><p>Completed main-draw singles with odds for both players. One unit per match. Eligible results are completed men’s main-draw singles. Qualifiers, retirements and walkovers are excluded. ATP through {date(release.through)}. Challenger through {date(challenger.through)}.</p><p>Challenger odds cover {challenger.matches.toLocaleString("en-GB")} of {challengerTotal.toLocaleString("en-GB")} eligible results ({(100*challenger.matches/challengerTotal).toFixed(1)}%). In {latestChallengerYear[0]}, {latestChallengerYear[1].accepted.toLocaleString("en-GB")} of {latestChallengerYear[1].archive_completed_main_draw_matches.toLocaleString("en-GB")} have verified paired odds. Only priced matches enter the ROI.</p><p>Choose a player or explore the rankings. Open a record to inspect its matches and profit curve. For serve, return and head to head statistics, <Link href="/tennis-matchup" prefetch={false}>open Matchup Lab</Link>.</p><a href="#how-it-works">Read the full guide ↓</a></details>
+        <details className={frame.help}><summary>How it works and what is covered</summary><p>Completed main-draw singles with odds for both players. One unit per match. Eligible results are completed men’s main-draw singles. Qualifiers, retirements and walkovers are excluded. ATP through {date(release.through)}. Challenger through {date(challenger.through)}.</p><p>Challenger odds cover {challenger.matches.toLocaleString("en-GB")} of {challengerTotal.toLocaleString("en-GB")} eligible results ({(100*challenger.matches/challengerTotal).toFixed(1)}%). In {latestChallengerYear[0]}, {latestChallengerYear[1].accepted.toLocaleString("en-GB")} of {latestChallengerYear[1].archive_completed_main_draw_matches.toLocaleString("en-GB")} have verified paired odds. Only priced matches enter the ROI.</p><p>Choose a player or explore the rankings. Open a record to inspect its matches and profit curve. For serve, return and head to head statistics, <Link href="/tennis-matchup" prefetch={false}>open Matchup Lab</Link>.</p><a href="#how-it-works">Read the full guide</a></details>
       </AtlasPageHeader>
       <ReturnAtlasClient indexUrl={release.indexUrl} detailsBase={release.detailsBase} version={release.version} checkedAt={release.checkedAt} />
       <TennisMatchdayPromo />
       <PlayerPageLinks />
       <section className="atlas-about" aria-label="About Return Atlas">
-        <p className="about-eyebrow">THE RECORD BEHIND THE RETURNS</p>
         <h2>Tennis betting history by tour</h2>
         <p className="about-intro">See how backing a player, or their opponent, would have performed at recorded odds. Compare seasons, surfaces and results as favourite or underdog across ATP and Challenger main-draw singles, including the Grand Slams in the ATP view.</p>
         <dl className="about-numbers">
@@ -71,9 +70,9 @@ export default function ReturnAtlasPage() {
         <details><summary className="cursor-pointer py-3 font-semibold text-slate-200">How do odds-range filters work?</summary><p>Choose a preset range or enter your own minimum and maximum decimal odds. The range always describes the named player, even when betting against them. Rankings, profit curves and match counts update for that selection. In each player’s record, compare the odds bands side by side and select one to see the matches behind it.</p><p>Preset bands include the starting price and stop before the next band: 2.50 belongs to 2.50–3.00. Custom ranges include both limits. The minimum-match filter applies after the odds, season, surface and player-role filters. A high historical ROI from a small sample is not evidence of a repeatable edge.</p></details>
         <details><summary className="cursor-pointer py-3 font-semibold text-slate-200">Are these Il Margine’s published tennis picks?</summary><p>No. This is a historical research tool showing what backing each player or opponent would have returned. Our <Link href="/tennis-tips" prefetch={false}>published tennis tips and results</Link> are tracked separately.</p></details>
         <p className="about-note">Historical returns describe what happened. They do not predict future profits.</p>
-        <Link href="/return-atlas/credits" prefetch={false}>Data &amp; photo credits →</Link>
+        <Link href="/return-atlas/credits" prefetch={false}>Data and photo credits</Link>
       </section>
-      <RelatedLinks title="Explore the player behind the return." links={[
+      <RelatedLinks title="Useful next" links={[
         { href: "/tennis-matchup", title: "Tennis Matchup Lab", description: "Compare playing profiles and previous meetings." },
         { href: "/tennis-tips", title: "Tennis tips & results", description: "Published selections and competition records." },
         { href: "/resources/tennis-retirement-rules", title: "Tennis retirement rules", description: "Check how bookmakers settle an unfinished match." },

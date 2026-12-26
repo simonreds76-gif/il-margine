@@ -21,15 +21,15 @@ const date = (value?: string | null) => value && Number.isFinite(Date.parse(valu
 export function LabHitsSection({ highlights, record, publishedAt }: { highlights: LabHighlight[]; record: HitsRecord | null; publishedAt: string | null }) {
   const latest = date(highlights[0]?.kickoff ?? highlights[0]?.date);
   return <section id="lab-hits" aria-labelledby="lab-hits-title">
-    <header><h2 id="lab-hits-title">Latest settled winners</h2>
-      <p>Winning goalscorer prices recorded above our fair. A signal label identifies a published pick.</p></header>
+    <header><h2 id="lab-hits-title">Latest winners</h2>
+      <p>Goalscorers whose odds were above our fair odds before the match, and who scored.</p></header>
     {highlights.length > 0 ? <ol>{highlights.map(h => {
       const book = ukFootballBookName(h.bestBookmaker), logo = ukFootballBookLogo(h.bestBookmaker);
       const row = <>
         <span className="lh-face"><PlayerPortrait name={h.player} src={h.playerPhotoUrl} size={36}/></span>
         <b>{h.player}</b>
         <span className="lh-ev">{signedMetric(priceGapPercent(h.bestOdds, h.fairOdds), "%")}</span>
-        <small>{h.match} · {date(h.kickoff ?? h.date) ?? h.date}{h.kind === "issued_call" ? " · Published signal" : h.kind === "price_comparison" ? " · Tracked price comparison" : ""}</small>
+        <small>{h.match}, {date(h.kickoff ?? h.date) ?? h.date}{h.kind === "issued_call" ? ", published pick" : ""}</small>
         <span className="lh-price" title={book}>{logo ? <><BookMark bookName={book} logo={logo} /><span className="lb-sr">{book}</span></> : book}
           <b>{h.bestOdds.toFixed(2)}</b><i>fair {h.fairOdds.toFixed(2)}</i></span>
         {h.superSubWin && <small className="lh-sub">Bet365 Super Sub: {h.superSubReplacement} scored after replacing {h.player}, who did not score.</small>}

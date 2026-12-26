@@ -12,14 +12,14 @@
 .public-site main.return-atlas > header > div:first-of-type[class] { min-height: 54px; gap: 14px; }
 .public-site main.return-atlas > header > div:first-of-type > img[class] { width: 54px; height: 54px; }
 .public-site main.return-atlas > header h1[class] { font-size: 34px; }
-.public-site main.return-atlas > header h1[class] + p[class] { margin-top: 5px; font-size: 11px; }
+.public-site main.return-atlas > header h1[class] + p[class] { margin-top: 5px; font-size: 13px; }
 .public-site main.return-atlas > header > div:first-of-type + p[class] { font-size: 14px; line-height: 1.5; margin: 9px 0; }
 @media (max-width: 639px) {
   .public-site main.return-atlas > header[class] { margin-bottom: 12px; }
   .public-site main.return-atlas > header > div:first-of-type[class] { min-height: 44px; gap: 10px; }
   .public-site main.return-atlas > header > div:first-of-type > img[class] { width: 44px; height: 44px; }
   .public-site main.return-atlas > header h1[class] { font-size: 28px; }
-  .public-site main.return-atlas > header h1[class] + p[class] { letter-spacing: .1em; }
+  .public-site main.return-atlas > header h1[class] + p[class] { letter-spacing:0; }
   .public-site main.return-atlas > header > div:first-of-type + p[class] { font-size: 13px; margin: 8px 0; }
 }
 
@@ -35,7 +35,7 @@
 .public-site .return-atlas .workspace > .selection-caption {
   margin: 0; padding: 10px 16px 12px;
   border: 1px solid var(--line); border-bottom: 0; background: #111b24;
-  font-size: 12px; line-height: 1.65;
+  font-size: 13px; line-height: 1.65;
 }
 .public-site .return-atlas .workspace > .table-wrap { border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
 
@@ -48,12 +48,12 @@
 .public-site .return-atlas .workspace .name-button { min-height: 44px; }
 
 /* Legibility floor for labels that carry meaning. */
-.public-site .return-atlas .sample-note { font-size: 11px; }
-.public-site .return-atlas .workspace .player-country { font-size: 11px; }
+.public-site .return-atlas .sample-note { font-size: 13px; }
+.public-site .return-atlas .workspace .player-country { font-size: 13px; }
 
 /* ── 5. Phone: each player is a card row with ROI, profit, bets and bet W–L all visible ──── */
 @media (max-width: 540px) {
-  .public-site .return-atlas .workspace > .section-heading p { font-size: 12px; }
+  .public-site .return-atlas .workspace > .section-heading p { font-size: 13px; }
   .public-site .return-atlas .workspace > .filter-tail { padding: 4px 6px 4px 14px; }
   .public-site .return-atlas .workspace > .selection-caption { padding: 10px 14px 12px; }
 
@@ -68,7 +68,7 @@
     padding: 10px 12px; border-bottom: 1px solid var(--line); background: #10181e;
   }
   .public-site .return-atlas .workspace > .table-wrap thead tr::before {
-    content: "Sort players by"; flex: 0 0 100%; font-size: 11px; line-height: 1.4; color: #94a3b8;
+    content: "Sort players by"; flex: 0 0 100%; font-size: 13px; line-height: 1.4; color: #94a3b8;
   }
   .public-site .return-atlas .workspace > .table-wrap thead th {
     display: block; width: auto; max-width: none; padding: 0; border: 0; background: none; text-align: left;
@@ -77,7 +77,7 @@
   .public-site .return-atlas .workspace > .table-wrap thead th button {
     max-width: none; min-height: 44px; padding: 8px 12px;
     border: 1px solid var(--line); border-radius: 10px; background: #111b24; color: #cbd5e1;
-    font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap;
+    font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap;
   }
 
   .public-site .return-atlas .workspace > .table-wrap tbody tr {
@@ -98,7 +98,7 @@
   .public-site .return-atlas .workspace > .table-wrap tbody td:nth-child(n+6) { display: none; }
 
   .public-site .return-atlas .workspace > .table-wrap tbody td:nth-child(n+2):nth-child(-n+5)::before {
-    display: block; margin-bottom: 3px; font-family: inherit; font-size: 11px; font-weight: 400;
+    display: block; margin-bottom: 3px; font-family: inherit; font-size: 13px; font-weight: 400;
     line-height: 1.4; letter-spacing: 0; color: #94a3b8;
   }
   .public-site .return-atlas .workspace > .table-wrap tbody td:nth-child(2)::before { content: "ROI"; }
@@ -112,7 +112,7 @@
   .public-site .return-atlas .workspace .player-name { max-width: none; font-size: 14px; }
 
   /* Player record: stat labels were 8px. */
-  .public-site .return-atlas .detail-stat > span:first-child { font-size: 11px; letter-spacing: .06em; }
+  .public-site .return-atlas .detail-stat > span:first-child { font-size: 13px; letter-spacing:0; }
 }
 
 

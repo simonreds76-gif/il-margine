@@ -38,25 +38,24 @@ export default function WomensReturnAtlasPage() {
     <main className={`return-atlas ${frame.page}`} data-look="ledger">
       <AtlasPageHeader edition="wta" description="What 1u on every match would have returned, player by player, on the WTA Tour or at WTA 125 events.">
         <AtlasTourLinks current="women" />
-        <details className={frame.help}><summary>How it works &amp; coverage</summary>
+        <details className={frame.help}><summary>How it works and what is covered</summary>
           <p>Finished main-draw singles with a price for both players. One unit per match. Retirements and walkovers are void. Qualifying, United Cup, Billie Jean King Cup, the Olympics and ITF events are left out.</p>
           <p>WTA Tour and WTA 125 are two separate samples. They are never added together. Results checked {day(release.checkedAt)}.</p>
-          <a href="#coverage">See the books, dates and cover ↓</a></details>
+          <a href="#coverage">See the books, dates and cover</a></details>
       </AtlasPageHeader>
       <WtaAtlasClient tours={{ main: { indexUrl: main.indexUrl, books: main.books }, "125": { indexUrl: lower.indexUrl, books: lower.books } }} pages={links} checkedAt={release.checkedAt} />
       <nav className={styles.pages} aria-label="More women’s returns">
-        <Link href="/return-atlas/wta/players" prefetch={false}><strong>Players A to Z →</strong><small>One page for each active player with {PAGE_MINIMUM} or more priced main-tour matches.</small></Link>
-        <Link href="/return-atlas/wta/tournaments" prefetch={false}><strong>Tournaments →</strong><small>Favourites against underdogs at each event, over its last three and five editions.</small></Link>
-        <Link href="/return-atlas/wta/odds" prefetch={false}><strong>Price bands →</strong><small>What backing every player in a price band returned, by season, surface, level and round.</small></Link>
+        <Link href="/return-atlas/wta/players" prefetch={false}><strong>Players A to Z</strong><small>One page for each active player with {PAGE_MINIMUM} or more priced main-tour matches.</small></Link>
+        <Link href="/return-atlas/wta/tournaments" prefetch={false}><strong>Tournaments</strong><small>Favourites against underdogs at each event, over its last three and five editions.</small></Link>
+        <Link href="/return-atlas/wta/odds" prefetch={false}><strong>Price bands</strong><small>What backing every player in a price band returned, by season, surface, level and round.</small></Link>
       </nav>
       <section className={pages.links} aria-labelledby="wta-player-pages">
         <h2 id="wta-player-pages">Betting record by player</h2>
         <p>Returns by surface, season, opponent, tournament and price, at the Pinnacle price on the WTA main tour.</p>
         <ul>{featured.map(player => <li key={player.slug}><Link href={`/return-atlas/wta/players/${player.slug}`} prefetch={false}>{player.name}</Link></li>)}</ul>
-        <Link className={pages.more} href="/return-atlas/wta/players" prefetch={false}>Every active player with {PAGE_MINIMUM}+ matches, A to Z →</Link>
+        <Link className={pages.more} href="/return-atlas/wta/players" prefetch={false}>Every active player with {PAGE_MINIMUM}+ matches, A to Z</Link>
       </section>
       <section className="atlas-about" aria-label="About the women’s Return Atlas" id="coverage">
-        <p className="about-eyebrow">THE RECORD BEHIND THE RETURNS</p>
         <h2>Which prices, which dates, how much is covered</h2>
         <p className="about-intro">Every number on the women’s pages comes from a real result and a real price for both players. There is no model and no forecast here. Each table names its bookmaker.</p>
         <dl className="about-numbers">
@@ -73,7 +72,7 @@ export default function WomensReturnAtlasPage() {
         <details><summary>Is a high ROI skill or luck?</summary><p>Usually luck. Each record compares the wins with the wins the two prices implied once the bookmaker’s margin is taken out. From 30 bets it also shows a variance range. A return inside that range is no stronger than chance would explain.</p></details>
         <details><summary>Are these Il Margine’s tips?</summary><p>No. This is a record of what happened at real prices. It does not predict future profit.</p></details>
         <p className="about-note">Past returns describe what happened. They do not predict future profits. 18+</p>
-        <Link href="/return-atlas/credits" prefetch={false}>Data &amp; photo credits →</Link>
+        <Link href="/return-atlas/credits" prefetch={false}>Data and photo credits</Link>
       </section>
     </main>
     <Footer />

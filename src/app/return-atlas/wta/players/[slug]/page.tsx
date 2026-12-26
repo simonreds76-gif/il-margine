@@ -91,7 +91,7 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
         <p>{copy.answer} {copy.luck} {VARIANCE_RANGE}</p><p>{copy.split}</p>
         <p className={wta.price}><strong>Prices.</strong> {bookNote(data.book)} No model is used.</p>
         <PlayerProfitChart name={player.name} curve={page.curve} band={page.band} dates={page.dates} />
-        <div className={styles.actions}><Link href={record} prefetch={false}>Filter this record →</Link><Link href="/return-atlas/wta/odds" prefetch={false}>The whole tour by price →</Link></div>
+        <div className={styles.actions}><Link href={record} prefetch={false}>Filter this record</Link><Link href="/return-atlas/wta/odds" prefetch={false}>The whole tour by price</Link></div>
       </section>
       <Returns id="roles" title="Favourite, underdog or against" first="Bet" rows={page.roles}><p>The favourite is the player with the shorter price.</p></Returns>
       <Returns id="surface" title={`${player.name} by surface`} first="Surface" rows={page.surfaces} />
@@ -111,9 +111,9 @@ export default async function WomensPlayerRecordPage({ params }: Props) {
           <tbody>{(page.latest as Match[]).map(match => <tr key={match.id}><th scope="row">{match.slug ? <Link href={`${base}/${match.slug}`} prefetch={false}>{match.opponent}</Link> : match.opponent}
             <small>{day(match.date)} · {match.tournament} · {match.round} · {scores.get(match.id)?.score}</small></th>
             <td>{price(match.odds)}{match.opened ? <small>opened {price(match.opened)}</small> : null}</td><td className={styles.wide}>{match.won ? "Won" : "Lost"}</td><td data-tone={match.won ? "up" : "down"}>{signed(match.profit, 2)}u</td></tr>)}</tbody></table>
-        <div className={styles.actions}><Link href={record} prefetch={false}>See every match →</Link></div>
+        <div className={styles.actions}><Link href={record} prefetch={false}>See every match</Link></div>
       </section>
-      <p className={styles.note}>1 unit on every finished WTA main-draw match at the recorded price. Retirements, walkovers, qualifying and WTA 125 events are not included here. Rows with fewer than 10 matches are dimmed. Past results, not a forecast. 18+ <Link href="/return-atlas/credits" prefetch={false}>Data &amp; photo credits</Link></p>
+      <p className={styles.note}>1 unit on every finished WTA main-draw match at the recorded price. Retirements, walkovers, qualifying and WTA 125 events are not included here. Rows with fewer than 10 matches are dimmed. Past results, not a forecast. 18+ <Link href="/return-atlas/credits" prefetch={false}>Data and photo credits</Link></p>
     </main>
     <Footer />
   </>;

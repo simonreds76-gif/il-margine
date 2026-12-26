@@ -40,8 +40,8 @@ function assess(p: LabPlayer, f: LabFixture, now: number) {
 
 function LineupChip({ fixture, started }: { fixture: LabFixture; started: boolean }) {
   const state = started ? "started" : fixture.lineupStatus === "confirmed" ? "confirmed" : hasXI(fixture) ? "expected" : "pending";
-  return <span className="lb-chip" data-state={state}>{state === "started" ? "Kicked off · pre-match prices" : state === "confirmed" ? (fixture.positionsEstimated ? "Confirmed XIs · positions estimated" : "Confirmed XIs")
-    : state === "expected" ? (fixture.lineupSource === "last_league_eleven" ? "Projected XIs · last league line-ups" : "Expected XIs") : "XIs pending"}</span>;
+  return <span className="lb-chip" data-state={state}>{state === "started" ? "Kicked off, pre-match odds" : state === "confirmed" ? (fixture.positionsEstimated ? "Confirmed XIs, positions estimated" : "Confirmed XIs")
+    : state === "expected" ? (fixture.lineupSource === "last_league_eleven" ? "Projected XIs, from the last league line-ups" : "Expected XIs") : "XIs pending"}</span>;
 }
 
 function PlayerPanel({ fixture: f, team, side, player: p, now, close }: { fixture: LabFixture; team: LabTeam; side: number; player: LabPlayer; now: number; close: () => void }) {
@@ -65,9 +65,9 @@ function PlayerPanel({ fixture: f, team, side, player: p, now, close }: { fixtur
         <div className="lb-fair"><dt>Our fair</dt><dd>{a.displayFair?.toFixed(2) ?? "—"}
           <small>{a.displayFair ? `${(100 / a.displayFair).toFixed(1)}% to score, assuming a start` : a.reason || "No forecast for this XI"}</small></dd></div>
         {a.verdict.tier === "comparison" && <div data-tone={evTone(a.verdict.ev)}><dt>EV at this price</dt><dd>{signedMetric(a.verdict.ev, "%")}<small>Current comparison</small></dd></div>}
-        {a.verdict.tier === "descriptive" && <div className="lb-descriptive"><dt>Price gap</dt><dd>{signedMetric(a.verdict.gap, "%")}<small>Descriptive only</small></dd></div>}
+        {a.verdict.tier === "descriptive" && <div className="lb-descriptive"><dt>Price gap</dt><dd>{signedMetric(a.verdict.gap, "%")}<small>For information only</small></dd></div>}
       </dl>
-      {a.reason && <p className="lb-hold"><strong>Comparison held.</strong> {a.reason}.{a.verdict.tier === "descriptive" && " The gap above is arithmetic on the two numbers shown, not a current comparison or a tip."}</p>}
+      {a.reason && <p className="lb-hold"><strong>Not compared.</strong> {a.reason}.{a.verdict.tier === "descriptive" && " The gap above only compares the two numbers shown. It is not a tip."}</p>}
       {a.edge && a.edge.ev >= reviewEvPercent && <p className="lb-hold">Large gap. Recheck the price and the line-up before relying on it.</p>}
       {p.signal && <p className="lb-signal"><strong>Published signal.</strong> {ukFootballBookName(p.signal.bookmaker)} {p.signal.decimal.toFixed(2)} against our fair {p.signal.fair.toFixed(2)}, issued {stamp(p.signal.issuedAt)}.</p>}
       {prices.length > 1 && <table className="lb-books"><caption>UK bookmakers, last recorded price</caption><tbody>{prices.map(q => {
@@ -77,7 +77,7 @@ function PlayerPanel({ fixture: f, team, side, player: p, now, close }: { fixtur
       })}</tbody></table>}
     </>}
     {p.penaltyGuideRank && p.penaltyGuideHref && <p className="lb-note">Penalties: <Link prefetch={false} href={p.penaltyGuideHref}>
-      {p.penaltyGuideRank === 1 ? "first choice in the club guide" : `highest listed taker in this XI (choice ${p.penaltyGuideRank})`} ↗</Link></p>}
+      {p.penaltyGuideRank === 1 ? "first choice in the club guide" : `highest listed taker in this XI (choice ${p.penaltyGuideRank})`}</Link></p>}
     {!keeper && <ul className="lb-stamps">
       {a.displayFair !== null && <li>Model priced {stamp(p.fairAt)}</li>}
       {a.displayFair !== null && <li>Player history through {valid(p.inputThrough) ? dateOnly.format(new Date(p.inputThrough)) : "an unverified date"}</li>}
@@ -85,7 +85,7 @@ function PlayerPanel({ fixture: f, team, side, player: p, now, close }: { fixtur
       {p.expectedMinutes != null && <li>Expected minutes {Math.round(p.expectedMinutes)}</li>}
       {f.lineupStatus !== "confirmed" && <li>The XI is expected, not confirmed</li>}
     </ul>}
-    <Link prefetch={false} className="lb-more" href={`${f.href}?${new URLSearchParams({ side: String(side), player: p.name })}`}>{p.name}: form and stats in the {f.competition} ↗</Link>
+    <Link prefetch={false} className="lb-more" href={`${f.href}?${new URLSearchParams({ side: String(side), player: p.name })}`}>{p.name}: form and stats in the {f.competition}</Link>
   </aside>;
 }
 
@@ -97,16 +97,16 @@ function FixturePanel({ fixture: f, now, view, setView, choice, choose }: {
   const team = choice ? f.teams[choice.side] : null, player = team?.players.find(p => p.name === choice!.name) ?? null;
   return <article className="lb-fixture" aria-labelledby="lab-fixture-title">
     <header className="lb-fixture-head">
-      <p className="lb-kicker">{f.competition} · {dayLabel.format(new Date(f.kickoffUtc))} · {clock(f.kickoffUtc)} UK</p>
+      <p className="lb-kicker">{f.competition}, {dayLabel.format(new Date(f.kickoffUtc))}, {clock(f.kickoffUtc)} UK time</p>
       <h2 id="lab-fixture-title">{f.teams.flatMap((t, i) => [
         <span key={t.name} data-side={i}><ClubCrest src={t.crest} name={t.name} size={48} eager /><b>{t.name}</b></span>,
         i === 0 && <i key="v"> v </i>])}</h2>
       <div className="lb-fixture-meta"><LineupChip fixture={f} started={started} />
         {named && <span>Line-ups checked {stamp(f.lineupObservedAt)}</span>}
-        <Link prefetch={false} href={f.href}>Full fixture research ↗</Link></div>
+        <Link prefetch={false} href={f.href}>All the stats for this match</Link></div>
     </header>
     <div className="lb-pens">{f.teams.map(t => <PenaltyPanel key={t.name} club={t.name} penalty={t.penalty} lineup={lineup} />)}</div>
-    {!named ? <p className="lb-empty">The line-ups for this fixture are not in yet. Expected XIs usually arrive within three days of kick-off and confirmed XIs about an hour before. Club form and squads are already open in the fixture research.</p> : <>
+    {!named ? <p className="lb-empty">The line-ups for this fixture are not in yet. Expected line-ups usually arrive within three days of kick-off, confirmed ones about an hour before.</p> : <>
       <div className="lb-viewbar"><PitchKey /><div className="lb-switch" role="group" aria-label="Line-up view">{[["pitch", "Pitch"], ["list", "List"]].map(([id, label]) =>
         <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div></div>
       {view === "pitch" ? <FixturePitch teams={f.teams} selected={choice} onPlayer={(side, name) => choose({ side, name })} /> :
@@ -122,14 +122,14 @@ function FixturePanel({ fixture: f, now, view, setView, choice, choose }: {
                 {p.signal && <span className="lb-star" title="Published signal">Signal</span>}<small>{p.role || "Position not reported"}</small></th>
               <td>{keeper ? "—" : a.quote ? <><BookMark bookName={book} logo={ukFootballBookLogo(a.quote.bookmaker)} /><b>{a.quote.decimal.toFixed(2)}</b><span className="lb-sr"> {book}</span></> : <small>No UK price</small>}</td>
               <td className="lb-fairnum">{keeper ? "—" : a.displayFair?.toFixed(2) ?? "—"}</td>
-              <td>{keeper ? <small>Not priced</small> : a.edge ? <b data-tone={evTone(a.edge.ev)}>{signedMetric(a.edge.ev, "%")}</b> : <small title={a.reason}>{a.reason ? "Held" : "—"}<span className="lb-reason">{a.reason}</span></small>}</td>
+              <td>{keeper ? <small>Not priced</small> : a.edge ? <b data-tone={evTone(a.edge.ev)}>{signedMetric(a.edge.ev, "%")}</b> : <small title={a.reason}>{a.reason ? "Not compared" : "—"}<span className="lb-reason">{a.reason}</span></small>}</td>
             </tr>;
           })}</tbody></table>)}</div>}
-      <div className="lb-benches">{f.teams.map(t => <details key={t.name}><summary>{t.name} bench · {t.substitutes.length || "not supplied"}</summary>
+      <div className="lb-benches">{f.teams.map(t => <details key={t.name}><summary>{t.name} bench{t.substitutes.length ? `, ${t.substitutes.length} players` : ", not named yet"}</summary>
         <p>{t.substitutes.join(" · ") || "Substitutes have not been supplied for this fixture."}</p></details>)}</div>
     </>}
     {named && (player && team ? <PlayerPanel fixture={f} team={team} side={choice!.side} player={player} now={now} close={() => choose(null)} /> :
-      <p className="lb-prompt">{choice ? "That player is no longer in this XI. " : ""}Tap a player for every UK price, the timestamps and a link to their form.</p>)}
+      <p className="lb-prompt">{choice ? "That player is no longer in this XI. " : ""}Tap a player for the odds at every UK bookmaker and his form.</p>)}
   </article>;
 }
 
@@ -255,13 +255,13 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
 
   const offSeason = !preview && !overdue && !refreshFailed && board.fixtures.every(f => f.date < today);
   return <div id="lab-board"><div className="lb-wrap">
-    <PageHeading eyebrow="Anytime goalscorer · line-ups, UK prices and our fair odds" title="Fair Odds Lab" icon="lab" parent={{ href: "/tools", label: "Betting tools" }}>
-      <p>Pick a fixture to see the starting XI, the best UK bookmaker price on each scorer and our fair odds beside it.</p>
+    <PageHeading title="Fair Odds Lab" icon="lab" parent={{ href: "/tools", label: "Betting tools" }}>
+      <p>Pick a match to see both line-ups, the best UK odds on each player to score anytime, and our fair odds next to them.</p>
     </PageHeading>
     {preview && <p role="status" className="lb-notice">Design preview · illustrative prices, not current markets</p>}
-    {(overdue || refreshFailed) && <p className="lb-notice" role="status">{overdue && board.fixtures.length === 0 ? "No recent update has arrived, so current fixtures and prices cannot be confirmed yet."
-      : overdue ? "The latest update is overdue. Line-ups and last prices stay open, but comparisons are held until the next update."
-      : "The latest update could not be loaded. Showing the last available line-ups and prices."}</p>}
+    {(overdue || refreshFailed) && <p className="lb-notice" role="status">{overdue && board.fixtures.length === 0 ? "No recent update has arrived, so we cannot confirm the matches and odds yet."
+      : overdue ? "The latest update is late. You can still see the line-ups and last odds. EV comes back with the next update."
+      : "The latest update could not be loaded. These are the last line-ups and odds we have."}</p>}
 
     {offSeason ? <section id="lab-between" className="lb-between" aria-labelledby="lab-between-title">
       <ul className="lb-between-crests" aria-label="Leagues covered">{competitions.map(([id, name]) => <li key={id}>
@@ -270,16 +270,16 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       <h2 id="lab-between-title">No league matches in the next few days</h2>
       <p>{BETWEEN_ROUNDS_TEXT}</p>
       <div className="lb-between-actions">
-        <a className="lb-between-primary" href="#lab-hits">See the latest winners <span aria-hidden="true">↓</span></a>
-        <Link prefetch={false} href="/resources/fair-odds-lab-explained">How the Lab works <span aria-hidden="true">→</span></Link>
+        <a className="lb-between-primary" href="#lab-hits">See the latest winners</a>
+        <Link prefetch={false} href="/resources/fair-odds-lab-explained">How the Lab works</Link>
       </div>
     </section> : <>
     <div className="lb-filters">
       <div className="lb-dates" role="group" aria-label="Match date">
         {upcomingDates.map(d => { const list = board.fixtures.filter(f => inScope(f, d));
           return <button key={d} type="button" aria-pressed={activeDate === d} onClick={() => filter({ date: d })}>{dateName(d)}
-            <small>{plural(list.length, "fixture")} · {list.filter(hasXI).length} with XIs</small></button>; })}
-        <button type="button" aria-pressed={activeDate === "all"} onClick={() => filter({ date: "all" })}>All dates<small>{plural(board.fixtures.filter(f => inScope(f, "all")).length, "fixture")}</small></button>
+            <small>{plural(list.length, "match", "matches")}, {list.filter(hasXI).length} with line-ups</small></button>; })}
+        <button type="button" aria-pressed={activeDate === "all"} onClick={() => filter({ date: "all" })}>All dates<small>{plural(board.fixtures.filter(f => inScope(f, "all")).length, "match", "matches")}</small></button>
       </div>
       <div className="lb-comps" role="group" aria-label="Competition">
         {[["all", "All competitions"], ...competitions].map(([id, name]) => { const count = board.fixtures.filter(f => inScope(f, activeDate, id)).length;
@@ -289,7 +289,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       <div className="lb-tools">
         <label className="lb-search"><span>Find a team or player</span><input type="search" value={query} placeholder="Leverkusen, Kane…"
           onChange={e => { setQuery(e.target.value); setFixtureId(null); setChoice(null); }} /></label>
-        <label className="lb-check"><input type="checkbox" checked={xiOnly} onChange={e => { setXiOnly(e.target.checked); setFixtureId(null); setChoice(null); }} />Line-ups in only</label>
+        <label className="lb-check"><input type="checkbox" checked={xiOnly} onChange={e => { setXiOnly(e.target.checked); setFixtureId(null); setChoice(null); }} />Only matches with line-ups</label>
       </div>
       {playerMatches.length > 0 && <ul className="lb-found" aria-label="Players matching your search">{playerMatches.map(r => <li key={r.f.id + r.side + r.p.id}>
         <button type="button" onClick={() => open(r.f, { side: r.side, name: r.p.name })}><b>{r.p.name}</b> {r.team.name} · {dateName(r.f.date)} {clock(r.f.kickoffUtc)}</button></li>)}</ul>}
@@ -321,28 +321,28 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
 
     <section id="lab-signals" className="lb-check-section" aria-labelledby="lab-check-title">
       <header><h2 id="lab-check-title">Price check</h2>
-        <p>{activeDate === "all" ? "All dates" : dateName(activeDate)} · {league === "all" ? "all competitions" : competitions.find(([id]) => id === league)?.[1]} · named outfield starters before kick-off</p></header>
+        <p>{activeDate === "all" ? "All dates" : dateName(activeDate)}, {league === "all" ? "all competitions" : competitions.find(([id]) => id === league)?.[1]}. Starters in matches not kicked off yet, without goalkeepers.</p></header>
       <dl className="lb-counts">
-        <div><dt>Named starters</dt><dd>{live.length}</dd></div>
-        <div><dt>Current comparisons</dt><dd>{compared.length}</dd></div>
+        <div><dt>Players starting</dt><dd>{live.length}</dd></div>
+        <div><dt>Compared</dt><dd>{compared.length}</dd></div>
         <div data-tone={above.length ? "positive" : undefined}><dt>Above our fair</dt><dd>{above.length}</dd></div>
-        <div><dt>Held</dt><dd>{held.length}</dd></div>
+        <div><dt>Not compared</dt><dd>{held.length}</dd></div>
       </dl>
-      {reasons.length > 0 && <p className="lb-reasons"><strong>Why held:</strong> {reasons.slice(0, 5).map(([reason, n]) => `${reason} (${n})`).join(" · ")}</p>}
+      {reasons.length > 0 && <p className="lb-reasons"><strong>Why not compared:</strong> {reasons.slice(0, 5).map(([reason, n]) => `${reason} (${n})`).join(", ")}</p>}
       {above.length > 0 ? <><ol className="lb-above">{above.slice(0, showAll ? undefined : 6).map(({ f, team, side, p, a }) => <li key={f.id + side + p.id}>
         <button type="button" onClick={() => open(f, { side, name: p.name })}>
-          <span className="lb-above-who"><b>{p.name}</b>{p.signal && <span className="lb-star">Signal</span>}<small>{team.name} · {f.teams[0].name} v {f.teams[1].name} · {dateName(f.date)} {clock(f.kickoffUtc)}</small></span>
+          <span className="lb-above-who"><b>{p.name}</b>{p.signal && <span className="lb-star">Signal</span>}<small>{f.teams[0].name} v {f.teams[1].name}, {dateName(f.date)} {clock(f.kickoffUtc)}</small></span>
           <span className="lb-above-price"><BookMark bookName={ukFootballBookName(a.quote!.bookmaker)} logo={ukFootballBookLogo(a.quote!.bookmaker)} /><b>{a.quote!.decimal.toFixed(2)}</b></span>
           <span className="lb-above-fair">Our fair <b>{a.displayFair!.toFixed(2)}</b></span>
           <span className="lb-above-ev" data-tone="positive">{signedMetric(a.edge!.ev, "%")}</span>
           <span className="lb-above-xi" data-state={f.lineupStatus}>{f.lineupStatus === "confirmed" ? "Confirmed XI" : "Expected XI"}</span>
         </button></li>)}</ol>
         {above.length > 6 && <button type="button" className="lb-linkish" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>{showAll ? "Show the top six" : `Show all ${above.length}`}</button>}</>
-        : <p className="lb-quiet">{live.length === 0 ? "No named starters before kick-off in this selection, so there is nothing to compare yet. Fixtures and club penalty orders stay open above."
-          : compared.length === 0 ? `None of the ${live.length} named starters has a current comparison: all ${held.length} are held for the reasons above. The line-ups and last recorded prices stay open above.`
-          : `No price is above our fair right now. ${plural(compared.length, "starter")} compared, ${held.length} held. The line-ups stay open above.`}</p>}
-      <p className="lb-smallprint">{signalled.length > 0 ? `${plural(signalled.length, "published signal")} on these fixtures, marked “Signal”. ` : `No published signal covers these fixtures${valid(board.signalsIssuedAt) ? `; the signal file was last issued ${stamp(board.signalsIssuedAt)}` : ""}. `}
-        A price above our fair is a model comparison, not a tip: EV = bookmaker odds ÷ our fair odds − 1. Expected starters can change.</p>
+        : <p className="lb-quiet">{live.length === 0 ? "No line-ups for these matches yet, so there is nothing to compare. The matches and penalty takers are above."
+          : compared.length === 0 ? `None of the ${live.length} starters can be compared right now, for the reasons above. The line-ups and last odds are still shown.`
+          : `No odds are above our fair odds right now. ${plural(compared.length, "starter")} compared, ${held.length} not compared.`}</p>}
+      <p className="lb-smallprint">{signalled.length > 0 ? `${plural(signalled.length, "player")} marked “Signal” ${signalled.length === 1 ? "is one of our published picks" : "are our published picks"}. ` : "None of our published picks are in these matches. "}
+        Odds above our fair odds are not a tip on their own. EV is the bookmaker odds divided by our fair odds, minus 1. Expected line-ups can change.</p>
     </section>
     </>}
 
@@ -350,15 +350,15 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
 
     <details id="lab-guide" className="lb-guide"><summary>How to read the prices</summary>
       <ul>
-        <li><strong>Above the player</strong> is the best last-recorded UK bookmaker price. <strong>Below the name</strong> is our fair: the odds our model gives that player to score if they start.</li>
-        <li><strong>EV</strong> appears only when both numbers are current for this exact XI: a price collected after the line-up was set and no more than 36 hours old, a forecast issued after the last line-up change and a verified player history. Green is above our fair, red below.</li>
-        <li><strong>Held</strong> means one of those checks failed. We keep both numbers and say which check, and any gap is labelled descriptive.</li>
-        <li><strong>Above 10.00</strong>, for the bookmaker’s price or our fair, we show both prices but no value gap. In our tests against closing prices, the model’s gaps at long odds did not hold up.</li>
-        <li><strong>Signal</strong> marks a row from our published signal file. Nothing else on this page is a signal.</li>
-        <li><strong>P</strong> is the club’s first-choice penalty taker from our guide; <strong>P2</strong> or <strong>P3</strong> is the highest listed taker who starts. We never promote a player the guide does not list.</li>
+        <li><strong>Above the player</strong> are the best UK odds we last recorded. <strong>Below the name</strong> are our fair odds: what our model gives him to score if he starts.</li>
+        <li><strong>EV</strong> appears only when both numbers are current for this exact XI: odds taken after the line-up was set and no more than 36 hours old, a forecast made after the last line-up change, and a checked player history. Green is above our fair odds, red below.</li>
+        <li><strong>Not compared</strong> means one of those checks failed. We still show both numbers and say why.</li>
+        <li><strong>Above 10.00</strong>, for the bookmaker’s odds or ours, we show both but no EV. In our tests against closing odds, the model’s gaps at long odds did not hold up.</li>
+        <li><strong>Signal</strong> marks one of our published picks. Nothing else on this page is a pick.</li>
+        <li><strong>P</strong> is the club’s first-choice penalty taker from our guide; <strong>P2</strong> or <strong>P3</strong> is the next taker in our guide who starts.</li>
       </ul>
-      <p>Our fair odds are a scoring estimate, not bookmaker odds with the margin removed. <Link prefetch={false} href="/resources/fair-odds-lab-explained">How fair odds work ↗</Link></p>
+      <p>Our fair odds are a scoring estimate, not bookmaker odds with the margin removed. <Link prefetch={false} href="/resources/fair-odds-lab-explained">How fair odds work</Link></p>
     </details>
-    <p className="lb-footnote">Fair odds are model estimates and assume the player starts. All times are UK time. A player scoring and a replacement scoring are different outcomes; promotion cover is not part of the named player’s probability.</p>
+    <p className="lb-footnote">Fair odds come from our model and assume the player starts. Offers that also pay when a substitute scores are not counted. All times are UK time.</p>
   </div></div>;
 }

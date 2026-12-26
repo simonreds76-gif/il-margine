@@ -35,6 +35,6 @@ export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
         historyVerifiedAt:p.historyVerifiedAt, inputThrough:p.inputThrough, latestLeagueAppearance:p.latestLeagueAppearance, fairStatus:p.fairStatus,
         signal:p.signal, penaltyGuideHref:p.penaltyGuideHref,penaltyGuideRank:p.penaltyGuideRank}))}}/></ScorerPricingClock>
     <PenaltyPanel club={team.name} penalty={team.penalty} lineup={team.status === "confirmed" ? "confirmed" : "expected"}/>
-    <Link prefetch={false} href={href+"#tactical-lineup"}>View both line-ups and player stats ↗</Link>
+    <Link prefetch={false} href={href+"#tactical-lineup"}>View both line-ups and player stats</Link>
   </div>;
 }

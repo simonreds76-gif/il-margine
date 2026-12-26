@@ -24,11 +24,10 @@
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
 .public-site .return-atlas .ra-eyebrow {
-  display: block; margin: 0; font-size: 11px; font-weight: 650; line-height: 1.4;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  display: block; margin: 0; font-size: 14px; font-weight: 650; line-height: 1.4; color: #dbe6ee;
 }
 .public-site .return-atlas .ra-eyebrow__note {
-  margin-left: 10px; font-weight: 500; letter-spacing: .02em; text-transform: none; color: var(--ra-quiet);
+  margin-left: 10px; font-weight: 500; letter-spacing:0; text-transform: none; color: var(--ra-quiet);
 }
 
 /* ── 1. Tour sample: one panel holding the switch, the live status and the dates ──────────── */
@@ -76,7 +75,7 @@
 .public-site .return-atlas .ra-scope .tc-seg label:has(input:checked) .tc-mark__plate {
   border-color: #75dbb0;
 }
-.public-site .return-atlas .tc-players::before { content: "·"; margin-inline: .35em; }
+.public-site .return-atlas .tc-players::before { content: ","; margin-right: .35em; }
 
 /* Live status: same words as before, read like the chart's inspection line. */
 .public-site .return-atlas .ra-scope > [data-tc-route][data-tour] > .tc-sample {
@@ -96,7 +95,7 @@
 }
 .public-site .return-atlas .ra-scope > .atlas-sample-dates {
   margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--ra-edge); border-top-style: dashed;
-  border-radius: 0 0 14px 14px; background: var(--ra-well); font-size: 12px; line-height: 1.6; color: var(--ra-soft);
+  border-radius: 0 0 14px 14px; background: var(--ra-well); font-size: 13px; line-height: 1.6; color: var(--ra-soft);
 }
 .public-site .return-atlas .ra-scope > [role=alert] {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
@@ -149,11 +148,11 @@
 .public-site .return-atlas .workspace.ra-workspace .ra-console-group + .ra-console-group { border-top: 1px dashed var(--ra-edge); }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .category-row { display: block; margin: 8px 0 0; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .category-row > span {
-  display: block; margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ra-quiet);
+  display: block; margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ra-quiet);
 }
 .public-site .return-atlas .workspace.ra-workspace .ra-legend {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin: 6px 0 0;
-  font-size: 12px; line-height: 1.4; color: var(--ra-quiet);
+  font-size: 13px; line-height: 1.4; color: var(--ra-quiet);
 }
 .public-site .return-atlas .workspace.ra-workspace .ra-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .public-site .return-atlas .workspace.ra-workspace .ra-legend-ball { background: #8fa1b1; }
@@ -171,7 +170,7 @@
   transition: background .15s, color .15s;
 }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button .role-icon { width: 38px; height: 38px; margin-bottom: 2px; color: #8496a6; }
-.public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button small { font-size: 11px; font-weight: 400; line-height: 1.35; color: var(--ra-quiet); }
+.public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button small { font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--ra-quiet); }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button:hover { background: #151f29; color: #fff; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button[aria-pressed=true] {
   background: var(--ra-on); color: var(--ra-on-ink); box-shadow: inset 0 0 0 1px var(--ra-on-edge);
@@ -179,8 +178,7 @@
 .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button[aria-pressed=true] .role-icon { color: #6ee7b7; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button[aria-pressed=true] small { color: #a5d9c3; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .strategy-field-label {
-  display: block; margin: 0 0 8px; font-size: 11px; font-weight: 650; line-height: 1.4;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  display: block; margin: 0 0 8px; font-size: 14px; font-weight: 650; line-height: 1.4; color: #dbe6ee;
 }
 .public-site .return-atlas .workspace.ra-workspace .ra-console .board-strategy { max-width: none; }
 
@@ -201,7 +199,7 @@
 .public-site .return-atlas .strategy-switch .strategy-icon svg { width: 32px; height: 32px; stroke-width: 1.8; }
 .public-site .return-atlas .strategy-switch .strategy-copy { grid-column: 2; grid-row: 1; min-width: 0; }
 .public-site .return-atlas .strategy-switch .strategy-copy strong { font-size: 14px; white-space: normal; }
-.public-site .return-atlas .strategy-switch .strategy-copy small { margin-top: 2px; font-size: 11px; font-weight: 400; line-height: 1.35; color: var(--ra-quiet); }
+.public-site .return-atlas .strategy-switch .strategy-copy small { margin-top: 2px; font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--ra-quiet); }
 .public-site .return-atlas .strategy-switch .strategy-indicator { display: none; }
 .public-site .return-atlas .strategy-switch .strategy-state {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
@@ -228,7 +226,7 @@
 .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer > summary:hover { background: #57d1960a; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer > summary > .ra-glyph { color: #8ce5bc; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer > summary > small {
-  order: 3; flex: 1 0 100%; min-width: 0; font-size: 12px; font-weight: 400; line-height: 1.5; color: var(--ra-soft);
+  order: 3; flex: 1 0 100%; min-width: 0; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ra-soft);
 }
 .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer > summary > .ra-chevron { margin-left: auto; transition: transform .15s; }
 .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer[open] > summary > .ra-chevron { transform: rotate(180deg); }
@@ -243,7 +241,7 @@
   border: 1px solid var(--ra-edge); border-bottom: 0; border-radius: 14px 14px 0 0; background: #111b24;
 }
 .public-site .return-atlas .workspace.ra-workspace > .atlas-search > span {
-  font-size: 11px; font-weight: 650; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  font-size: 14px; font-weight: 650; line-height: 1.4; color: #dbe6ee;
 }
 .public-site .return-atlas .workspace.ra-workspace > .atlas-search input {
   height: 46px; min-height: 46px; padding: 10px 12px 10px 42px; border: 1px solid #33414f; border-radius: 10px; color: #f1f5f9;
@@ -251,7 +249,7 @@
 }
 .public-site .return-atlas .workspace.ra-workspace > .filter-tail {
   min-height: 48px; margin: 0; padding: 2px 6px 4px 14px; border: 1px solid var(--ra-edge); border-top: 0; border-bottom: 0;
-  border-radius: 0; background: #111b24; font-size: 12px; line-height: 1.5; color: var(--ra-soft);
+  border-radius: 0; background: #111b24; font-size: 13px; line-height: 1.5; color: var(--ra-soft);
 }
 .public-site .return-atlas .workspace.ra-workspace > .filter-tail b { font-size: 15px; color: #f1f5f9; font-variant-numeric: tabular-nums; }
 .public-site .return-atlas .workspace.ra-workspace > .filter-tail .subtle-button {
@@ -261,7 +259,7 @@
 .public-site .return-atlas .workspace.ra-workspace > .filter-tail .subtle-button:hover { background: #57d19614; }
 .public-site .return-atlas .workspace.ra-workspace > .selection-caption {
   margin: 0; padding: 10px 14px 12px; border: 1px solid var(--ra-edge); border-top: 1px dashed var(--ra-edge); border-bottom: 0;
-  background: #111b24; font-size: 12px; line-height: 1.65;
+  background: #111b24; font-size: 13px; line-height: 1.65;
 }
 .public-site .return-atlas .workspace.ra-workspace > .table-wrap {
   border: 1px solid var(--ra-edge); border-radius: 0 0 14px 14px; background: #111b24;
@@ -286,12 +284,12 @@
   .public-site .return-atlas .workspace.ra-workspace .ra-console-group { padding: 16px 18px; }
   .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button { min-height: 100px; font-size: 14px; }
   .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button .role-icon { width: 44px; height: 44px; }
-  .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button small { font-size: 12px; }
+  .public-site .return-atlas .workspace.ra-workspace .ra-console .tabs button small { font-size: 13px; }
   .public-site .return-atlas .strategy-switch .strategy-button { grid-template-columns: 40px minmax(0, 1fr); gap: 0 10px; min-height: 68px; padding: 8px 12px; }
   .public-site .return-atlas .strategy-switch .strategy-button .strategy-icon { width: 40px; height: 40px; }
   .public-site .return-atlas .strategy-switch .strategy-icon svg { width: 38px; height: 38px; }
   .public-site .return-atlas .strategy-switch .strategy-copy strong { font-size: 15px; }
-  .public-site .return-atlas .strategy-switch .strategy-copy small { font-size: 12px; }
+  .public-site .return-atlas .strategy-switch .strategy-copy small { font-size: 13px; }
   .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer > summary { padding: 10px 18px; }
   .public-site .return-atlas .workspace.ra-workspace .ra-console > .atlas-filter-drawer > summary > small { order: 0; flex: 1 1 0; }
   .public-site .return-atlas .workspace.ra-workspace .ra-console .filters { padding: 18px; }
@@ -329,7 +327,9 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
   .public-site .return-atlas .workspace.ra-workspace > .atlas-search { position: relative; gap: 0; padding: 12px 12px 8px; }
-  .public-site .return-atlas .workspace.ra-workspace > .filter-tail { padding: 2px 4px 2px 12px; }
+  .public-site .return-atlas .workspace.ra-workspace > .filter-tail { flex-wrap: wrap; padding: 2px 4px 2px 12px; }
+  .public-site .return-atlas .workspace.ra-workspace > .filter-tail > span { flex: 1 0 100%; }
+  .public-site .return-atlas .workspace.ra-workspace > .filter-tail > div { margin-left: -10px; }
   .public-site .return-atlas .workspace.ra-workspace > .selection-caption { padding: 10px 12px 12px; }
   .public-site .return-atlas .workspace.ra-workspace > .table-wrap tbody tr {
     grid-template-columns: repeat(3, minmax(0, 1fr)) 92px; gap: 10px 8px; padding: 14px 12px;
@@ -339,7 +339,7 @@
   .public-site .return-atlas .workspace.ra-workspace > .table-wrap tbody td:nth-child(5) { text-align: left; }
   .public-site .return-atlas .workspace.ra-workspace > .table-wrap tbody td:nth-child(7) { display: block; grid-column: 4; grid-row: 2; }
   .public-site .return-atlas .workspace.ra-workspace > .table-wrap tbody td:nth-child(7)::before {
-    content: "Profit curve"; display: block; margin-bottom: 3px; font-size: 11px; font-weight: 400; line-height: 1.4;
+    content: "Profit curve"; display: block; margin-bottom: 3px; font-size: 13px; font-weight: 400; line-height: 1.4;
     color: var(--ra-quiet); text-align: right;
   }
   .public-site .return-atlas .workspace.ra-workspace > .table-wrap tbody td:nth-child(7) .spark { width: 92px; height: 24px; }
@@ -356,12 +356,12 @@
 .public-site .return-atlas .metric-strip > :last-child { border-right: 0; }
 .public-site .return-atlas .metric-strip > button:hover { background: #57d1960d; }
 .public-site .return-atlas .metric-strip .metric-label {
-  font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
+  font-size: 14px; font-weight: 650; color: #dbe6ee;
 }
 .public-site .return-atlas .metric-strip .metric-arrow { top: 14px; right: 14px; color: #8ce5bc; line-height: 0; }
 .public-site .return-atlas .metric-strip .spark { width: 110px; height: 36px; margin: 0; }
 .public-site .return-atlas .insight-card { border-radius: 14px; background: var(--ra-panel); }
-.public-site .return-atlas .insight-card .insight-number { font-family: inherit; font-size: 11px; font-weight: 650; letter-spacing: .12em; color: var(--accent); }
+.public-site .return-atlas .insight-card .insight-number { font-family: inherit; font-size: 13px; font-weight: 650; letter-spacing:0; color: var(--accent); }
 .public-site .return-atlas .coverage,
 .public-site .return-atlas .method { border-color: var(--ra-edge); border-radius: 14px; background: var(--ra-panel); }
 .public-site .return-atlas .coverage { margin: 24px 0 0; }
@@ -386,7 +386,7 @@
   margin: 0 0 12px; padding: 16px; border: 1px solid var(--ra-edge); border-radius: 14px; background: var(--ra-panel);
 }
 .public-site .return-atlas .detail-segmentation h3 {
-  margin: 0 0 10px; font-size: 11px; font-weight: 650; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  margin: 0 0 10px; font-size: 14px; font-weight: 650; line-height: 1.4; color: #dbe6ee;
 }
 .public-site .return-atlas .detail-role-options {
   gap: 4px; padding: 4px; border: 1px solid var(--ra-edge); border-radius: 12px; background: var(--ra-well);
@@ -405,7 +405,7 @@
 .public-site .return-atlas .detail-odds-controls {
   margin: 0 0 14px; padding: 16px; border-color: var(--ra-edge); border-radius: 14px; background: var(--ra-panel);
 }
-.public-site .return-atlas dialog .selection-caption { margin: 0; padding: 0 2px 6px; font-size: 12px; line-height: 1.6; }
+.public-site .return-atlas dialog .selection-caption { margin: 0; padding: 0 2px 6px; font-size: 13px; line-height: 1.6; }
 .public-site .return-atlas .detail-stats { gap: 8px; margin: 10px 0 0; }
 .public-site .return-atlas .detail-stat {
   padding: 14px; border: 1px solid var(--ra-readout-edge); border-radius: 12px; background: var(--ra-readout);

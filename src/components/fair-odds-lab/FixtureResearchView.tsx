@@ -183,7 +183,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer, 
       <h1 className="fixture-title">{data.teams.map((t,s) => <span key={t.name}>{s === 1 && <i>v </i>}{t.name}</span>)}</h1>
       <div className="club-links">{data.teams.map(t => <div className="club-form-link" key={t.name}>
         <ClubCrest src={t.crest} name={t.name} size={44} eager/>
-        <div>{t.clubHref ? <Link prefetch={false} href={t.clubHref} aria-label={t.name+" club profile"}>{t.name} <span aria-hidden="true">↗</span></Link> : <strong>{t.name}</strong>}
+        <div>{t.clubHref ? <Link prefetch={false} href={t.clubHref} aria-label={t.name+" club profile"}>{t.name}</Link> : <strong>{t.name}</strong>}
           {t.form.length > 0 && <ol aria-label={t.name + " last " + t.form.length + " league results, oldest first"}>{t.form.map(m => <li key={m.date}
             title={researchDate(m.date)+" · "+m.opponent+" · "+m.score} aria-label={m.result+" against "+m.opponent+", "+m.score} data-result={m.result}>{m.result}</li>)}</ol>}
         </div></div>)}</div>
@@ -198,7 +198,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer, 
       <div className="profile__head"><span className="profile__shirt"><Portrait player={player}/></span><div>
         <p className="eyebrow">{team.name}{player.role ? " · "+player.role : ""}</p><h2 id="frv-profile-heading" ref={panel} tabIndex={-1}>{player.name}</h2></div></div>
       {player.identityUnconfirmed ? <div className="identity-check"><p>Multiple records match this player at {team.name}. The individual history is awaiting identity confirmation.</p>
-        {player.rosterHref && <Link className="to-club" href={player.rosterHref} prefetch={false}>View the club squad ↗</Link>}</div> : <>
+        {player.rosterHref && <Link className="to-club" href={player.rosterHref} prefetch={false}>View the club squad</Link>}</div> : <>
       <div className="stat-scope"><PlayerPicker caption="Player" label="Choose a player" value={formKey(side,index)} onChange={choosePlayer} options={choices}/>
         {cups.length>0 && <CompetitionPicker label="Player competition" league={team.league}
         leagueValue="league" cups={cups} value={competition} onChange={scopeTo} />}
@@ -214,7 +214,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer, 
         {pricing?.edge && <div data-tone={evTone(pricing.edge.ev)}><dt>Estimated EV</dt><dd>{pricing.edge.ev >= reviewEvPercent && "⚠ "}{signedMetric(pricing.edge.ev,"%")}</dd></div>}
         {verdict?.tier === "descriptive" && <div className="descriptive"><dt>Price gap · descriptive only</dt><dd>{signedMetric(verdict.gap,"%")}</dd></div>}
         {player.penaltyGuideHref && player.penaltyGuideRank && <div><dt>Penalty duty</dt><dd>
-          <Link href={player.penaltyGuideHref} prefetch={false}>{player.penaltyGuideRank === 1 ? "Guide first choice" : `Highest listed taker in this XI · choice ${player.penaltyGuideRank}`} ↗</Link>
+          <Link href={player.penaltyGuideHref} prefetch={false}>{player.penaltyGuideRank === 1 ? "Guide first choice" : `Highest listed taker in this XI · choice ${player.penaltyGuideRank}`}</Link>
         </dd></div>}</dl>
       {pricing?.displayFair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}.</p>}
       {pricing?.reason && <p className="hint">Comparison held: {pricing.reason}.{verdict?.tier === "descriptive" && " The gap is arithmetic on the two numbers shown, not a current comparison."}</p>}
@@ -231,7 +231,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer, 
         options={[{value:"",name:"Choose a player"},...all.filter(o => o.key !== formKey(side,index)).map(o => ({value:o.key,name:o.p.name,image:o.p.image,detail:o.club}))]}/></div>
       <div id="player-form"><Stats player={player} peer={peer?.p} data={data} competition={competition} scopeName={scopeName} catalog={catalog} venue={venue}/></div>
       {showMarkets && <div id="player-prices"><RecordedPlayerMarkets key={formKey(side,index)} player={player}/></div>}
-      {player.href && <Link className="to-club" href={clubLink(player.href)} prefetch={false}>Open {player.name} in the club squad · {scopeName} ↗</Link>}
+      {player.href && <Link className="to-club" href={clubLink(player.href)} prefetch={false}>Open {player.name} in the club squad · {scopeName}</Link>}
       <p className="hint">Player stats recorded through {researchDate(team.statsAt)}. Per-90 rates use the minutes with each stat recorded.</p></>}
     </> : <>
       <h2 id="frv-profile-heading">{all.length > 0 ? "Choose a player" : "Player research"}</h2>
