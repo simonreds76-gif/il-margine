@@ -601,7 +601,7 @@ class AnnounceTests(unittest.TestCase):
         worker.GREETED.clear()
         sent, log = self.said(return_value=True)
         at = datetime.fromtimestamp(T0, worker.UK).strftime("%H:%M")
-        self.assertEqual(sent, [f"Odds Drop Desk: paper Bet alerts are on (worker scanning from {at} UK). Each Bet arrives here. Paper only."])
+        self.assertEqual(sent, [f"Odds Drop Desk: paper alerts are on (worker scanning from {at} UK). Football: money moves in the last 100 minutes, one per match. Paper only."])
         self.assertEqual(log, ["Paper Bet alerts: start message sent."])
 
     def test_a_start_message_that_does_not_arrive_shows_in_the_log_and_is_not_repeated(self):
@@ -614,18 +614,16 @@ class AnnounceTests(unittest.TestCase):
         from contextlib import redirect_stdout
 
         out = io.StringIO()
-        texts = {"football": ["a", "b"], "basketball": ["c"]}
-        with unittest.mock.patch.object(lab, "bet_alerts", side_effect=lambda db, sport, now: texts[sport]), \
+        with unittest.mock.patch.object(lab, "money_alerts", return_value=["a", "b"]), unittest.mock.patch.object(lab, "bet_alerts", return_value=["c"]), \
                 unittest.mock.patch.object(lab, "send_ops", side_effect=[True, False, False]), redirect_stdout(out):
             worker.announce(self.db, T0)
         self.assertEqual(out.getvalue().splitlines(), ["Paper Bet alerts sent: 1.", "Paper Bet alerts not delivered: 2."])
 
-    def test_each_bet_of_both_sports_is_sent_once(self):
-        texts = {"football": ["a", "b"], "basketball": ["c"]}
-        with unittest.mock.patch.object(lab, "bet_alerts", side_effect=lambda db, sport, now: texts[sport]) as found, \
+    def test_football_follows_the_money_and_basketball_stays_on_v3(self):
+        with unittest.mock.patch.object(lab, "money_alerts", return_value=["a", "b"]), unittest.mock.patch.object(lab, "bet_alerts", return_value=["c"]) as found, \
                 unittest.mock.patch.object(lab, "send_ops", return_value=True) as sent:
             worker.announce(self.db, T0)
-        self.assertEqual([c.args[1] for c in found.call_args_list], ["football", "basketball"])
+        self.assertEqual([c.args[1] for c in found.call_args_list], ["basketball"])
         self.assertEqual([c.args[0] for c in sent.call_args_list], ["a", "b", "c"])
 
     def test_a_failure_is_swallowed_and_names_no_match(self):
@@ -732,6 +730,208 @@ class RangeTests(unittest.TestCase):
         low, high = lab.interval(pairs)
         self.assertLess(low, high)
         self.assertEqual((low, high), lab.interval(pairs))
+
+
+MONEY_BOOKS = ("crown", "sbobet", "nova88", "m8bet", "hkjc")
+
+
+def money_store(steps, movers=4, kickoff=None, more=()):
+    """A store with one football match. steps: (time, home goals better by, goals expected), the first a day's start.
+    One reading brings every book. Only at T0, the move under test, do the first `movers` books follow 10 seconds apart, the others stay where they were."""
+    kickoff = kickoff or T0 + 3600
+    db = d.connect(":memory:")
+    steam.connect(db)
+    db.execute("INSERT INTO events(sport,event,league,home,away,kickoff,competition) VALUES('football',?,'lg','Home FC','Away FC',?,'Secret League')", (EVENT, kickoff))
+    lines = [("asian_handicap", "-0.5"), ("asian_handicap", "-0.25"), ("totals", "2.5"), ("totals", "2.75"), ("1x2", "")]
+
+    def prices(market, line, sup, total):
+        sides = {"asian_handicap": ("home", "away"), "totals": ("over", "under"), "1x2": ("home", "draw", "away")}[market]
+        p = [lab.chance_of(market, line, side, sup, total) if side != "draw" else None for side in sides]
+        if market == "1x2":
+            p[1] = 1 - p[0] - p[2]
+        return {side: str(round(1 / (1.02 * x), 3)) for side, x in zip(sides, p)}
+
+    with db:
+        for n, book in enumerate(MONEY_BOOKS):
+            for market, line in lines:
+                series = json.dumps(["football", EVENT, kickoff, book, market, "full_time", line], separators=(",", ":"))
+                mine = [(at + (10 * n if at == T0 else 0), prices(market, line, sup, total)) for i, (at, sup, total) in enumerate(steps) if i == 0 or n < movers]
+                for i, (at, now_at) in enumerate(mine):
+                    end = mine[i + 1][0] - 45 if i + 1 < len(mine) else kickoff - 30
+                    db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, at, end, json.dumps(now_at)))
+                    if i:
+                        for side, new in now_at.items():
+                            old = mine[i - 1][1][side]
+                            if old != new:
+                                drop = 100 * (float(old) - float(new)) / float(old)
+                                db.execute(
+                                    "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                    (at, "football", EVENT, kickoff, book, market, "full_time", line, side, "price", old, new, drop, at, at),
+                                )
+    return db
+
+
+def tables(db):
+    names = [r[1] for r in db.execute("PRAGMA table_info(moves)")]
+    moves = [dict(zip(names, tuple(r))) for r in db.execute("SELECT * FROM moves")]
+    return moves, [tuple(r) for r in db.execute("SELECT series,start,end_at,prices FROM chart_runs")]
+
+
+class MoneyTests(unittest.TestCase):
+    """Rule v4 (26 Dec 2026): one alert per match for the teams and one for the goals, on a new best of the day only."""
+
+    START = (T0 - 9 * 3600, 0.4, 2.5)
+    UP = (T0, 0.75, 2.5)
+
+    def found(self, steps, now=T0 + 120, done=(), **kw):
+        kickoff = kw.get("kickoff") or T0 + 3600
+        db = money_store(steps, **kw)
+        self.addCleanup(db.close)
+        moves, runs = tables(db)
+        # Judged at a time the match was read: one more receipt then.
+        runs.append((json.dumps(["football", EVENT, kickoff, "macau", "totals", "half_time", "1"], separators=(",", ":")), now - 47, now, '{"over":"1.9","under":"1.9"}'))
+        return lab.money_moves(moves, runs, kickoff, now, done)
+
+    def test_neighbouring_lines_read_as_the_same_goals(self):
+        for total in (2.2, 2.65, 3.1):
+            for line in ("2.25", "2.5", "2.75"):
+                self.assertAlmostEqual(lab.read_off(lab.total_curve(line), lab.TOTALS, lab.chance_of("totals", line, "over", 0, total)), total, delta=0.02)
+        for sup in (-1.2, 0.0, 0.7):
+            for line in ("-0.75", "0", "0.5"):
+                self.assertAlmostEqual(lab.read_off(lab.handicap_curve(line, 2.5), lab.SUPS, lab.chance_of("asian_handicap", line, "home", sup, 2.5)), sup, delta=0.02)
+
+    def test_the_path_follows_the_goals_through_a_change_of_line(self):
+        books = {}
+        for book in ("crown", "sbobet", "m8bet"):
+            books["totals", book] = {"2.5": [(0.0, 100.0, lab.chance_of("totals", "2.5", "over", 0, 2.5))], "2.75": [(150.0, 400.0, lab.chance_of("totals", "2.75", "over", 0, 2.8))]}
+            books["asian_handicap", book] = {"-0.5": [(0.0, 400.0, lab.chance_of("asian_handicap", "-0.5", "home", 0.4, 2.5))]}
+        path = lab.match_path(books, [0, 50, 100, 150, 200, 400], [50, 200])
+        self.assertAlmostEqual(path[0][2], 2.5, delta=0.02)
+        self.assertAlmostEqual(path[1][2], 2.8, delta=0.02)
+
+    def test_a_new_best_of_the_day_is_one_alert_not_one_per_line(self):
+        found = self.found([self.START, self.UP])
+        self.assertEqual([(s["subject"], s["sel"][5]) for s in found], [("team", "home")])
+        self.assertGreater(found[0]["opened"], found[0]["fair"])
+        self.assertAlmostEqual(found[0]["minimum"], 1.02 * found[0]["fair"], delta=0.002)
+
+    def test_over_on_two_lines_is_one_alert(self):
+        found = self.found([self.START, (T0, 0.4, 2.95)])
+        self.assertEqual([(s["subject"], s["sel"][5]) for s in found], [("goals", "over")])
+
+    def test_teams_and_goals_are_two_subjects(self):
+        both = [self.START, (T0, 0.8, 3.0)]
+        self.assertEqual({s["subject"] for s in self.found(both)}, {"team", "goals"})
+        self.assertEqual({s["subject"] for s in self.found(both, done={"team"})}, {"goals"})
+
+    def test_winning_back_a_drift_is_no_alert(self):
+        # Home drifted from 0.4 to 0.1 in the morning and only comes back to where it was.
+        self.assertEqual(self.found([self.START, (T0 - 5 * 3600, 0.1, 2.5), (T0, 0.4, 2.5)]), [])
+
+    def test_a_drift_that_goes_on_past_the_start_is_still_no_alert(self):
+        self.assertEqual(self.found([self.START, (T0 - 5 * 3600, 0.1, 2.5), (T0, 0.75, 2.5)]), [])
+
+    def test_money_that_went_the_other_way_first_is_no_alert(self):
+        # Away was backed in the morning, little enough to pass the drift check on its own.
+        steps = [self.START, (T0 - 5 * 3600, 0.75, 2.5), (T0, 0.35, 2.5)]
+        self.assertEqual(self.found(steps), [])
+
+    @staticmethod
+    def slide(start, first, last, steps=24):
+        """Odds that creep, too slowly to count as a move themselves."""
+        return [(start + 1200 * i, first + (last - first) * i / steps, 2.5) for i in range(1, steps + 1)]
+
+    def test_each_reason_to_stay_quiet_works_on_its_own(self):
+        begin = (T0 - 12 * 3600, 0.4, 2.5)
+        morning = T0 - 11 * 3600
+        # Home creeps down, then jumps past where the day began: a new best, no money the other way, but it had drifted.
+        self.assertEqual(self.found([begin, *self.slide(morning, 0.4, 0.1), (T0, 0.75, 2.5)]), [])
+        # Home creeps up, slides back a little and jumps, but not to a new best.
+        up_and_back = [*self.slide(morning, 0.4, 0.75, 20), *self.slide(morning + 20 * 1200, 0.75, 0.6, 10)]
+        self.assertEqual(self.found([begin, *up_and_back, (T0, 0.73, 2.5)]), [])
+        # Home creeps up, away is backed in one go, then home jumps to a new best.
+        self.assertEqual(self.found([begin, *self.slide(morning, 0.4, 0.8, 15), (T0 - 3 * 3600, 0.55, 2.5), (T0, 1.0, 2.5)]), [])
+        # The same day without any of that is an alert.
+        self.assertEqual(len(self.found([begin, *self.slide(morning, 0.4, 0.8, 15), (T0, 1.05, 2.5)])), 1)
+
+    def test_three_books_are_not_enough(self):
+        self.assertEqual(self.found([self.START, self.UP], movers=3), [])
+        self.assertEqual(len(self.found([self.START, self.UP], movers=4)), 1)
+
+    def test_only_the_last_hundred_minutes(self):
+        for left, count in ((101 * 60, 0), (99 * 60, 1), (6 * 60, 1), (4 * 60, 0)):
+            self.assertEqual(len(self.found([self.START, self.UP], kickoff=T0 + 120 + left)), count, left)
+
+    def test_too_early_or_too_old_a_move(self):
+        self.assertEqual(self.found([self.START, self.UP], now=T0 + 40), [])
+        self.assertEqual(self.found([self.START, self.UP], now=T0 + 20 + 601), [])
+
+    def test_an_hour_of_history_is_needed(self):
+        self.assertEqual(self.found([(T0 - 3000, 0.4, 2.5), self.UP]), [])
+
+    def live(self, steps, **kw):
+        db = money_store(steps, **kw)
+        self.addCleanup(db.close)
+        return db
+
+    def read_again(self, db, at):
+        """The store as it is right after a reading at `at`: nothing later is known."""
+        with db:
+            db.execute("DELETE FROM chart_runs WHERE start>?", (at,))
+            db.execute("DELETE FROM moves WHERE received>?", (at,))
+            db.execute("UPDATE chart_runs SET end_at=? WHERE end_at>?", (at, at))
+
+    def test_the_alert_goes_out_once_and_says_what_is_needed(self):
+        db = self.live([self.START, self.UP])
+        self.read_again(db, T0 + 120)
+        found = lab.money_alerts(db, T0 + 125)
+        self.assertEqual(len(found), 1)
+        for part in ("PAPER MONEY MOVE · Football", "Home FC v Away FC · Secret League", "in 0h 57m", "take ", "Last 24h: fair ", "lowest of the day", "4 books moved", "Paper only. Not proven."):
+            self.assertIn(part, found[0])
+        self.assertNotIn("quote", found[0].lower())
+        self.assertEqual(lab.money_alerts(db, T0 + 170), [])
+
+    def test_a_handicap_alert_also_gives_the_match_odds(self):
+        db = self.live([self.START, self.UP])
+        self.read_again(db, T0 + 120)
+        s = {"sel": (EVENT, T0 + 3600, "asian_handicap", "full_time", "-0.5", "home"), "fair": 1.8, "opened": 2.1, "minimum": 1.836, "books": 4, "median": 5.0, "detected": T0 + 30, "book": "crown", "odds": 1.8}
+        text = lab.money_text(db, s, tables(db)[1], T0 + 120, T0 + 125)
+        self.assertRegex(text, r"\nHome win: fair \d\.\d\d\n")
+
+    def test_an_old_reading_is_not_announced(self):
+        db = self.live([self.START, self.UP])
+        self.read_again(db, T0 + 120)
+        self.assertEqual(lab.money_alerts(db, T0 + 120 + lab.GRACE + 1), [])
+
+    def test_the_lab_replays_what_the_alert_said(self):
+        steps = [self.START, self.UP, (T0 + 1500, 0.95, 2.5)]
+        db = self.live(steps)
+        moves, runs = tables(db)
+        # The match is read every 47 seconds: another line shows it.
+        reads = [T0 + 47 * i for i in range(1, 70)]
+        series = json.dumps(["football", EVENT, T0 + 3600, "macau", "totals", "half_time", "1"], separators=(",", ":"))
+        runs += [(series, t, t, '{"over":"1.9","under":"1.9"}') for t in reads]
+        signals, _ = lab.replay_money(moves, runs, {EVENT: (2, 0)}, T0 + 9000)
+        self.assertEqual([s["subject"] for s in signals], ["team"], "the second push on the same team is not a second alert")
+        self.assertGreater(signals[0]["went"], 0.02, "home got stronger again before kick-off")
+        self.assertGreater(signals[0]["profit"], 0)
+        with db:
+            db.executemany("INSERT OR REPLACE INTO chart_runs VALUES(?,?,?,?,1)", [r for r in runs if r[0] == series])
+        self.read_again(db, signals[0]["taken"])
+        text = lab.money_alerts(db, signals[0]["taken"] + 5)
+        self.assertIn(f"Fair {signals[0]['fair']:.2f} ", text[0])
+
+    def test_a_match_without_a_close_is_not_scored(self):
+        books, scans = lab.match_lines([], KICKOFF)
+        self.assertIsNone(lab.kept_going(books, scans, KICKOFF, (EVENT, KICKOFF, "1x2", "full_time", "", "home"), 0.5))
+
+    def test_the_report_keeps_the_test_matches_apart(self):
+        row = {"match": EVENT, "went": 0.05, "profit": 0.9, "sel": (EVENT, KICKOFF, "1x2", "full_time", "", "home"), "taken": T0, "opened": 2.2, "fair": 2.0, "books": 4}
+        text = "\n".join(lab.fourth_section([{**row, "kickoff": lab.V4_FROM - 1}, {**row, "kickoff": lab.V4_FROM}, {**row, "kickoff": lab.V4_FROM + 9}], [], {}))
+        first, second = text.split("**Matches before that")
+        self.assertIn("| v4 | 2 | 2 |", first)
+        self.assertIn("| v4 | 1 | 1 |", second)
+        self.assertEqual(datetime.fromtimestamp(lab.V4_FROM, worker.UK).strftime("%d %b %H:%M"), "26 Dec 15:00")
 
 
 class WiringTests(unittest.TestCase):

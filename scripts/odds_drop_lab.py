@@ -39,6 +39,10 @@ BAND = (1.5, 4.0)
 MIN_EDGE = 0.01  # rules v1 and v2
 V3_EDGE = 0.02  # rule v3, registered 24 Dec 2026: the one change to v2
 V3_FROM = datetime(2026, 12, 25, 5, tzinfo=w.UK).timestamp()  # rule v3 is tested on matches kicking off from here
+V4_FROM = datetime(2026, 12, 26, 15, tzinfo=w.UK).timestamp()  # rule v4 is tested on matches kicking off from here
+V4_BOOKS = 4  # books that must have moved
+V4_STEP = 0.03  # goals by which the match itself must have moved since before the drop
+V4_WINDOW = (300, 100 * 60)  # seconds to kick-off in which a money move is announced
 LOOKBACK = 6 * 3600
 SOFT_LAGS = (0, 300, 900)
 BOOK_GROUPS = {
@@ -1098,6 +1102,358 @@ def send_ops(text):
         return False
 
 
+# Rule v4, registered 26 Dec 2026: follow the money, not the one book that is out of line. A drop on over 2.5 and one on
+# over 2.75 are the same money, and a line that moves takes its odds with it. So every book's main handicap and main total
+# become two numbers for the match: how many goals the home side is better by, and how many goals are expected.
+GOALS = 13
+SUPS = [round(-5 + 0.1 * i, 1) for i in range(101)]
+TOTALS = [round(0.3 + 0.05 * i, 2) for i in range(155)]
+
+
+@functools.lru_cache(maxsize=None)
+def goal_chances(mean):
+    out = [math.exp(-mean)]
+    for k in range(1, GOALS):
+        out.append(out[-1] * mean / k)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def gap_chances(sup, total):
+    """Chance of each goal difference, home minus away."""
+    home, away = goal_chances(max(0.05, (total + sup) / 2)), goal_chances(max(0.05, (total - sup) / 2))
+    out = {}
+    for h, a in ((h, a) for h in range(GOALS) for a in range(GOALS)):
+        out[h - a] = out.get(h - a, 0.0) + home[h] * away[a]
+    return out
+
+
+def no_push(chances, line):
+    """Win over win plus loss, which is one over the fair odds of a two-way market."""
+    won = lost = 0.0
+    for part in steam.halves(line):
+        for n, chance in chances:
+            if n + part > 1e-9:
+                won += chance
+            elif n + part < -1e-9:
+                lost += chance
+    return won / (won + lost) if won + lost else 0.5
+
+
+@functools.lru_cache(maxsize=None)
+def handicap_curve(line, total):
+    return [no_push(tuple(gap_chances(s, total).items()), line) for s in SUPS]
+
+
+@functools.lru_cache(maxsize=None)
+def total_curve(line):
+    return [no_push(tuple(enumerate(goal_chances(m))), str(-float(line))) for m in TOTALS]
+
+
+def read_off(curve, grid, p):
+    """Where a rising curve reaches p."""
+    i = bisect.bisect_left(curve, p)
+    if i <= 0 or i >= len(curve):
+        return None
+    a, b = curve[i - 1], curve[i]
+    return grid[i - 1] + (grid[i] - grid[i - 1]) * ((p - a) / (b - a) if b > a else 0.5)
+
+
+def match_path(books, scans, times):
+    """[time, home goals better by, goals expected, books] at each time, the median of the books then on offer.
+    books: {(market, book): {line: runs}} for the two full-time line markets, each run (start, end, fair chance)."""
+    out = []
+    for t in times:
+        seen = last_scan(scans, t)
+        main = {}
+        for (market, book), lines in books.items():
+            best = None
+            for line, runs in lines.items():
+                i = bisect.bisect_right(runs, t, key=lambda r: r[0])
+                if not i or runs[i - 1][1] < (seen or 0) - 1 or t > runs[i - 1][1] + GRACE:
+                    continue
+                p = runs[i - 1][2]
+                if abs(p - 0.5) <= 0.25 and (best is None or abs(p - 0.5) < abs(best[1] - 0.5)):
+                    best = (line, p)
+            if best:
+                main[market, book] = best
+        totals = [read_off(total_curve(line), TOTALS, p) for (m, _), (line, p) in main.items() if m == "totals"]
+        totals = [x for x in totals if x is not None]
+        if len(totals) < 2:
+            continue
+        total = statistics.median(totals)
+        near = round(round(total * 4) / 4, 2)
+        sups = [read_off(handicap_curve(line, near), SUPS, p) for (m, _), (line, p) in main.items() if m == "asian_handicap"]
+        sups = [x for x in sups if x is not None]
+        if len(sups) >= 2:
+            out.append([round(t), round(statistics.median(sups), 3), round(total, 3), min(len(sups), len(totals))])
+    return out
+
+
+OPPOSITE = {"home": "away", "away": "home", "over": "under", "under": "over"}
+
+
+def subject(side):
+    """What a move is about: which team is better, or how many goals."""
+    return "team" if side in ("home", "away") else "goals"
+
+
+def chance_of(market, line, side, sup, total):
+    """The fair chance of a selection in a match with these goals. For a two-way line, one over its fair odds."""
+    if market == "totals":
+        p = no_push(tuple(enumerate(goal_chances(max(0.1, total)))), str(-float(line)))
+        return p if side == "over" else 1 - p
+    gaps = gap_chances(sup, total)
+    if market == "1x2":
+        return sum(chance for n, chance in gaps.items() if (n > 0) == (side == "home") and n)
+    p = no_push(tuple(gaps.items()), line)
+    return p if side == "home" else 1 - p
+
+
+def match_lines(runs, kickoff):
+    """One match's chart runs as (books for match_path, every known receipt time)."""
+    books, scans = {}, set()
+    for series, start, end, prices in runs:
+        try:
+            _, _, at, book, market, period, line = json.loads(series)
+            scans.update((float(start), float(end)))
+            if period != "full_time" or market not in ("asian_handicap", "totals") or round(at) != round(kickoff):
+                continue
+            quoted = {s: float(v) for s, v in json.loads(prices).items()}
+            first, second = ("home", "away") if market == "asian_handicap" else ("over", "under")
+            if min(quoted[first], quoted[second]) <= 1:
+                continue
+            chance = fair([quoted[first], quoted[second]])[0]
+        except (ValueError, TypeError, KeyError):
+            continue
+        books.setdefault((market, book), {}).setdefault(line, []).append((float(start), float(end), chance))
+    for by_line in books.values():
+        for part in by_line.values():
+            part.sort()
+    return books, sorted(scans)
+
+
+def path_times(books, since, until):
+    """When any main-market odds changed, a minute or more apart, from `since` to `until`."""
+    out = [since]
+    for t in sorted({r[0] for by_line in books.values() for part in by_line.values() for r in part}):
+        if since < t <= until and t - out[-1] >= 60:
+            out.append(t)
+    return out
+
+
+def money_moves(moves, runs, kickoff, now, done=()):
+    """Rule v4 for one football match, from what was known at `now`, a time the match was read.
+    At most one move on the teams and one on the goals; `done` holds the subjects already announced."""
+    if not V4_WINDOW[0] <= kickoff - now <= V4_WINDOW[1]:
+        return []
+    found = [
+        x for x in waves_of([m for m in moves if now - d.DAY < m["received"] <= now], "football")
+        if x["sel"][3] == "full_time" and x["sel"][5] in OPPOSITE
+    ]
+    fresh = [
+        x for x in found
+        if ALERT_AFTER <= now - x["detected"] <= ALERT_WITHIN and len(x["books"]) >= V4_BOOKS and subject(x["sel"][5]) not in done
+        # Money that has already gone the other way in this match: no call.
+        and not any(y["sel"][5] == OPPOSITE[x["sel"][5]] and y["detected"] < x["detected"] for y in found)
+    ]
+    if not fresh:
+        return []
+    books, scans = match_lines(runs, kickoff)
+    scans = [t for t in scans if t <= now]
+    path = match_path(books, scans, path_times(books, now - d.DAY, now - 1) + [now])
+    if not path or path[-1][0] != round(now):
+        return []
+    lines = timeline(runs, {(x["sel"][0], round(kickoff), *x["sel"][2:5]) for x in fresh})
+    out, taken = [], set()
+    for x in sorted(fresh, key=lambda x: (x["detected"], -len(x["books"]), x["sel"][2:])):
+        event, _, market, _, line, side = x["sel"]
+        before = [p for p in path if p[0] <= x["detected"] - steam.WINDOW]
+        if subject(side) in taken or not before or x["detected"] - before[0][0] < 3600:
+            continue
+        earlier = [chance_of(market, line, side, p[1], p[2]) for p in before]
+        chance = chance_of(market, line, side, path[-1][1], path[-1][2])
+        # A new best for the day, over 1% better than where the day began, and never a drift that is being won back.
+        if chance <= max(earlier) or chance <= 1.01 * earlier[0] or min(earlier) < 0.99 * earlier[0]:
+            continue
+        # The number itself must have moved. More goals expected shortens an outsider's win a little with no money on that team.
+        at = 1 if subject(side) == "team" else 2
+        if (path[-1][at] - before[-1][at]) * (1 if side in ("home", "over") else -1) < V4_STEP:
+            continue
+        board = market_at(lines.get((event, round(kickoff), market, "full_time", line), {}), market, side, now, scans=scans)
+        if len(board) < 3:
+            continue
+        fair_odds = 1 / statistics.median(q["fair"][MAIN] for q in board)
+        if not BAND[0] <= fair_odds <= BAND[1]:
+            continue
+        best = max(board, key=lambda q: (q["odds"], q["book"]))
+        taken.add(subject(side))
+        out.append(
+            {
+                "sel": x["sel"], "subject": subject(side), "detected": x["detected"], "taken": now, "books": len(x["books"]), "median": x["median"],
+                "chance": chance, "fair": round(fair_odds, 3), "opened": round(fair_odds * chance / earlier[0], 3), "minimum": round(1.02 * fair_odds, 3),
+                "book": best["book"], "odds": best["odds"],
+            }
+        )
+    return out
+
+
+def kept_going(books, scans, kickoff, sel, chance):
+    """How much further the market went our way after `chance`: the closing chance over it, minus one.
+    Read from the match's goals, so it works when the line itself has gone by kick-off. None without a close."""
+    last = [t for t in scans if t < kickoff]
+    if not last or kickoff - last[-1] > CLOSE_WITHIN:
+        return None
+    end = match_path(books, scans, [last[-1]])
+    return chance_of(sel[2], sel[4], sel[5], end[0][1], end[0][2]) / chance - 1 if end else None
+
+
+def replay_money(moves, runs, results, now):
+    """Rule v4 over the archive, exactly as the alerts judge it: at each time a match was read, from what was known then.
+    Also the rule v3 Bets in the same window, on the same measure."""
+    by_moves, by_runs = {}, {}
+    for m in moves:
+        if m["sport"] == "football":
+            by_moves.setdefault(m["event"], []).append(m)
+    for run in runs:
+        try:
+            sport, event = json.loads(run[0])[:2]
+        except (ValueError, TypeError):
+            continue
+        if sport == "football" and event in by_moves:
+            by_runs.setdefault(event, []).append(run)
+    signals, old = [], []
+    for event, mine in sorted(by_moves.items()):
+        waves = [x for x in waves_of(mine, "football") if x["sel"][3] == "full_time" and x["sel"][5] in OPPOSITE]
+        held = by_runs.get(event, [])
+        for kickoff in sorted({x["sel"][1] for x in waves}):
+            books, scans = match_lines(held, kickoff)
+            of = [x for x in waves if x["sel"][1] == kickoff]
+            result = results.get(event) if kickoff <= now else None
+
+            def judged(sel, chance, odds):
+                went = kept_going(books, scans, kickoff, sel, chance) if kickoff <= now else None
+                profit = steam.settle(sel[2], sel[4], sel[5], *result, odds) if result else None
+                return {"match": event, "went": went, "profit": profit}
+
+            times = sorted(
+                {
+                    t for x in of if len(x["books"]) >= V4_BOOKS
+                    for t in scans if ALERT_AFTER <= t - x["detected"] <= ALERT_WITHIN and V4_WINDOW[0] <= kickoff - t <= V4_WINDOW[1]
+                }
+            )
+            done = set()
+            for t in times:
+                if len(done) == 2:
+                    break
+                for s in money_moves([m for m in mine if m["kickoff"] == kickoff], held, kickoff, t, done):
+                    done.add(s["subject"])
+                    signals.append({**s, **judged(s["sel"], s["chance"], s["odds"]), "kickoff": kickoff})
+            lines = timeline(held, {(event, round(kickoff), *x["sel"][2:5]) for x in of})
+            for x in of:
+                t = x["detected"] + ALERT_AFTER
+                if not V4_WINDOW[0] <= kickoff - t <= V4_WINDOW[1]:
+                    continue
+                _, _, market, period, line, side = x["sel"]
+                opp = opportunity(market_at(lines.get((event, round(kickoff), market, period, line), {}), market, side, t, scans=scans))
+                path = match_path(books, scans, [t])
+                if opp and path and verdict(opp, period, kickoff - t, len(x["books"]), V3_EDGE)["verdict"] == "Bet":
+                    old.append({**judged(x["sel"], chance_of(market, line, side, path[0][1], path[0][2]), opp["odds"]), "kickoff": kickoff})
+    return signals, old
+
+
+def money_line(label, rows):
+    went = [(r["match"], r["went"]) for r in rows if r["went"] is not None]
+    paid = [r["profit"] for r in rows if r["profit"] is not None]
+    if not rows:
+        return f"| {label} | 0 | 0 | n/a | n/a | n/a | n/a |"
+    span = interval(went) if went else None
+    return (
+        f"| {label} | {len(rows)} | {len(went)} | "
+        + (f"{100 * sum(v for _, v in went) / len(went):+.1f}%" + (f" ({100 * span[0]:+.1f} to {100 * span[1]:+.1f})" if span else " (too few matches for a range)") if went else "n/a")
+        + " | " + (f"{100 * sum(v > 0 for _, v in went) / len(went):.0f}%" if went else "n/a")
+        + " | " + (f"{100 * sum(v < -0.03 for _, v in went) / len(went):.0f}%" if went else "n/a")
+        + " | " + (f"{100 * sum(paid) / len(paid):+.1f}% of {len(paid)}" if paid else "n/a") + " |"
+    )
+
+
+def fourth_section(signals, old, events):
+    """Rule v4 beside rule v3 on one measure, test matches apart from the ones that shaped the rule."""
+    out = [
+        "", "## Rule v4 (registered 26 Dec: follow the money; tested on matches from 26 Dec 15:00 UK)", "",
+        "Went further = the closing fair chance over the fair chance when the alert went out, minus one, read from all lines of the match. "
+        "Both rules in the last 100 minutes. ROI is at the best of the six odds.",
+    ]
+    for title, test in (("The registered v4 test", True), ("Matches before that (they shaped the rule, not evidence)", False)):
+        out += ["", f"**{title}**", "", "| Rule | Alerts | With close | Went further | Kept going | Turned back over 3% | ROI on results |", "|---|---|---|---|---|---|---|"]
+        out += [money_line("v4", [r for r in signals if (r["kickoff"] >= V4_FROM) == test]), money_line("v3", [r for r in old if (r["kickoff"] >= V4_FROM) == test])]
+    out += ["", "**Every v4 alert**", ""]
+    for s in sorted(signals, key=lambda s: s["taken"]):
+        info = events.get(s["match"], {})
+        _, kickoff, market, period, line, side = s["sel"]
+        out.append(
+            f"- {datetime.fromtimestamp(s['taken'], w.UK):%d %b %H:%M} UK, {(kickoff - s['taken']) / 60:.0f} min to go: {info.get('home')} v {info.get('away')} ({info.get('league')}), "
+            f"{selection_text('football', market, period, line, side)}, fair {s['opened']} to {s['fair']}, {s['books']} books, "
+            + (f"went further {100 * s['went']:+.1f}%" if s["went"] is not None else "no close yet")
+        )
+    return out
+
+
+def money_alerts(db, now):
+    """Football money moves to announce after this scan, by rule v4. One per match on the teams and one on the goals."""
+    db.execute("CREATE TABLE IF NOT EXISTS paper_money(event TEXT,kickoff REAL,subject TEXT,decided REAL,PRIMARY KEY(event,kickoff,subject)) WITHOUT ROWID")
+    out = []
+    recent = {
+        x["sel"][:2] for x in steam.waves(db, "football", now - 3600)
+        if ALERT_AFTER <= now - x["detected"] <= ALERT_WITHIN and V4_WINDOW[0] <= x["sel"][1] - now <= V4_WINDOW[1]
+    }
+    for event, kickoff in sorted(recent):
+        done = {r[0] for r in db.execute("SELECT subject FROM paper_money WHERE event=? AND kickoff=?", (event, kickoff))}
+        if len(done) == 2:
+            continue
+        prefix = json.dumps(["football", event], separators=(",", ":"))[:-1] + ","
+        runs = [tuple(r) for r in db.execute("SELECT series,start,end_at,prices FROM chart_runs WHERE series>=? AND series<?", (prefix, prefix + "\uffff"))]
+        read = max((r[2] for r in runs), default=0)
+        names = [r[1] for r in db.execute("PRAGMA table_info(moves)")]
+        moves = [dict(zip(names, tuple(r))) for r in db.execute("SELECT * FROM moves WHERE sport='football' AND event=? AND kickoff=?", (event, kickoff))]
+        # Judged at the match's own latest reading, as in the lab. An old reading says nothing about now.
+        for s in money_moves(moves, runs, kickoff, read, done) if now - read <= GRACE else []:
+            with db:
+                db.execute("INSERT OR REPLACE INTO paper_money VALUES(?,?,?,?)", (event, kickoff, s["subject"], now))
+            out.append(money_text(db, s, runs, read, now))
+    with db:
+        db.execute("DELETE FROM paper_money WHERE decided<?", (now - 2 * d.DAY,))
+    return out
+
+
+def money_text(db, s, runs, read, now):
+    event, kickoff, market, period, line, side = s["sel"]
+    match = db.execute("SELECT home,away,competition,league FROM events WHERE sport='football' AND event=?", (event,)).fetchone()
+    home, away, competition, league = tuple(match) if match else ("?", "?", None, None)
+    left = int(kickoff - now)
+    also = []
+    if market == "asian_handicap":
+        # Soft books are easiest to check on the match odds, so give that fair figure too when three books show it.
+        scans = {}
+        where = (event, round(kickoff), "1x2", "full_time", "")
+        board = market_at(timeline(runs, {where}, scans).get(where, {}), "1x2", side, read, scans=scans.get(event))
+        if len(board) >= 3:
+            also = [f"{selection_text('football', '1x2', 'full_time', '', side)}: fair {1 / statistics.median(q['fair'][MAIN] for q in board):.2f}"]
+    return "\n".join(
+        [
+            "PAPER MONEY MOVE · Football",
+            f"{home} v {away} · {competition or league or ''}".rstrip(" ·"),
+            f"KO {datetime.fromtimestamp(kickoff, w.UK):%a %H:%M} UK, in {left // 3600}h {left % 3600 // 60:02d}m",
+            selection_text("football", market, period, line, side),
+            f"Fair {s['fair']:.2f} · take {s['minimum']:.2f} or better",
+            *also,
+            f"Last 24h: fair {s['opened']:.2f} to {s['fair']:.2f} ({100 * (s['fair'] / s['opened'] - 1):+.1f}%), lowest of the day",
+            f"{s['books']} books moved {s['median']:.1f}% · seen {datetime.fromtimestamp(s['detected'], w.UK):%H:%M:%S} UK · best of the six {s['odds']:.2f} {BOOK_NAMES.get(s['book'], s['book'])}",
+            "Paper only. Not proven.",
+        ]
+    )
+
+
 RECORD = "paper-record-v1.bin"
 
 
@@ -1334,6 +1690,9 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
             out += [f"One minute after the move, rule v1 called {len(bets)} Bets on {label} matches; the best book had already left the line in {sum(r['gone'] for r in bets)} of them."]
         out += section("Test matches, rule v2 (the registered test: only books still on the line count)", [r for r in rows if r["test"]], False)
         out += third_section(rows)
+        if sport == "football":
+            signals, old = replay_money(moves, runs, results, now)
+            out += fourth_section(signals, old, events)
         out += section("Test matches, rule v1 (kept for comparison)", [r for r in old_rows if r["test"]], False)
         out += section("Earlier matches, rule v2 (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
         out += section("Earlier matches, rule v1 (already seen, exploratory only)", [r for r in old_rows if not r["test"]], False)
