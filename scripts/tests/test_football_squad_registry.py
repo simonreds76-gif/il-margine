@@ -215,6 +215,28 @@ class Crawl(unittest.TestCase):
         self.assertEqual(report["stopped"], "provider reserve")
         self.assertLessEqual(len(api.calls), 4)
 
+    def test_a_club_in_our_saved_matches_is_added_when_no_list_has_it(self):
+        """The feed cuts its club lists at 200, so four clubs of this season's European cups were in none of them."""
+        def fixture(number, league, home, away):
+            return {"fixture": {"id": number, "league_id": league, "home_team_id": home[0], "home_team": home[1],
+                                "away_team_id": away[0], "away_team": away[1]}}
+        with tempfile.TemporaryDirectory() as folder:
+            out, api = Path(folder), Api()
+            queue = out / "match-evidence-v1" / "queue.json"
+            registry.write(queue, {"1": fixture(1, 7, (701, "Listed"), (406, "Celje")),
+                                   "2": fixture(2, 2, (55, "Women"), (56, "Women B")),
+                                   "3": {"fixture": None}, "4": fixture(4, 7, (None, "No id"), (True, "Bad id"))})
+            registry.crawl(api, out, now="2026-12-06T23:00:00Z", max_requests=100, reserve=10)
+            teams = json.loads((out / "registry" / "teams.json").read_text())
+            self.assertEqual(teams["406"], {"name": "Celje", "league_id": 7})
+            self.assertEqual(teams["701"]["name"], "Club 7A")
+            self.assertFalse({"55", "56"} & set(teams))
+            self.assertTrue((out / "registry" / "squads" / "406.json").is_file())
+            queue.unlink()      # the match leaves the queue after a while; the club stays
+            registry.crawl(api, out, now="2026-12-14T23:00:00Z", max_requests=100, reserve=10)
+            self.assertIn("406", json.loads((out / "registry" / "teams.json").read_text()))
+            self.assertEqual(sum(path.endswith("/406/squad/") for path, _ in api.calls), 2)
+
     def test_squads_are_refreshed_after_a_week_not_before(self):
         api = Api()
         with tempfile.TemporaryDirectory() as folder:

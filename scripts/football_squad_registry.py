@@ -265,6 +265,19 @@ def reviewed_callups(base, state, selected, claims, conflicts, people=None, club
     return retired
 
 
+def add_match_clubs(out, state, leagues):
+    """Clubs in our own saved matches that no list has: the feed cuts a competition's club list at 200."""
+    listed = {c["id"] for entry in state["teams"].values() for c in entry.get("clubs") or []}
+    known = state.setdefault("match_clubs", {})
+    for item in read(Path(out) / "match-evidence-v1" / "queue.json", {}).values():
+        match = item.get("fixture") or {}
+        for side in ("home_team", "away_team"):
+            club = match.get(side + "_id")
+            if type(club) is int and club > 0 and club not in listed and match.get("league_id") in leagues:
+                known[str(club)] = dict(name=match.get(side), league_id=match["league_id"])
+    return [int(club) for club in known if int(club) not in listed]
+
+
 def crawl(api, out, now, max_requests=300, reserve=600):
     base = Path(out) / "registry"
     state = read(base / "state.json", {"leagues": [], "teams": {}, "squads": {}, "worldcup": {}})
@@ -304,6 +317,8 @@ def crawl(api, out, now, max_requests=300, reserve=600):
                         report["squads"] += refresh_worldcup(budget, base, state, now)
                     except InvalidFinals as exc:
                         report["worldcup_held"] = str(exc)
+                for club in add_match_clubs(out, state, {l["id"] for l in order}):
+                    squad(club)
                 continue
             listed = state["teams"].setdefault(str(step["id"]), {})
             if due(listed.get("listed_at"), stamp):
@@ -328,6 +343,8 @@ def build_master(base, state):
     for league_id, listed in state["teams"].items():
         for club in listed.get("clubs") or []:
             teams[str(club["id"])] = dict(name=club.get("name"), league_id=int(league_id))
+    for club_id, club in state.get("match_clubs", {}).items():
+        teams.setdefault(club_id, dict(club))
     for path in sorted((base / "squads").glob("*.json")):
         team_id = int(path.stem)
         if team_id in finalists:

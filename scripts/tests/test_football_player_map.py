@@ -509,6 +509,23 @@ class PlayerMap(unittest.TestCase):
         self.assertEqual(self.build(day="2026-06-02")["new_players"], 0)
         self.assertEqual(self.snapshot(), after)
 
+    def test_another_side_with_a_finalists_name_adds_no_call_ups(self):
+        """24 Dec 2026: the feed's World Cup club list also held Algeria's women under the plain name Algeria."""
+        clubs = self.read("clubs")
+        clubs["IMC-00004"] = {"id": "IMC-00004", "ids": {"feed": 60}, "national": True}
+        self.put("identity/clubs.json", clubs)
+        self.registry["103"] = {"name": "Amina", "team_id": 60}
+        self.put("registry/players.json", self.registry)
+        self.squad(60, "2026-05-01", 103)
+        self.build()                                            # as saved before the finalists were known
+        self.assertEqual(self.read("players")["IMP-000003"]["national_team"], "IMC-00004")
+        self.put("registry/state.json", {"squads": self.dates, "worldcup": {"ids": [50]}})
+        self.build(day="2026-06-02")
+        people = self.read("players")
+        self.assertIsNone(people["IMP-000003"]["national_team"])
+        self.assertEqual(people["IMP-000003"]["ids"], {"feed": 103})
+        self.assertEqual(people["IMP-000001"]["national_team"], "IMC-00003")
+
     def test_daily_registry_refresh_keeps_ids_and_old_spells_when_sources_disappear(self):
         self.build()
         self.put("registry/players.json", {"45": {"name": "New"}, "101": {"name": "Updated"}})
