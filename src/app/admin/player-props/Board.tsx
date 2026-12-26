@@ -29,6 +29,12 @@ function GradeMark({ grade }: { grade: Grade }) {
   );
 }
 
+/** How often he beat this line in his last starts. Amber when it is rare. */
+function Landed({ row }: { row: Row }) {
+  if (!row.landed) return null;
+  return <span className={`block text-xs ${row.rare ? "text-amber-200" : "text-slate-400"}`}>{row.landed[0]} of last {row.landed[1]} starts{row.rare && ", rare"}</span>;
+}
+
 function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
   const others = row.odds.filter((o) => !row.shownBooks.includes(o.book));
   const rest = all ? others : others.slice(0, 4);
@@ -114,6 +120,11 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
       <div><p className="mb-1 text-xs text-slate-400">Every other bookmaker</p><OtherOdds row={row} all /></div>
       {row.market === "tackles" && (
         <p className="max-w-3xl leading-relaxed text-amber-200">Tackles did well in tests only with Bet365&apos;s substitute rule. On the player alone they about broke even (+1% on 508 bets).</p>
+      )}
+      {row.rare && row.landed && (
+        <p className="max-w-3xl leading-relaxed text-amber-200">
+          Rare: he beat this line in only {row.landed[0]} of his last {row.landed[1]} starts, so it is never better than a B.
+        </p>
       )}
       {row.matchup != null && (
         <p className="max-w-3xl leading-relaxed text-slate-300">
@@ -226,7 +237,7 @@ export default function Board({ snapshot, badges, bases, post }: {
                           <span className="flex items-center gap-2">{badge(r.club)}<button type="button" aria-expanded={open === r.id} className="min-h-8 text-left font-semibold text-white underline decoration-slate-600 underline-offset-4 hover:decoration-emerald-300 focus-visible:outline focus-visible:outline-emerald-300" onClick={() => setOpen(open === r.id ? null : r.id)}>{r.player}</button></span>
                           <span className="mt-0.5 block text-xs text-slate-400">{day(m.kickoff)} {clock(m.kickoff)}, {m.home} v {m.away}</span>
                         </th>
-                        <td className="whitespace-nowrap px-3 py-2.5">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="block text-xs text-amber-200">Bench Boost only</span>}</td>
+                        <td className="whitespace-nowrap px-3 py-2.5">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="block text-xs text-amber-200">Bench Boost only</span>}<Landed row={r} /></td>
                         <td className="px-3 py-2.5 text-right"><strong className="text-base tabular-nums text-white">{r.shownOdds.toFixed(2)}</strong><span className="block text-xs text-slate-400">{r.shownBooks.join(", ")}</span></td>
                         <td className="px-3 py-2.5 text-right tabular-nums">{r.fair.toFixed(2)}</td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-300">{signed(100 * r.shownEv, 1)}</td>
@@ -256,6 +267,7 @@ export default function Board({ snapshot, badges, bases, post }: {
                     <div className="min-w-0">
                       <h2 className="flex items-center gap-2 font-semibold text-white">{badge(r.club)}<span className="min-w-0 break-words">{r.player}</span></h2>
                       <p className="mt-1 text-sm">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="text-amber-200">, Bench Boost only</span>}</p>
+                      <Landed row={r} />
                       <p className="mt-0.5 text-xs text-slate-400">{day(m.kickoff)} {clock(m.kickoff)}, {m.home} v {m.away}. {teamsText[m.teams]}.</p>
                     </div>
                     <GradeMark grade={r.shownGrade} />
@@ -280,7 +292,7 @@ export default function Board({ snapshot, badges, bases, post }: {
       <section aria-label="How grades did in tests" className="mt-6 rounded-xl border border-slate-700 p-4 text-sm">
         <h2 className="font-semibold">What the grades mean</h2>
         <p className="mt-1 max-w-3xl leading-relaxed text-slate-300">
-          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it.
+          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B.
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-3">
           {(["A", "B", "C"] as const).map((g) => {
