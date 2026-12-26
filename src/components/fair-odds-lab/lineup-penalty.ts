@@ -1,3 +1,4 @@
+import { takerMatcher } from "@/lib/penalty-taker-identity";
 import "server-only";
 import { clubPenaltyOrderStatus, readAllClubPenaltyTeams } from "@/lib/club-penalty-takers";
 import { researchPlayer, type ResearchClub } from "@/lib/football-research";
@@ -51,6 +52,7 @@ export function lineupPenalty(guides: Guides, club: ResearchClub | null, namedXI
     const known = club.players.some(p => [p.name,p.slug,...p.aliases].some(alias => researchNameKey(alias) === key));
     return key && !known ? key : null;
   };
+  const samePlayer = takerMatcher(club.name, guide.href, new Date(kick).toISOString().slice(0, 10));
   const ids = namedXI.map(p => identity(p.profileName ?? p.name));
   if (ids.some(id => !id) || new Set(ids).size !== namedXI.length) return null;
   for (const [index, name] of guide.ordered.slice(0,3).entries()) {
@@ -60,6 +62,11 @@ export function lineupPenalty(guides: Guides, club: ResearchClub | null, namedXI
       const exact = identity(spelling);
       return exact && ids.includes(exact) ? [exact] : [];
     }));
+    // "Oli" in the guide and "Oliver" in the squad are one player: our own player ID settles it.
+    if (resolved.size === 0) {
+      const twins = club.players.filter(p => samePlayer(name, p.name));
+      if (twins.length === 1) resolved.add(twins[0].slug);
+    }
     // An unresolved senior name cannot establish that the next taker is the leading deputy.
     if (resolved.size !== 1) return null;
     const [id] = resolved;

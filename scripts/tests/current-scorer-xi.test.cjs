@@ -64,3 +64,9 @@ test("nobody is held when the model and the guide name the same taker",()=>{
   team.players[2].penaltyActive=true;team.activePenaltyTaker=team.players[2].name;row.selected[0].taker=team.players[2].name;
   assert.equal(run(row).teams.flatMap(t=>t.players).filter(p=>p.penaltyUnsupported).length,0);
 });
+test("a guide spelling the squad data does not know is settled by our player ID",()=>{
+  // Hull, 26 Dec 2026: "Oli" McBurnie in the guide, "Oliver" in the squad, so nobody could be marked.
+  const source=fs.readFileSync("src/components/fair-odds-lab/lineup-penalty.ts","utf8");
+  assert.match(source,/takerMatcher\(club\.name, guide\.href/);
+  assert.match(source,/twins\.length === 1/);
+});
