@@ -734,6 +734,63 @@ class RangeTests(unittest.TestCase):
         self.assertEqual((low, high), lab.interval(pairs))
 
 
+class FlowTests(unittest.TestCase):
+    def odds(self, line, sup, total, market="asian_handicap", margin=1.02):
+        if market == "totals":
+            p = lab.no_push(tuple(enumerate(lab.goal_chances(total))), str(-float(line)))
+        else:
+            p = lab.no_push(tuple(lab.gap_chances(sup, total).items()), line)
+        return p
+
+    def test_neighbouring_lines_of_one_market_read_as_the_same_goals(self):
+        for total in (2.2, 2.65, 3.1):
+            for line in ("2.25", "2.5", "2.75"):
+                self.assertAlmostEqual(lab.read_off(lab.total_curve(line), lab.TOTALS, self.odds(line, 0, total, "totals")), total, delta=0.02)
+        for sup in (-1.2, 0.0, 0.7):
+            for line in ("-0.75", "0", "0.5"):
+                self.assertAlmostEqual(lab.read_off(lab.handicap_curve(line, 2.5), lab.SUPS, self.odds(line, sup, 2.5)), sup, delta=0.02)
+
+    def test_the_path_follows_the_goals_through_a_change_of_line(self):
+        # Goals expected rise from 2.5 to 2.8. The books take 2.5 down and put 2.75 up, so no fixed line shows the whole move.
+        books = {}
+        for book in ("crown", "sbobet", "m8bet"):
+            books["totals", book] = {"2.5": [(0.0, 100.0, self.odds("2.5", 0, 2.5, "totals"))], "2.75": [(150.0, 400.0, self.odds("2.75", 0, 2.8, "totals"))]}
+            books["asian_handicap", book] = {"-0.5": [(0.0, 400.0, self.odds("-0.5", 0.4, 2.5))]}
+        path = lab.match_path(books, [0, 50, 100, 150, 200, 400], [50, 200])
+        self.assertEqual([p[0] for p in path], [50, 200])
+        self.assertAlmostEqual(path[0][2], 2.5, delta=0.02)
+        self.assertAlmostEqual(path[1][2], 2.8, delta=0.02)
+        self.assertAlmostEqual(path[0][1], 0.4, delta=0.03)
+        self.assertEqual(lab.match_path(books, [0, 50, 100, 150, 200, 400], [2000]), [], "nothing on offer that late")
+
+    def test_the_study_file_holds_every_move_with_its_match_path(self):
+        moves, runs = [], []
+        columns = ("sport", "event", "kickoff", "book", "market", "period", "line", "side", "kind", "old", "new", "drop_pct", "quoted", "received", "poll")
+        for n, book in enumerate(("crown", "sbobet", "nova88", "m8bet")):
+            at = T0 + 10 * n
+            for market, line, sides in (("totals", "2.5", ("over", "under")), ("asian_handicap", "-0.5", ("home", "away"))):
+                series = json.dumps(["football", EVENT, KICKOFF, book, market, "full_time", line], separators=(",", ":"))
+                runs += [(series, T0 - 3600, at - 40, json.dumps({sides[0]: 2.0, sides[1]: 1.9})), (series, at, KICKOFF - 60, json.dumps({sides[0]: 1.9, sides[1]: 2.0}))]
+                moves.append(dict(zip(columns, ("football", EVENT, KICKOFF, book, market, "full_time", line, sides[0], "price", 2.0, 1.9, 5.0, at, at, at))))
+        with unittest.mock.patch.object(lab, "waves_of", return_value=[wave_like(m) for m in ("totals", "asian_handicap")]):
+            data = lab.flow_data(moves, runs, {EVENT: {"league": "X", "home": "H", "away": "A"}}, {EVENT: (2, 1)}, KICKOFF + 9000)
+        self.assertEqual(len(data["waves"]), 2)
+        path = data["matches"][EVENT]["path"]
+        self.assertGreater(path[-1][2], path[0][2], "goals went up")
+        self.assertGreater(path[-1][1], path[0][1], "home got stronger")
+        self.assertLess(path[-1][0], KICKOFF)
+        self.assertIn("60", data["waves"][0]["calls"])
+        json.dumps(data)
+
+
+def wave_like(market):
+    side, line = ("over", "2.5") if market == "totals" else ("home", "-0.5")
+    return {
+        "sel": (EVENT, KICKOFF, market, "full_time", line, side), "end": T0 + 30, "detected": T0 + 30, "leaders": ["crown"], "median": 5.0, "price": 1.9,
+        "books": [{"book": b, "after": 10 * n, "change": 5.0, "price": 1.9, "last": 1.9} for n, b in enumerate(("crown", "sbobet", "nova88", "m8bet"))],
+    }
+
+
 class WiringTests(unittest.TestCase):
     def test_every_collector_file_is_in_all_three_lists(self):
         flow = ROOT / ".github" / "workflows" / "odds-drop-day.yml"

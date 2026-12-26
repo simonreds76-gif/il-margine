@@ -1413,10 +1413,181 @@ def main(target, prices=None, catalogue=None):
     print("Private report saved as " + name, flush=True)
 
 
+# Flow study (exploratory, 26 Dec 2026). A drop on over 2.5 and one on over 2.75 are the same money, and a line that
+# moves takes its odds with it. So every book's main handicap and main total become two numbers for the match: how many
+# goals the home side is better by, and how many goals are expected. Their path over the day is what gets studied.
+GOALS = 13
+SUPS = [round(-5 + 0.1 * i, 1) for i in range(101)]
+TOTALS = [round(0.3 + 0.05 * i, 2) for i in range(155)]
+
+
+@functools.lru_cache(maxsize=None)
+def goal_chances(mean):
+    out = [math.exp(-mean)]
+    for k in range(1, GOALS):
+        out.append(out[-1] * mean / k)
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def gap_chances(sup, total):
+    """Chance of each goal difference, home minus away."""
+    home, away = goal_chances(max(0.05, (total + sup) / 2)), goal_chances(max(0.05, (total - sup) / 2))
+    out = {}
+    for h, a in ((h, a) for h in range(GOALS) for a in range(GOALS)):
+        out[h - a] = out.get(h - a, 0.0) + home[h] * away[a]
+    return out
+
+
+def no_push(chances, line):
+    """Win over win plus loss, which is one over the fair odds of a two-way market."""
+    won = lost = 0.0
+    for part in steam.halves(line):
+        for n, chance in chances:
+            if n + part > 1e-9:
+                won += chance
+            elif n + part < -1e-9:
+                lost += chance
+    return won / (won + lost) if won + lost else 0.5
+
+
+@functools.lru_cache(maxsize=None)
+def handicap_curve(line, total):
+    return [no_push(tuple(gap_chances(s, total).items()), line) for s in SUPS]
+
+
+@functools.lru_cache(maxsize=None)
+def total_curve(line):
+    return [no_push(tuple(enumerate(goal_chances(m))), str(-float(line))) for m in TOTALS]
+
+
+def read_off(curve, grid, p):
+    """Where a rising curve reaches p."""
+    i = bisect.bisect_left(curve, p)
+    if i <= 0 or i >= len(curve):
+        return None
+    a, b = curve[i - 1], curve[i]
+    return grid[i - 1] + (grid[i] - grid[i - 1]) * ((p - a) / (b - a) if b > a else 0.5)
+
+
+def match_path(books, scans, times):
+    """[time, home goals better by, goals expected, books] at each time, the median of the books then on offer.
+    books: {(market, book): {line: runs}} for the two full-time line markets, each run (start, end, fair chance)."""
+    out = []
+    for t in times:
+        seen = last_scan(scans, t)
+        main = {}
+        for (market, book), lines in books.items():
+            best = None
+            for line, runs in lines.items():
+                i = bisect.bisect_right(runs, t, key=lambda r: r[0])
+                if not i or runs[i - 1][1] < (seen or 0) - 1 or t > runs[i - 1][1] + GRACE:
+                    continue
+                p = runs[i - 1][2]
+                if abs(p - 0.5) <= 0.25 and (best is None or abs(p - 0.5) < abs(best[1] - 0.5)):
+                    best = (line, p)
+            if best:
+                main[market, book] = best
+        totals = [read_off(total_curve(line), TOTALS, p) for (m, _), (line, p) in main.items() if m == "totals"]
+        totals = [x for x in totals if x is not None]
+        if len(totals) < 2:
+            continue
+        total = statistics.median(totals)
+        near = round(round(total * 4) / 4, 2)
+        sups = [read_off(handicap_curve(line, near), SUPS, p) for (m, _), (line, p) in main.items() if m == "asian_handicap"]
+        sups = [x for x in sups if x is not None]
+        if len(sups) >= 2:
+            out.append([round(t), round(statistics.median(sups), 3), round(total, 3), min(len(sups), len(totals))])
+    return out
+
+
+def flow_data(moves, runs, events, results, now):
+    found = waves_of(moves, "football")
+    wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
+    scans = {}
+    lines = timeline(runs, wanted, scans)
+    rows, _ = score(found, lines, results, events, now, scans, True)
+    calls = {}
+    for r in rows:
+        if r["delay"] in (0, 60):
+            calls.setdefault(r["wave"], {})[str(r["delay"])] = {
+                "odds": r["odds"], "book": r["book"], "fair": r["fair"], "edge": round(r["edge"][MAIN], 5), "v2": r["verdict"], "v3": r["verdict3"],
+                "clv": round(r["clv"][MAIN], 5) if r["clv"] else None, "profit": r["profit"], "shape": r["shape"],
+            }
+    kick = {x["sel"][0]: x["sel"][1] for x in found}
+    books = {}
+    for series, start, end, prices in runs:
+        try:
+            _, event, kickoff, book, market, period, line = json.loads(series)
+            if event not in kick or period != "full_time" or market not in ("asian_handicap", "totals") or round(kickoff) != round(kick[event]):
+                continue
+            quoted = {s: float(v) for s, v in json.loads(prices).items()}
+            first, second = ("home", "away") if market == "asian_handicap" else ("over", "under")
+            if min(quoted[first], quoted[second]) <= 1:
+                continue
+            chance = fair([quoted[first], quoted[second]])[0]
+        except (ValueError, TypeError, KeyError):
+            continue
+        books.setdefault(event, {}).setdefault((market, book), {}).setdefault(line, []).append((float(start), float(end), chance))
+    out = {}
+    for event, held in books.items():
+        for by_line in held.values():
+            for part in by_line.values():
+                part.sort()
+        kickoff = kick[event]
+        marks = {x["detected"] + d for x in found if x["sel"][0] == event for d in (0, 60)} | {kickoff - 1}
+        last = 0
+        for t in sorted({r[0] for by_line in held.values() for part in by_line.values() for r in part}):
+            if t - last >= 60:
+                marks.add(t)
+                last = t
+        info = events.get(event, {})
+        out[event] = {
+            "home": info.get("home"), "away": info.get("away"), "league": info.get("league"), "kickoff": kickoff, "result": results.get(event),
+            "path": match_path(held, scans.get(event), sorted(t for t in marks if t < kickoff)),
+        }
+    waves = [
+        {
+            "event": x["sel"][0], "market": x["sel"][2], "period": x["sel"][3], "line": x["sel"][4], "side": x["sel"][5], "detected": x["detected"], "end": x["end"],
+            "median": x["median"], "books": [[b["book"], b["after"], b["change"]] for b in x["books"]], "calls": calls.get(n, {}),
+        }
+        for n, x in enumerate(found)
+    ]
+    return {"written": now, "matches": out, "waves": waves}
+
+
+def flow_main(target, *_):
+    """Reads the archive and saves one private file. No book feeds, no desk file, no alerts."""
+    now = time.time()
+    store = w.Storage()
+    today = date.fromisoformat(w.betting_day(now)[0])
+    day, days = date.fromisoformat(FIRST_DAY), []
+    while day <= today:
+        try:
+            days.append(json.loads(store.read(w.STATE, f"archive/{day}.bin")))
+        except RuntimeError:
+            days.append(None)
+        day += timedelta(days=1)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "state.sqlite3"
+        path.write_bytes(store.read(w.STATE, w.DB))
+        checkpoint = d.connect(path)
+        try:
+            steam.connect(checkpoint)
+            moves, runs, events = gather(checkpoint, days)
+            results = {e: (h, a) for e, h, a in checkpoint.execute("SELECT event,home,away FROM steam_results WHERE state='final'")}
+        finally:
+            checkpoint.close()
+    data = flow_data(moves, runs, events, results, now)
+    with gzip.open(Path(target) / "flow-study.json.gz", "wt", encoding="utf8") as file:
+        json.dump(data, file, separators=(",", ":"))
+    print(f"Flow study saved: {len(data['matches'])} matches, {len(data['waves'])} moves.", flush=True)
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     try:
-        main(*sys.argv[1:4])
+        flow_main(*sys.argv[1:4])
     except Exception as exc:  # noqa: BLE001 - no data or addresses in a public log
         where = exc.__traceback__
         while where.tb_next:
