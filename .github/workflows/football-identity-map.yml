@@ -69,6 +69,7 @@ on:
       - scripts/football_identity_evidence.py
       - scripts/hosted_match_store.py
       - scripts/tests/test_football_player_map.py
+      - scripts/tests/test_football_squad_registry.py
       - scripts/tests/test_verified_fixture_spellings.py
       - scripts/football_squad_registry.py
       - scripts/tests/test_football_identity_map.py
@@ -111,6 +112,7 @@ jobs:
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           (cd scripts && python -m unittest test_football_public_export test_football_publication_due test_football_private_image_index)
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
+          python -m unittest discover -s scripts/tests -p test_football_squad_registry.py
           python -m unittest discover -s scripts/tests -p test_football_history_registration.py
           python -m unittest discover -s scripts/tests -p test_verified_fixture_spellings.py
           python -m unittest discover -s scripts/tests -p test_football_club_fixture_spellings.py

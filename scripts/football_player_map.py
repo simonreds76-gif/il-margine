@@ -175,6 +175,22 @@ def sheets(archive, cache, review, as_of, legacy):
         yield key, sheet, True
 
 
+def clear_other_nationals(archive, people, profiles, national):
+    """Undo call-ups once read from the plain squad list of a side that is not at the World Cup.
+
+    Only when that list is the player's one source. The player and ID stay."""
+    finalists = read_json(archive / "registry/state.json").get("worldcup", {}).get("ids")
+    if not finalists:
+        return
+    others = {key: team for team, key in national.items() if team not in finalists}
+    master = read_json(archive / "registry/players.json")
+    for row in people.values():
+        pid, team = row["ids"].get("feed"), others.get(row.get("national_team"))
+        if (team is not None and master.get(str(pid), {}).get("team_id") == team
+                and not profiles.get(pid, {}).get("national_team")):
+            row["national_team"] = None
+
+
 def collect(archive, clubs, review, as_of, cache, legacy):
     registry = archive / "registry"
     master = read_json(registry / "players.json")
@@ -218,7 +234,7 @@ def collect(archive, clubs, review, as_of, cache, legacy):
     for path in sorted(squad_dir.glob("*.json")):
         team = int(path.stem)
         # A generic squad listing is not evidence of a World Cup call-up.
-        if team in finalists:
+        if team in finalists or (finalists and by_team.get(team, {}).get("national")):
             continue
         day = utc_day(stamps[path.stem])
         if day > as_of:
@@ -445,6 +461,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     repaired = repair_roster_collisions(people, profiles, entries, national,
                                         {key: clubs[key].get("name") for key in national.values()})
     by_feed, added = extend_map(people, profiles, "IMP", 6)
+    clear_other_nationals(archive, people, profiles, national)
     sightings, states, changes = daily_evidence(evidence, events, as_of[:7], by_feed, review)
     if sightings.keys() - by_feed.keys() or states.keys() - people.keys():
         raise ValueError("Historical club evidence has an unknown player")
