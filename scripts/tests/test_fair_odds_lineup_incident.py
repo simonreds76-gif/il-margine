@@ -54,6 +54,55 @@ class LineupIncident(unittest.TestCase):
             fixtures = board.build_board(self.root, NOW)["fixtures"]
         return {f["teams"][0]["name"]: f for f in fixtures}, log.getvalue()
 
+    def forecast_rows(self, fixture, **changes):
+        return [dict(match_date=fixture["match_date"], home_team=fixture["home_team"], away_team=fixture["away_team"],
+                     player_team=fixture[side + "_team"], player_name=name, probability=0.2, method="model",
+                     allocation_status="confirmed_roster", trust_tier="T1", generated_at="2026-12-12T14:04:00Z",
+                     lineup_fingerprint=board.fingerprint(fixture), **changes)
+                for side in ("home", "away") for name in fixture[side + "_players"]]
+
+    def priced(self, rows):
+        out = self.data / "bundesliga"
+        out.mkdir(exist_ok=True)
+        for name in (board.NEW_MODEL_FILE, "fair-odds-player-forecasts.json"):
+            (out / name).write_text(json.dumps({"players": rows}), encoding="utf-8")
+        for i, fixture in enumerate(self.official):
+            codes = [11, 32, 34, 36, 38, 64, 66, 83, 85, 87, 105]
+            for side in ("home", "away"):
+                names = fixture[side + "_players"]
+                fixture[side + "_formation"] = ""
+                fixture[side + "_starters"] = [dict(name=n, role_group="GK" if j == 0 else "MID") for j, n in enumerate(names)]
+                self.pitch[i][side].update(confirmed=True, type="standard", formation="4-2-3-1",
+                                           starters=[dict(name=n, pos=c) for n, c in zip(names, codes)])
+        return self.build(self.feed, hub=self.feed)[0]
+
+    def test_pitch_positions_do_not_hide_the_price_of_the_same_eleven(self):
+        # 26 Dec 2026: six of seven Premier League matches lost every fair price once PitchAPI's positions arrived.
+        for fixture in self.official:
+            fixture["home_formation"] = fixture["away_formation"] = ""
+        fixture = self.official[0]
+        shown = self.priced(self.forecast_rows(fixture))[fixture["home_team"]]
+        self.assertEqual([t["formationSource"] for t in shown["teams"]], ["pitchapi", "pitchapi"])
+        self.assertEqual([sum(p["modelProbability"] is not None for p in t["players"]) for t in shown["teams"]], [11, 11])
+
+    def test_a_price_for_another_eleven_stays_hidden(self):
+        for fixture in self.official:
+            fixture["home_formation"] = fixture["away_formation"] = ""
+        fixture = self.official[0]
+        other = dict(fixture, home_players=["Someone Else"] + fixture["home_players"][1:])
+        rows = [dict(r, lineup_fingerprint=board.fingerprint(other)) for r in self.forecast_rows(fixture)]
+        shown = self.priced(rows)[fixture["home_team"]]
+        self.assertFalse(any(p["modelProbability"] for t in shown["teams"] for p in t["players"]))
+
+    def test_the_price_for_the_shown_eleven_wins_over_an_older_one_saved_after_it(self):
+        for fixture in self.official:
+            fixture["home_formation"] = fixture["away_formation"] = ""
+        fixture = self.official[0]
+        rows = self.forecast_rows(fixture)
+        old = [dict(r, probability=0.1, lineup_fingerprint="older", allocation_status="expected_roster") for r in rows]
+        shown = self.priced(rows + old)[fixture["home_team"]]
+        self.assertEqual({p["modelProbability"] for t in shown["teams"] for p in t["players"]}, {0.2})
+
     def test_predicted_pitch_cannot_veto_two_confirmed_xis(self):
         self.assertEqual(self.official[0]["home_players"][0], "Ron-Robert Zieler")
         self.assertEqual(self.pitch[0]["home"]["starters"][0]["name"], "Marvin Schwäbe")
