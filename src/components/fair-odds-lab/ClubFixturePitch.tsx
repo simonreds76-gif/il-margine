@@ -31,7 +31,7 @@ export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
     <ScorerPricingClock kickoff={data.kickoff} changed={data.lineupChangedAt} asOf={data.assessedAt} boardAt={data.boardAt} boardUrl={labBoardUrl()} refresh={lineupWatch(data.kickoff, data.assessedAt)}>
     <TacticalPitch compact side={side} team={{name:team.name, crest:team.crest, formation:team.formation, status:team.status, observedAt:team.observedAt,
       players:team.players.map(p=>({name:p.name,image:p.image,number:p.number,role:p.role,row:p.row,slot:p.slot,line:p.line,
-        href:scoped(p.href) ?? p.rosterHref, atgPrices:p.atgPrices, fair:p.fair, fairAt:p.fairAt, limited:p.limited, fairSnapshotAt:p.fairSnapshotAt,
+        href:scoped(p.href) ?? p.rosterHref, atgPrices:p.atgPrices, fair:p.fair, fairAt:p.fairAt, limited:p.limited, heldReason:p.heldReason, fairSnapshotAt:p.fairSnapshotAt,
         historyVerifiedAt:p.historyVerifiedAt, inputThrough:p.inputThrough, latestLeagueAppearance:p.latestLeagueAppearance, fairStatus:p.fairStatus,
         signal:p.signal, penaltyGuideHref:p.penaltyGuideHref,penaltyGuideRank:p.penaltyGuideRank}))}}/></ScorerPricingClock>
     <PenaltyPanel club={team.name} penalty={team.penalty} lineup={team.status === "confirmed" ? "confirmed" : "expected"}/>
