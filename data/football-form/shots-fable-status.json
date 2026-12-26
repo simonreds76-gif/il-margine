@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T17:54:39Z",
+  "generated_at": "2026-12-26T19:54:45Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -10,10 +10,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 98,
+    "signals": 101,
     "settled": 82,
     "void": 0,
-    "pending": 16,
+    "pending": 19,
     "wins": 42,
     "losses": 40,
     "pnl_units": 7.705000000000001,
@@ -22,10 +22,10 @@
     "mean_clv": 0.015165546875,
     "line_roles": {
       "main": {
-        "signals": 57,
+        "signals": 59,
         "settled": 47,
         "void": 0,
-        "pending": 10,
+        "pending": 12,
         "wins": 27,
         "losses": 20,
         "pnl_units": 3.6049999999999995,
@@ -34,10 +34,10 @@
         "mean_clv": 0.025562172413793105
       },
       "other": {
-        "signals": 41,
+        "signals": 42,
         "settled": 35,
         "void": 0,
-        "pending": 6,
+        "pending": 7,
         "wins": 15,
         "losses": 20,
         "pnl_units": 4.1,
@@ -49,8 +49,8 @@
   },
   "history_to": "2026-12-21",
   "latest_scan": {
-    "scored_rows": 22,
-    "scored_fixtures": 2,
+    "scored_rows": 46,
+    "scored_fixtures": 4,
     "club_matching": {
       "source": "confirmed-only",
       "matched": 20,
@@ -58,5 +58,5 @@
       "legacy_fallbacks": 0
     }
   },
-  "explanation": "4 fresh paired contracts; 22 sides scored on the main line; 3 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-21. Match odds: 14 fixtures from this scan's own prices, 6 from the public file. Left out: stale_price=775."
+  "explanation": "8 fresh paired contracts; 46 sides scored on the main line; 3 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-21. Match odds: 14 fixtures from this scan's own prices, 6 from the public file. Left out: stale_price=923."
 }
