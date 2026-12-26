@@ -20,6 +20,7 @@ import fair_odds_board as BOARD
 from goalscorer_prematch import fixtures_in_window, scope_ids
 import goalscorer_v3 as L
 import lineup_cross_check as CHECK
+import penalty_orders as ORDERS
 import pitchapi_store as STORE
 import shots_fable as LINES
 from goalscorer_penalty_utils import HIERARCHY_SLOTS, best_name_match, norm_text
@@ -240,7 +241,7 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
             else:
                 role, basis = BASE_ROLE.get(group, "CM"), "line_base"
             starters.append(dict(pid=pid, name=name, role=role, known=known, basis=basis))
-        listed, place = (takers or {}).get(BOARD.norm(fixture.get(side + "_team"))) or {}, 0
+        listed, place = ORDERS.club_order(takers, fixture.get(side + "_team")), 0
         for slot in HIERARCHY_SLOTS:
             free = [player["name"] for player in starters if player["role"] != "GK" and "pen_order" not in player]
             hit = best_name_match(listed.get(slot) or "", free) if listed.get(slot) and place < 2 else None
@@ -377,15 +378,6 @@ def match_lines(root, matches, now, fetch=LINES.fetch_csv, saved=None):
     return lines
 
 
-def taker_lists(root):
-    """{league: {club: entry}} from our penalty taker files."""
-    out = {}
-    for league in LEAGUES:
-        listed = BOARD.read_json(root / "data/goalscorer" / f"{league}-penalty-takers.json", {})
-        out[league] = {BOARD.norm(club): entry for club, entry in listed.items() if isinstance(entry, dict)}
-    return out
-
-
 def lineup_fixtures(root, now):
     """Every fixture in the line-up files that has not kicked off."""
     out = []
@@ -436,7 +428,7 @@ def main():
     fixtures = [(league, filled) for (league, _), (filled, _) in zip(matches_in, projected)]
     sheets = by_clubs(pitch_payload)
     saved = saved_price_rows(ROOT)
-    rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now, saved=saved), now, taker_lists(ROOT), sheets,
+    rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now, saved=saved), now, ORDERS.load_orders(ROOT), sheets,
                                   last_played(saved, club_names(matches), now))
     by_league, unpriced, projections = defaultdict(list), defaultdict(list), defaultdict(list)
     for (league, _), (filled, sources) in zip(matches_in, projected):

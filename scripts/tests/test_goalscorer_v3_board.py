@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import fair_odds_board as BOARD
 import goalscorer_v3 as L
 import goalscorer_v3_board as B
+from football_team_names import football_form_team_key as club_key
 
 ROLES = ["GK", "CB", "CB", "FB", "FB", "DM", "CM", "CM", "W", "W", "ST"]
 NOW = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
@@ -125,7 +126,7 @@ class Forecasts(unittest.TestCase):
         self.assertGreater(taker["penalty_lambda"], 5 * sorted(r["penalty_lambda"] for r in home)[-2])
 
     def test_our_own_taker_list_decides_who_carries_the_penalty_part(self):
-        takers = {"epl": {BOARD.norm("Harbour Town FC"): {"primary": "H Player8", "secondary": "H Player7"}}}
+        takers = {"epl": {club_key("Harbour Town FC"): {"primary": "H Player8", "secondary": "H Player7"}}}
         rows, _ = B.forecast_many([("epl", fixture())], history(), LINES, NOW, takers)
         home = sorted((r for r in rows[0] if r["player_team"] == "Harbour Town FC"), key=lambda r: -r["penalty_lambda"])
         self.assertEqual([r["player_name"] for r in home[:2]], ["H Player8", "H Player7"])
@@ -133,7 +134,7 @@ class Forecasts(unittest.TestCase):
         self.assertEqual((home[0]["penalty_basis"], home[2]["penalty_basis"]), ("club_taker_list", ""))
 
     def test_the_next_name_on_our_list_steps_up_when_the_first_is_not_starting(self):
-        takers = {"epl": {BOARD.norm("Harbour Town FC"): {"primary": "Somebody Absent", "secondary": "H Player7"}}}
+        takers = {"epl": {club_key("Harbour Town FC"): {"primary": "Somebody Absent", "secondary": "H Player7"}}}
         rows, _ = B.forecast_many([("epl", fixture())], history(), LINES, NOW, takers)
         home = [r for r in rows[0] if r["player_team"] == "Harbour Town FC"]
         self.assertEqual(max(home, key=lambda r: r["penalty_lambda"])["player_name"], "H Player7")

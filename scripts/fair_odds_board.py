@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from collections import Counter
 import lineup_cross_check as CHECK
 import fotmob_saved_formations as FORMATIONS
+import penalty_orders as ORDERS
 from goalscorer_penalty_utils import penalty_transfer_info, best_name_match
 
 from player_name_matching import fold_name_text
@@ -255,8 +256,8 @@ def build_board(root=ROOT, now=None):
         except OSError: pass
         # A real quote is still useful when model identity/history is missing.
         for r in raw_quotes: keep(r)
-        hierarchy=read_json(root/'data/goalscorer'/f'{league}-penalty-takers.json')
-        hierarchy={norm(k):v for k,v in hierarchy.items() if isinstance(v,dict)}
+        # The orders the site publishes, including those saved in the admin.
+        hierarchy=ORDERS.load_orders(root)[league]
         for f in lineup_payload.get('fixtures',[]):
             kickoff=instant(f.get('kickoff_utc'))
             if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
@@ -326,7 +327,7 @@ def build_board(root=ROOT, now=None):
                 names=f.get(side+'_players',[])
                 entries={norm(e.get('name')):e for e in f.get(side+'_starters',[])}
                 starters=[dict(entries.get(norm(n),{}),name=n) for n in names]
-                duty=penalty_transfer_info(hierarchy.get(norm(team)),names)
+                duty=penalty_transfer_info(ORDERS.club_order(hierarchy,team),names)
                 players=[]
                 for index,e in enumerate(starters):
                     name=e.get('name','')
