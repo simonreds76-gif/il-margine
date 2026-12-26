@@ -13,7 +13,7 @@ export const PLAYER_MARKETS: Record<string, string> = {
   shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles",
 };
 
-/** The private paper test of fouls won: best UK odds, his own count. It has its own file and never mixes with the signals. */
+/** The private paper test of fouls won: Bet365 only, his substitute counts. It has its own file and never mixes with the signals. */
 export const FOULS_WON: Record<string, string> = { fouls_won: "Fouls won" };
 
 /** Refuses a file that is not the expected one: a broken upload must never look like an empty record. */
