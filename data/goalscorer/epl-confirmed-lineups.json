@@ -543,9 +543,9 @@
       }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Konstantinos Tzolakis",
         "Brooke Norton-Cuffy",
@@ -801,10 +801,17 @@
       "kickoff_utc": "2026-12-26T17:30:00+00:00",
       "home_team": "Hull City",
       "away_team": "Liverpool",
-      "observed_at": "2026-12-26T16:18:25.254929+00:00",
-      "changed_at": "2026-12-26T16:18:25.254929+00:00",
+      "observed_at": "2026-12-26T16:39:11.190278+00:00",
+      "changed_at": "2026-12-26T16:39:11.190278+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-c23a8e735d3db49a75f60cc7",
+        "kickoff_utc": "2026-12-26T17:30:00+00:00",
+        "lineup_fingerprint": "09b84af98c702e668900",
+        "home": "5-4-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "standard",
@@ -1625,7 +1632,7 @@
         "Bobby Thomas",
         "Victor Torp",
         "Gustavo Hamer",
-        "Jack Rudoni",
+        "Yann Gboho",
         "Tatsuhiro Sakamoto",
         "Brandon Thomas-Asante"
       ],
@@ -1723,14 +1730,14 @@
           "lineup_player_key": "cc0b731f68113e8e2427d583"
         },
         {
-          "name": "Jack Rudoni",
+          "name": "Yann Gboho",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c795dd7ae941f8bcf49d440d"
+          "lineup_player_key": "7bfd176a0b2e1581623c1c41"
         },
         {
           "name": "Tatsuhiro Sakamoto",
@@ -1871,8 +1878,8 @@
       "kickoff_utc": "2026-12-27T14:00:00+00:00",
       "home_team": "Coventry City",
       "away_team": "Chelsea",
-      "observed_at": "2026-12-25T14:18:32.122354+00:00",
-      "changed_at": "2026-12-25T14:18:32.122354+00:00",
+      "observed_at": "2026-12-26T16:39:11.190278+00:00",
+      "changed_at": "2026-12-26T16:39:11.190278+00:00",
       "home_formation": "",
       "away_formation": ""
     },
