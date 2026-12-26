@@ -195,3 +195,15 @@ export function leagueByName(sport: string, name: string) {
   const id = byName.get(sport + "/" + name) ?? name;
   return leagueInfo(sport, id, id === name && Object.hasOwn(leagues, id) ? leagues[id][3] : name).label;
 }
+
+// "Italy - Serie B" from the corners and cards feed, with the country's flag.
+const flagOf = new Map(Object.values(leagues).map(([, region, codes]) => [region, codes]));
+const COUNTRY: Record<string, string> = { Turkey: "Türkiye", "Bosnia and Herzegovina": "Bosnia & Herzegovina", "United Arab Emirates": "UAE" };
+export function sideLeague(raw: string) {
+  const cut = raw.indexOf(" - ");
+  const country = cut < 0 ? "" : raw.slice(0, cut);
+  return {
+    flags: (flagOf.get(COUNTRY[country] ?? country) ?? "").split(" ").filter(Boolean),
+    label: cut < 0 ? raw : country + " · " + raw.slice(cut + 3),
+  };
+}

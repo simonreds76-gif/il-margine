@@ -62,23 +62,36 @@ export async function loadSport(storage, secret, sport) {
 
 // The lab's paper record: every Bet with what became of it. Sealed like the
 // desk file but under its own name, so neither key opens the other file.
-const recordObject = "paper-record-v1.bin";
-export async function loadRecord(storage, secret) {
+async function loadOwn(storage, secret, name) {
   if (!secret) throw Error("Missing server configuration");
   const store = await privateStore(storage);
-  const result = await store.download(recordObject);
-  if (result.error || !result.data) return null; // the lab has not written one yet
+  const result = await store.download(name);
+  if (result.error || !result.data) return null; // not written yet
   const payload = Buffer.from(await result.data.arrayBuffer());
   const cipher = createDecipheriv(
-    "aes-256-gcm", hkdfSync("sha256", secret, bucket, recordObject, 32), payload.subarray(0, 12),
+    "aes-256-gcm", hkdfSync("sha256", secret, bucket, name, 32), payload.subarray(0, 12),
   );
   cipher.setAuthTag(payload.subarray(12, 28));
   const plain = Buffer.concat([cipher.update(payload.subarray(28)), cipher.final()]);
-  const record = JSON.parse(gunzipSync(plain, { maxOutputLength: 8 * 1024 * 1024 }).toString("utf8"));
+  return JSON.parse(gunzipSync(plain, { maxOutputLength: 8 * 1024 * 1024 }).toString("utf8"));
+}
+
+export async function loadRecord(storage, secret) {
+  const record = await loadOwn(storage, secret, "paper-record-v1.bin");
+  if (!record) return null;
   if (typeof record?.rule !== "string" || !Array.isArray(record.bets) || !record.totals) {
     throw Error("Invalid paper record");
   }
   return record;
+}
+
+// Corners and cards, written by the 15-minute football book price job.
+export async function loadSide(storage, secret) {
+  const side = await loadOwn(storage, secret, "side-markets-v1.bin");
+  if (side && (side.schema !== 1 || !Number.isFinite(side.written) || !Array.isArray(side.rows))) {
+    throw Error("Invalid corners and cards file");
+  }
+  return side;
 }
 
 export async function publish(storage, secret, pair) {

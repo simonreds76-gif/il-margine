@@ -1,19 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BookChart, { type ChartSeries } from "./BookChart";
 import { BOOKS, bookColor, bookName, day, hm, hms, kickoffText, odds, span } from "./books";
 import s from "./desk.module.css";
 import { leagueInfo } from "./leagues";
 import PaperRecord from "./PaperRecord";
+import { Age, SparkLine, SportNav, useNarrow } from "./parts";
 import {
   bookOrder,
   chartIndex,
   chartPoints,
   checkAt,
-  coverage,
   fixture,
   handicap,
   keyOf,
@@ -29,7 +28,6 @@ import {
   type Leaders,
   type LeaderPeriod,
   type SplitKey,
-  timeScale,
   type Entry,
   type Move,
   type Order,
@@ -90,19 +88,6 @@ function useNow(start: number) {
     };
   }, []);
   return now;
-}
-
-const NARROW = "(max-width: 1100px)";
-function useNarrow() {
-  return useSyncExternalStore(
-    (notify) => {
-      const query = window.matchMedia(NARROW);
-      query.addEventListener("change", notify);
-      return () => query.removeEventListener("change", notify);
-    },
-    () => window.matchMedia(NARROW).matches,
-    () => false,
-  );
 }
 
 function PollStatus({
@@ -406,17 +391,6 @@ function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback?: LeaderP
 
 // Time since the move is the first thing to read on a row: big, and coloured
 // by how fresh it is.
-function Age({ seconds }: { seconds: number }) {
-  const n = Math.max(0, seconds);
-  const fresh = n < 120 ? "hot" : n < 600 ? "fresh" : n < 3600 ? "recent" : "old";
-  const text = n < 60 ? Math.round(n) + "s" : n < 3600 ? Math.floor(n / 60) + "m" : span(n);
-  return (
-    <b className={s.age} data-fresh={fresh} title="Time since the odds moved">
-      {text} ago
-    </b>
-  );
-}
-
 function BookChip({ book, after, solo }: { book: string; after?: number; solo?: boolean }) {
   return (
     <span className={s.chip} title={bookName(book)}>
@@ -464,24 +438,7 @@ function Spark({ runs, at }: { runs: number[] | undefined; at: number }) {
   if (!runs) return null;
   const points = chartPoints({} as Move, [], unpackRuns(runs));
   const from = Math.max(points[0]?.t ?? 0, at * 1000 - 2 * 3600000);
-  const shown = points.filter((p) => p.t >= from);
-  if (shown.length < 2) return null;
-  const to = shown.at(-1)!.t;
-  const scale = timeScale(coverage([shown]), from, to, 20 * 60000, 0.08);
-  const low = Math.min(...shown.map((p) => p.price));
-  const high = Math.max(...shown.map((p) => p.price));
-  const y = (price: number) => (high === low ? 9 : 2 + ((high - price) / (high - low)) * 14);
-  let d = "";
-  shown.forEach((p, i) => {
-    const x = (2 + scale.x(p.t) * 60).toFixed(1);
-    d += p.joined && i ? `H${x}V${y(p.price).toFixed(1)}` : `M${x} ${y(p.price).toFixed(1)}`;
-  });
-  return (
-    <svg className={s.spark} width="64" height="18" aria-hidden="true">
-      <path d={d} />
-      <circle cx="62" cy={y(shown.at(-1)!.price)} r="2" />
-    </svg>
-  );
+  return <SparkLine points={points.filter((p) => p.t >= from)} />;
 }
 
 const CALLS: CallName[] = ["Bet", "Watch", "Skip"];
@@ -893,18 +850,7 @@ export default function Desk({ sport }: { sport: string }) {
     <main className={s.desk}>
       <header className={s.top}>
         <h1>Odds Drop Desk</h1>
-        <nav aria-label="Sport">
-          {["football", "basketball"].map((option) => (
-            <Link
-              key={option}
-              prefetch={false}
-              aria-current={sport === option ? "page" : undefined}
-              href={"/ops/odds-drop-desk?sport=" + option}
-            >
-              {option}
-            </Link>
-          ))}
-        </nav>
+        <SportNav now={sport} />
         <PollStatus
           run={list?.run}
           missing={Boolean(list?.health.missing || list?.health.unpolled)}
