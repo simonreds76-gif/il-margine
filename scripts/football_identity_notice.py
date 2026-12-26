@@ -25,6 +25,18 @@ def due(report, now):
     return result
 
 
+def message(current, names):
+    """Private Telegram only: say who, and that it can wait."""
+    count = len(current)
+    line = ("Name check, not urgent. 1 player on today's boards is" if count == 1 else
+            f"Name check, not urgent. {count} players on today's boards are")
+    who = sorted(names[key] for key in current if key in names)
+    line += " not matched yet between our sources"
+    if who:
+        line += ": " + ", ".join(who[:10]) + (f" and {len(who) - 10} more" if len(who) > 10 else "")
+    return line + ". Send this to Claude to match them."
+
+
 def deliver(report, now, receipt, send):
     current = due(report, now)
     signatures = {hashlib.sha256((key + "/" + t).encode()).hexdigest() for key, times in current.items()
@@ -32,9 +44,7 @@ def deliver(report, now, receipt, send):
     saved = set(json.loads(receipt.read_bytes())) if receipt.exists() else set()
     if not signatures - saved:
         return False
-    count = len(current)
-    line = ("1 name on today's boards needs a decision." if count == 1 else
-            f"{count} names on today's boards need a decision.")
+    line = message(current, report.get("names", {}))
     if not send(line):
         raise RuntimeError("Identity review Telegram delivery failed")
     receipt.parent.mkdir(parents=True, exist_ok=True)
