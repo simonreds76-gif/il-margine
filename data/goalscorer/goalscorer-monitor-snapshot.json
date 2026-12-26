@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-25T22:49:38Z",
+  "generated_at": "2026-12-26T02:38:36Z",
   "source_status": {
-    "compared_at": "2026-12-25T22:49:25Z",
-    "hot_live_updated_at": "2026-12-25T22:49:26Z",
-    "expected_refresh_updated_at": "2026-12-25T22:49:25Z",
+    "compared_at": "2026-12-26T02:37:36Z",
+    "hot_live_updated_at": "2026-12-26T02:38:22Z",
+    "expected_refresh_updated_at": "2026-12-26T02:37:36Z",
     "settlement_updated_at": "2026-12-25T21:55:50.810802+00:00",
-    "scheduler_heartbeat_at": "2026-12-25T22:49:26Z",
-    "snapshot_generated_at": "2026-12-25T22:49:38Z",
-    "live_status_state": "idle",
-    "live_status_message": "Goalscorer live poll finished (1 league(s) ran)."
+    "scheduler_heartbeat_at": "2026-12-26T02:38:22Z",
+    "snapshot_generated_at": "2026-12-26T02:38:36Z",
+    "live_status_state": "skipped",
+    "live_status_message": "Goalscorer live poll skipped: no leagues due in current cadence window."
   },
   "league_cards": [
     {
@@ -18,7 +18,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-25T22:48:48Z",
+      "updated_at": "2026-12-26T02:37:36Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -49,7 +49,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-25T22:49:25Z",
+      "updated_at": "2026-12-26T02:37:36Z",
       "live_rows": 756,
       "public_now": 0,
       "shadow_now": 118,
@@ -80,7 +80,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-25T22:48:48Z",
+      "updated_at": "2026-12-26T02:37:36Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -111,7 +111,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-25T22:48:48Z",
+      "updated_at": "2026-12-26T02:37:36Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -142,7 +142,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-25T22:48:48Z",
+      "updated_at": "2026-12-26T02:37:36Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -15385,7 +15385,8 @@
         "evaluation_stake_units": null
       }
     ],
-    "settled_today": [
+    "settled_today": [],
+    "settled_yesterday": [
       {
         "key": "2026-09-11|John Yeboah|Venezia FC vs ACF Fiorentina|serie-a",
         "player": "John Yeboah",
@@ -15470,77 +15471,6 @@
         "best_bookmaker_odds": 3.0,
         "model_fair_odds": 2.3226,
         "ev_pct": 29.1653,
-        "settled": true,
-        "bet_outcome": "lost",
-        "settlement_note": "no_replacement_scored",
-        "pnl_units": -1.0,
-        "tracking_tier": "",
-        "quarantine_reason": "",
-        "evaluation_stake_units": null
-      }
-    ],
-    "settled_yesterday": [
-      {
-        "key": "2026-09-12|Tyrick Mitchell|Crystal Palace vs Ipswich Town|epl",
-        "player": "Tyrick Mitchell",
-        "team": "Crystal Palace",
-        "match": "Crystal Palace vs Ipswich Town",
-        "competition": "England - Premier League",
-        "league_key": "epl",
-        "kickoff": "2026-09-12T14:00:00Z",
-        "compared_at": "2026-09-10T12:04:26Z",
-        "settled_at": "2026-12-24T15:56:01+00:00",
-        "date": "2026-09-12",
-        "lineup_state": "expected_starter",
-        "best_bookmaker_odds": 8.5,
-        "model_fair_odds": 4.006,
-        "ev_pct": 112.1813,
-        "settled": true,
-        "bet_outcome": "lost",
-        "settlement_note": "no_replacement_scored",
-        "pnl_units": -1.0,
-        "tracking_tier": "",
-        "quarantine_reason": "",
-        "evaluation_stake_units": null
-      },
-      {
-        "key": "2026-09-12|Robin Fellhauer|FC Augsburg vs Bayer Leverkusen|bundesliga",
-        "player": "Robin Fellhauer",
-        "team": "Augsburg",
-        "match": "FC Augsburg vs Bayer Leverkusen",
-        "competition": "Germany - Bundesliga",
-        "league_key": "bundesliga",
-        "kickoff": "2026-09-12T13:30:00Z",
-        "compared_at": "2026-09-10T12:05:24Z",
-        "settled_at": "2026-12-24T15:56:01+00:00",
-        "date": "2026-09-12",
-        "lineup_state": "expected_starter",
-        "best_bookmaker_odds": 5.5,
-        "model_fair_odds": 3.3676,
-        "ev_pct": 63.322,
-        "settled": true,
-        "bet_outcome": "lost",
-        "settlement_note": "no_replacement_scored",
-        "pnl_units": -1.0,
-        "tracking_tier": "",
-        "quarantine_reason": "",
-        "evaluation_stake_units": null
-      },
-      {
-        "key": "2026-09-12|Sheraldo Becker|FSV Mainz vs Eintracht Frankfurt|bundesliga",
-        "player": "Sheraldo Becker",
-        "team": "Mainz 05",
-        "match": "FSV Mainz vs Eintracht Frankfurt",
-        "competition": "Germany - Bundesliga",
-        "league_key": "bundesliga",
-        "kickoff": "2026-09-12T13:30:00Z",
-        "compared_at": "2026-09-11T10:01:38Z",
-        "settled_at": "2026-12-24T15:56:01+00:00",
-        "date": "2026-09-12",
-        "lineup_state": "expected_starter",
-        "best_bookmaker_odds": 3.0,
-        "model_fair_odds": 2.406,
-        "ev_pct": 24.6893,
         "settled": true,
         "bet_outcome": "lost",
         "settlement_note": "no_replacement_scored",
@@ -15714,12 +15644,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 25/12/2026, 22:48 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:20:51Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 25/12/2026, 22:49 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T22:49:22Z\n\nHistorical Rows          32,984\nOdds Rows                835\nMatched Rows             756\nMissing Player History   120\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           123\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   456\nLow Confidence Rows      300\nPublic High Signals      0\nPublic Caveat Signals    108\nShadow Track Rows        118\nPenalty Transfer Rows    23\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 17\nFixtures Clean           0\nFixtures Degraded        17\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    512\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        244\n\nAverage EV               -0.4744\n\n\n=== La Liga | Updated 25/12/2026, 22:48 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:21:18Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 25/12/2026, 22:48 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:21:24Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 25/12/2026, 22:48 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:21:29Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
+    "raw_monitor_summary": "=== Serie A | Updated 26/12/2026, 02:37 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:20:51Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 26/12/2026, 02:37 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T22:49:22Z\n\nHistorical Rows          32,984\nOdds Rows                835\nMatched Rows             756\nMissing Player History   120\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           123\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   456\nLow Confidence Rows      300\nPublic High Signals      0\nPublic Caveat Signals    108\nShadow Track Rows        118\nPenalty Transfer Rows    23\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 17\nFixtures Clean           0\nFixtures Degraded        17\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    512\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        244\n\nAverage EV               -0.4744\n\n\n=== La Liga | Updated 26/12/2026, 02:37 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:21:18Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 26/12/2026, 02:37 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:21:24Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 26/12/2026, 02:37 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-25T14:21:29Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2026-12-25T22:48:48Z",
+    "updated_at": "2026-12-26T02:37:36Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -15762,5 +15692,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "2cf6356686fa471b2328372c62eb0b112dc1d7781f67d8aa359224e5b4decc58"
+  "payload_hash": "c78d5414816a2d94e4b398c90d7da719f6f8ed8e284ee88901af0d3a19325301"
 }
