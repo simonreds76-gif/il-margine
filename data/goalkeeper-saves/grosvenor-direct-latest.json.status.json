@@ -1,23 +1,40 @@
 {
-  "captured_at": "2026-12-26T13:55:01.661971+00:00",
+  "captured_at": "2026-12-26T14:58:37.745129+00:00",
   "bookmaker": "Grosvenor",
   "requests": 1,
-  "matched": 6,
-  "rows": 556,
+  "matched": 3,
+  "rows": 276,
   "errors": [],
-  "missing": [],
+  "missing": [
+    {
+      "id": "72221522",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72221524",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72221528",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72221534",
+      "reason": "no_exact_fixture"
+    }
+  ],
   "deferred": [],
   "headed_goal_research": {
     "price_or_status_changes": 0,
-    "current_quotes": 82,
+    "current_quotes": 99,
     "mapped_quotes": 0,
     "rules": "unverified",
     "paper_selections": 0
   },
   "club_matcher": "confirmed-map",
   "club_names": {
-    "matched": 20,
-    "attempted": 20,
+    "matched": 8,
+    "attempted": 8,
     "legacy_fallbacks": 0
   }
 }
