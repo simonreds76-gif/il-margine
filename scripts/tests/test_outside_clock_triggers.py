@@ -62,6 +62,17 @@ class OutsideClock(unittest.TestCase):
         self.assertNotIn(PROVIDER, (FLOWS.parent.parent / NEW).read_text(encoding="utf-8").lower())
 
 
+    def test_match_history_backfill_runs_once_a_night_from_the_clock_and_always_saves(self):
+        on, jobs = load("match-history-backfill.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": [CLOCK], "types": ["completed"], "branches": ["main"]})
+        self.assertNotIn("schedule", on)
+        job = jobs["backfill"]
+        self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+        self.assertIn(f"github.event.workflow_run.path == '{NEW}'", job["if"])
+        self.assertIn("endsWith(github.event.workflow_run.display_title, 'T22:45:00Z')", job["if"])
+        self.assertEqual(job["if"].count(":00Z'"), 1)
+        self.assertEqual(job["steps"][-1]["if"], "always()")
+
     def test_pinnacle_history_runs_twice_an_hour_from_the_clock(self):
         """22 Dec: the */30 timer started about 5 runs a day, and the PC that also captures is off overnight UK,
         when Australian and Asian events are played."""

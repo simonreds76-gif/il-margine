@@ -1,0 +1,69 @@
+name: Match history backfill
+run-name: Match history backfill
+# Fills the 2024/25 season for the private player models, a part every night, until it is complete. Code and data live in
+# the private archive. Runs on one late tick of the outside clock, when live football needs the feed least, and tells the
+# private ops chat how far it is. Logs show counts only.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reads:
+        description: 'Reads allowed in this run (empty: the normal night)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: match-history-backfill
+  cancel-in-progress: false
+jobs:
+  backfill:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        endsWith(github.event.workflow_run.display_title, 'T22:45:00Z')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Open the private archive
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout: |
+            models/history
+            history
+      - name: Read the next matches
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+          READS: ${{ inputs.reads }}
+        run: python3 archive-copy/models/history/collect.py archive-copy/history
+      - name: Save them, also when the night ended early
+        if: always()
+        working-directory: archive-copy
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ ! -d history ]; then exit 0; fi
+          git add -A history
+          if git diff --cached --quiet; then exit 0; fi
+          git commit --quiet -m "Match history $(date -u +%F)"
+          for attempt in 1 2 3 4; do
+            if git pull --quiet --rebase && git push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not save to the private archive after 4 tries."; exit 1
