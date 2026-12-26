@@ -1,4 +1,4 @@
-"""Private pre-match corner pairs. No raw feed dumps or public price output."""
+"""Private pre-match corner and card pairs. No raw feed dumps or public price output."""
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -36,7 +36,12 @@ def available(obj):
             and str(obj.get("status", "open")).lower() in {"o", "open", "1", "pending", "scheduled"})
 
 
+# Side markets come as entries of their own, with the label after both team names.
+SIDES = {"Corners": "total_corners", "Bookings": "total_cards"}
+
+
 def fixture_key(event, observed):
+    """(market, match) of an entry. The market is None for the match itself."""
     if (not available(event) or event.get("event_type") != "prematch"
             or str(event.get("sport_id")) != "1" or event.get("is_live")
             or not re.fullmatch("[1-9][0-9]*", str(event.get("event_id")))):
@@ -51,16 +56,21 @@ def fixture_key(event, observed):
     if not all(isinstance(s, str) and s.strip() for s in fields):
         return None
     league, home, away = (s.strip() for s in fields)
-    suffix = " (Corners)"
-    is_corner = home.endswith(suffix) and away.endswith(suffix)
-    if is_corner:
-        league = re.sub(r" (?:Corners|\(Corners\))$", "", league)
-        home, away = home[:-len(suffix)], away[:-len(suffix)]
-    elif any(s.endswith(suffix) for s in (home, away)) or event.get("parent_id") not in (0, "0", None, ""):
+    market = None
+    for label in SIDES:
+        suffix = f" ({label})"
+        if home.endswith(suffix) and away.endswith(suffix):
+            market = SIDES[label]
+            league = re.sub(rf" (?:{label}|\({label}\))$", "", league)
+            home, away = home[:-len(suffix)], away[:-len(suffix)]
+            break
+        if any(s.endswith(suffix) for s in (home, away)):
+            return None
+    if market is None and event.get("parent_id") not in (0, "0", None, ""):
         return None
     if not home or not away or home == away:
         return None
-    return is_corner, (league, home, away, stamp(kickoff))
+    return market, (league, home, away, stamp(kickoff))
 
 
 def pairs(child):
@@ -96,10 +106,13 @@ def extract(board, observed):
     for event in board["events"]:
         parsed = fixture_key(event, observed)
         if parsed:
-            child, key = parsed
-            (children if child else parents)[key].append(event)
-    lines, counts = [], Counter()
-    for key, events in children.items():
+            market, key = parsed
+            if market:
+                children[market, key].append(event)
+            else:
+                parents[key].append(event)
+    found, counts = {market: [] for market in SIDES.values()}, Counter()
+    for (market, key), events in children.items():
         if len(events) != 1 or len(parents[key]) != 1:
             counts["ambiguous_or_missing"] += 1
             continue
@@ -115,10 +128,12 @@ def extract(board, observed):
             continue
         league, home, away, kickoff = key
         for offer in quotes:
-            lines.append(dict(parent_id=pid, event_id=eid, league=league, home=home, away=away,
-                              kickoff=kickoff, market="total_corners", period=0, **offer))
-    return dict(schema=1, observed_at=stamp(observed), corner_events=sum(map(len, children.values())),
-                exclusions=dict(counts), lines=lines)
+            found[market].append(dict(parent_id=pid, event_id=eid, league=league, home=home, away=away,
+                                      kickoff=kickoff, market=market, period=0, **offer))
+    events = {m: sum(len(v) for (kind, _), v in children.items() if kind == m) for m in found}
+    return dict(schema=1, observed_at=stamp(observed), corner_events=events["total_corners"],
+                card_events=events["total_cards"], exclusions=dict(counts),
+                lines=found["total_corners"], cards=found["total_cards"])
 
 
 def verified(path):
@@ -373,22 +388,35 @@ def private_lines(root, at):
     return result
 
 
-def choose(primary, secondary, last):
+def routed(rows, route):
+    return [dict(row, route=route, market="total_corners", period=0) for row in rows]
+
+
+def choose(primary, secondary, budget):
+    """Lines from the direct source when it answers. The sharp feed is read in every window that has room, because it
+    is the only one with cards and has every match. The private feed's few pairs stay as `spare` until then."""
     lines, audit = primary()
-    snapshot = {"direct": audit, "private_status": "unused", "sharp": {"attempted": False}}
-    route = "direct"
+    snapshot = {"direct": audit, "private_status": "unused", "lines": routed(lines, "direct"), "spare": [],
+                "cards": [], "private_reads": 0}  # archive reuse only, never touch the shared daily allowance
     if not lines:
-        route = "private football feed"
         try:
-            lines = secondary()
-            snapshot["private_status"] = "ok" if lines else "no_recent_pair"
+            snapshot["spare"] = routed(secondary(), "private football feed")
+            snapshot["private_status"] = "ok" if snapshot["spare"] else "no_recent_pair"
         except (OSError, ValueError, KeyError, TypeError, EOFError):
             snapshot["private_status"] = "invalid_archive"
-    if not lines:
-        route = "sharp feed"
-        lines, snapshot["sharp"] = last()
-    snapshot["lines"] = [dict(row, route=route, market="total_corners", period=0) for row in lines]
-    snapshot["private_reads"] = 0  # archive reuse only, never touch the shared daily allowance
+    snapshot["sharp"] = dict(attempted=False, budget=budget())
+    return snapshot
+
+
+def settle(snapshot, corners=(), cards=()):
+    """The final receipt: direct lines first, then the sharp feed's, then the private feed's."""
+    spare = snapshot.pop("spare", [])
+    corners = [dict(r, route="sharp feed") for r in corners]
+    snapshot["cards"] = [dict(r, route="sharp feed") for r in cards]
+    if snapshot["lines"]:
+        snapshot["all_corners"] = corners
+    else:
+        snapshot["lines"] = corners or spare
     return snapshot
 
 
@@ -415,14 +443,13 @@ def emit(name, value):
 
 def plan(root, reader, start, slot, *, review=False):
     def consider():
-        budget = can_use_sharp(root, now(), review=review)
-        return [], dict(attempted=False, budget=budget)
+        return can_use_sharp(root, now(), review=review)
 
     if review:
-        lines, sharp = consider()
-        if slot != review_slot(start) or not sharp["budget"]["spare"]:
+        budget = consider()
+        if slot != review_slot(start) or not budget["spare"]:
             raise ValueError("No eligible refusal or call allowance")
-        snapshot = dict(review_of=sharp["budget"]["review_of"], lines=lines, sharp=sharp,
+        snapshot = dict(review_of=budget["review_of"], lines=[], sharp=dict(attempted=False, budget=budget),
                         direct=[], private_status="prior_run", private_reads=0)
     else:
         snapshot = choose(lambda: direct(reader),
@@ -437,7 +464,7 @@ def plan(root, reader, start, slot, *, review=False):
             json.dump(snapshot, f, allow_nan=False)
         emit("reserved", slot)
         return None
-    return snapshot
+    return settle(snapshot)
 
 
 def complete(root, reservation, at, *, review=False):
@@ -448,26 +475,27 @@ def complete(root, reservation, at, *, review=False):
         raise ValueError("Expired window")
     attempt = folder / str(at.date()) / "attempts" / (reservation+".json")
     snapshot = json.loads(attempt.read_bytes())
-    allowed = ("prior_run",) if review else ("no_recent_pair", "invalid_archive")
-    if (snapshot["window"] != reservation or snapshot["lines"]
-            or snapshot["private_status"] not in allowed):
+    allowed = ("prior_run",) if review else ("unused", "ok", "no_recent_pair", "invalid_archive")
+    if (snapshot["window"] != reservation or snapshot["private_status"] not in allowed
+            or bool(snapshot["lines"]) != (snapshot["private_status"] == "unused")):
         raise ValueError("Invalid reservation")
     budget = can_use_sharp(root, at, reservation, review=review)
     if review and budget["spare"] and snapshot["review_of"] != budget["review_of"]:
         raise ValueError("Refusal changed during reservation")
     info = snapshot["sharp"] = dict(attempted=False, budget=budget)
+    corners, cards = [], []
     if budget["spare"] > 0:
         info.update(attempted=True, started_at=stamp(at))
         try:
             result = read_sharp(info)
-            info.update({k:v for k,v in result.items() if k != "lines"})
-            snapshot["lines"] = [dict(r, route="sharp feed", observed_at=result["observed_at"])
-                                 for r in result["lines"]]
+            info.update({k:v for k,v in result.items() if k not in ("lines", "cards")})
+            corners, cards = ([dict(r, observed_at=result["observed_at"]) for r in result.get(k, [])]
+                              for k in ("lines", "cards"))
         except Exception:
             info.setdefault("status", "read_failed")
         if info.get("status") in STOP:
             emit("alert", info["status"])
-    return snapshot
+    return settle(snapshot, corners, cards)
 
 
 def alert(code):

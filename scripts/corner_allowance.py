@@ -5,6 +5,7 @@ import json
 
 DAILY_CAP = 5000
 RESERVE = 500
+# The free plan allows 100 calls a day in all: the Desk's 96 slots and these four.
 DESK = 96
 CORNER_CAP = 4
 STOP = {"http_401", "http_403", "http_429"}

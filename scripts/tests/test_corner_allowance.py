@@ -114,6 +114,24 @@ class Allowance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.complete(self.root,slot,T)
 
+    def test_a_window_with_direct_or_private_lines_is_read_once_for_cards(self):
+        self.write()
+        folder = self.root/"prices/football-corners"
+        slot = c.window(T, folder)
+        read = {"observed_at": c.stamp(T), "lines": [{"line": 9}], "cards": [{"line": 4.5}]}
+        for direct, private, route in [([{"line": 8}], [], "direct"), ([], [{"line": 7}], "sharp feed")]:
+            with patch.object(c, "direct", return_value=(direct, [{"status": "x"}])), \
+                 patch.object(c, "private_lines", return_value=private), \
+                 patch.object(c, "now", return_value=T), patch.object(c, "emit"), \
+                 patch.object(c, "read_sharp", return_value=read) as call:
+                self.assertIsNone(c.plan(self.root, None, T, slot))
+                receipt = c.complete(self.root, slot, T)
+                call.assert_called_once()
+            self.assertEqual(receipt["lines"][0]["route"], route)
+            self.assertEqual(receipt["cards"][0]["observed_at"], c.stamp(T))
+            self.assertNotIn("cards", receipt["sharp"])
+            (folder/"2030-01-02/attempts"/(slot+".json")).unlink()
+
     def test_alert_contains_no_price(self):
         with patch.dict(os.environ, {"OPS_CHAT":"demo", "OPS_BOT":"not-a-real-access-value"}), \
              patch.object(c.urllib.request, "build_opener") as opener:
