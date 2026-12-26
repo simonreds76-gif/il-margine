@@ -2,8 +2,15 @@ name: Private odds drop lab
 # Paper research only. Reads the private odds archive and writes one private report.
 # No calls to the odds drop provider, no live odds calls, no alerts, no bets, nothing public. The log holds counts only.
 on:
+  workflow_run:
+    # The outside quarter-hour clock starts the daily run: GitHub's own timer started the 07:38 run at about 15:00 UK
+    # on 24 and 25 Dec 2026. One tick, 07:45 UTC (07:45 UK in winter, 08:45 in summer), so one run a day.
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
   schedule:
-    # Once a day, after the finished betting day has had its last save at about 07:00 UK.
+    # Backup only, after the finished betting day has had its last save at about 07:00 UK. It stands down when the
+    # clock's run has already worked that day.
     - cron: '38 7 * * *'
       timezone: Europe/London
   workflow_dispatch:
@@ -16,17 +23,51 @@ on:
 
 permissions:
   contents: read
-concurrency:
-  group: private-odds-drop-lab
-  cancel-in-progress: false
 
 jobs:
-  lab:
-    # Pull requests from other copies of the repository get no secrets and do not run.
+  due:
+    # Pull requests from other copies of the repository get no secrets and do not run. Of the clock's 96 ticks a day
+    # only the 07:45 UTC one goes further.
     if: >-
       github.repository == 'simonreds76-gif/il-margine' &&
-      (github.event_name != 'pull_request' ||
-       github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        endsWith(github.event.workflow_run.display_title, 'T07:45:00Z')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: One run a day
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          go=true
+          if [ "$EVENT" = "schedule" ]; then
+            # The backup timer does nothing when the clock's run of this UTC day has already succeeded.
+            done_today=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/odds-drop-lab.yml/runs" \
+              -f event=workflow_run -f status=success -f created=">=$(date -u +%F)" -f per_page=5 \
+              --jq '.workflow_runs | length' 2>/dev/null || echo 0)
+            if [ "${done_today:-0}" -gt 0 ] 2>/dev/null; then go=false; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+          echo "Run the lab: $go"
+
+  lab:
+    needs: due
+    if: needs.due.outputs.go == 'true'
+    concurrency:
+      group: private-odds-drop-lab
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
