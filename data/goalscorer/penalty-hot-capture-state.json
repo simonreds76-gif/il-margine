@@ -445,11 +445,17 @@
     "5419248274987144403": "2026-12-26",
     "3639353787033079499": "2026-12-26",
     "10694655475173299925": "2026-12-26",
-    "13939685571928387112": "2026-12-26"
+    "13939685571928387112": "2026-12-26",
+    "3875629654611883741": "2026-12-26"
   },
-  "updated_at": "2026-12-26T21:56:18.067801+00:00",
-  "checked_this_run": 4,
-  "errors": [],
+  "updated_at": "2026-12-26T22:25:19.992251+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "16066613365097517549",
+      "reason": "No verified penalty source for Brentford at Ipswich Town"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19904,12 +19910,12 @@
       "state": "pending",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-26T21:24:29.311431+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-26T22:25:19.992251+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Brentford at Ipswich Town",
-      "next_attempt": "2026-12-26T22:24:29.311431+00:00"
+      "next_attempt": "2026-12-26T23:25:19.992251+00:00"
     },
     "10694655475173299925": {
       "league": "epl",
@@ -19997,15 +20003,24 @@
         "status": {
           "utcTime": "2026-12-26T20:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-26",
       "report_key": "3875629654611883741",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
-      "pending_since": "2026-12-26T02:37:45.850830+00:00"
+      "pending_since": "2026-12-26T02:37:45.850830+00:00",
+      "last_attempt": "2026-12-26T22:25:19.992251+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-26T22:25:19.992251+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -20973,7 +20988,7 @@
     },
     "20261223": {
       "ok": true,
-      "checked_at": "2026-12-26T18:54:56.217741+00:00",
+      "checked_at": "2026-12-26T22:25:19.992251+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20987,14 +21002,14 @@
     },
     "20261225": {
       "ok": true,
-      "checked_at": "2026-12-26T21:56:18.067801+00:00",
+      "checked_at": "2026-12-26T22:25:19.992251+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-26T21:56:18.067801+00:00",
+      "checked_at": "2026-12-26T22:25:19.992251+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21011,8 +21026,8 @@
   "coverage": {
     "expected": 450,
     "linked_duplicate_ids": 3,
-    "verified": 446,
-    "pending": 4,
+    "verified": 447,
+    "pending": 3,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
