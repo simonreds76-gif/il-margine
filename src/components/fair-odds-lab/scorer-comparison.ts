@@ -8,6 +8,7 @@ export const reviewEvPercent = 50;
 // No value gap is shown when the bookmaker's price or our fair odds are above this. In the 10 Dec 2026 test against Paddy Power closing prices
 // (docs/research/goalscorer-price-test-20261210.md) the model's gaps at longer odds lost clearly.
 export const valueMaxOdds = 10;
+export const unsupportedPenalty = "Our model gives him penalties, our penalty guide does not";
 export const longOddsReason = "No value gap is shown at odds above 10.00";
 
 export type ScorerOdds = { decimal: number; bookmaker: string; capturedAt: string };

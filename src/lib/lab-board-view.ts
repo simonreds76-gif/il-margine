@@ -13,10 +13,9 @@ import { tacticalLineups } from "./football-tactical-lineups";
 import { labCrest } from "./lab-crest";
 import { labFixtureHref } from "./lab-fixture-route";
 import { publishedSignals, signalFor } from "./lab-published-signals";
+import { unsupportedPenalty } from "@/components/fair-odds-lab/scorer-comparison";
 import { labPlayerPortrait } from "./lab-player-portrait";
 import { publishedClub } from "./published-football-research";
-
-const unsupportedPenalty = "This forecast assumes penalty duty the published guide does not support";
 
 function formSummary(matches: ResearchPlayerMatch[], before: number) {
   const played = matches.filter(m => m.minutes > 0 && Date.parse(m.date) < before);

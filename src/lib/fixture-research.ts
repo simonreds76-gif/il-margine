@@ -21,6 +21,7 @@ import { fixtureScorerPrices } from "./fixture-scorer-prices";
 import { exactScorerForecast, liveScorerForecast, newestScorerForecast } from "./fixture-scorer-model";
 import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
 import { publishedSignals, signalFor } from "./lab-published-signals";
+import { unsupportedPenalty } from "@/components/fair-odds-lab/scorer-comparison";
 
 const savedBoard: DailyBoard | null = isDailyBoard(archive) ? archive : null;
 
@@ -76,7 +77,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
   const tactics = tacticalLineups(fixture);
   const lineupChangedAt = tacticalChangeTime(fixture,tactics);
   const [scorerPrices,guides,records,directory,signals] = await Promise.all([
-    // An unreadable guide yields no taker, which withholds the forecast below rather than failing the page.
+    // An unreadable guide yields no taker: the model's own taker is then not compared, and the page still loads.
     fixtureScorerPrices(fixture), readPitchPenaltyGuides().catch(() => []), Promise.all(fixture.teams.map(team => {
       const slug = researchClubSlug(fixture.league,team.name);
       return slug ? publishedClub(slug) : null;
@@ -106,7 +107,6 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
     taker:s.guide?.name ?? null, rank:s.guide?.rank ?? null, hierarchy:s.hierarchy,
     playerNames:s.players.map(p=>p.profileName ?? p.name),
     identity:(name:string)=>s.club ? researchPlayer(s.club,name)?.slug ?? null : null,
-    guideVerified:!!s.guide || (s.hierarchy.length>0 && s.hierarchy.every(n=>s.club && researchPlayer(s.club,n))),
   }));
   const now=Date.now();
   const replay=exactScorerForecast(fixture.league,fixture.kickoffUtc,selection,lineupChangedAt,now);
@@ -164,7 +164,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
             penaltyGuideRank: guide?.name === player.name ? guide.rank : null,
             fair, fairStatus, latestLeagueAppearance, historyVerifiedAt:records[side]?.verifiedThrough ?? null, inputThrough: model?.inputThrough ?? null,
             fairAt: fair ? forecast?.generatedAt ?? null : null, fairSnapshotAt: fair ? forecast?.publishedAt ?? null : null,
-            limited: model?.limited ?? false,
+            limited: model?.limited ?? false, heldReason: model?.penaltyUnsupported ? unsupportedPenalty : null,
             href: member && club ? `/football-atlas/clubs/${club.slug}?player=${encodeURIComponent(member.slug)}#players` : null,
             identityUnconfirmed, rosterHref: identityUnconfirmed && club ? `/football-atlas/clubs/${club.slug}#players` : null,
             matches: leagueMatches,

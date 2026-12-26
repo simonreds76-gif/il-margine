@@ -4,7 +4,9 @@ import { researchNameKey } from "./football-research-links";
 import type { BoardFixture } from "@/components/fair-odds-lab/daily-board-data";
 
 type Player = {name:string; role:string; row:number|null; slot:number|null};
-type ForecastPlayer = Player & {probability?:number; minutes?:number; limited?:boolean; inputThrough?:string|null};
+type ForecastPlayer = Player & {probability?:number; minutes?:number; limited?:boolean; inputThrough?:string|null;
+  /** The model gives him penalties, our published guide does not. His price stays visible but is not compared. */
+  penaltyUnsupported?:boolean};
 type Selection = {
   club:string|null; status:string; formation:string|null; taker:string|null; rank:number|null;
   hierarchy:string[]; players:Player[];
@@ -40,7 +42,6 @@ export function exactScorerForecast(league:string,kickoff:string,teams:Selection
 
 type LiveSelection = Selection & {
   identity:(name:string) => string|null;
-  guideVerified:boolean;
   playerNames:string[];
 };
 
@@ -56,22 +57,21 @@ export function liveScorerForecast(fixture:BoardFixture, publishedAt:string|null
     const side=selected[i];
     // Two unpositioned XIs can still identify a current player forecast. Never
     // borrow a tactical shape for it from an older set of players.
-    if (!side.club || !side.guideVerified || !board.lineupComplete || side.status!==fixture.lineupStatus ||
+    if (!side.club || !board.lineupComplete || side.status!==fixture.lineupStatus ||
         (side.formation || null)!==(board.formation || null) || board.players.length!==11 || side.players.length!==11) return null;
     const names=board.players.map(p=>side.identity(p.name));
     const displayed=side.playerNames.map(side.identity);
     if (names.some(n=>!n) || new Set(names).size!==11 || new Set(displayed).size!==11 ||
         displayed.some(n=>!n || !names.includes(n))) return null;
-    const active=board.players.filter(p=>p.penaltyActive);
-    const expected=side.taker===null ? null : side.identity(side.playerNames[side.players.findIndex(p=>p.name===side.taker)] ?? "");
-    if ((side.taker!==null && !expected) || (board.activePenaltyTaker && !side.identity(board.activePenaltyTaker)) ||
-        (board.activePenaltyTaker ? side.identity(board.activePenaltyTaker) : null)!==expected ||
-        active.length!==(expected===null ? 0 : 1) || (active[0] && side.identity(active[0].name)!==expected)) return null;
+    // The guide is authoritative. A different taker in the model concerns that one player, as on the daily board:
+    // it never removes the prices of the other 21.
+    const guideTaker=side.taker===null ? null : side.identity(side.playerNames[side.players.findIndex(p=>p.name===side.taker)] ?? "");
     const players:ForecastPlayer[]=[];
     for (const [j,player] of side.players.entries()) {
       const source=board.players[names.indexOf(displayed[j])];
       const probability=source.modelProbability;
       const out:ForecastPlayer={...player};
+      if (source.penaltyActive && displayed[j]!==guideTaker) out.penaltyUnsupported=true;
       if (probability!=null) {
         const generated=Date.parse(source.modelGeneratedAt ?? "");
         if (!Number.isFinite(generated) || generated<changed || generated>published || !(probability>0 && probability<1) ||
