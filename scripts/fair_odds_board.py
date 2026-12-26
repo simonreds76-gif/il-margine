@@ -237,8 +237,10 @@ def build_board(root=ROOT, now=None):
         # bookmaker prices with the model price marked not available: never another model's price.
         forecast_payload=read_json(out/(NEW_MODEL_FILE if switched else 'fair-odds-player-forecasts.json'))
         forecasts={}
+        forecast_rows={}
         for r in forecast_payload.get('players',[]):
             forecasts[price_key(r)]=r
+            forecast_rows.setdefault(price_key(r),[]).append(r)
         not_priced={price_key(r)[:3]:r.get('reason') for r in forecast_payload.get('unpriced',[])} if switched else {}
         # Before a club's line-up is out the new model prices the eleven it started in its last league match.
         projected={price_key(r)[:3]:r for r in forecast_payload.get('projected',[])} if switched else {}
@@ -267,6 +269,9 @@ def build_board(root=ROOT, now=None):
             verdict, conflicts, alternate=CHECK.consensus(f,sheet,feed_sheet,hub_sheet,identities=identities)
             if alternate:
                 f=CHECK.apply_alternate(f,alternate)
+            # The model prices this eleven before PitchAPI's positions are drawn on it. The positions add a formation
+            # to the same names, so a price for either form is a price for the eleven shown.
+            eleven=fingerprint(f)
             # A confirmed eleven from a source without positions takes them from PitchAPI's sheet when the names agree.
             if sheet and sheet.get('fixture_id') in (None,f.get('fixture_id')) and CHECK._confirmed_sheet(sheet,CHECK._sheet_players(sheet)):
                 f=CHECK.with_sheet_positions(f,sheet,sorted(CHECK.matching_sides(f,sheet,'PitchAPI',identities)))
@@ -321,6 +326,7 @@ def build_board(root=ROOT, now=None):
                     match=best_name_match(name,[v.get('canonical_player_name') or v.get('player_name','') for v in same_team.values()])
                     quote=next((v for v in same_team.values() if match and match==(v.get('canonical_player_name') or v.get('player_name'))),{})
                 return quote
+            shown={eleven,fingerprint(f)}
             teams=[]
             for side in ('home','away'):
                 team=f.get(side+'_team','')
@@ -338,6 +344,8 @@ def build_board(root=ROOT, now=None):
                         matched_model=best_name_match(name,[v.get('player_name','') for v in team_models], minimum_score=94)
                         matches=[v for v in team_models if matched_model and v.get('player_name')==matched_model]
                         model=matches[0] if len(matches)==1 else {}
+                    # An older price for another eleven can sit beside the current one: take the one for this eleven.
+                    model=next((v for v in reversed(forecast_rows.get(price_key(model),[])) if v.get('lineup_fingerprint') in shown),model) if model else model
                     quote=quoted('bet365',key,name)
                     # Every bookmaker's latest pre-kickoff price for this starter, highest first.
                     listed=[]
@@ -348,7 +356,7 @@ def build_board(root=ROOT, now=None):
                             listed.append(dict(bookmaker=str(offer.get('bookmaker') or '').strip(),decimal=price,capturedAt=offer.get('captured_at')))
                     listed.sort(key=lambda offer:(-offer['decimal'],offer['bookmaker']))
                     p=number(model.get('probability'))
-                    valid=model.get('lineup_fingerprint')==fingerprint(f) and model.get('allocation_status') in {'confirmed_roster','expected_roster','estimated_roster'} and model.get('method') in {'model','fallback'}
+                    valid=model.get('lineup_fingerprint') in shown and model.get('allocation_status') in {'confirmed_roster','expected_roster','estimated_roster'} and model.get('method') in {'model','fallback'}
                     limited=bool(model.get('limited_data') or model.get('context_only_prior') or model.get('method')=='fallback')
                     if not valid or model.get('trust_tier') == 'T3' or p is None or not 0<p<1: p=None
                     odds=number(quote.get('odds_decimal'))
