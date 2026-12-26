@@ -38,9 +38,28 @@ jobs:
               lines[label].append(len(p.get("totals") or {}))
               try: hours[label].append((datetime.fromisoformat(e["starts"].replace("Z", "+00:00")) - now).total_seconds() / 3600)
               except Exception: pass
-          for label, n in seen.most_common(20):
-              h = sorted(hours[label]) or [0]
-              print(repr(label), "entries", n, "with odds", odds[label], "leagues", len(leagues[label]), "markets", dict(kinds[label].most_common(6)),
-                    "totals lines, median", statistics.median(lines[label] or [0]), "hours to start", round(h[0]), round(h[len(h)//2]), round(h[-1]))
+          fields = collections.defaultdict(C)
+          signs = collections.defaultdict(C)
+          for e in r.json()["events"]:
+              m = re.search(r" \((Corners|Bookings)\)$", str(e.get("home") or ""))
+              if not m: continue
+              fields[m.group(1), "entry"].update(e.keys())
+              p = (e.get("periods") or {}).get("num_0") or {}
+              fields[m.group(1), "period"].update(p.keys())
+              fields[m.group(1), "periods"].update((e.get("periods") or {}).keys())
+              for k in ("spreads", "totals", "money_line", "meta"):
+                  v = p.get(k)
+                  if k in ("money_line", "meta"): v = {"x": v}
+                  for raw, o in (v or {}).items():
+                      if not isinstance(o, dict): continue
+                      fields[m.group(1), k].update(o.keys())
+                      if k == "spreads":
+                          a = [o.get("home"), o.get("away")]
+                          signs[m.group(1)]["key equals hdp" if str(o.get("hdp")) and float(o.get("hdp", 99)) == float(raw) else "key differs"] += 1
+                          if all(a): signs[m.group(1)]["margin %.0f%%" % (100 * (1 / float(a[0]) + 1 / float(a[1]) - 1))] += 1
+              signs[m.group(1)]["league ends " + str(e.get("league_name")).rsplit(" ", 1)[-1]] += str(e.get("league_name")).endswith(("Corners", "Bookings"))
+              signs[m.group(1)]["parent set" if e.get("parent_id") else "no parent"] += 1
+          for k, v in fields.items(): print(k, dict(v))
+          for k, v in signs.items(): print(k, dict(v.most_common(12)))
           PY
           python3 /tmp/count.py
