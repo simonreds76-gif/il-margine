@@ -8,7 +8,7 @@ const pick = (id, chance, odds, extra = {}) => {
   const list = Object.entries(odds).map(([book, o]) => ({ book, odds: o, read, old: false }));
   const best = Math.max(...Object.values(odds));
   const ev = best * chance - 1;
-  return { id, match: "m1", pid: id, player: id, club: "Everton", market: "shots", line: 0.5, boost: false, best, books: list.filter((o) => o.odds === best).map((o) => o.book), odds: list, chance, fair: 1 / chance, ev, grade: gradeOf(ev), take: 1.05 / chance, start: 0.9, expected: 1, matchup: 2, zone: 5, rate: 1, mins: 80, first: { at: read, odds: best }, ...extra };
+  return { id, match: "m1", pid: id, player: id, club: "Everton", market: "shots", line: 0.5, boost: false, best, books: list.filter((o) => o.odds === best).map((o) => o.book), odds: list, chance, fair: 1 / chance, ev, grade: gradeOf(ev, best), take: 1.05 / chance, start: 0.9, expected: 1, matchup: 2, zone: 5, rate: 1, mins: 80, first: { at: read, odds: best }, ...extra };
 };
 const all = { grade: "all", match: "all", market: "all", book: "all", search: "" };
 const snapshot = {
@@ -71,4 +71,8 @@ test("a tip that is up is found with or without accents, and bad numbers cannot 
   assert.equal(postedTip(up, { ...base, date: "2026-12-27" }, "Over 1.5 Fouls"), undefined);
   assert.deepEqual(readForm("3,25", "0.5", "12"), { odds: 3.25, stake: 0.5, bookmaker_id: 12 });
   for (const bad of [["", "0.5", "1"], ["1", "0.5", "1"], ["3", "0", "1"], ["3", "50", "1"], ["3", "0.5", ""], ["x", "1", "1"]]) assert.equal(readForm(...bad), null);
+});
+
+test("5% of value is a B at 2.00 or shorter, and a C above that", () => {
+  assert.deepEqual([gradeOf(0.05, 1.4), gradeOf(0.05, 2), gradeOf(0.05, 2.01), gradeOf(0.1, 3), gradeOf(0.2, 1.8)], ["B", "B", "C", "B", "A"]);
 });
