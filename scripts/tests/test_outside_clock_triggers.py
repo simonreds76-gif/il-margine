@@ -73,6 +73,36 @@ class OutsideClock(unittest.TestCase):
         self.assertEqual(job["if"].count(":00Z'"), 1)
         self.assertEqual(job["steps"][-1]["if"], "always()")
 
+    def test_odds_drop_lab_runs_once_a_day_from_the_clock(self):
+        """GitHub's timer started the 07:38 UK lab at about 15:00 UK on 24 and 25 Dec. The clock starts it now. The
+        timer stays as a backup (its budget entry is unchanged) and stands down when the clock's run already worked."""
+        on, jobs = load("odds-drop-lab.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": [CLOCK], "types": ["completed"], "branches": ["main"]})
+        self.assertEqual([item["cron"] for item in on["schedule"]], ["38 7 * * *"])
+        due = jobs["due"]
+        self.assertIn("github.repository == 'simonreds76-gif/il-margine'", due["if"])
+        self.assertIn(f"github.event.workflow_run.path == '{NEW}'", due["if"])
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", due["if"])
+        self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", due["if"])
+        self.assertIn("endsWith(github.event.workflow_run.display_title, 'T07:45:00Z')", due["if"])
+        self.assertEqual(due["if"].count(":00Z'"), 1)  # one tick, so one run a day
+        self.assertNotIn("workflow_run.name", due["if"])
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", due["if"])
+        self.assertEqual(due["permissions"], {"actions": "read"})
+        self.assertNotIn("secrets.", str(due))
+        self.assertEqual([step.get("id") for step in due["steps"]], [None, "check"])  # the host block comes first
+        check = due["steps"][1]["run"]
+        self.assertIn('[ "$EVENT" = "schedule" ]', check)
+        self.assertIn("event=workflow_run", check)
+        self.assertIn("status=success", check)
+        self.assertEqual(due["outputs"], {"go": "${{ steps.check.outputs.go }}"})
+        lab = jobs["lab"]
+        self.assertEqual((lab["needs"], lab["if"]), ("due", "needs.due.outputs.go == 'true'"))
+        # The queue is on the job, so the 95 ticks a day that start nothing can never push a real run out of it.
+        self.assertEqual(lab["concurrency"], {"group": "private-odds-drop-lab", "cancel-in-progress": False})
+        flow = yaml.safe_load((FLOWS / "odds-drop-lab.yml").read_text(encoding="utf-8"))
+        self.assertNotIn("concurrency", flow)
+
     def test_pinnacle_history_runs_twice_an_hour_from_the_clock(self):
         """22 Dec: the */30 timer started about 5 runs a day, and the PC that also captures is off overnight UK,
         when Australian and Asian events are played."""
