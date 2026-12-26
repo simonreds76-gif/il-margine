@@ -136,3 +136,33 @@ Approved by Simone on 24 Dec 2026 at 10:28 UK. Rule v2 and its registered test c
 **What follows v3 from the next collector worker after this is merged.** The private Telegram alerts: a message is sent only for a v3 Bet, and "take X or better" is 1.02 times fair. The paper record keeps every v2 Bet, marks which of them v3 also calls, and adds a v3 line to the test totals.
 
 **Not in v3, on purpose.** No block on matches that are swinging (moves with a move the other way in the last hour did -7.4% against the close, the rest -6.3%: no real difference). No rule about lineups or time to kick-off (not measured well enough). All six books stay as books to bet at: Simone bets at soft books after an alert, so the alert is a signal and the fair and minimum odds are what he uses.
+
+## Rule v4, registered 26 Dec 2026 12:13 UK
+
+Approved by Simone on 26 Dec 2026 at 12:09 UK. Rules v2 and v3 and their tests carry on unchanged; v4 is a different kind of rule with its own test. Football only.
+
+**Why.** v1 to v3 wait for a move and call Bet when one book is still out of line with the others. They do not look at the rest of the day, treat every line as its own bet, and forget the match. Simone reported on 26 Dec that the alerts were not good: repeats on neighbouring lines, pullbacks, and moves that only win back an earlier drift. A study of all football moves from 23 Dec to 26 Dec 12:04 UK (243 matches, 152 played) agreed: after a v3 alert the market went further the same way in 50% of 26 cases, and 8 of 33 match signals were repeats.
+
+**The match as two numbers.** Every book's main handicap and main total are turned into goals: how many the home side is better by, and how many are expected (independent Poisson goals, power method, median of the books). Over 2.5 and over 2.75 then count as the same money, and a move is still seen when the line itself changes.
+
+**The rule.** An alert needs all of these, judged at each reading of the match from 1 to 10 minutes after a consensus move is first seen, using only what was known then:
+
+1. A full-time consensus move (the collector's own rule) with 4 or more books, on a team or on over or under. Not the draw.
+2. Between 100 and 5 minutes to kick-off.
+3. The selection's fair chance is at a new best for the last 24 hours, over 1% better than where the day began.
+4. No drift before it: the chance was never more than 1% worse than where the day began. At least one hour of history.
+5. No earlier consensus move the other way in the last 24 hours: home against away, over against under.
+6. The match's own number moved the same way by at least 0.03 goals. More goals expected shortens an outsider's win with no money on that team.
+7. At least 3 books still on the line, fair odds from 1.50 to 4.00.
+
+At most one alert per match on the teams and one on the goals. "Take" is 1.02 times fair.
+
+**What was already seen when this was written.** Everything up to 26 Dec 12:04 UK, and it chose the rule. In that study new bests of the day went further in 65% of cases (100 alerts, +2.1% on average, range +0.3 to +4.1) and moves after a drift in 41% (134, -2.1%). In the last 100 minutes with 4 or more books it was 24 of 31. About a dozen versions were looked at, so these figures flatter the rule. Not shown by the data: that lineup time is better by itself. The window is Simone's judgement. Arab and Asian leagues were not worse than others on this measure, so no league is left out.
+
+**The exact rule replayed on those same matches (added 26 Dec 2026 12:17 UK, lab-20261226-1214).** 36 alerts, about 10 a day, 34 with a close: went further +1.2% on average (range -1.1 to +3.6), 71% went further, 9% turned back by over 3%, ROI -5.2% of 32. v3 in the same last 100 minutes: 18 alerts, 15 with a close, +1.6% (-0.4 to +4.1), 73%, 13%. So v4 is not shown to be better than v3 inside that window. What it is known to change: no alerts hours before kick-off, where v3 did badly, no repeats on neighbouring lines, no alerts on both teams, and about twice as many alerts in the window. The rule was not changed after this replay.
+
+**The v4 test.** Matches kicking off from 26 Dec 2026 15:00 UK. Primary measure: how much further the match went our way, the closing fair chance over the fair chance at the alert minus one, read from all lines, mean with a 95% range drawing whole matches. v4 passes only if the whole range is above zero and the mean is at least +1%. One look at 100 alerts across 60 or more matches, final at 300 alerts or 21 days, whichever comes first. If 21 days pass first the answer is "inconclusive, keep paper". Beside it, as description only: the share that went further, the share that turned back by over 3%, v3 on the same measure and window, and ROI at the best of the six odds. Nothing is tuned on any of them.
+
+**What this cannot show.** Going further is not profit. Simone bets at soft books, and in the timed odds history bet365 was 1% or more above fair five minutes after a move in 14 of 353 cases. These six books send no stakes or limits, so real volume is not known.
+
+**What follows v4 from the next collector worker after this is merged.** The football alerts in the private chat. Basketball alerts stay on v3. The desk and the paper record stay as they are until a later change.

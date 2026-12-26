@@ -647,12 +647,13 @@ def announce(db, now):
             GREETED.add(True)
             at = datetime.fromtimestamp(now, UK).strftime("%H:%M")
             went = lab.send_ops(
-                f"Odds Drop Desk: paper Bet alerts are on (worker scanning from {at} UK). Each Bet arrives here. Paper only."
+                f"Odds Drop Desk: paper alerts are on (worker scanning from {at} UK). Football: money moves in the last 100 minutes, one per match. Paper only."
             )
             print("Paper Bet alerts: start message " + ("sent." if went else "not delivered."), flush=True)
         sent = missed = 0
         for sport in d.MARKETS:
-            for text in lab.bet_alerts(db, sport, now):
+            # Football follows the money (rule v4). Basketball has not been studied and stays on rule v3.
+            for text in lab.money_alerts(db, now) if sport == "football" else lab.bet_alerts(db, sport, now):
                 if lab.send_ops(text):
                     sent += 1
                 else:
