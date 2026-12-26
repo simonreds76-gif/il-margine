@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T15:54:16Z",
+  "generated_at": "2026-12-26T17:54:07Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -6516,13 +6516,13 @@
       "home": "Newcastle United",
       "away": "Manchester City",
       "kickoff": "2026-12-26T20:00:00Z",
-      "captured_at": "2026-12-26T15:54:16Z",
+      "captured_at": "2026-12-26T17:54:07Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-26T15:47:39.279Z",
+          "updatedAt": "2026-12-26T17:40:59.005Z",
           "odds": [
             {
               "label": "Anthony Elanga",
@@ -6532,7 +6532,7 @@
             {
               "label": "Antoine Semenyo",
               "hdp": 0.5,
-              "over": "8.00"
+              "over": "7.50"
             },
             {
               "label": "Dan Burn",
@@ -6542,12 +6542,12 @@
             {
               "label": "Elliot Anderson",
               "hdp": 0.5,
-              "over": "8.50"
+              "over": "8.00"
             },
             {
               "label": "Enzo Fernandez",
               "hdp": 0.5,
-              "over": "5.00"
+              "over": "4.50"
             },
             {
               "label": "Erling Haaland",
@@ -6562,7 +6562,7 @@
             {
               "label": "Iliman Ndiaye",
               "hdp": 0.5,
-              "over": "15.00"
+              "over": "14.00"
             },
             {
               "label": "Jacob Ramsey",
@@ -6592,7 +6592,7 @@
             {
               "label": "Marc Guehi",
               "hdp": 0.5,
-              "over": "6.00"
+              "over": "5.50"
             },
             {
               "label": "Nico O'Reilly",
@@ -6612,7 +6612,7 @@
             {
               "label": "Ruben Dias",
               "hdp": 0.5,
-              "over": "10.00"
+              "over": "9.50"
             }
           ]
         }
@@ -6623,17 +6623,1150 @@
       "home": "Newcastle United",
       "away": "Manchester City",
       "kickoff": "2026-12-26T20:00:00Z",
-      "captured_at": "2026-12-26T15:54:16Z",
+      "captured_at": "2026-12-26T17:54:07Z",
       "bookmaker": "Bet365",
-      "source": "odds-api.io/v3/odds/multi",
-      "markets": []
+      "source": "moviodds_bet365",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "odds": [
+            {
+              "label": "Aladji Bamba (1)",
+              "hdp": 0.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492524",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Aladji Bamba",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-26T05:59:32.124358133Z"
+              }
+            },
+            {
+              "label": "Amar Dedic (1)",
+              "hdp": 0.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492551",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Amar Dedic",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-26T05:59:32.124358133Z"
+              }
+            },
+            {
+              "label": "Anthony Elanga (1)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492565",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Anthony Elanga",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Bazoumana Toure (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492578",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Bazoumana Toure",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Dan Burn (1)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492589",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Dan Burn",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Joelinton (1)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492609",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Joelinton",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Fabian Schar (1)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492617",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Fabian Schar",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Harvey Barnes (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492630",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Harvey Barnes",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Jacob Murphy (1)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492643",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Jacob Murphy",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Jacob Ramsey (1)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492658",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Jacob Ramsey",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Joe Willock (1)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492666",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Joe Willock",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-24T09:11:52.408909086Z"
+              }
+            },
+            {
+              "label": "Lewis Hall (1)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492676",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Lewis Hall",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Lewis Miley (1)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492685",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Lewis Miley",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Malick Thiaw (1)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492694",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Malick Thiaw",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Matias Fernandez-Pardo (1)",
+              "hdp": 0.5,
+              "over": 3.5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492699",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Matias Fernandez-Pardo",
+                "odds_dec": 3.5,
+                "odds_frac": "5/2",
+                "ts": "2026-12-26T05:59:32.124358133Z"
+              }
+            },
+            {
+              "label": "Nico Gonzalez (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492703",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Nico Gonzalez",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Sean Steur (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492708",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Sean Steur",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Sven Botman (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492714",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "Sven Botman",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "William Osula (1)",
+              "hdp": 0.5,
+              "over": 4.333333333333334,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766492720",
+                "n2": "Newcastle",
+                "side": "1+",
+                "line": "William Osula",
+                "odds_dec": 4.333333333333334,
+                "odds_frac": "10/3",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Abduqodir Khusanov (2)",
+              "hdp": 0.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496846",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Abduqodir Khusanov",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Allan Andrade (2)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496851",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Allan Andrade",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Ayyoub Bouaddi (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496858",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Ayyoub Bouaddi",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Elliot Anderson (2)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496864",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Elliot Anderson",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Enzo Fernandez (2)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496870",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Enzo Fernandez",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-26T09:28:03.915113028Z"
+              }
+            },
+            {
+              "label": "Erling Haaland (2)",
+              "hdp": 0.5,
+              "over": 2.1,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496877",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Erling Haaland",
+                "odds_dec": 2.1,
+                "odds_frac": "11/10",
+                "ts": "2026-12-26T13:07:33.104230368Z"
+              }
+            },
+            {
+              "label": "Floyd Samba (2)",
+              "hdp": 0.5,
+              "over": 3.75,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496884",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Floyd Samba",
+                "odds_dec": 3.75,
+                "odds_frac": "11/4",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Iliman-Cheikh Ndiaye (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496893",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Iliman-Cheikh Ndiaye",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Jeremy Doku (2)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496903",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Jeremy Doku",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-26T17:46:26.831719652Z"
+              }
+            },
+            {
+              "label": "Josko Gvardiol (2)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496907",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Josko Gvardiol",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-26T09:28:03.915113028Z"
+              }
+            },
+            {
+              "label": "Marc Guehi (2)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496912",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Marc Guehi",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Nico O'Reilly (2)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496921",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Nico O'Reilly",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-26T09:28:03.915113028Z"
+              }
+            },
+            {
+              "label": "Matheus Nunes (2)",
+              "hdp": 0.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496925",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Matheus Nunes",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-26T05:59:32.124358133Z"
+              }
+            },
+            {
+              "label": "Phil Foden (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496931",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Phil Foden",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Rayan Ait Nouri (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496936",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Rayan Ait Nouri",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Rayan Cherki (2)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496943",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Rayan Cherki",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Rico Lewis (2)",
+              "hdp": 0.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496948",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Rico Lewis",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Ruben Dias (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496953",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Ruben Dias",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Ryan McAidoo (2)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496957",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Ryan McAidoo",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Vitor Reis (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766496960",
+                "n2": "Man City",
+                "side": "1+",
+                "line": "Vitor Reis",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Josko Gvardiol (2)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766549984",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Josko Gvardiol",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-26T09:28:03.915113028Z"
+              }
+            },
+            {
+              "label": "Nico O'Reilly (2)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550001",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Nico O'Reilly",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Malick Thiaw (1)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550013",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Malick Thiaw",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Sven Botman (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550020",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Sven Botman",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-26T06:10:43.651206084Z"
+              }
+            },
+            {
+              "label": "Marc Guehi (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550026",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Marc Guehi",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Dan Burn (1)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550033",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Dan Burn",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Sean Steur (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550038",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Sean Steur",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Allan Andrade (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550043",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Allan Andrade",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-26T09:28:03.915113028Z"
+              }
+            },
+            {
+              "label": "Fabian Schar (1)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550048",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Fabian Schar",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Matias Fernandez-Pardo (1)",
+              "hdp": 1.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550053",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Matias Fernandez-Pardo",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-25T14:22:41.901101283Z"
+              }
+            },
+            {
+              "label": "Ryan McAidoo (2)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550057",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Ryan McAidoo",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Harvey Barnes (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550061",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Harvey Barnes",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Erling Haaland (2)",
+              "hdp": 1.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550072",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Erling Haaland",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-26T13:07:33.104230368Z"
+              }
+            },
+            {
+              "label": "Erling Haaland (2)",
+              "hdp": 2.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550079",
+                "n2": "Man City",
+                "side": "3+",
+                "line": "Erling Haaland",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-26T13:07:33.104230368Z"
+              }
+            },
+            {
+              "label": "Rayan Cherki (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550096",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Rayan Cherki",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-26T09:28:03.915113028Z"
+              }
+            },
+            {
+              "label": "Joelinton (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550106",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Joelinton",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Enzo Fernandez (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550117",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Enzo Fernandez",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "Floyd Samba (2)",
+              "hdp": 1.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550125",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Floyd Samba",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-26T09:31:33.321986788Z"
+              }
+            },
+            {
+              "label": "William Osula (1)",
+              "hdp": 1.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550130",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "William Osula",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-26T06:10:43.651206084Z"
+              }
+            },
+            {
+              "label": "Bazoumana Toure (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766550145",
+                "n2": "Newcastle",
+                "side": "2+",
+                "line": "Bazoumana Toure",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-26T06:10:43.651206084Z"
+              }
+            },
+            {
+              "label": "Ruben Dias (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766556950",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Ruben Dias",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Iliman-Cheikh Ndiaye (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766556958",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Iliman-Cheikh Ndiaye",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            },
+            {
+              "label": "Elliot Anderson (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121594",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "775201323",
+                "n2": "Man City",
+                "side": "2+",
+                "line": "Elliot Anderson",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-23T20:02:22.893683Z"
+              }
+            }
+          ],
+          "source": "moviodds_bet365",
+          "source_event_id": "205121594",
+          "source_group_id": "177727",
+          "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
+          "captured_at": "2026-12-26T17:54:01.143347972Z",
+          "updatedAt": "2026-12-26T17:46:26.831719652Z",
+          "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
+          "raw_group_status": {
+            "polled_at": "2026-12-26T17:54:01.143347972Z"
+          },
+          "source_site": "com"
+        }
+      ]
     },
     {
       "event_id": "72221518",
       "home": "Coventry City",
       "away": "Chelsea FC",
       "kickoff": "2026-12-27T14:00:00Z",
-      "captured_at": "2026-12-26T15:54:16Z",
+      "captured_at": "2026-12-26T17:54:07Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -6745,7 +7878,139 @@
       "home": "Coventry City",
       "away": "Chelsea FC",
       "kickoff": "2026-12-27T14:00:00Z",
-      "captured_at": "2026-12-26T15:54:16Z",
+      "captured_at": "2026-12-26T17:54:07Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221530",
+      "home": "Manchester United",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-27T16:30:00Z",
+      "captured_at": "2026-12-26T17:54:07Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-26T15:55:18.138Z",
+          "odds": [
+            {
+              "label": "Amad Diallo",
+              "hdp": 0.5,
+              "over": "15.00"
+            },
+            {
+              "label": "Andrey Santos",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Bruno Fernandes",
+              "hdp": 0.5,
+              "over": "13.00"
+            },
+            {
+              "label": "Bryan Mbeumo",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Dan Ndoye",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Diogo Dalot",
+              "hdp": 0.5,
+              "over": "23.00"
+            },
+            {
+              "label": "Harry Maguire",
+              "hdp": 0.5,
+              "over": "4.00"
+            },
+            {
+              "label": "Igor Jesus",
+              "hdp": 0.5,
+              "over": "2.40"
+            },
+            {
+              "label": "Liam Delap",
+              "hdp": 0.5,
+              "over": "3.60"
+            },
+            {
+              "label": "Lisandro Martinez",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Marcus Rashford",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Mason Mount",
+              "hdp": 0.5,
+              "over": "17.00"
+            },
+            {
+              "label": "Matheus Cunha",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Matthijs de Ligt",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Morgan Gibbs-White",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Murillo",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Neco Williams",
+              "hdp": 0.5,
+              "over": "17.00"
+            },
+            {
+              "label": "Nikola Milenkovic",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Ousmane Diomande",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Patrick Dorgu",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Ryan Yates",
+              "hdp": 0.5,
+              "over": "8.50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72221530",
+      "home": "Manchester United",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-27T16:30:00Z",
+      "captured_at": "2026-12-26T17:54:07Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
