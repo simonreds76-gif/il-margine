@@ -338,19 +338,23 @@ def main() -> int:
         run_id = os.environ.get("TENNIS_RUNTIME_RUN_ID")
         report["run_id"] = run_id
         try:
-            receipt, pinnacle_path, fixtures = daily_inputs(ROOT, Path(daily), now, run_id)
+            receipt, pinnacle_path, slate = daily_inputs(ROOT, Path(daily), now, run_id)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, csv.Error) as exc:
             report.update(status="unverified_daily_inputs", error_type=type(exc).__name__)
             write_report(Path(args.report), report)
             print("ERROR: Cannot verify this run's Pinnacle receipt and OnCourt schedule.")
             return 1
-        report.update(scrape=receipt, scheduled_singles=len(fixtures))
+        fixtures = slate["fixtures"]
+        report.update(scrape=receipt, scheduled_singles=len(fixtures), waiting_singles=slate["waiting"],
+                      later_singles=slate["later"], team_event_singles=slate["team"])
         if pinnacle_path is None:
-            report.update(status="missing_scheduled_prices" if fixtures else "verified_no_fixtures",
-                          missing_singles=list(fixtures), missing_scheduled_prices=len(fixtures))
+            # Not one price, with matches in the draw: something is wrong with the prices, so stop.
+            expected = len(fixtures) + slate["waiting"]
+            report.update(status="missing_scheduled_prices" if expected else "verified_no_fixtures",
+                          missing_singles=list(fixtures), missing_scheduled_prices=expected)
             write_report(Path(args.report), report)
-            if fixtures:
-                print(f"ERROR: No Pinnacle prices for {len(fixtures)} scheduled ATP/Challenger singles.")
+            if expected:
+                print(f"ERROR: No Pinnacle prices for {expected} scheduled ATP/Challenger singles.")
                 return 1
             print("Verified empty Pinnacle slate and no scheduled ATP/Challenger singles.")
             return 0
@@ -384,22 +388,21 @@ def main() -> int:
             write_report(Path(args.report), report)
             print("ERROR: Pinnacle snapshot row count does not match this scrape.")
             return 1
-        gaps = missing_prices(fixtures, all_market_rows, resolve, now)
-        report["missing_singles"] = gaps
-        if gaps:
-            report.update(status="missing_scheduled_prices", missing_scheduled_prices=len(gaps))
+        if slate["team"] and not (fixtures or slate["waiting"] or slate["later"]):
+            report.update(status="team_events_only", missing_singles=[], singles_without_price=0)
             write_report(Path(args.report), report)
-            print(f"ERROR: Missing Pinnacle prices for {len(gaps)} scheduled ATP/Challenger singles.")
-            return 1
+            print(f"Only team-event singles are listed ({slate['team']}). The live models do not price them.")
+            return 0
+        # Pinnacle opens many matches on the day, so gaps the night before are normal. Name them and go on:
+        # a match without a price gets no pick. Prices that failed to arrive at all are stopped above.
+        gaps = missing_prices(fixtures, all_market_rows, resolve, now)
+        report.update(missing_singles=gaps, singles_without_price=len(gaps))
+        print(f"Scheduled ATP/Challenger singles: {len(fixtures)}, without a Pinnacle price yet: {len(gaps)}, "
+              f"no play date or opponent yet: {slate['waiting']}.")
     coverage = schedule_coverage(read_csv(Path(args.schedule_file)), tours, all_market_rows,
                                  resolve, target, now)
     report["scheduled_tournament_coverage"] = coverage
     report["missing_scheduled_prices"] = sum(row["missing_prices"] for row in coverage)
-    if daily and report["missing_scheduled_prices"]:
-        report["status"] = "missing_scheduled_prices"
-        write_report(Path(args.report), report)
-        print("ERROR: Scheduled ATP qualifying prices are missing.")
-        return 1
     for row in coverage:
         print(f"ATP qualifying: {row['tournament']}: {row['scheduled_qualifiers']} scheduled, "
               f"{row['with_current_prices']} priced, {row['missing_prices']} awaiting Pinnacle prices.")
