@@ -409,7 +409,7 @@
     "4487754617427969589": "2026-12-25",
     "14727262234535726158": "2026-12-25",
     "413182319741196962": "2026-12-26",
-    "14289981575608485914": "2026-12-25",
+    "14289981575608485914": "2026-12-26",
     "4214331235445499752": "2026-12-25",
     "9631708822088608395": "2026-12-26",
     "14429828463147863107": "2026-12-25",
@@ -444,16 +444,12 @@
     "13770296856700886624": "2026-12-26",
     "5419248274987144403": "2026-12-26"
   },
-  "updated_at": "2026-12-26T16:55:57.745595+00:00",
-  "checked_this_run": 3,
+  "updated_at": "2026-12-26T17:25:40.103278+00:00",
+  "checked_this_run": 2,
   "errors": [
     {
-      "match_id": "10694655475173299925",
-      "reason": "No verified penalty source for AFC Bournemouth at Tottenham Hotspur"
-    },
-    {
-      "match_id": "3639353787033079499",
-      "reason": "No verified penalty source for Brighton & Hove Albion at Fulham"
+      "match_id": "16066613365097517549",
+      "reason": "No verified penalty source for Brentford at Ipswich Town"
     }
   ],
   "fixtures": {
@@ -18581,13 +18577,13 @@
       "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-25T17:14:25.467165+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-26T17:25:40.103278+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-25T17:14:25.467165+00:00",
+      "verified_at": "2026-12-26T17:25:40.103278+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -19898,7 +19894,7 @@
         "status": {
           "utcTime": "2026-12-26T15:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -19906,7 +19902,13 @@
       "report_key": "16066613365097517549",
       "state": "pending",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
-      "pending_since": "2026-12-26T02:37:45.850830+00:00"
+      "pending_since": "2026-12-26T02:37:45.850830+00:00",
+      "last_attempt": "2026-12-26T17:25:40.103278+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Brentford at Ipswich Town",
+      "next_attempt": "2026-12-26T18:25:40.103278+00:00"
     },
     "10694655475173299925": {
       "league": "epl",
@@ -20891,7 +20893,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-26T14:10:35.973320+00:00",
+      "checked_at": "2026-12-26T17:25:40.103278+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20972,14 +20974,14 @@
     },
     "20261225": {
       "ok": true,
-      "checked_at": "2026-12-26T16:55:57.745595+00:00",
+      "checked_at": "2026-12-26T17:25:40.103278+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-26T16:55:57.745595+00:00",
+      "checked_at": "2026-12-26T17:25:40.103278+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
