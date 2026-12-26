@@ -191,7 +191,7 @@ export default function AdminPanel() {
     }
   };
 
-  // A login ends after 24 hours, but this page only remembers that you once signed in. Ask, and show the form again.
+  // A login ends after 30 days, but this page only remembers that you once signed in. Ask, and show the form again.
   useEffect(() => {
     if (!isLoggedIn) return;
     fetch("/api/admin/login", { cache: "no-store" })

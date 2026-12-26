@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createHmac } from "crypto";
 
-import { isAdminSession } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, isAdminSession } from "@/lib/admin-auth";
+import { ADMIN_LOGIN_DAYS, makeAdminToken } from "@/lib/admin-token";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const COOKIE_NAME = "admin_session";
 
-function getSignedToken(): string {
-  if (!ADMIN_PASSWORD) return "";
-  return createHmac("sha256", ADMIN_PASSWORD).update("admin_session").digest("base64url");
-}
-
-/** Is this browser still signed in? The Admin page asks, because a login ends after 24 hours. */
+/** Is this browser still signed in? The Admin page asks, because a login ends after 30 days. */
 export async function GET() {
   return NextResponse.json({ ok: await isAdminSession() }, { headers: { "Cache-Control": "private, no-store" } });
 }
@@ -25,13 +19,12 @@ export async function POST(req: Request) {
   if (password !== ADMIN_PASSWORD) {
     return NextResponse.json({ error: "Wrong password" }, { status: 401 });
   }
-  const token = getSignedToken();
   const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, token, {
+  cookieStore.set(ADMIN_COOKIE, makeAdminToken(ADMIN_PASSWORD), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 60 * 60 * 24, // 24h
+    maxAge: ADMIN_LOGIN_DAYS * 24 * 60 * 60,
     path: "/",
   });
   return NextResponse.json({ ok: true });

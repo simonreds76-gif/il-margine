@@ -10,7 +10,6 @@ const root = path.resolve(__dirname, "../../src");
 const load = Module._load;
 let signedIn = true;
 process.env.ADMIN_PASSWORD = "preview-only-test";
-const token = require("node:crypto").createHmac("sha256",process.env.ADMIN_PASSWORD).update("admin_session").digest("base64url");
 Module._load = function(id,...args) {
   if (id === "server-only" || id === "next/cache") return {};
   if (id === "next/headers") return {cookies:async()=>({get:()=>({value:signedIn ? token : ""})})};
@@ -22,6 +21,8 @@ require.extensions[".tsx"] = require.extensions[".ts"] = (m,p)=>m._compile(
   ts.transpileModule(fs.readFileSync(p,"utf8"),{compilerOptions:{
     target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,
   }}).outputText,p);
+
+const token = require("@/lib/admin-token").makeAdminToken(process.env.ADMIN_PASSWORD);
 
 const packImage={saved:true,blocked:false,version:"0123456789ab"};
 const person={name:"Tomáš Bobček",status:"confirmed",image:packImage,clubs:[

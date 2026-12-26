@@ -1,7 +1,6 @@
 import { pickSuggestions } from "@/lib/admin-pick-suggestions";
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createHmac } from "crypto";
+import { isAdminSession } from "@/lib/admin-auth";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { postPlayerPropTipToTelegram } from "@/lib/player-props-telegram";
@@ -15,8 +14,6 @@ import {
 import { classifyTipIdentity, type TipIdentityInput } from "@/lib/tip-identity-match";
 import { imageFor, siteIdentities } from "@/lib/identity-images";
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const COOKIE_NAME = "admin_session";
 const SHARED_PUBLIC_BET_PATHS = ["/", "/track-record", "/calculator/returns"] as const;
 
 type RevalidationBet = {
@@ -63,23 +60,11 @@ function revalidatePublicBetSurfaces(
   }
 }
 
-function getSignedToken(): string {
-  if (!ADMIN_PASSWORD) return "";
-  return createHmac("sha256", ADMIN_PASSWORD).update("admin_session").digest("base64url");
-}
-
-async function isAdmin(): Promise<boolean> {
-  if (!ADMIN_PASSWORD) return false;
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  return token === getSignedToken();
-}
-
 // Read-only. Posting resolves the fields again and never trusts a preview response.
 export async function GET(req: Request) {
   const reply = (value: unknown, status = 200) =>
     NextResponse.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
-  if (!(await isAdmin())) return reply({ error: "Unauthorized" }, 401);
+  if (!(await isAdminSession())) return reply({ error: "Unauthorized" }, 401);
   const params = new URL(req.url).searchParams;
   const footballSide = ["atg", "betbuilders"].includes(params.get("market") ?? "") &&
     ["home", "away"].includes(params.get("suggest") ?? "");
@@ -107,7 +92,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   let supabase;
   try {
     supabase = getSupabaseAdmin();
@@ -139,7 +124,7 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   let supabase;
   try {
     supabase = getSupabaseAdmin();
@@ -172,7 +157,7 @@ export async function PUT(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   let supabase;
   try {
     supabase = getSupabaseAdmin();
@@ -230,7 +215,7 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   let supabase;
   try {
     supabase = getSupabaseAdmin();

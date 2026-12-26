@@ -1,17 +1,10 @@
 import { cookies } from "next/headers";
-import { createHmac } from "crypto";
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const COOKIE_NAME = "admin_session";
+import { validAdminToken } from "@/lib/admin-token";
 
-function getSignedToken(): string {
-  if (!ADMIN_PASSWORD) return "";
-  return createHmac("sha256", ADMIN_PASSWORD).update(COOKIE_NAME).digest("base64url");
-}
+export const ADMIN_COOKIE = "admin_session";
 
 export async function isAdminSession(): Promise<boolean> {
-  if (!ADMIN_PASSWORD) return false;
   const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  return token === getSignedToken();
+  return validAdminToken(process.env.ADMIN_PASSWORD, cookieStore.get(ADMIN_COOKIE)?.value);
 }
