@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { supabase, Bet, Bookmaker } from "@/lib/supabase";
 
 // Hardcoded password (since env vars can be tricky with Vercel)
-const ADMIN_PASSWORD = "Absolut2015!";
+const ADMIN_PASSWORD: string | null = null; // Old copy, not the live site. Nobody can sign in here.
 
 export default function AdminPanel() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);

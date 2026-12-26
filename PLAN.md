@@ -44,7 +44,7 @@ This document outlines the current state of the IL MARGINE betting dashboard, id
    - "Last 7 days: +4.87u" is hardcoded
 
 2. **Admin Panel**
-   - Password is hardcoded in the code (`ADMIN_PASSWORD = "Absolut2015!"`) - security risk
+   - Password lives only in the Vercel settings, never in the code
 
 ### 🐛 Issues Found (Bugs to Fix)
 
