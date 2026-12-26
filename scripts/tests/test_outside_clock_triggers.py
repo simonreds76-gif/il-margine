@@ -90,7 +90,8 @@ class OutsideClock(unittest.TestCase):
         self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", due["if"])
         self.assertEqual(due["permissions"], {"actions": "read"})
         self.assertNotIn("secrets.", str(due))
-        check = due["steps"][0]["run"]
+        self.assertEqual([step.get("id") for step in due["steps"]], [None, "check"])  # the host block comes first
+        check = due["steps"][1]["run"]
         self.assertIn('[ "$EVENT" = "schedule" ]', check)
         self.assertIn("event=workflow_run", check)
         self.assertIn("status=success", check)
