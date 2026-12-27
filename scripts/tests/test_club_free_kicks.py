@@ -70,12 +70,43 @@ class Reading(unittest.TestCase):
     def test_what_was_read_is_kept_when_the_allowance_ends(self):
         saved = {}
         fk.read(Feed({1: stats(1), 2: stats(2)}, stop_after=1), [match(1, '2026-12-20'), match(2, '2026-12-21')], saved, NOW, Stop)
-        self.assertEqual(list(saved), ['1'])
+        self.assertEqual(list(saved), ['2'])  # the newest
 
     def test_a_match_with_no_answer_is_asked_again_next_time(self):
         saved = {}
         fk.read(Feed({}), [match(1, '2026-12-20')], saved, NOW, Stop)
         self.assertEqual(saved, {})
+
+
+    def test_one_silent_match_is_skipped_and_the_rest_is_read(self):
+        class Flaky(Feed):
+            def get(self, path, **q):
+                if path.split('/')[4] == '2':
+                    raise OSError('feed did not answer')
+                return super().get(path, **q)
+        saved = {}
+        listed = [match(1, '2026-12-20'), match(2, '2026-12-21')]
+        self.assertEqual(fk.read(Flaky({2: stats(2), 1: stats(1)}), listed, saved, NOW, Stop), 1)
+        self.assertEqual(list(saved), ['1'])
+
+    def test_a_feed_that_is_down_is_left_alone_after_six_tries(self):
+        class Down(Feed):
+            def get(self, path, **q):
+                self.asked.append(path)
+                raise OSError('feed did not answer')
+        feed = Down({})
+        fk.read(feed, [match(i, '2026-12-20') for i in range(1, 12)], {}, NOW, Stop)
+        self.assertEqual(len(feed.asked), 6)
+
+    def test_a_refused_key_is_a_fault_not_a_silent_match(self):
+        class Refused(OSError):
+            code = 403
+
+        class Closed(Feed):
+            def get(self, path, **q):
+                raise Refused()
+        with self.assertRaises(Refused):
+            fk.read(Closed({}), [match(1, '2026-12-20')], {}, NOW, Stop)
 
 
 class Board(unittest.TestCase):
