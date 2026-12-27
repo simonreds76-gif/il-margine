@@ -38,7 +38,7 @@ function Line({ name, s, strong }: { name: string; s: Sums; strong?: boolean }) 
 export default function Results({ record, trial = false }: { record: PlayerRecord; trial?: boolean }) {
   const markets = trial ? FOULS_WON : PLAYER_MARKETS;
   const [stage, setStage] = useState<LoggedPick["stage"]>("official");
-  const [grade, setGrade] = useState<"AB" | "A" | "B" | "C" | "all">("AB");
+  const [grade, setGrade] = useState<"AB" | "A" | "B" | "C" | "all">(trial ? "all" : "AB");
   const [market, setMarket] = useState("all");
   const [split, setSplit] = useState<Split>(trial ? "grade" : "market");
   const [shown, setShown] = useState(30);
@@ -56,7 +56,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
     <>
       {trial && (
         <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
-          <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. First look after 100 settled bets, decision after 300.
+          <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. Every pick counts, grade C too. First look after 100 settled bets, decision after 300.
         </p>
       )}
       <section aria-label="Result filters" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
