@@ -71,7 +71,7 @@
 #im-pitch-lab .ip-empty-actions button:hover,#im-pitch-lab .ip-empty-actions a:hover{background:#235846}
 @container(max-width:800px){#im-pitch-lab .ip-headlinks{gap:9px}#im-pitch-lab .ip-controls{align-items:stretch;flex-direction:column;gap:12px}#im-pitch-lab .ip-controls>.ip-switch{align-self:flex-end}#im-pitch-lab .ip-empty{grid-template-columns:90px 1fr;padding:24px 18px;gap:18px}#im-pitch-lab .ip-empty-pitch{width:85px;height:130px}#im-pitch-lab .ip-empty-pitch span,#im-pitch-lab .ip-empty-pitch i{width:45px;left:19px}#im-pitch-lab .ip-resultshead>.ip-sub{font-size:11px;max-width:120px;text-align:right}}
 @container(max-width:450px){#im-pitch-lab .ip-head{align-items:start;gap:10px}#im-pitch-lab .ip-headlinks{flex-direction:column;align-items:flex-end}#im-pitch-lab .ip-empty{grid-template-columns:1fr}#im-pitch-lab .ip-empty-pitch{display:none}#im-pitch-lab .ip-head .ip-sub{font-size:13px}#im-pitch-lab .ip-headlinks a{font-size:11px}}
-@media(prefers-reduced-motion:reduce){#im-pitch-lab *,#lab-hits *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){#im-pitch-lab *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 #im-pitch-lab .ip-search{display:flex;align-items:center;gap:16px;margin:16px 0;color:#a9bec9;font-size:12px}
 #im-pitch-lab .ip-search input{flex:1;min-width:0;max-width:540px;border:1px solid #45606e;border-radius:9px;background:#14232c;color:#fff;padding:12px 14px;outline-offset:3px}
@@ -164,7 +164,7 @@
 #im-pitch-lab .ip-bench>summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #im-pitch-lab .ip-shortlist-head{align-items:center}
 #im-pitch-lab .ip-label-guide>summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
-@container(max-width:600px){#im-pitch-lab .ip-summary-actions{flex-direction:column;align-items:flex-end;gap:6px}#im-pitch-lab .ip-disclosure-cue{font-size:11px;gap:6px}#im-pitch-lab .ip-disclosure-arrow{width:36px;height:36px}#im-pitch-lab .ip-shortlist-head,#im-pitch-lab .ip-panel-summary,#im-pitch-lab #lab-hits>summary{flex-wrap:wrap}#im-pitch-lab .ip-summary-actions{flex-direction:row;justify-content:space-between;align-items:center;width:100%}}
+@container(max-width:600px){#im-pitch-lab .ip-summary-actions{flex-direction:column;align-items:flex-end;gap:6px}#im-pitch-lab .ip-disclosure-cue{font-size:11px;gap:6px}#im-pitch-lab .ip-disclosure-arrow{width:36px;height:36px}#im-pitch-lab .ip-shortlist-head,#im-pitch-lab .ip-panel-summary,#im-pitch-lab .ip-summary-actions{flex-direction:row;justify-content:space-between;align-items:center;width:100%}}
 @media(prefers-reduced-motion:reduce){#im-pitch-lab .ip-disclosure-arrow{transition:none}}
 
 /* Match previews keep club identity and price coverage visible when closed. */

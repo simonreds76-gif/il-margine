@@ -44,6 +44,30 @@ class ClubPenaltySquadAuditTests(unittest.TestCase):
         self.assertTrue(all(r['status'] == 'possible_duplicate_player' for r in result))
         self.assertTrue(all(r['rank'] == 'primary' for r in result))
 
+    def test_a_taker_who_left_is_found_by_player_id_and_the_live_order_wins(self) -> None:
+        spell = lambda club, to=None: {'club': club, 'to': to}
+        identities = {'players': {
+            'IMP-1': {'name': 'Arijon Ibrahimović', 'status': 'confirmed', 'clubs': [spell('IMC-9')]},
+            'IMP-2': {'name': 'Oliver McBurnie', 'status': 'confirmed', 'clubs': [spell('IMC-1')],
+                      'spellings': [{'text': 'Oli McBurnie', 'club': 'IMC-1', 'status': 'confirmed'}]},
+            'IMP-3': {'name': 'Chupete', 'status': 'confirmed', 'clubs': [spell('IMC-1')]},
+            'IMP-4': {'name': 'Old Man', 'status': 'confirmed', 'clubs': [spell('IMC-1', '2026-09-01')]},
+        }, 'clubs': {'IMC-9': {'name': 'FC Augsburg'}}}
+        jobs = [{'league': 'epl', 'club': 'Test Town', 'entry': {'primary': 'Oli McBurnie', 'secondary': 'Arijon Ibrahimović', 'tertiary': 'Chupe'}},
+                {'league': 'epl', 'club': 'Other', 'entry': {'primary': 'Old Man', 'secondary': 'Never Known'}}]
+        pages = {'/penalty-takers/epl/test-town': 'IMC-1', '/penalty-takers/epl/other': 'IMC-1'}
+        live = {'epl': {'Other': {'primary': 'Oli McBurnie', 'secondary': 'Never Known', 'tertiary': ''}}}
+        found = MODULE.takers_not_at_club(jobs, live, pages, identities, {'IMP-3': ['Chupe']})
+        self.assertEqual([(r['club'], r['rank'], r['player'], r['status']) for r in found],
+                         [('Test Town', 'secondary', 'Arijon Ibrahimović', 'taker_not_at_club'), ('Other', 'secondary', 'Never Known', 'taker_not_at_club')])
+        self.assertIn('FC Augsburg', found[0]['detail'])
+
+    def test_the_three_takers_who_left_in_september_are_replaced(self) -> None:
+        orders = {j['club']: [j['entry'][r] for r in ('primary', 'secondary', 'tertiary')] for j in MODULE.load_jobs(['bundesliga', 'la-liga', 'ligue-1'])}
+        self.assertEqual(orders['Bayern Munich'], ['Harry Kane', 'Michael Olise', 'Jamal Musiala'])
+        self.assertEqual(orders['Levante'], ['Adrián de la Fuente', 'Iván Romero', 'Etta Eyong'])
+        self.assertEqual(orders['Auxerre'], ['Danny Namaso', 'Romain Faivre', 'Cameron Archer'])
+
     def test_normalizes_accents_and_special_letters(self) -> None:
         self.assertEqual(MODULE.normalize_name("Martin Ødegaard"), "martin odegaard")
         self.assertEqual(MODULE.normalize_name("Pascal Groß"), "pascal gross")

@@ -32,7 +32,7 @@
       "Racing Santander"
     ],
     "last_verified": "2026-09-02",
-    "public_updated_at": "2026-09-19",
+    "public_updated_at": "2026-12-27",
     "membership_source": "https://www.laliga.com/en-GB/laliga-easports/clubs",
     "last_reviewed": "2026-09-01"
   },
@@ -3511,26 +3511,26 @@
   "Levante": {
     "primary": "Adrián de la Fuente",
     "secondary": "Iván Romero",
-    "tertiary": "Carlos Álvarez",
-    "last_updated": "2026-07-30",
-    "source": "Eurosport",
-    "cross_check": "Cadena SER Valencia",
+    "tertiary": "Etta Eyong",
+    "last_updated": "2026-12-27",
+    "source": "Récord",
+    "cross_check": "Asesorías Fantasy",
     "hierarchy_status": "probable",
     "confidence": {
       "primary": "medium",
       "secondary": "low",
       "tertiary": "low"
     },
-    "condition_note": "Against Getafe, De la Fuente took the first penalty and Iván Romero the second. Both missed. Carlos Álvarez was on the pitch for Romero's attempt, which places Romero ahead of him on the only direct recent evidence. The two assignments occurred in one match and both failed; no current event confirms who retained responsibility afterward. Conditions: Reassess on Levante's first 2026/27 penalty. Carlos Álvarez could overtake both based on coaching preference, but current direct evidence does not support placing him first.",
+    "condition_note": "De la Fuente took three of the four league penalties Levante’s current players have taken since last December and scored one. Romero took the other, against Getafe in April, and missed. Eyong is third: he took one last season, against Celta in November 2025, and hit the post. Levante have had no league penalty yet in 2026/27, so nobody has been tested this season. Carlos Álvarez, third in our last order, joined Club América on 2 September.",
     "last_verified": {
-      "date": "2026-09-02",
+      "date": "2026-12-27",
       "by": "Il Margine",
-      "method": "current_squad_membership_audit"
+      "method": "squad_check_by_player_id"
     },
-    "public_updated_at": "2026-09-02",
+    "public_updated_at": "2026-12-27",
     "latest_evidence": {
-      "id": "evt_20260901_levante_current_review",
-      "date": "2026-09-01",
+      "id": "evt_20261227_levante_current_review",
+      "date": "2026-12-27",
       "type": "current_season_board_review",
       "source_count": 2
     },
@@ -3754,6 +3754,39 @@
         },
         "affects_hierarchy": false,
         "editorial_note": "Current squad, league-wide role reporting and available 2026/27 penalty events were checked; no stronger evidence justified changing the filed order."
+      },
+      {
+        "id": "evt_20261227_levante_current_review",
+        "date": "2026-12-27",
+        "season": "2026/27",
+        "type": "current_season_board_review",
+        "penalty_kind": null,
+        "competition": null,
+        "match": null,
+        "headline": "Etta Eyong comes into Levante’s order",
+        "context": "De la Fuente took three of the four league penalties Levante’s current players have taken since last December and scored one. Romero took the other, against Getafe in April, and missed. Eyong is third: he took one last season, against Celta in November 2025, and hit the post. Levante have had no league penalty yet in 2026/27, so nobody has been tested this season. Carlos Álvarez, third in our last order, joined Club América on 2 September.",
+        "sources": [
+          {
+            "label": "Récord",
+            "url": "https://www.record.com.mx/historia/america-carlos-alvarez-nuevo-refuerzo-2026090220284518334",
+            "date": "2026-09-02",
+            "note": "Club América and Levante announced the transfer of Carlos Álvarez."
+          },
+          {
+            "label": "Asesorías Fantasy",
+            "url": "https://asesoriasfantasy.com/lanzadores-balon-parado-laliga-2026-27/",
+            "date": "2026-08-08",
+            "note": "Lists De la Fuente and Etta Eyong as Levante’s penalty takers."
+          }
+        ],
+        "detection": "manual_multi_source_research",
+        "review": {
+          "status": "approved",
+          "reviewed_by": "Il Margine",
+          "reviewed_at": "2026-12-27T22:42:00Z"
+        },
+        "affects_hierarchy": true,
+        "editorial_note": "De la Fuente took three of the four league penalties Levante’s current players have taken since last December and scored one. Romero took the other, against Getafe in April, and missed. Eyong is third: he took one last season, against Celta in November 2025, and hit the post. Levante have had no league penalty yet in 2026/27, so nobody has been tested this season. Carlos Álvarez, third in our last order, joined Club América on 2 September."
       }
     ],
     "change_log": [
@@ -3825,6 +3858,29 @@
         "approved_by": "Il Margine",
         "approved_at": "2026-07-30T12:00:00Z",
         "article_slug": null
+      },
+      {
+        "changed_at": "2026-12-27",
+        "season": "2026/27",
+        "change_type": "current_season_hierarchy_update",
+        "from": {
+          "primary": "Adrián de la Fuente",
+          "secondary": "Iván Romero",
+          "tertiary": "Carlos Álvarez"
+        },
+        "to": {
+          "primary": "Adrián de la Fuente",
+          "secondary": "Iván Romero",
+          "tertiary": "Etta Eyong"
+        },
+        "reason": "De la Fuente took three of the four league penalties Levante’s current players have taken since last December and scored one. Romero took the other, against Getafe in April, and missed. Eyong is third: he took one last season, against Celta in November 2025, and hit the post. Levante have had no league penalty yet in 2026/27, so nobody has been tested this season. Carlos Álvarez, third in our last order, joined Club América on 2 September.",
+        "evidence_ids": [
+          "evt_20261227_levante_current_review"
+        ],
+        "detection": "manual_multi_source_research",
+        "approved_by": "Il Margine",
+        "approved_at": "2026-12-27T22:42:00Z",
+        "article_slug": null
       }
     ],
     "flags": {
@@ -3844,30 +3900,30 @@
       "primary": {
         "player": "Adrián de la Fuente",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/8581/overview/levante",
-        "checked_at": "2026-09-02"
+        "source_url": "https://www.record.com.mx/historia/america-carlos-alvarez-nuevo-refuerzo-2026090220284518334",
+        "checked_at": "2026-12-27"
       },
       "secondary": {
         "player": "Iván Romero",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/8581/overview/levante",
-        "checked_at": "2026-09-02"
+        "source_url": "https://www.record.com.mx/historia/america-carlos-alvarez-nuevo-refuerzo-2026090220284518334",
+        "checked_at": "2026-12-27"
       },
       "tertiary": {
-        "player": "Carlos Álvarez",
+        "player": "Etta Eyong",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/8581/overview/levante",
-        "checked_at": "2026-09-02"
+        "source_url": "https://www.record.com.mx/historia/america-carlos-alvarez-nuevo-refuerzo-2026090220284518334",
+        "checked_at": "2026-12-27"
       }
     },
     "last_reviewed": {
-      "date": "2026-09-01",
+      "date": "2026-12-27",
       "by": "Il Margine",
       "method": "current_season_multi_source_review",
-      "outcome": "order_unchanged",
+      "outcome": "hierarchy_updated",
       "sources": [
-        "https://www.betfair.es/blog/futbol/futbol-espanol/laliga/quien-tira-los-penaltis-en-laliga-26-27-todo-lo-que-quieres-saber-120826-1377.html",
-        "https://www.laliga.com/en-GB/laliga-easports/clubs"
+        "https://www.record.com.mx/historia/america-carlos-alvarez-nuevo-refuerzo-2026090220284518334",
+        "https://asesoriasfantasy.com/lanzadores-balon-parado-laliga-2026-27/"
       ]
     }
   },

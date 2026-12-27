@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import difflib
+import gzip
 import json
 import re
 import sys
@@ -206,6 +207,47 @@ def load_jobs(leagues: list[str]) -> list[dict[str, Any]]:
     return jobs
 
 
+def takers_not_at_club(jobs: list[dict[str, Any]], live: dict, pages: dict[str, str], identities: dict, extra: dict[str, list[str]]) -> list[dict[str, Any]]:
+    """Ranked takers our player map does not have at the club today. The order is never changed here.
+
+    A name only counts for the player IDs that hold that spelling, and the club comes from the ID's open spell,
+    so a player who moved on is found without asking any provider.
+    """
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for player_id, person in identities['players'].items():
+        if person.get('merged_into') or person.get('status') != 'confirmed':
+            continue
+        spellings = [person.get('name'), *(s.get('text') for s in person.get('spellings') or [] if s.get('status') != 'review'), *extra.get(player_id, [])]
+        for key in {normalize_name(str(text)) for text in spellings if text}:
+            by_name.setdefault(key, []).append(person)
+    findings = []
+    for job in jobs:
+        league, club = job['league'], job['club']
+        slug = re.sub(r'[^a-z0-9]+', '-', normalize_name(club)).strip('-')
+        club_id = pages.get(f'/penalty-takers/{league}/{slug}')
+        if not club_id:
+            findings.append({'status': 'club_not_mapped', 'league': league, 'club': club, 'rank': '', 'player': '', 'detail': 'No club ID for this page.'})
+            continue
+        order = live.get(league, {}).get(club) or job['entry']
+        for rank in ('primary', 'secondary', 'tertiary'):
+            player = str(order.get(rank) or '').strip()
+            people = by_name.get(normalize_name(player), [])
+            if not player or any(s.get('club') == club_id and s.get('to') is None for p in people for s in p.get('clubs') or []):
+                continue
+            now = sorted({str(identities.get('clubs', {}).get(s['club'], {}).get('name') or s['club']) for p in people for s in p.get('clubs') or [] if s.get('to') is None})
+            findings.append({'status': 'taker_not_at_club', 'league': league, 'club': club, 'rank': rank, 'player': player,
+                             'detail': f"{rank} {player}: " + (f"now at {', '.join(now)}." if now else 'not in the current squad.')})
+    return findings
+
+
+def current_takers_not_at_club(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    read = lambda path: json.loads((ROOT / path).read_text(encoding='utf-8'))
+    with gzip.open(ROOT / 'data/identity/map.json.gz', 'rt', encoding='utf-8') as handle:
+        identities = json.load(handle)
+    return takers_not_at_club(jobs, read('data/goalscorer/penalty-orders-live.json')['orders'], read('config/set-piece-clubs.json'),
+                              identities, read('config/player-photo-spellings.json')['players'])
+
+
 def hierarchy_quality(jobs: list[dict[str, Any]], season: dict, today: date) -> list[dict[str, Any]]:
     """Local-only review checks. Name collisions require review, never deletion."""
     findings: list[dict[str, Any]] = []
@@ -362,9 +404,9 @@ def main() -> int:
         payload = {
             'generated_at': datetime.now(timezone.utc).isoformat(),
             'source': 'Local approved penalty hierarchy files',
-            'scope': 'Review age and name collisions only; no squad or provider requests',
+            'scope': 'Takers who left (by player ID), review age and name collisions; no provider requests',
             'clubs_checked': len(jobs), 'slots_checked': 0, 'status_counts': {}, 'rows': [],
-            'hierarchy_quality': hierarchy_quality(jobs,
+            'hierarchy_quality': current_takers_not_at_club(jobs) + hierarchy_quality(jobs,
                 json.loads((DATA_DIR / 'club-penalty-season.json').read_text(encoding='utf-8')),
                 datetime.now(timezone.utc).date()),
         }

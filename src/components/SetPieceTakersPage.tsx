@@ -24,7 +24,8 @@ export default function SetPieceTakersPage({ kind, leagues, league }: { kind: Se
   const trail = [{ name: "Home", item: BASE_URL }, { name: title, item: `${BASE_URL}/${slug}` }, ...(league ? [{ name: league.label, item: url }] : [])];
   const data = [
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map((step, i) => ({ "@type": "ListItem", position: i + 1, ...step })) },
-    { "@context": "https://schema.org", "@type": "CollectionPage", name, url, inLanguage: "en-GB", dateModified: sum.through },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name, url, inLanguage: "en-GB", dateModified: sum.through,
+      mainEntity: { "@type": "ItemList", numberOfItems: rows.length, itemListElement: rows.map((row, i) => ({ "@type": "ListItem", position: i + 1, name: `${row.club} ${many}${row.players[0] ? `: ${row.players.map(player => player.name).join(", ")}` : ""}`, url: `${BASE_URL}${row.url}` })) } },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(item => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) },
   ];
   const other = SET_PIECE_KINDS[corners ? "freeKicks" : "corners"], at = league ? `/${league.key}` : "";

@@ -26,7 +26,7 @@
       "Troyes"
     ],
     "last_verified": "2026-09-02",
-    "public_updated_at": "2026-10-11",
+    "public_updated_at": "2026-12-27",
     "membership_source": "https://ligue1.com/en/articles/l1_article_5292-the-2026-27-ligue-1-mc-donald-s-calendar-is-released",
     "last_reviewed": "2026-09-04"
   },
@@ -476,28 +476,28 @@
   "Auxerre": {
     "primary": "Danny Namaso",
     "secondary": "Romain Faivre",
-    "tertiary": "Josué Casimir",
-    "last_updated": "2026-08-22",
-    "source": "AJ Auxerre",
-    "cross_check": "Ligue 1",
+    "tertiary": "Cameron Archer",
+    "last_updated": "2026-12-27",
+    "source": "Ligue 1",
+    "cross_check": "Maxifoot",
     "hierarchy_status": "confirmed",
     "confidence": {
       "primary": "high",
       "secondary": "medium",
       "tertiary": "low"
     },
-    "condition_note": "Namaso took and converted Auxerre's 22 August league penalty while Faivre remained on the pitch. That is a direct current-season precedence test and moves Namaso first. Faivre remains the strongest deputy; Casimir is the next provisional fallback.",
+    "condition_note": "Namaso took and scored Auxerre’s only league penalty this season, on 22 August, with Faivre on the pitch. Faivre is the deputy on his career record. Archer is third: he has played every minute of the last six league matches and has taken a Premier League penalty before, saved by Manchester United in 2024. He has not taken one for Auxerre yet. Josué Casimir, third in our last order, went to Dynamo Moscow on loan on 10 September.",
     "last_verified": {
-      "date": "2026-09-02",
+      "date": "2026-12-27",
       "by": "Il Margine",
-      "method": "current_squad_membership_audit"
+      "method": "squad_check_by_player_id"
     },
-    "public_updated_at": "2026-09-02",
+    "public_updated_at": "2026-12-27",
     "latest_evidence": {
-      "id": "evt_20260901_auxerre_current_review",
-      "date": "2026-09-01",
+      "id": "evt_20261227_auxerre_current_review",
+      "date": "2026-12-27",
       "type": "current_season_board_review",
-      "source_count": 4
+      "source_count": 3
     },
     "evidence_log": [
       {
@@ -733,6 +733,45 @@
         },
         "affects_hierarchy": false,
         "editorial_note": "Current squad, league-wide role reporting and available 2026/27 penalty events were checked; no stronger evidence justified changing the filed order."
+      },
+      {
+        "id": "evt_20261227_auxerre_current_review",
+        "date": "2026-12-27",
+        "season": "2026/27",
+        "type": "current_season_board_review",
+        "penalty_kind": null,
+        "competition": null,
+        "match": null,
+        "headline": "Cameron Archer comes into Auxerre’s order",
+        "context": "Namaso took and scored Auxerre’s only league penalty this season, on 22 August, with Faivre on the pitch. Faivre is the deputy on his career record. Archer is third: he has played every minute of the last six league matches and has taken a Premier League penalty before, saved by Manchester United in 2024. He has not taken one for Auxerre yet. Josué Casimir, third in our last order, went to Dynamo Moscow on loan on 10 September.",
+        "sources": [
+          {
+            "label": "Ligue 1",
+            "url": "https://ligue1.com/fr/articles/l1_article_5846-fantasy-les-tireurs-de-penaltys-et-de-coups-de-pied-arretes-par-club-2627",
+            "date": "2026-12-14",
+            "note": "Official list after matchday 14: Danny Namaso, 1 of 1."
+          },
+          {
+            "label": "Maxifoot",
+            "url": "https://m.maxifoot.fr/auxerre/casimir-prete-en-russie-officiel-foot-463739.htm",
+            "date": "2026-09-10",
+            "note": "Casimir on loan to Dynamo Moscow, with an option to buy."
+          },
+          {
+            "label": "Manchester United",
+            "url": "https://www.manutd.com/en/news/detail/colour-piece-from-southampton-v-man-utd-on-andre-onana-penalty-save",
+            "date": "2024-09-14",
+            "note": "Archer took Southampton’s penalty; Onana saved it."
+          }
+        ],
+        "detection": "manual_multi_source_research",
+        "review": {
+          "status": "approved",
+          "reviewed_by": "Il Margine",
+          "reviewed_at": "2026-12-27T22:42:00Z"
+        },
+        "affects_hierarchy": true,
+        "editorial_note": "Namaso took and scored Auxerre’s only league penalty this season, on 22 August, with Faivre on the pitch. Faivre is the deputy on his career record. Archer is third: he has played every minute of the last six league matches and has taken a Premier League penalty before, saved by Manchester United in 2024. He has not taken one for Auxerre yet. Josué Casimir, third in our last order, went to Dynamo Moscow on loan on 10 September."
       }
     ],
     "change_log": [
@@ -827,6 +866,29 @@
         "approved_by": "Il Margine",
         "approved_at": "2026-08-22T18:30:00Z",
         "article_slug": null
+      },
+      {
+        "changed_at": "2026-12-27",
+        "season": "2026/27",
+        "change_type": "current_season_hierarchy_update",
+        "from": {
+          "primary": "Danny Namaso",
+          "secondary": "Romain Faivre",
+          "tertiary": "Josué Casimir"
+        },
+        "to": {
+          "primary": "Danny Namaso",
+          "secondary": "Romain Faivre",
+          "tertiary": "Cameron Archer"
+        },
+        "reason": "Namaso took and scored Auxerre’s only league penalty this season, on 22 August, with Faivre on the pitch. Faivre is the deputy on his career record. Archer is third: he has played every minute of the last six league matches and has taken a Premier League penalty before, saved by Manchester United in 2024. He has not taken one for Auxerre yet. Josué Casimir, third in our last order, went to Dynamo Moscow on loan on 10 September.",
+        "evidence_ids": [
+          "evt_20261227_auxerre_current_review"
+        ],
+        "detection": "manual_multi_source_research",
+        "approved_by": "Il Margine",
+        "approved_at": "2026-12-27T22:42:00Z",
+        "article_slug": null
       }
     ],
     "flags": {
@@ -846,32 +908,31 @@
       "primary": {
         "player": "Danny Namaso",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/8583/overview/auxerre",
-        "checked_at": "2026-09-02"
+        "source_url": "https://ligue1.com/fr/articles/l1_article_5846-fantasy-les-tireurs-de-penaltys-et-de-coups-de-pied-arretes-par-club-2627",
+        "checked_at": "2026-12-27"
       },
       "secondary": {
         "player": "Romain Faivre",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/8583/overview/auxerre",
-        "checked_at": "2026-09-02"
+        "source_url": "https://ligue1.com/fr/articles/l1_article_5846-fantasy-les-tireurs-de-penaltys-et-de-coups-de-pied-arretes-par-club-2627",
+        "checked_at": "2026-12-27"
       },
       "tertiary": {
-        "player": "Josué Casimir",
+        "player": "Cameron Archer",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/8583/overview/auxerre",
-        "checked_at": "2026-09-02"
+        "source_url": "https://ligue1.com/fr/articles/l1_article_5846-fantasy-les-tireurs-de-penaltys-et-de-coups-de-pied-arretes-par-club-2627",
+        "checked_at": "2026-12-27"
       }
     },
     "last_reviewed": {
-      "date": "2026-09-01",
+      "date": "2026-12-27",
       "by": "Il Margine",
       "method": "current_season_multi_source_review",
-      "outcome": "order_unchanged",
+      "outcome": "hierarchy_updated",
       "sources": [
-        "https://ligue1.com/fr/articles/l1_article_2916-",
-        "https://www.statbunker.com/competitions/Penalties?comp_id=796",
-        "https://www.deux-zero.com/ligue-1/penalties-tireurs-epreuve/joueur/6874",
-        "https://starting11.com/set-piece-takers/ligue-1"
+        "https://ligue1.com/fr/articles/l1_article_5846-fantasy-les-tireurs-de-penaltys-et-de-coups-de-pied-arretes-par-club-2627",
+        "https://m.maxifoot.fr/auxerre/casimir-prete-en-russie-officiel-foot-463739.htm",
+        "https://www.manutd.com/en/news/detail/colour-piece-from-southampton-v-man-utd-on-andre-onana-penalty-save"
       ]
     }
   },

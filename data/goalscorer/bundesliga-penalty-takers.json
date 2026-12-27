@@ -32,7 +32,7 @@
       "SV Elversberg"
     ],
     "last_verified": "2026-09-02",
-    "public_updated_at": "2026-09-19",
+    "public_updated_at": "2026-12-27",
     "membership_source": "https://media.dfl.de/sites/3/2026/07/EN_eFyJmg6k_Bundesliga_Fixture-List_2026_27.pdf",
     "last_reviewed": "2026-09-01"
   },
@@ -698,29 +698,29 @@
   },
   "Bayern Munich": {
     "primary": "Harry Kane",
-    "secondary": "Arijon Ibrahimović",
+    "secondary": "Michael Olise",
     "tertiary": "Jamal Musiala",
-    "last_updated": "2026-09-01",
-    "source": "LigaInsider 2026/27 set-piece board",
-    "cross_check": "Bundesliga official penalty statistics",
+    "last_updated": "2026-12-27",
+    "source": "Ostfriesen-Zeitung / dpa",
+    "cross_check": "Bundesliga",
     "hierarchy_status": "probable",
     "confidence": {
       "primary": "high",
-      "secondary": "medium",
+      "secondary": "high",
       "tertiary": "low"
     },
-    "condition_note": "Kane remains the confirmed first choice. LigaInsider identifies Ibrahimović as the current preseason backup; Musiala is retained third pending a direct assignment.",
+    "condition_note": "Kane is first choice, but he has been out since 20 November with an ankle injury and Bayern hope to have him back in February. Olise takes them while he is out: he scored the penalty against Magdeburg in the DFB-Pokal on 28 October, when Kane was rested. Musiala is third. He scored one against Mönchengladbach in March, with Kane out and Olise not starting. Arijon Ibrahimović, second in our last order, went to Augsburg on loan on 1 September.",
     "last_verified": {
-      "date": "2026-09-02",
+      "date": "2026-12-27",
       "by": "Il Margine",
-      "method": "current_squad_membership_audit"
+      "method": "squad_check_by_player_id"
     },
-    "public_updated_at": "2026-09-02",
+    "public_updated_at": "2026-12-27",
     "latest_evidence": {
-      "id": "evt_20260901_bayern-munich_current_review",
-      "date": "2026-09-01",
+      "id": "evt_20261227_bayern-munich_current_review",
+      "date": "2026-12-27",
       "type": "current_season_board_review",
-      "source_count": 2
+      "source_count": 3
     },
     "evidence_log": [
       {
@@ -912,6 +912,45 @@
         },
         "affects_hierarchy": true,
         "editorial_note": "Kane remains the confirmed first choice. LigaInsider identifies Ibrahimović as the current preseason backup; Musiala is retained third pending a direct assignment."
+      },
+      {
+        "id": "evt_20261227_bayern-munich_current_review",
+        "date": "2026-12-27",
+        "season": "2026/27",
+        "type": "current_season_board_review",
+        "penalty_kind": null,
+        "competition": null,
+        "match": null,
+        "headline": "Michael Olise comes into Bayern Munich’s order",
+        "context": "Kane is first choice, but he has been out since 20 November with an ankle injury and Bayern hope to have him back in February. Olise takes them while he is out: he scored the penalty against Magdeburg in the DFB-Pokal on 28 October, when Kane was rested. Musiala is third. He scored one against Mönchengladbach in March, with Kane out and Olise not starting. Arijon Ibrahimović, second in our last order, went to Augsburg on loan on 1 September.",
+        "sources": [
+          {
+            "label": "Ostfriesen-Zeitung / dpa",
+            "url": "https://www.oz-online.de/artikel/1698945/Nach-Ballon-d-Or-Kane-schaut-bei-Bayerns-Pokal-Torfest-zu",
+            "date": "2026-10-28",
+            "note": "Olise took and scored the penalty in place of Kane, who was rested on the bench."
+          },
+          {
+            "label": "Bundesliga",
+            "url": "https://www.bundesliga.com/en/bundesliga/news/vincent-kompany-bayern-munich-harry-kane-injury-return-neuer-musiala-40232",
+            "date": "2026-12-03",
+            "note": "Kane out since 20 November with an ankle injury."
+          },
+          {
+            "label": "FC Bayern Munich",
+            "url": "https://fcbayern.com/en/news/2026/09/fc-bayern-sending-arijon-ibrahimovic-out-on-loan-to-fc-augsburg",
+            "date": "2026-09-01",
+            "note": "Ibrahimović on loan to Augsburg until the end of the season."
+          }
+        ],
+        "detection": "manual_multi_source_research",
+        "review": {
+          "status": "approved",
+          "reviewed_by": "Il Margine",
+          "reviewed_at": "2026-12-27T22:42:00Z"
+        },
+        "affects_hierarchy": true,
+        "editorial_note": "Kane is first choice, but he has been out since 20 November with an ankle injury and Bayern hope to have him back in February. Olise takes them while he is out: he scored the penalty against Magdeburg in the DFB-Pokal on 28 October, when Kane was rested. Musiala is third. He scored one against Mönchengladbach in March, with Kane out and Olise not starting. Arijon Ibrahimović, second in our last order, went to Augsburg on loan on 1 September."
       }
     ],
     "change_log": [
@@ -1006,6 +1045,29 @@
         "approved_by": "Il Margine",
         "approved_at": "2026-09-01T12:00:00Z",
         "article_slug": null
+      },
+      {
+        "changed_at": "2026-12-27",
+        "season": "2026/27",
+        "change_type": "current_season_hierarchy_update",
+        "from": {
+          "primary": "Harry Kane",
+          "secondary": "Arijon Ibrahimović",
+          "tertiary": "Jamal Musiala"
+        },
+        "to": {
+          "primary": "Harry Kane",
+          "secondary": "Michael Olise",
+          "tertiary": "Jamal Musiala"
+        },
+        "reason": "Kane is first choice, but he has been out since 20 November with an ankle injury and Bayern hope to have him back in February. Olise takes them while he is out: he scored the penalty against Magdeburg in the DFB-Pokal on 28 October, when Kane was rested. Musiala is third. He scored one against Mönchengladbach in March, with Kane out and Olise not starting. Arijon Ibrahimović, second in our last order, went to Augsburg on loan on 1 September.",
+        "evidence_ids": [
+          "evt_20261227_bayern-munich_current_review"
+        ],
+        "detection": "manual_multi_source_research",
+        "approved_by": "Il Margine",
+        "approved_at": "2026-12-27T22:42:00Z",
+        "article_slug": null
       }
     ],
     "flags": {
@@ -1025,30 +1087,31 @@
       "primary": {
         "player": "Harry Kane",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/9823/overview/bayern-munchen",
-        "checked_at": "2026-09-02"
+        "source_url": "https://www.oz-online.de/artikel/1698945/Nach-Ballon-d-Or-Kane-schaut-bei-Bayerns-Pokal-Torfest-zu",
+        "checked_at": "2026-12-27"
       },
       "secondary": {
-        "player": "Arijon Ibrahimović",
+        "player": "Michael Olise",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/9823/overview/bayern-munchen",
-        "checked_at": "2026-09-02"
+        "source_url": "https://www.oz-online.de/artikel/1698945/Nach-Ballon-d-Or-Kane-schaut-bei-Bayerns-Pokal-Torfest-zu",
+        "checked_at": "2026-12-27"
       },
       "tertiary": {
         "player": "Jamal Musiala",
         "status": "confirmed",
-        "source_url": "https://www.fotmob.com/teams/9823/overview/bayern-munchen",
-        "checked_at": "2026-09-02"
+        "source_url": "https://www.oz-online.de/artikel/1698945/Nach-Ballon-d-Or-Kane-schaut-bei-Bayerns-Pokal-Torfest-zu",
+        "checked_at": "2026-12-27"
       }
     },
     "last_reviewed": {
-      "date": "2026-09-01",
+      "date": "2026-12-27",
       "by": "Il Margine",
       "method": "current_season_multi_source_review",
       "outcome": "hierarchy_updated",
       "sources": [
-        "https://www.ligainsider.de/ligainsider_1381/uebersicht-die-standardschuetzen-der-saison-2026-27-416770/",
-        "https://www.bundesliga.com/de/bundesliga/statistiken/spieler/elfmeter"
+        "https://www.oz-online.de/artikel/1698945/Nach-Ballon-d-Or-Kane-schaut-bei-Bayerns-Pokal-Torfest-zu",
+        "https://www.bundesliga.com/en/bundesliga/news/vincent-kompany-bayern-munich-harry-kane-injury-return-neuer-musiala-40232",
+        "https://fcbayern.com/en/news/2026/09/fc-bayern-sending-arijon-ibrahimovic-out-on-loan-to-fc-augsburg"
       ]
     }
   },

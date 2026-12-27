@@ -47,7 +47,7 @@ def build_message(payload: dict, run_url: str = "") -> str:
                 continue
             grouped_fetch_errors.add(key)
             label = f"[{status.upper()}] {key[0].upper()} | {key[1]} | squad unavailable"
-        elif status in {'hierarchy_review_due', 'possible_duplicate_player'}:
+        elif status in {'hierarchy_review_due', 'possible_duplicate_player', 'taker_not_at_club', 'club_not_mapped'}:
             label = f"[{status.upper()}] {key[0].upper()} | {key[1]} | {row.get('detail', '')}"
         else:
             label = (

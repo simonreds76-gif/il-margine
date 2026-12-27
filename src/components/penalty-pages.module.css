@@ -92,7 +92,8 @@
 .why details { margin-top: 10px; font-size: 15px; color: #a9bac6; }
 .why summary { min-height: 40px; padding: 8px 0; font-weight: 600; color: #8ce5bd; cursor: pointer; }
 /* Penalties, free kicks or corners */
-.kinds { display: inline-flex; max-width: 100%; margin-bottom: 14px; padding: 4px; border: 1px solid #33463f; border-radius: 14px; background: #101b18; }
+.kindsRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; font-size: 15px; font-weight: 600; color: #a9bac6; }
+.kinds { display: inline-flex; max-width: 100%; padding: 4px; border: 1px solid #33463f; border-radius: 14px; background: #101b18; }
 .kinds a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15.5px; font-weight: 640; color: #cbdad3; white-space: nowrap; }
 .kinds a:hover { color: #fff; }
 .kinds a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
@@ -211,6 +212,6 @@
   .log li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (max-width: 420px) {
-  .kinds { display: flex; }
+  .kinds { display: flex; width: 100%; }
   .kinds a { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 15px; }
 }

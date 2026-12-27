@@ -4,7 +4,7 @@ import PlayerPortrait from "@/components/PlayerPortrait";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import PageHeading from "@/components/PageHeading";
 import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
 import { ClubCrest } from "./ClubCrest";
@@ -12,6 +12,7 @@ import { competitions, isDailyBoard, type LabBoardView, type LabFixture, type La
 import { BookMark } from "./PitchOdds";
 import { PenaltyPanel } from "./PenaltyPanel";
 import { ScorerPricingClock } from "./ScorerPricingClock";
+import { LikelyScorers, mostLikely } from "./LikelyScorers";
 import { evTone, isScorerKeeper, reviewEvPercent, scorerComparison, scorerVerdict, signedMetric, snapshotMaxAge } from "./scorer-comparison";
 import { FixturePitch, PitchKey } from "./TacticalPitch";
 import "./lab-board.css";
@@ -133,7 +134,7 @@ function FixturePanel({ fixture: f, now, view, setView, choice, choose }: {
   </article>;
 }
 
-export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }: { board: LabBoardView; boardUrl: string; asOf: number; preview?: boolean; hits?: ReactNode }) {
+export function DailyPitchBoard({ board, boardUrl, asOf, preview = false }: { board: LabBoardView; boardUrl: string; asOf: number; preview?: boolean }) {
   const router = useRouter();
   const [now, setNow] = useState(asOf);
   const [date, setDate] = useState("");
@@ -220,6 +221,9 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
   }, [currentId]);
   const live = rows.filter(r => visible.includes(r.f) && hasXI(r.f) && now < Date.parse(r.f.kickoffUtc));
   const compared = live.filter(r => r.a.edge), above = compared.filter(r => r.a.edge!.ev > 0).sort((x, y) => y.a.edge!.ev - x.a.edge!.ev);
+  // Ranked by our fair odds only. It says who is likely to score, not whose odds are worth taking.
+  const ready = rows.filter(r => hasXI(r.f) && upcoming(r.f) && r.a.displayFair != null);
+  const likelyHere = ready.filter(r => inScope(r.f)), likely = mostLikely(likelyHere.length ? likelyHere : ready);
   const held = live.filter(r => !r.a.edge);
   const reasons = [...held.reduce((m, r) => m.set(r.a.reason || "Not comparable", (m.get(r.a.reason || "Not comparable") ?? 0) + 1), new Map<string, number>())].sort((x, y) => y[1] - x[1]);
   const signalled = live.filter(r => r.p.signal);
@@ -270,7 +274,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       <h2 id="lab-between-title">No league matches in the next few days</h2>
       <p>{BETWEEN_ROUNDS_TEXT}</p>
       <div className="lb-between-actions">
-        <a className="lb-between-primary" href="#lab-hits">See the latest winners</a>
+        <Link prefetch={false} className="lb-between-primary" href="/penalty-takers">See the penalty takers</Link>
         <Link prefetch={false} href="/resources/fair-odds-lab-explained">How the Lab works</Link>
       </div>
     </section> : <>
@@ -319,6 +323,9 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       </ScorerPricingClock> : <p className="lb-empty">Choose another date or competition to see fixtures.</p>}</div>
     </div>
 
+    <LikelyScorers rows={likely} when={likelyHere.length ? (activeDate === "all" ? "in the coming matches" : `${dateName(activeDate) === "Today" || dateName(activeDate) === "Tomorrow" ? dateName(activeDate).toLowerCase() : `on ${dateName(activeDate)}`}`) : "in the coming matches"}
+      where={league === "all" || !likelyHere.length ? null : competitions.find(([id]) => id === league)?.[1] ?? null} dateName={dateName} clock={clock} open={(f, side, name) => { if (!inScope(f)) { setDate(f.date); setLeague("all"); } open(f, { side, name }); }} />
+
     <section id="lab-signals" className="lb-check-section" aria-labelledby="lab-check-title">
       <header><h2 id="lab-check-title">Price check</h2>
         <p>{activeDate === "all" ? "All dates" : dateName(activeDate)}, {league === "all" ? "all competitions" : competitions.find(([id]) => id === league)?.[1]}. Starters in matches not kicked off yet, without goalkeepers.</p></header>
@@ -329,7 +336,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
         <div><dt>Not compared</dt><dd>{held.length}</dd></div>
       </dl>
       {reasons.length > 0 && <p className="lb-reasons"><strong>Why not compared:</strong> {reasons.slice(0, 5).map(([reason, n]) => `${reason} (${n})`).join(", ")}</p>}
-      {above.length > 0 ? <><ol className="lb-above">{above.slice(0, showAll ? undefined : 6).map(({ f, team, side, p, a }) => <li key={f.id + side + p.id}>
+      {above.length > 0 ? <><ol className="lb-above">{above.slice(0, showAll ? undefined : 6).map(({ f, side, p, a }) => <li key={f.id + side + p.id}>
         <button type="button" onClick={() => open(f, { side, name: p.name })}>
           <span className="lb-above-who"><b>{p.name}</b>{p.signal && <span className="lb-star">Signal</span>}<small>{f.teams[0].name} v {f.teams[1].name}, {dateName(f.date)} {clock(f.kickoffUtc)}</small></span>
           <span className="lb-above-price"><BookMark bookName={ukFootballBookName(a.quote!.bookmaker)} logo={ukFootballBookLogo(a.quote!.bookmaker)} /><b>{a.quote!.decimal.toFixed(2)}</b></span>
@@ -345,8 +352,6 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
         Odds above our fair odds are not a tip on their own. EV is the bookmaker odds divided by our fair odds, minus 1. Expected line-ups can change.</p>
     </section>
     </>}
-
-    {hits}
 
     <details id="lab-guide" className="lb-guide"><summary>How to read the prices</summary>
       <ul>

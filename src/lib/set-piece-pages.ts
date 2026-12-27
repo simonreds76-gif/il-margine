@@ -20,10 +20,10 @@ export function setPieceMetadata(kind: SetPieceKind, league?: { key: string; lab
   const { slug, title, many } = SET_PIECE_KINDS[kind], what = kind === "corners" ? "corners" : "direct free kicks";
   return pageMetadata(league ? {
     path: `/${slug}/${league.key}`, title: `${league.label} ${title} ${SET_PIECE_SEASON}: Every Club`,
-    description: `Who takes the ${what} at every ${league.label} club in ${SET_PIECE_SEASON}, counted from every league match${kind === "corners" ? "" : ", and who has scored from one"}.`,
+    description: `${league.label} set-piece takers: who takes the ${what} at every club in ${SET_PIECE_SEASON}${kind === "corners" ? "" : ", and who has scored from one"}. Counted from every league match.`,
   } : {
     path: `/${slug}`, title: `${title} ${SET_PIECE_SEASON}: Top Five Leagues`,
-    description: `Find the ${many} at all 96 clubs in the Premier League, La Liga, Serie A, Bundesliga and Ligue 1, counted from every league match in ${SET_PIECE_SEASON}.`,
+    description: `Set-piece takers ${SET_PIECE_SEASON}: the ${many} at all 96 clubs in the Premier League, La Liga, Serie A, Bundesliga and Ligue 1. Counted from every match.`,
   });
 }
 

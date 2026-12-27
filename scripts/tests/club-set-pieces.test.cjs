@@ -138,6 +138,8 @@ test('corners and free kicks each have a main page and league pages, linked to e
  const page=read('src/components/SetPieceTakersPage.tsx');
  assert.doesNotMatch(page+read('src/lib/set-piece-pages.ts'),/hierarch|font-mono|uppercase|—/i);
  for(const file of ['src/components/SetPieceTakersPage.tsx','src/app/penalty-takers/PenaltyTakersClient.tsx','src/app/penalty-takers/[leagueSlug]/page.tsx'])assert.match(read(file),/<TakerTabs /,file);
+ assert.match(read('src/components/TakerTabs.tsx'),/>Set-piece takers</);assert.match(read('src/lib/set-piece-pages.ts'),/set-piece takers: who takes/);
+ assert.match(page,/"ItemList"/);
  assert.match(read('src/app/sitemap.ts'),/SET_PIECE_KINDS/);
  assert.match(read('src/components/ClubSetPieces.tsx'),/SET_PIECE_KINDS/);
 });
