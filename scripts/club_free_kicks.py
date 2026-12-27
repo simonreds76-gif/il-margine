@@ -17,7 +17,7 @@ SEASON, START, END = '2026/27', '2026-08-01', '2027-07-01'
 LEAGUES = (1, 3, 4, 5, 6)
 READS, SPARE = 900, 1000          # most reads in one run, and reads always left for the live jobs
 SETTLED = dt.timedelta(hours=12)  # shot lists are corrected in the hours after a match
-SHOWN, MISSING_OK, KEEP = 5, 1, .9
+SHOWN, MISSING_OK, KEEP, SILENT = 5, 1, .9, 6
 
 
 def when(match):
@@ -36,11 +36,11 @@ def kicks(doc, event):
 
 
 def read(feed, listed, saved, now, stop):
-    """Read what is still missing, oldest first. Returns how many matches were added.
-    A match that gives no answer waits for the next run; three in a row end this one."""
+    """Read what is still missing, newest first. Returns how many matches were added.
+    A match that gives no answer waits for the next run; six in a row end this one."""
     new = silent = 0
     try:
-        for m in sorted(listed, key=lambda m: (m['event_date'], m['id'])):
+        for m in sorted(listed, key=lambda m: (m['event_date'], m['id']), reverse=True):
             if str(m['id']) in saved or now - when(m) < SETTLED:
                 continue
             try:
@@ -49,8 +49,8 @@ def read(feed, listed, saved, now, stop):
                 if getattr(e, 'code', None) in (401, 403):
                     raise
                 silent += 1
-                if silent == 3:
-                    print('Stopped: three matches in a row gave no answer')
+                if silent == SILENT:
+                    print(f'Stopped: {SILENT} matches in a row gave no answer')
                     break
                 continue
             silent, found = 0, kicks(doc, m['id'])
