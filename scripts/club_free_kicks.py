@@ -36,13 +36,24 @@ def kicks(doc, event):
 
 
 def read(feed, listed, saved, now, stop):
-    """Read what is still missing, oldest first. Returns how many matches were added."""
-    new = 0
+    """Read what is still missing, oldest first. Returns how many matches were added.
+    A match that gives no answer waits for the next run; three in a row end this one."""
+    new = silent = 0
     try:
         for m in sorted(listed, key=lambda m: (m['event_date'], m['id'])):
             if str(m['id']) in saved or now - when(m) < SETTLED:
                 continue
-            found = kicks(feed.get(f"/api/v2/events/{m['id']}/stats/"), m['id'])
+            try:
+                doc = feed.get(f"/api/v2/events/{m['id']}/stats/")
+            except OSError as e:
+                if getattr(e, 'code', None) in (401, 403):
+                    raise
+                silent += 1
+                if silent == 3:
+                    print('Stopped: three matches in a row gave no answer')
+                    break
+                continue
+            silent, found = 0, kicks(doc, m['id'])
             if found is not None:
                 saved[str(m['id'])] = {**{k: m[k] for k in ('id', 'league_id', 'event_date', 'home_team_id', 'away_team_id')}, 'kicks': found}
                 new += 1
@@ -114,9 +125,11 @@ def main(archive, public):
                 state['listed'][str(m['id'])] = {k: m[k] for k in ('id', 'league_id', 'event_date', 'home_team_id', 'away_team_id')}
     except collect.Stop as e:
         print('Stopped:', e)
-    new = read(feed, state['listed'].values(), state['saved'], now, collect.Stop)
-    store.parent.mkdir(parents=True, exist_ok=True)
-    store.write_text(json.dumps(state, sort_keys=True, separators=(',', ':')))
+    try:
+        new = read(feed, state['listed'].values(), state['saved'], now, collect.Stop)
+    finally:  # whatever goes wrong, a match that was read is never read again
+        store.parent.mkdir(parents=True, exist_ok=True)
+        store.write_text(json.dumps(state, sort_keys=True, separators=(',', ':')))
     settled = {k: m for k, m in state['listed'].items() if now - when(m) >= SETTLED}
     print(f"{new} new matches, {feed.used} reads, {len(state['saved'])} of {len(settled)} matches saved")
 
