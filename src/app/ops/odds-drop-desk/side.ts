@@ -109,6 +109,50 @@ export function stakeOf(row: SideRow): { was: string | null; now: string; up: bo
   };
 }
 
+const lastAt = (points: Points | undefined, at: number) => (points ?? []).findLast(([t]) => t <= at)?.[1];
+export function stakeAt(row: SideRow, at: number): string | null {
+  const amount = lastAt(row.stakes, at);
+  return amount == null ? null : money(amount, row.currency);
+}
+export type SideMove = {
+  at: number;
+  // The odds before, or null when only the stake changed and at the opening.
+  was: number | null;
+  odds: number;
+  before: string | null;
+  stake: string | null;
+  up: boolean;
+};
+// Every Pinnacle move on one side of one line, newest first, with the biggest
+// stake it took at that moment. A change of stake alone is a move too.
+export function movesOf(row: SideRow, line: SideLine, side: Side): SideMove[] {
+  const points = line.books.pinnacle?.[side] ?? [];
+  if (!points.length) return [];
+  const stakes = (row.stakes ?? []).filter(([t]) => t > points[0][0] && t <= line.seen);
+  const times = [...new Set([...points, ...stakes].map(([t]) => t))].sort((a, b) => a - b);
+  const out: SideMove[] = [];
+  let [price, amount]: [number | undefined, number | undefined] = [undefined, undefined];
+  for (const at of times) {
+    const next = lastAt(points, at)!;
+    const stake = lastAt(row.stakes, at);
+    // Under half a cent is the feed's rounding.
+    const moved = price === undefined || Math.abs(next - price) >= 0.005;
+    if (!moved && stake === amount) continue;
+    const changed = amount !== undefined && stake !== undefined && stake !== amount;
+    out.push({
+      at,
+      was: moved ? (price ?? null) : null,
+      odds: moved ? next : price!,
+      before: changed ? money(amount!, row.currency) : null,
+      stake: stake === undefined ? null : money(stake, row.currency),
+      up: changed && stake! > amount!,
+    });
+    if (moved) price = next;
+    amount = stake;
+  }
+  return out.reverse();
+}
+
 // Odds hold from one reading to the next, so every point joins the one before.
 export function ticksOf(points: Points | undefined, seen: number): Tick[] {
   const ticks = (points ?? []).map(([at, price], i) => ({ t: at * 1000, price, joined: i > 0 }));
