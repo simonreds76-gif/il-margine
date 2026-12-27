@@ -536,9 +536,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Senne Lammens",
         "Noussair Mazraoui",
@@ -794,10 +794,17 @@
       "kickoff_utc": "2026-12-27T16:30:00+00:00",
       "home_team": "Manchester United",
       "away_team": "Nottingham Forest",
-      "observed_at": "2026-12-27T15:25:34.381308+00:00",
-      "changed_at": "2026-12-27T15:25:34.381308+00:00",
+      "observed_at": "2026-12-27T15:44:15.031632+00:00",
+      "changed_at": "2026-12-27T15:44:15.031632+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-6253d1f2b72459a834970b4f",
+        "kickoff_utc": "2026-12-27T16:30:00+00:00",
+        "lineup_fingerprint": "4ebf9989f29b7fd9be9a",
+        "home": "4-2-3-1",
+        "away": "3-4-2-1"
+      }
     },
     {
       "lineup_type": "pending",
