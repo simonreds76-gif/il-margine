@@ -449,9 +449,14 @@
     "13939685571928387112": "2026-12-26",
     "3875629654611883741": "2026-12-26"
   },
-  "updated_at": "2026-12-27T17:06:02.792113+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-27T17:24:56.066438+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "6444103350072157334",
+      "reason": "No verified penalty source for Chelsea at Coventry City"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20046,12 +20051,12 @@
       "state": "pending",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-27T16:10:22.152849+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-27T17:24:56.066438+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Chelsea at Coventry City",
-      "next_attempt": "2026-12-27T17:10:22.152849+00:00"
+      "next_attempt": "2026-12-27T18:24:56.066438+00:00"
     },
     "15735216157255276497": {
       "league": "epl",
@@ -21054,7 +21059,7 @@
     },
     "20261221": {
       "ok": true,
-      "checked_at": "2026-12-27T14:09:58.665214+00:00",
+      "checked_at": "2026-12-27T17:24:56.066438+00:00",
       "expected": 2,
       "match_ids": [
         "15858868389461544913",
@@ -21092,7 +21097,7 @@
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-27T17:06:02.792113+00:00",
+      "checked_at": "2026-12-27T17:24:56.066438+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21107,7 +21112,7 @@
     },
     "20261227": {
       "ok": true,
-      "checked_at": "2026-12-27T17:06:02.792113+00:00",
+      "checked_at": "2026-12-27T17:24:56.066438+00:00",
       "expected": 3,
       "match_ids": [
         "1538640240193079167",
