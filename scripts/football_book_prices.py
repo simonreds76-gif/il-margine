@@ -82,6 +82,11 @@ def pages(get, path, **filters):
     raise PageError("Page limit reached")
 
 
+# The feed sends only a number for the league. These five are checked in the match store.
+LEAGUES = {1: "England - Premier League", 3: "Spain - La Liga", 4: "Italy - Serie A", 5: "Germany - Bundesliga",
+           6: "France - Ligue 1"}
+
+
 def named(value):
     name = value.get("name") if isinstance(value, dict) else value
     return name.strip() if isinstance(name, str) else ""
@@ -101,7 +106,7 @@ def fixtures(get, start, matches=None):
                 if matches is not None:
                     matches[str(event["id"])] = dict(
                         home=named(event.get("home_team")), away=named(event.get("away_team")),
-                        league=named(event.get("league")) or named(event.get("league_name")), kickoff=stamp(kickoff))
+                        league=named(event.get("league")) or LEAGUES.get(event.get("league_id"), ""), kickoff=stamp(kickoff))
     return sorted(found.items(), key=lambda item: (item[1], item[0]))
 
 
