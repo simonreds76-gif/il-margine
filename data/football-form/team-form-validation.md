@@ -1,6 +1,6 @@
 # Football Form Layer Validation
 
-Generated: 2026-12-26T09:56:12+00:00
+Generated: 2026-12-27T09:56:31+00:00
 Status: **OK**
 
 ## Files
@@ -20,18 +20,18 @@ Status: **OK**
 
 | League | Latest date | Age days |
 | --- | --- | ---: |
-| bundesliga | 2026-12-20 | 6 |
-| epl | 2026-12-21 | 5 |
-| la-liga | 2026-12-21 | 5 |
-| ligue-1 | 2026-12-13 | 13 |
-| serie-a | 2026-12-20 | 6 |
+| bundesliga | 2026-12-20 | 7 |
+| epl | 2026-12-21 | 6 |
+| la-liga | 2026-12-21 | 6 |
+| ligue-1 | 2026-12-13 | 14 |
+| serie-a | 2026-12-20 | 7 |
 
 ### team-rolling-form.csv
 
 | League | Latest date | Age days |
 | --- | --- | ---: |
-| bundesliga | 2026-12-20 | 6 |
-| epl | 2026-12-21 | 5 |
-| la-liga | 2026-12-21 | 5 |
-| ligue-1 | 2026-12-13 | 13 |
-| serie-a | 2026-12-20 | 6 |
+| bundesliga | 2026-12-20 | 7 |
+| epl | 2026-12-21 | 6 |
+| la-liga | 2026-12-21 | 6 |
+| ligue-1 | 2026-12-13 | 14 |
+| serie-a | 2026-12-20 | 7 |

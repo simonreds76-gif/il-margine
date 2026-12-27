@@ -1,6 +1,6 @@
 # Football Count Market Coverage
 
-Generated: 2026-12-26T09:57:05Z
+Generated: 2026-12-27T09:57:34Z
 
 This report measures what the configured odds feed actually exposes. A bookmaker offering a market on its website does not prove the aggregator returns it.
 
@@ -8,10 +8,10 @@ This report measures what the configured odds feed actually exposes. A bookmaker
 |---|---|---:|---:|---:|---:|---|
 | team_fouls_total | NOT_OBSERVED | 0 | 0 | 0 | 0 | - |
 | match_fouls_total | NOT_OBSERVED | 0 | 0 | 0 | 0 | - |
-| team_cards_total | PAIRED_PRICES_OBSERVED | 17 | 10 | 7 | 4 | Bookings Totals Away, Bookings Totals Home |
-| match_cards_total | PAIRED_PRICES_OBSERVED | 17 | 10 | 7 | 4 | Bookings Totals, Bookings Totals HT |
-| player_fouls_committed | MARKET_NAME_ONLY | 19 | 0 | 9 | 4 | Player Fouls |
-| player_fouled | MARKET_NAME_ONLY | 19 | 0 | 9 | 4 | Player To Be Fouled |
+| team_cards_total | PAIRED_PRICES_OBSERVED | 10 | 3 | 7 | 4 | Bookings Totals Away, Bookings Totals Home |
+| match_cards_total | PAIRED_PRICES_OBSERVED | 10 | 3 | 7 | 4 | Bookings Totals, Bookings Totals HT |
+| player_fouls_committed | MARKET_NAME_ONLY | 12 | 0 | 9 | 4 | Player Fouls |
+| player_fouled | MARKET_NAME_ONLY | 12 | 0 | 9 | 4 | Player To Be Fouled |
 | player_cards | NOT_OBSERVED | 0 | 0 | 0 | 0 | - |
 
 ## Decision

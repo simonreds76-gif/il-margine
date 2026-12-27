@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T21:54:56Z",
+  "generated_at": "2026-12-27T09:58:13Z",
   "activated_at": "2026-12-08T09:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "GK Saves Fable 5.2",
@@ -11,27 +11,27 @@
   "live_routing": false,
   "prospective": {
     "signals": 30,
-    "settled": 25,
+    "settled": 26,
     "void": 2,
-    "pending": 3,
-    "wins": 14,
+    "pending": 2,
+    "wins": 15,
     "losses": 11,
-    "pnl_units": 7.179999999999999,
-    "roi": 0.28719999999999996,
-    "true_close_count": 23,
-    "mean_clv": 0.019756043478260873,
+    "pnl_units": 8.259999999999998,
+    "roi": 0.3176923076923076,
+    "true_close_count": 24,
+    "mean_clv": 0.01702154166666667,
     "overdue": 2
   },
-  "history_to": "2026-12-21",
+  "history_to": "2026-12-26",
   "latest_scan": {
-    "scored_rows": 10,
+    "scored_rows": 12,
     "scored_fixtures": 3,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 20,
-      "lookups": 20,
+      "matched": 48,
+      "lookups": 48,
       "legacy_fallbacks": 0
     },
-    "explanation": "26 fresh prices; 10 lines scored for 6 goalkeeper(s); 0 new selection(s). One 1u paper selection per goalkeeper per match: overs only, every line priced 1.50 to 3.00 at the highest price on the saves price board, best edge from 5%; void if the named goalkeeper does not start; real stake 0. Event data to 2026-12-21. Public match-odds file unavailable (RemoteDisconnected). Match odds: 13 fixtures from this scan's own prices, 0 from the public file. 2 selection(s) still open 3 days after kick-off: the match is not in the event data (check for a postponement). Left out: price_outside_range=16."
+    "explanation": "26 fresh prices; 12 lines scored for 6 goalkeeper(s); 0 new selection(s). One 1u paper selection per goalkeeper per match: overs only, every line priced 1.50 to 3.00 at the highest price on the saves price board, best edge from 5%; void if the named goalkeeper does not start; real stake 0. Event data to 2026-12-26. Match odds: 34 fixtures from this scan's own prices, 7 from the public file. 2 selection(s) still open 3 days after kick-off: the match is not in the event data (check for a postponement). Left out: price_outside_range=14, stale_price=1."
   }
 }

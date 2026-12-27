@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T21:54:43Z",
+  "generated_at": "2026-12-27T09:58:02Z",
   "activated_at": "2026-12-07T21:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Corners Fable 5.2",
@@ -11,55 +11,55 @@
   "live_routing": false,
   "prospective": {
     "signals": 52,
-    "settled": 46,
+    "settled": 51,
     "void": 0,
-    "pending": 6,
-    "wins": 13,
-    "losses": 33,
+    "pending": 1,
+    "wins": 15,
+    "losses": 36,
     "pushes": 0,
-    "pnl_units": -13.304999999999996,
-    "roi": -0.2892391304347825,
-    "true_close_count": 43,
-    "mean_clv": 0.05468134883720931,
+    "pnl_units": -13.884999999999996,
+    "roi": -0.2722549019607842,
+    "true_close_count": 48,
+    "mean_clv": 0.04858085416666668,
     "line_roles": {
       "main": {
         "signals": 13,
-        "settled": 10,
+        "settled": 13,
         "void": 0,
-        "pending": 3,
-        "wins": 7,
-        "losses": 3,
+        "pending": 0,
+        "wins": 8,
+        "losses": 5,
         "pushes": 0,
-        "pnl_units": 7.015000000000001,
-        "roi": 0.7015,
-        "true_close_count": 10,
-        "mean_clv": 0.025099400000000004
+        "pnl_units": 6.035,
+        "roi": 0.4642307692307692,
+        "true_close_count": 13,
+        "mean_clv": 0.01781361538461539
       },
       "other": {
         "signals": 39,
-        "settled": 36,
+        "settled": 38,
         "void": 0,
-        "pending": 3,
-        "wins": 6,
-        "losses": 30,
+        "pending": 1,
+        "wins": 7,
+        "losses": 31,
         "pushes": 0,
-        "pnl_units": -20.319999999999997,
-        "roi": -0.5644444444444443,
-        "true_close_count": 33,
-        "mean_clv": 0.06364557575757575
+        "pnl_units": -19.919999999999998,
+        "roi": -0.5242105263157895,
+        "true_close_count": 35,
+        "mean_clv": 0.0600086857142857
       }
     }
   },
   "history_to": "2026-12-21",
   "latest_scan": {
-    "scored_rows": 18,
-    "scored_fixtures": 3,
+    "scored_rows": 38,
+    "scored_fixtures": 6,
     "club_matching": {
       "source": "confirmed-only",
       "matched": 97,
       "lookups": 97,
       "legacy_fallbacks": 2
     },
-    "explanation": "158 fresh prices on 3 priced fixtures; 18 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-21 (5 league(s) downloaded). Match odds: 13 fixtures from this scan's own prices, 7 from the public file. Left out: stale_price=1230."
+    "explanation": "276 fresh prices on 6 priced fixtures; 38 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-21 (5 league(s) downloaded). Match odds: 34 fixtures from this scan's own prices, 7 from the public file. Left out: outside_capture_window=236, stale_price=1546."
   }
 }

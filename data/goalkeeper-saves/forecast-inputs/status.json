@@ -1,14 +1,15 @@
 {
-  "checked_at": "2026-12-26T21:54:23.903406+00:00",
+  "checked_at": "2026-12-27T09:58:20.951751+00:00",
   "actual_stake": 0,
-  "saved": 3,
+  "saved": 0,
   "accepted_packets": [
-    "adf0efd5d552637251e5357a3ddab8e2c4b1ec931b3c0f8f88f82ece2e1e17e6",
-    "09e36bfcc9e50ba7a0f2dd0e91c00e3576867a77cd65025fbc7d759fadc43f0b",
-    "447e6ec3ae1b1d2404c2e48f38cf894ff2bd231bc4f2fd82b497471a9b73dd3b"
+    "6f43b05183f7c97129ba746ad83f3e10632ee127ad44c3f354ed98eb4d054176",
+    "ad490607fbfd9715af11b58860d2ba0227dea0ab6367bc5bd1ac0ff3edcaccf3",
+    "64ffda2b3081ec9b230e0a505a9d8c12612c97ff6c6a9de5aefa0801a5c36583"
   ],
-  "status": "CAPTURED",
+  "status": "NO_NEW_ELIGIBLE_INPUTS",
   "counts": {
-    "offers_saved": 26
+    "not_fresh_prematch": 1,
+    "already_saved": 3
   }
 }
