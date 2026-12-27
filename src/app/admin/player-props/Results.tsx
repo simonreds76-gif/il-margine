@@ -56,7 +56,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
     <>
       {trial && (
         <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
-          <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. Every pick counts, grade C too. First look after 100 settled bets, decision after 300.
+          <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. Every pick counts, grade C too. First look after 100 settled bets, full evaluation after 200.
         </p>
       )}
       <section aria-label="Result filters" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
