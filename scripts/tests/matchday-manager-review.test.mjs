@@ -202,3 +202,18 @@ test('Rennes keeps Tambouret before 14 December and uses Regragui thereafter', (
   assert.equal(current.managerHistory, 'archive-mismatch');
   assert.equal(current.clubs, oldFixture.clubs);
 });
+
+test('the Ipswich coach shows his own credited photo on every coming match', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../../public/manager-atlas/portraits.json', import.meta.url)));
+  for (const [providerId, name, key] of [['c-b7391d07d03577618695a71f', 'Sone Aluko (interim)', 'coach-sone-aluko']]) {
+    const entry = manifest[key], appointment = reviews.clubs[providerId];
+    // Once somebody else is in charge this check no longer applies.
+    if (appointment.name !== name) continue;
+    assert.equal(appointment.portraitId, key);
+    assert.match(entry.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); assert.match(entry.license, /^CC BY-SA/); assert.ok(entry.credit);
+    const bytes = readFileSync(new URL(`../../public${entry.file}`, import.meta.url));
+    assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+    const board = { fixtures: [{ kickoff: '2026-12-30T20:15:00+00:00', home: { name: 'x', providerId, manager: null }, away: { name: 'y', providerId, manager: null } }] };
+    assert.equal(applyReviewedFixtureCoaches(board).fixtures[0].home.manager.portrait, entry.file);
+  }
+});
