@@ -48,7 +48,7 @@ class Board:
         return kickoff > self.now - AFTER
 
     def match(self, key, home, away, league, kickoff):
-        found = self.matches.setdefault(key, dict(odds={}, seen={}, limit={}))
+        found = self.matches.setdefault(key, dict(odds={}, seen={}, stakes={}, currency="USD"))
         found.update(id=key, home=home, away=away, league=league, kickoff=kickoff)
         return found
 
@@ -86,7 +86,9 @@ class Board:
                 for side in ("over", "under"):
                     self.add(match, r["market"], float(r["line"]), "pinnacle", side, at, float(r[side]))
                 if r.get("max") is not None:
-                    match["limit"][r["market"]] = r["max"]
+                    match["stakes"].setdefault(r["market"], []).append((at, r["max"]))
+                    # The feed leaves the currency out of side markets. Checked by hand on 27 Dec 2026: dollars.
+                    match["currency"] = r.get("currency") or match["currency"]
                 last = max(last, at)
         return last
 
@@ -166,12 +168,14 @@ def market_row(match, market):
     first = [r for r in rows if r["opened"] <= earliest + TOGETHER]
     # The headline is the most even line today among those that were up from the start, so the drop covers all of it.
     lead = even([r for r in current if r in first] or current, 1)
+    # One figure for the whole market. It usually rises towards kick-off.
+    stakes = steps(match["stakes"].get(market, []))
     for r in rows:
         r["current"] = r in current
     return dict(id=match["id"], home=match["home"], away=match["away"], league=match["league"],
                 kickoff=match["kickoff"], market=market[6:], opened=earliest, seen=latest,
                 main=[even(first, 0)["line"], even(current, 1)["line"]], lead=lead["line"],
-                max=match["limit"].get(market), lines=rows)
+                max=stakes[-1][1] if stakes else None, stakes=stakes, currency=match["currency"], lines=rows)
 
 
 def build(root, now):

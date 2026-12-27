@@ -72,6 +72,17 @@ class Desk(unittest.TestCase):
         self.assertEqual(line["books"]["pinnacle"]["over"], [[t(24), 2.1], [t(3), 1.9]])
         self.assertEqual((data["full"], data["quick"]), (t(3), 0))
 
+    def test_the_biggest_stake_at_the_opening_and_now(self):
+        self.full(24, (9.5, 2.1, 1.75), (10.5, 2.6, 1.5))
+        self.full(12, (9.5, 2.0, 1.82))
+        self.full(3, (9.5, 1.9, 1.92), max=2500.0)
+        row = self.build()["rows"][0]
+        self.assertEqual(row["stakes"], [[t(24), 500.0], [t(3), 2500.0]])
+        self.assertEqual((row["max"], row["currency"]), (2500.0, "USD"))
+        self.quick(1, [("pinnacle", 8.5, "over", 1.95), ("pinnacle", 8.5, "under", 1.87)], home="Genoa", away="Pisa")
+        other = next(r for r in self.build()["rows"] if r["home"] == "Genoa")
+        self.assertEqual((other["stakes"], other["max"], other["currency"]), ([], None, "USD"))
+
     def test_cards_are_a_row_of_their_own(self):
         self.full(3, (9.5, 1.9, 1.92), cards=[(4.5, 2.0, 1.8)])
         self.assertEqual([(r["market"], r["lead"]) for r in self.build()["rows"]], [("cards", 4.5), ("corners", 9.5)])

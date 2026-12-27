@@ -63,10 +63,11 @@ class Capture(unittest.TestCase):
         names = self.folder / "matches.json"
         self.assertEqual(json.loads(names.read_text())["1"],
                          dict(home="North", away="South", league="Cup", kickoff="2026-12-12T18:00:05Z"))
-        self.feed.events = [fixture(2, hours=30)]
+        self.feed.events = [dict(fixture(2, hours=30), league_id=4)]
         self.feed.prices[2] = [quote(2)]
         self.capture(15)
         self.assertEqual(set(json.loads(names.read_text())), {"1", "2"})
+        self.assertEqual(json.loads(names.read_text())["2"]["league"], "Italy - Serie A")
         self.capture(60 * 48)
         self.assertNotIn("1", json.loads(names.read_text()))
 
