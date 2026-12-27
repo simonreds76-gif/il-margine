@@ -369,8 +369,8 @@ export default function SideDesk() {
             <section className={s.feed} aria-label="Matches">
               <p className={s.count}>
                 <strong>{items.length + (items.length === 1 ? " market" : " markets")}</strong> · Pinnacle&apos;s opening
-                odds to its odds now, UK time · every match is read four times a day, corners in the main leagues every 15
-                minutes · a move here is information, not a proven bet
+                odds to its odds now, UK time · every match is read just before the busiest kick-offs, four times a day at most, corners in the main leagues every
+                15 minutes · a move here is information, not a proven bet
               </p>
               {items.length ? (
                 <ol>{items.map(row)}</ol>
