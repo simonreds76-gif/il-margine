@@ -301,7 +301,7 @@ export default function Board({ snapshot, badges, bases, post }: {
       <section aria-label="How grades did in tests" className="mt-6 rounded-xl border border-slate-700 p-4 text-sm">
         <h2 className="font-semibold">What the grades mean</h2>
         <p className="mt-1 max-w-3xl leading-relaxed text-slate-300">
-          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B. Before the teams are out, neither is a player under 85% likely to start. Shots and shots on target of the same player are one tip: the one with less value drops to a C.
+          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B. Before the teams are out, no player under 75% likely to start is an A. Shots and shots on target of the same player are one tip: the one with less value drops to a C.
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-3">
           {(["A", "B", "C"] as const).map((g) => {
