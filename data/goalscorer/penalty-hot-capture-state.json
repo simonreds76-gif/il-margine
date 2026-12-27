@@ -444,22 +444,14 @@
     "13770296856700886624": "2026-12-26",
     "5419248274987144403": "2026-12-26",
     "3639353787033079499": "2026-12-26",
+    "16066613365097517549": "2026-12-27",
     "10694655475173299925": "2026-12-26",
     "13939685571928387112": "2026-12-26",
     "3875629654611883741": "2026-12-26"
   },
-  "updated_at": "2026-12-26T22:54:28.931048+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "11236345758553118575",
-      "reason": "unresolved_player_timeline"
-    },
-    {
-      "match_id": "2036462142731469393",
-      "reason": "unresolved_player_timeline"
-    }
-  ],
+  "updated_at": "2026-12-27T00:00:08.893675+00:00",
+  "checked_this_run": 1,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19911,15 +19903,18 @@
       },
       "date": "2026-12-26",
       "report_key": "16066613365097517549",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-26T22:25:19.992251+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-27T00:00:08.893675+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Brentford at Ipswich Town",
-      "next_attempt": "2026-12-26T23:25:19.992251+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-27T00:00:08.893675+00:00",
+      "penalty_count": 0
     },
     "10694655475173299925": {
       "league": "epl",
@@ -20025,6 +20020,84 @@
       "verified_at": "2026-12-26T22:25:19.992251+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "6444103350072157334": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "6444103350072157334",
+        "home": {
+          "id": 388,
+          "name": "Coventry City"
+        },
+        "away": {
+          "id": 363,
+          "name": "Chelsea"
+        },
+        "status": {
+          "utcTime": "2026-12-27T14:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-27",
+      "report_key": "6444103350072157334",
+      "state": "pending",
+      "first_seen": "2026-12-27T00:00:08.893675+00:00",
+      "pending_since": "2026-12-27T00:00:08.893675+00:00"
+    },
+    "15735216157255276497": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "15735216157255276497",
+        "home": {
+          "id": 360,
+          "name": "Manchester United"
+        },
+        "away": {
+          "id": 393,
+          "name": "Nottingham Forest"
+        },
+        "status": {
+          "utcTime": "2026-12-27T16:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-27",
+      "report_key": "15735216157255276497",
+      "state": "pending",
+      "first_seen": "2026-12-27T00:00:08.893675+00:00",
+      "pending_since": "2026-12-27T00:00:08.893675+00:00"
+    },
+    "1538640240193079167": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "1538640240193079167",
+        "home": {
+          "id": 384,
+          "name": "Crystal Palace"
+        },
+        "away": {
+          "id": 359,
+          "name": "Arsenal"
+        },
+        "status": {
+          "utcTime": "2026-12-27T19:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-27",
+      "report_key": "1538640240193079167",
+      "state": "pending",
+      "first_seen": "2026-12-27T00:00:08.893675+00:00",
+      "pending_since": "2026-12-27T00:00:08.893675+00:00"
     }
   },
   "schema_version": 2,
@@ -20999,7 +21072,7 @@
     },
     "20261224": {
       "ok": true,
-      "checked_at": "2026-12-26T20:10:10.540244+00:00",
+      "checked_at": "2026-12-27T00:00:08.893675+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21013,7 +21086,7 @@
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-26T22:54:28.931048+00:00",
+      "checked_at": "2026-12-27T00:00:08.893675+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21025,13 +21098,24 @@
         "5419248274987144403"
       ],
       "missing_known_ids": []
+    },
+    "20261227": {
+      "ok": true,
+      "checked_at": "2026-12-27T00:00:08.893675+00:00",
+      "expected": 3,
+      "match_ids": [
+        "1538640240193079167",
+        "15735216157255276497",
+        "6444103350072157334"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 450,
+    "expected": 453,
     "linked_duplicate_ids": 3,
-    "verified": 447,
-    "pending": 3,
+    "verified": 448,
+    "pending": 5,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
