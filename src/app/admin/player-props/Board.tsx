@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 
-import { ladderOf, MARKETS, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
+import { ladderOf, MARKETS, positionLine, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
 import PostTip from "./PostTip";
 import { postedTip, selectionFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
@@ -31,7 +31,7 @@ function GradeMark({ grade }: { grade: Grade }) {
 
 /** How often he beat this line in his last starts, amber when it is rare, and why a grade was held back. */
 function Landed({ row }: { row: Row }) {
-  return <><Hits row={row} />{row.second && <span className="block text-xs text-amber-200">Same player, not a second tip</span>}{row.doubt && <span className="block text-xs text-amber-200">May not start: B until the teams are out</span>}</>;
+  return <><Hits row={row} />{row.role && <span className={`block text-xs ${row.role.moved ? "text-amber-200" : "text-slate-400"}`}>{row.role.moved ? "Moved to " : ""}{row.role.name}{row.role.last.length > 0 && `, ${row.role.over} of ${row.role.last.length} there`}</span>}{row.second && <span className="block text-xs text-amber-200">Same player, not a second tip</span>}{row.doubt && <span className="block text-xs text-amber-200">May not start: B until the teams are out</span>}</>;
 }
 
 function Hits({ row }: { row: Row }) {
@@ -125,6 +125,7 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
       {row.market === "tackles" && (
         <p className="max-w-3xl leading-relaxed text-amber-200">Tackles did well in tests only with Bet365&apos;s substitute rule. On the player alone they about broke even (+1% on 508 bets).</p>
       )}
+      {row.role && <p className="max-w-3xl leading-relaxed text-slate-300">{positionLine(row.role)}</p>}
       {row.rare && row.landed && (
         <p className="max-w-3xl leading-relaxed text-amber-200">
           Rare: he beat this line in only {row.landed[0]} of his last {row.landed[1]} starts, so it is never better than a B.

@@ -21,6 +21,8 @@ export type Pick = {
   second?: boolean;
   /** The other one of that pair, in words. */
   also?: string;
+  /** Tonight's exact position from the official teams, and his own counts in his starts there, newest last. */
+  role?: { name: string; moved: boolean; last: number[]; over: number };
 };
 /** One offered line of a player with a signal: our chance, the best odds and the value, good or bad. */
 export type Rung = { market: Pick["market"]; line: number; chance: number; fair: number; best: number; books: string[]; ev: number };
@@ -44,6 +46,13 @@ export function readSnapshot(text: string): Snapshot {
       !s.picks.every((p) => ids.has(p.match) && p.market in MARKETS && p.best > 1 && p.fair > 1 && Array.isArray(p.odds)))
     throw new Error("Unexpected picks file");
   return s;
+}
+
+/** Tonight's position and what he did there against this line, in one sentence. */
+export function positionLine(role: NonNullable<Pick["role"]>): string {
+  const n = role.last.length;
+  const there = n ? `There he beat this line in ${role.over} of ${n} start${n === 1 ? "" : "s"}: ${role.last.slice(-10).join(", ")}${n > 10 ? " (last 10)" : ""}.` : "No starts there in our team sheets yet.";
+  return `Position tonight: ${role.name}${role.moved ? ", not his usual one" : ""}. ${there}`;
 }
 
 /** A player's lines by market, in the order of MARKETS, with every line up to the highest one offered (null: nobody offers it). */
