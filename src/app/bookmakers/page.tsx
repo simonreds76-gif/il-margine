@@ -44,6 +44,7 @@ export default function BookmakersPage() {
     <aside className={styles.partners} aria-label="Partner links"><div><h2>Partner bookmakers</h2><p>These links may earn us a commission. They do not change the order above. 18+. Check the terms on the bookmaker’s site.</p></div><nav aria-label="Partner bookmakers">{partners.map(([name, href]) => <a key={name} href={href} rel="sponsored nofollow"><BookmakerMark name={name} />{name}</a>)}</nav></aside>
     <RelatedLinks title="Useful next" links={[
       { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds and chances for every coming match." },
+      { href: "/calculator/football", title: "1X2 odds calculator", description: "Fair odds for double chance and draw no bet." },
       { href: "/calculator/no-vig", title: "Devig calculator", description: "Take the margin out of any odds." },
       { href: "/resources/tennis-retirement-rules", title: "Tennis retirement rules", description: "What 16 bookmakers do when a player retires." },
       { href: "/resources/odds-value-stakes", title: "Four checks before a bet", description: "Odds, margin, value and stake in one example." },

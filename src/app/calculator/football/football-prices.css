@@ -1,24 +1,66 @@
-.public-site .football-price-layout { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:24px; align-items:start; }
-.public-site .football-inputs { display:grid; gap:16px; border:0; padding:0; min-width:0; }
-.public-site .football-inputs legend,.public-site .football-methods legend { font-size:14px; color:#d5e8e1; font-weight:650; margin-bottom:18px; }
-.public-site .football-methods { min-width:0; border:0; margin-top:24px; padding:0; }
-.public-site .football-price-results { min-width:0; border:1px solid #36594e; border-radius:18px; padding:22px; background:linear-gradient(130deg,#172e29,#101d25); }
-.public-site .football-price-results h3 { font-size:22px; letter-spacing:-.02em; margin:10px 0 20px; }
-.public-site .football-probabilities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.public-site .football-probabilities span { display:block; color:#b1c9cd; font-size:14px; }
-.public-site .football-probabilities strong { font-size:24px; font-variant-numeric:tabular-nums; }
-.public-site .football-fair-list { margin-top:20px; }
-.public-site .football-fair-list > div { display:flex; justify-content:space-between; align-items:center; gap:16px; border-top:1px solid #304840; padding:15px 0; }
-.public-site .football-fair-list dt { font-size:16px; font-weight:650; }
-.public-site .football-fair-list small { display:block; color:#abc2ca; font-size:14px; font-weight:400; margin-top:4px; }
-.public-site .football-fair-list dd { font-size:25px; color:#a0f0cd; font-weight:650; font-variant-numeric:tabular-nums; }
-.public-site .football-value { margin-top:24px; }
-.public-site .football-value h3 { font-size:20px; margin:12px 0 20px; }
-.public-site .football-value-inputs { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.public-site .football-value-inputs select { width:100%; min-width:0; padding-right:24px; }
-.public-site .football-value-output { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:22px 0; }
-.public-site .football-value-output span { display:block; font-size:14px; color:#b5c7d0; }
-.public-site .football-value-output strong { display:block; margin-top:8px; font-size:28px; font-variant-numeric:tabular-nums; }
-.public-site .football-price-tool :is(input,select,button,a):focus-visible { outline:2px solid #a0f0cd; outline-offset:4px; }
-@media(max-width:760px) { .public-site .football-price-layout { grid-template-columns:minmax(0,1fr); } }
-@media(max-width:480px) { .public-site .football-value-inputs,.public-site .football-value-output { grid-template-columns:minmax(0,1fr); } .public-site .football-value-output > div { display:flex; align-items:center; justify-content:space-between; gap:16px; } .public-site .football-value-output strong { margin:0; white-space:nowrap; font-size:24px; } .public-site .football-price-results { padding:18px 14px; } }
+.public-site .football-price-tool h2 { font-size:21px; font-weight:700; line-height:1.3; letter-spacing:-.02em; color:#f1f5f9; }
+.public-site .football-step { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 20px; margin-bottom:18px; }
+.public-site .football-inputs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.public-site .football-inputs .calc-text-input { font-size:20px; font-variant-numeric:tabular-nums; }
+.public-site .football-inputs .calc-text-input[aria-invalid=true] { border-color:#eac77b80; }
+.public-site .football-price-tool .calc-alert { font-size:14px; margin-top:14px; }
+.public-site .football-price-results { min-width:0; margin-top:24px; padding:24px; border:1px solid #36594e; border-radius:18px; background:linear-gradient(130deg,#172e29,#101d25); }
+.public-site .football-bar { display:flex; gap:3px; height:10px; margin:18px 0; }
+.public-site .football-bar i { min-width:4px; border-radius:3px; background:#57d196; }
+.public-site .football-bar i:first-child { border-radius:6px 3px 3px 6px; }
+.public-site .football-bar i:nth-child(2) { background:#8fa3b0; }
+.public-site .football-bar i:nth-child(3) { background:#6fb7e8; border-radius:3px 6px 6px 3px; }
+.public-site .football-probabilities { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0; }
+.public-site .football-probabilities dt { display:flex; align-items:center; gap:8px; color:#c0d3d6; font-size:14.5px; }
+.public-site .football-probabilities dt::before { content:""; flex:none; width:9px; height:9px; border-radius:3px; background:#57d196; }
+.public-site .football-probabilities [data-side="1"] dt::before { background:#8fa3b0; }
+.public-site .football-probabilities [data-side="2"] dt::before { background:#6fb7e8; }
+.public-site .football-probabilities dd { margin:4px 0 0; }
+.public-site .football-probabilities strong { display:block; font-size:30px; line-height:1.25; letter-spacing:-.02em; color:#fff; font-variant-numeric:tabular-nums; }
+.public-site .football-probabilities dd span { font-size:14.5px; color:#b1c9cd; }
+.public-site .football-probabilities b { color:#a0f0cd; font-size:16px; font-variant-numeric:tabular-nums; }
+.public-site .football-pick { margin:20px 0 0; padding-top:18px; border-top:1px solid #304840; font-size:15px; color:#d5e8e1; }
+.public-site .football-group h3 { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:16px 0 10px; font-size:16px; font-weight:700; color:#f1f5f9; }
+.public-site .football-group h3 small { font-size:14px; font-weight:400; color:#abc2ca; }
+.public-site .football-group > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.public-site .football-group button { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:68px; padding:12px 16px; border:1px solid #33524a; border-radius:13px; background:#0d1a1f; color:#eef6f3; text-align:left; cursor:pointer; transition:border-color .15s,background .15s; }
+.public-site .football-group button:hover { border-color:#57d196; }
+.public-site .football-group button[aria-pressed=true] { border-color:#76e7ba; background:#1c4034; }
+.public-site .football-group button span { font-size:15px; font-weight:650; line-height:1.35; }
+.public-site .football-group button small { display:block; margin-top:3px; font-size:13.5px; font-weight:400; color:#abc2ca; }
+.public-site .football-group button strong { font-size:23px; color:#a0f0cd; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.public-site .football-methods { margin-top:20px; }
+.public-site .football-methods summary { display:inline-flex; align-items:center; min-height:44px; font-size:14.5px; color:#b1c9cd; cursor:pointer; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#4a665e; }
+.public-site .football-methods[open] summary { margin-bottom:10px; }
+.public-site .football-value { margin-top:32px; }
+.public-site .football-chosen { margin:6px 0 18px; font-size:15.5px; color:#bccad4; }
+.public-site .football-chosen b { color:#a0f0cd; font-weight:700; }
+.public-site .football-value-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,260px)); gap:14px; }
+.public-site .football-compare { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.public-site .football-compare > div { padding:16px 18px; border:1px solid #2b3c46; border-radius:14px; background:#0d141c; }
+.public-site .football-compare > div[data-best=true] { border-color:#57d196; background:#14291f; }
+.public-site .football-compare span { display:block; font-size:14.5px; color:#b5c7d0; }
+.public-site .football-compare em { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:6px; background:#57d19629; color:#a0f0cd; font-size:13px; font-style:normal; font-weight:650; }
+.public-site .football-compare strong { display:block; margin:4px 0; font-size:28px; line-height:1.25; color:#fff; font-variant-numeric:tabular-nums; }
+.public-site .football-compare small { display:block; font-size:14px; line-height:1.5; color:#abbdc7; }
+.public-site .football-verdict { margin-top:16px; padding:14px 18px; border:1px solid #eac77b40; border-radius:13px; background:#eac77b0d; font-size:15.5px; line-height:1.6; color:#e6dcc6; }
+.public-site .football-verdict[data-tone=up] { border-color:#57d19666; background:#57d19614; color:#cfeadd; }
+.public-site .football-verdict strong { color:#fff; font-weight:700; }
+.public-site .football-price-tool :is(input,button,a,summary):focus-visible { outline:2px solid #a0f0cd; outline-offset:3px; }
+@media(max-width:760px) {
+  .public-site .football-group > div,.public-site .football-compare { grid-template-columns:minmax(0,1fr); }
+  .public-site .football-group button { min-height:60px; }
+  .public-site .football-value-inputs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px) {
+  .public-site .football-price-tool { padding:20px 14px; }
+  .public-site .football-price-results { padding:18px 14px; margin-inline:-4px; }
+  .public-site .football-inputs { gap:8px; }
+  .public-site .football-inputs .calc-text-input { padding-inline:10px; font-size:18px; }
+  .public-site .football-step .calc-chip { padding-inline:12px; }
+  .public-site .football-probabilities { gap:8px; }
+  .public-site .football-probabilities strong { font-size:23px; }
+  .public-site .football-probabilities dt { gap:6px; font-size:13.5px; }
+  .public-site .football-probabilities dd span { font-size:13.5px; }
+  .public-site .football-probabilities b { display:block; }
+}

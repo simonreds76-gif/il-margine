@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BookMark, FormMarks, Move } from '@/components/match-odds/MatchOdds';
+import { oddsHash } from '@/lib/calculator/football';
 import { researchClubSlug } from '@/lib/football-research-links';
 import { moveOf, wholeChances, type MatchOdds } from '@/lib/match-odds';
 import { priceBasisLabel } from '../football-core';
@@ -32,6 +33,7 @@ export function OddsTab({ fixture: f, odds }: { fixture: FixtureCard; odds: Matc
         <div className="fm-others">{others.map(offer => <span key={offer.book}><BookMark book={offer.book} /><b>{offer.odds.toFixed(2)}</b></span>)}<Move value={moveOf(odds, i)} /></div>
       </section>;
     })}</div>
+    <p className="fm-links"><Link href={`/calculator/football${oddsHash(outcomes.map(i => odds.top[i][0].odds))}`} prefetch={false}>Work out double chance and draw no bet</Link></p>
     <p className="fm-fine">Best of {odds.books} UK bookmakers, read {dateText(odds.readAt)} at {timeText(odds.readAt)}. The arrow is the market move since opening. Check the odds with the bookmaker before you bet. 18+ <a href="https://www.gambleaware.org" target="_blank" rel="noopener noreferrer">GambleAware</a></p>
   </>;
 }
