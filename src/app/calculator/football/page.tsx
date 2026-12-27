@@ -28,9 +28,9 @@ export default function FootballCalculatorPage() {
     meaning={{ title: "Double chance or draw no bet?", body: <><p><strong>Double chance:</strong> the draw wins. You get smaller odds, and a draw pays you.</p><p><strong>Draw no bet:</strong> the draw is a refund. You get bigger odds, and a draw gives you your stake back.</p><p>Both cover 90 minutes plus stoppage time.</p></> }}
     faqs={faqs}
     links={[
+      { href: "/calculator/asian-handicap", title: "Asian handicap calculator", description: "Payouts and fair odds for every line." },
       { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Best UK odds and chances for every coming match." },
       { href: "/bookmakers", title: "Bookmaker margins", description: "Which UK bookmakers take the smallest cut." },
-      { href: "/calculator/no-vig", title: "Devig calculator", description: "Fair odds for any market with two or three results." },
       { href: "/football-atlas", title: "Club returns", description: "What backing each club has paid since 2012/13." },
     ]}><FootballPrices /></CalculatorPage>;
 }

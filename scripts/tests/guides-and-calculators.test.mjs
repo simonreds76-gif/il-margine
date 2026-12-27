@@ -21,7 +21,7 @@ const sections = parseFaqMd(read('docs/faq-content.md')), items = sections.flatM
 const pageFor = href => { const path = href.split(/[?#]/)[0]; return path === '/' || ['page.tsx', 'route.ts'].some(file => existsSync(new URL(`src/app${path}/${file}`, root))) || /^\/return-atlas\/players\/[a-z-]+$/.test(path); };
 
 test('every calculator has its own page, title and place in the sitemap', () => {
-  assert.deepEqual(CALCULATORS.map(tool => tool.key), ['football', 'devig', 'kelly', 'closing', 'returns']);
+  assert.deepEqual(CALCULATORS.map(tool => tool.key), ['football', 'handicap', 'devig', 'kelly', 'closing', 'returns']);
   for (const tool of CALCULATORS) {
     const page = read(`src/app${tool.href}/page.tsx`), title = /const title = "([^"]+)"/.exec(page)[1], description = /const description = "([^"]+)"/.exec(page)[1];
     assert.ok(title.length <= 70, `${title} ${title.length}`); assert.ok(description.length >= 110 && description.length <= 175, `${tool.key} ${description.length}`);
@@ -46,6 +46,7 @@ test('the old calculator tabs lead to the new pages', () => {
 test('the example answers on the calculator cards are the real ones', () => {
   const chances = math.devig([1.95, 3.5, 4.2], 'proportional').probabilities, answer = key => CALCULATORS.find(tool => tool.key === key).example[2];
   assert.equal(((chances[0] + chances[2]) / chances[0]).toFixed(2), answer('football'));
+  assert.equal(`£${(5 * 1.95 + 5).toFixed(2)}`, answer('handicap'));
   assert.equal(math.devig([1.9, 1.9], 'shin').fairOdds[0].toFixed(2), answer('devig'));
   assert.equal(`£${(1000 * math.kellyFraction(2.1, 0.5) / 4).toFixed(2)}`, answer('kelly'));
   assert.equal(`+${math.closingLineValue(2.1, 1.95, 1.95, 'shin').expectedValuePct.toFixed(1)}%`, answer('closing'));

@@ -1,0 +1,62 @@
+.public-site .handicap-inputs { display:grid; grid-template-columns:1fr 1.5fr 1.2fr 1fr; gap:14px; }
+.public-site .handicap-inputs .calc-text-input { width:100%; min-height:52px; font-size:18px; font-variant-numeric:tabular-nums; }
+.public-site .handicap-inputs select { color-scheme:dark; cursor:pointer; }
+.public-site .handicap-tool .calc-note { margin-top:14px; }
+.public-site .handicap-results { margin-top:24px; padding:24px; border:1px solid #36594e; border-radius:18px; background:linear-gradient(130deg,#172e29,#101d25); }
+.public-site .handicap-results ul { margin:16px 0 0; padding:0; list-style:none; }
+.public-site .handicap-results li { display:grid; grid-template-columns:minmax(0,1fr) 112px 150px; align-items:center; gap:16px; min-height:68px; padding:10px 0; border-top:1px solid #304840; }
+.public-site .handicap-results li b { display:block; font-size:17px; font-weight:660; color:#f1f5f9; }
+.public-site .handicap-results li small { display:block; margin-top:2px; font-size:14px; font-weight:400; color:#abc2ca; }
+.public-site .handicap-results li em { justify-self:start; padding:4px 12px; border-radius:8px; font-size:14.5px; font-style:normal; font-weight:650; white-space:nowrap; background:#57d19629; color:#a0f0cd; }
+.public-site .handicap-results li[data-outcome=halfWin] em { background:#57d19617; color:#c3ecd9; }
+.public-site .handicap-results li[data-outcome=refund] em { background:#8fa3b02e; color:#d5e0e7; }
+.public-site .handicap-results li[data-outcome=halfLose] em { background:#eac77b24; color:#f0d9a5; }
+.public-site .handicap-results li[data-outcome=lose] em { background:#f38b8b24; color:#fdb4b4; }
+.public-site .handicap-results li strong { font-size:23px; font-weight:720; text-align:right; color:#fff; font-variant-numeric:tabular-nums; }
+.public-site .handicap-tool .handicap-compare { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.public-site .handicap-lines-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:28px 0 12px; font-size:18px; font-weight:700; color:#f1f5f9; }
+.public-site .handicap-lines-title small { font-size:14px; font-weight:400; color:#abc2ca; }
+.public-site .handicap-lines { width:100%; border-collapse:separate; border-spacing:10px 8px; margin:0 -10px; width:calc(100% + 20px); table-layout:fixed; }
+.public-site .handicap-lines th { padding:0 16px; font-size:14.5px; font-weight:550; text-align:left; color:#abc2ca; }
+.public-site .handicap-lines td { padding:0; }
+.public-site .handicap-lines button { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:48px; padding:6px 16px; border:1px solid #2b3c46; border-radius:12px; background:#0d141c; color:#d5e0e7; cursor:pointer; }
+.public-site .handicap-lines button:hover { border-color:#57d196; }
+.public-site .handicap-lines button[aria-pressed=true] { border-color:#76e7ba; background:#1c4034; }
+.public-site .handicap-lines button span { font-size:16px; font-variant-numeric:tabular-nums; }
+.public-site .handicap-lines button strong { font-size:19px; color:#a0f0cd; font-variant-numeric:tabular-nums; }
+.public-site .handicap-tool select:focus-visible { outline:2px solid #a0f0cd; outline-offset:3px; }
+.public-site .handicap-charts { margin-top:44px; }
+.public-site .handicap-charts h2 { margin:0; font-size:24px; font-weight:700; letter-spacing:-.02em; color:#f1f5f9; }
+.public-site .handicap-charts > p { margin:6px 0 0; font-size:16px; line-height:1.6; color:#a9bac6; }
+.public-site .handicap-chart { margin-top:18px; overflow-x:auto; border:1px solid #2b3c46; border-radius:16px; background:#121c24; }
+.public-site .handicap-chart table { width:100%; min-width:560px; border-collapse:collapse; font-size:15px; }
+.public-site .handicap-chart caption { padding:16px 18px 6px; font-size:16.5px; font-weight:660; text-align:left; color:#f1f5f9; }
+.public-site .handicap-chart :is(th,td) { padding:11px 10px; text-align:left; white-space:nowrap; }
+.public-site .handicap-chart :is(th,td):first-child { padding-left:18px; }
+.public-site .handicap-chart thead th { font-size:14px; font-weight:550; color:#91a6b4; }
+.public-site .handicap-chart tbody tr { border-top:1px solid #21303a; }
+.public-site .handicap-chart tbody th { font-size:16px; font-weight:680; color:#f1f5f9; font-variant-numeric:tabular-nums; }
+.public-site .handicap-chart tbody th small { display:block; font-size:13.5px; font-weight:400; color:#91a6b4; }
+.public-site .handicap-chart td { color:#8ff0c4; font-weight:600; }
+.public-site .handicap-chart td[data-outcome=halfWin] { color:#c3ecd9; font-weight:500; }
+.public-site .handicap-chart td[data-outcome=refund] { color:#c4d2db; font-weight:500; }
+.public-site .handicap-chart td[data-outcome=halfLose] { color:#f0d9a5; font-weight:500; }
+.public-site .handicap-chart td[data-outcome=lose] { color:#fda4a4; font-weight:500; }
+@media(max-width:760px) { .public-site .handicap-inputs { grid-template-columns:minmax(0,2fr) minmax(0,3fr); } }
+@media(max-width:620px) {
+  .public-site .handicap-chart table { min-width:0; table-layout:fixed; font-size:14px; }
+  .public-site .handicap-chart :is(th,td) { padding:10px 5px; white-space:normal; line-height:1.3; vertical-align:middle; }
+  .public-site .handicap-chart :is(th,td):first-child { padding-left:12px; }
+  .public-site .handicap-chart thead th { font-size:13px; }
+  .public-site .handicap-chart tbody th { font-size:15px; }
+  .public-site .handicap-chart tbody th small { font-size:13px; }
+}
+@media(max-width:480px) {
+  .public-site .handicap-inputs select { padding-inline:10px; }
+  .public-site .handicap-results { padding:18px 14px; margin-inline:-4px; }
+  .public-site .handicap-results li { grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 0; }
+  .public-site .handicap-results li em { grid-row:2; font-size:14px; }
+  .public-site .handicap-results li strong { grid-row:1 / 3; grid-column:2; font-size:21px; }
+  .public-site .handicap-lines button { padding-inline:12px; }
+  .public-site .handicap-inputs .calc-text-input { font-size:16.5px; }
+}
