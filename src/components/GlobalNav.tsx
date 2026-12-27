@@ -26,6 +26,8 @@ const PRIMARY_LINKS: MenuLink[] = [
 const RESOURCE_LINKS: MenuLink[] = [
   { href: "/tools", mark: "tools", label: "All betting tools" },
   { href: "/calculator", mark: "football-price", label: "Betting calculators" },
+  { href: "/free-kick-takers", mark: "free-kick", label: "Free-kick takers" },
+  { href: "/corner-takers", mark: "corner", label: "Corner takers" },
   { href: "/bookmakers", mark: "margin", label: "Mind the Margin" },
   { href: "/penalty-news", mark: "penalty", label: "Penalty News" },
   { href: "/the-edge", mark: "method", label: "Methodology" },

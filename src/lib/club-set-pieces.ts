@@ -1,13 +1,29 @@
 import record from "../data/club-set-pieces.json";
 
 /** Corners and direct free kicks each club has taken in the league this season. Rebuilt before every deploy. */
-export type SetPieceTaker = { id: string; name: string; taken: number; goals?: number; last: string };
+export type SetPieceTaker = { id: string; name: string; photo?: string; taken: number; goals?: number; last: string };
 /** `now` is there only when the season's leader took none in the club's last three matches. */
-export type SetPieceCount = { total: number; takers: SetPieceTaker[]; now?: { name: string; taken: number } };
+export type SetPieceCount = { total: number; takers: SetPieceTaker[]; now?: { id: string; name: string; photo?: string; taken: number } };
 export type ClubSetPieceRow = { matches: number; through: string; freeKicks: SetPieceCount; corners: SetPieceCount };
 
 export function clubSetPieces(clubUrl: string): ClubSetPieceRow | null {
   return (record.clubs as Record<string, ClubSetPieceRow>)[clubUrl] ?? null;
+}
+
+export type LeagueCornerTaker = { id: string; name: string; photo?: string; club: string; taken: number };
+export type FreeKickScorer = { id: string; name: string; photo?: string; club: string; goals: number; last: string };
+export type LeagueSetPieces = { matches: number; through: string; corners: number; freeKicks: number; cornerTakers: LeagueCornerTaker[]; freeKickGoals: FreeKickScorer[] };
+
+export const SET_PIECE_SEASON = record.season;
+export function leagueSetPieces(league: string): LeagueSetPieces | null {
+  return (record.leagues as Record<string, LeagueSetPieces>)[league] ?? null;
+}
+
+/** Up to three names for the club table: who takes them now first, then the others. A leader who has stopped is marked. */
+export function setPieceOrder({ total, takers, now }: SetPieceCount): { id: string; name: string; photo?: string; note: string }[] {
+  const rest = takers.filter(taker => taker.id !== now?.id)
+    .map((taker, i) => ({ id: taker.id, name: taker.name, photo: taker.photo, note: i ? String(taker.taken) : `${taker.taken} of ${total}${now ? ", none in the last 3" : ""}` }));
+  return [...(now ? [{ id: now.id, name: now.name, photo: now.photo, note: `${now.taken} in the last 3 matches` }] : []), ...rest].slice(0, 3);
 }
 
 const own = (club: string) => (club.endsWith("s") ? `${club}’` : `${club}’s`);

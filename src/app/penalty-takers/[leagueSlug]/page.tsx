@@ -7,6 +7,7 @@ import { penaltyNews } from "@/lib/penalty-news-data";
 import { latestDirectoryPenalties } from "@/lib/penalty-growth-pilot";
 import PageHeading from "@/components/PageHeading";
 import PenaltyBoard from "@/components/PenaltyBoard";
+import TakerTabs from "@/components/TakerTabs";
 import RelatedLinks from "@/components/RelatedLinks";
 import styles from "@/components/penalty-pages.module.css";
 import { boardRow } from "@/lib/penalty-board";
@@ -101,6 +102,7 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
           mark={<span className={styles.logo}><img src={league.logoPath} alt="" width={52} height={52} /></span>}
           meta={<><span>Season {CLUB_PENALTY_SEASON}</span><span>League penalties recorded to <time dateTime={recorded}>{newsDate(recorded)}</time></span></>}>
           <p>First, second and third choice at all {league.teams.length} clubs. {taken ? `${scored} of ${taken} league penalties scored so far this season.` : "No league penalty taken yet this season."}</p></PageHeading>
+        <TakerTabs here="penalty-takers" league={league.key} />
         <nav className={`${styles.leagues} ${styles.tabs}`} aria-label="Leagues">
           <Link href="/penalty-takers" prefetch={false}>All leagues</Link>
           {CLUB_LEAGUES.map(item => <Link key={item.key} href={`/penalty-takers/${item.key}`} prefetch={false} aria-current={item.key === league.key ? "page" : undefined}>

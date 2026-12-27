@@ -43,8 +43,36 @@ test('a player with no entry in the map shows only while his club still names hi
 });
 test('a leader who took none in the last three matches brings up who takes them now',()=>{
  const games=[match('m1','2026-11-01',[player('a','t1',20)]),match('m2','2026-11-08',[player('b','t1',2)]),match('m3','2026-11-15',[player('b','t1',3)]),match('m4','2026-11-22',[player('b','t1',1)])];
- assert.deepEqual(board(games)['/penalty-takers/epl/one'].corners.now,{name:'Bob Two',taken:6});
+ assert.deepEqual(board(games)['/penalty-takers/epl/one'].corners.now,{id:'IMP-2',name:'Bob Two',taken:6});
  assert.equal(board(games.slice(0,3))['/penalty-takers/epl/one'].corners.now,undefined);
+});
+test('each league lists its busiest corner takers and every free-kick goal, players who left included',()=>{
+ const {leagues}=build.setPieces([match('m1','2026-11-20',[player('g','t1',6),player('a','t1',2),player('z','t2',3)],[kick('g','t1','Goal'),kick('a','t1'),kick('z','t2','Goal','SetPiece')]),
+  match('m2','2026-12-08',[player('a','t1',5)],[kick('a','t1','Goal')])],pages,map);
+ assert.deepEqual(leagues,{epl:{matches:2,through:'2026-12-08',corners:16,freeKicks:3,
+  cornerTakers:[{id:'IMP-1',name:'Ann One',club:'/penalty-takers/epl/one',taken:7},{id:'IMP-3',name:'Gone Guy',club:'/penalty-takers/epl/one',taken:6},{id:'z',name:'N z',club:'/penalty-takers/epl/two',taken:3}],
+  freeKickGoals:[{id:'IMP-1',name:'Ann One',club:'/penalty-takers/epl/one',goals:1,last:'2026-12-08'},{id:'IMP-3',name:'Gone Guy',club:'/penalty-takers/epl/one',goals:1,last:'2026-11-20'}]}});
+});
+test('the club table shows who takes them now, then the others, and says when the season leader has stopped',()=>{
+ const order=lib.setPieceOrder;
+ assert.deepEqual(order(row(80,t('Declan Rice',32),t('Martin Ødegaard',23),t('C',9),t('D',2))).map(p=>[p.name,p.note]),[['Declan Rice','32 of 80'],['Martin Ødegaard','23'],['C','9']]);
+ const now={id:'Morgan Gibbs-White',name:'Morgan Gibbs-White',taken:9};
+ assert.deepEqual(order({...row(63,t('Neco Williams',21),t('Morgan Gibbs-White',20),t('C',5)),now}).map(p=>[p.name,p.note]),[['Morgan Gibbs-White','9 in the last 3 matches'],['Neco Williams','21 of 63, none in the last 3'],['C','5']]);
+ assert.deepEqual(order(row(0)),[]);
+});
+test('a player the map does not link yet is joined by the checked list, never by his name',()=>{
+ const people={...map,players:{...map.players,'IMP-9':{name:'Nine Full',clubs:[spell('IMC-1')],ids:{}}}},games=[match('m1','2026-12-01',[player('q','t1',4)])];
+ assert.deepEqual(build.setPieces(games,pages,people,{q:'IMP-9'}).clubs['/penalty-takers/epl/one'].corners.takers.map(x=>[x.id,x.name]),[['IMP-9','Nine Full']]);
+ assert.throws(()=>build.setPieces(games,pages,people,{q:'IMP-404'}),/IMP-404/);
+ const all=Object.values(saved().clubs).flatMap(c=>[...c.corners.takers,...c.freeKicks.takers]);
+ assert.deepEqual([...new Set(all.filter(x=>!x.id.startsWith('IMP-')).map(x=>x.name))],[],'every taker needs a player ID, so he gets his own photo');
+});
+test('a photo kept under a player ID is written with the counts, because the live pages cannot open the player map',()=>{
+ const people={...map,players:{...map.players,'IMP-1':{...map.players['IMP-1'],image:{saved:true,blocked:false,version:'0123456789ab'}},'IMP-2':{...map.players['IMP-2'],image:{saved:true,blocked:true,version:'0123456789ab'}}}};
+ const games=[match('m1','2026-12-01',[player('a','t1',4),player('b','t1',2)],[kick('a','t1','Goal')])];
+ const {clubs,leagues}=build.setPieces(games,pages,people);
+ assert.deepEqual(clubs['/penalty-takers/epl/one'].corners.takers.map(x=>x.photo),['0123456789ab',undefined]);
+ assert.equal(leagues.epl.freeKickGoals[0].photo,'0123456789ab');
 });
 test('an unknown club or an empty season is a fault, not an empty page',()=>{
  assert.throws(()=>build.setPieces([match('m1','2026-12-01',[])],{...pages,'/penalty-takers/epl/three':'IMC-3'},map),/IMC-3/);
@@ -73,7 +101,10 @@ test('free kicks: the same rules, and few shots never make a main taker',()=>{
 
 /* the saved file and the page */
 test('all 96 clubs are in the file, the counts add up and no source is named',()=>{
- const text=read('src/data/club-set-pieces.json'),{season,clubs,...rest}=JSON.parse(text);
+ const text=read('src/data/club-set-pieces.json'),{season,clubs,leagues,...rest}=JSON.parse(text);
+ assert.deepEqual(Object.keys(leagues).sort(),['bundesliga','epl','la-liga','ligue-1','serie-a']);
+ for(const [key,l] of Object.entries(leagues)){assert.equal(l.cornerTakers.length,10,key);assert.ok([...l.cornerTakers,...l.freeKickGoals].every(x=>clubs[x.club]&&x.club.includes(`/${key}/`)),key);
+  assert.equal(l.corners,Object.entries(clubs).filter(([u])=>u.includes(`/${key}/`)).reduce((n,[,c])=>n+c.corners.total,0),key);}
  assert.deepEqual(rest,{});assert.equal(season,'2026/27');
  assert.deepEqual(Object.keys(clubs).sort(),Object.keys(JSON.parse(read('config/set-piece-clubs.json'))).sort());
  assert.equal(Object.keys(clubs).length,96);
@@ -98,4 +129,15 @@ test('the section is on live clubs only, never touches the penalty order and fol
  assert.match(page,/team\.isArchived \? null : clubSetPieces/);
  assert.doesNotMatch(read('src/components/ClubSetPieces.tsx')+read('src/lib/club-set-pieces.ts'),/verifiedNames|hierarch|font-mono|uppercase|—/i);
  assert.match(JSON.parse(read('package.json')).scripts.prebuild,/build-club-set-pieces\.mjs/);
+});
+test('corners and free kicks each have a main page and league pages, linked to each other and to penalties',()=>{
+ for(const [slug,kind] of [['corner-takers','corners'],['free-kick-takers','freeKicks']]){
+  assert.match(read(`src/app/${slug}/page.tsx`),new RegExp(`"${kind}"`));assert.match(read(`src/app/${slug}/[leagueSlug]/page.tsx`),new RegExp(`"${kind}"`));
+  assert.match(read('src/components/GlobalNav.tsx'),new RegExp(`href: "/${slug}", mark: "`));assert.match(read('src/components/Footer.tsx'),new RegExp(`"/${slug}"`));
+ }
+ const page=read('src/components/SetPieceTakersPage.tsx');
+ assert.doesNotMatch(page+read('src/lib/set-piece-pages.ts'),/hierarch|font-mono|uppercase|—/i);
+ for(const file of ['src/components/SetPieceTakersPage.tsx','src/app/penalty-takers/PenaltyTakersClient.tsx','src/app/penalty-takers/[leagueSlug]/page.tsx'])assert.match(read(file),/<TakerTabs /,file);
+ assert.match(read('src/app/sitemap.ts'),/SET_PIECE_KINDS/);
+ assert.match(read('src/components/ClubSetPieces.tsx'),/SET_PIECE_KINDS/);
 });
