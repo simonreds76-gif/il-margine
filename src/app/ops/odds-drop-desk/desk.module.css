@@ -1247,13 +1247,39 @@
 
 /* Biggest stake the book takes. Mint when it has gone up since the opening. */
 .stake {
-  color: var(--dim);
+  color: var(--text);
   font-size: 13px;
   white-space: nowrap;
 }
 .stake b {
   color: var(--text);
 }
-.stake b[data-up] {
+.stake b[data-up],
+.limit[data-up] b {
   color: var(--mint);
+}
+.limit {
+  white-space: nowrap;
+}
+.ladder caption {
+  text-align: left;
+  font-weight: 650;
+  padding-bottom: 2px;
+}
+/* Room for the stake beside the odds in the two-line row. */
+@container (min-width: 521px) and (max-width: 879.9px) {
+  .desk .main:has(.stake) {
+    grid-template-columns: 62px minmax(0, 1fr) 175px;
+  }
+}
+@media (max-width: 600px) {
+  .ladder th,
+  .ladder td {
+    padding: 4px 2px;
+    font-size: 12px;
+  }
+  .desk .ladder td button {
+    padding: 1px 3px;
+    white-space: nowrap;
+  }
 }

@@ -11,10 +11,12 @@ import { API, sideQuery } from "./query";
 import {
   bookIds,
   leadOf,
+  movesOf,
   pickOf,
   sideBook,
   sideColor,
   sideItems,
+  stakeAt,
   stakeOf,
   ticksOf,
   type Pick,
@@ -163,6 +165,7 @@ function Detail({ row, now, close }: { row: SideRow; now: number; close?: () => 
             <th>Over</th>
             <th>Under</th>
             <th title="Change in Pinnacle's margin-free chance of over, in percentage points">Over, pp</th>
+            <th title="Pinnacle's biggest stake, one figure for the whole market">Max bet</th>
           </tr>
         </thead>
         <tbody>
@@ -192,8 +195,41 @@ function Detail({ row, now, close }: { row: SideRow; now: number; close?: () => 
               <td data-dir={l.fair[1] > l.fair[0] ? "down" : l.fair[1] < l.fair[0] ? "up" : ""}>
                 {signed(pickOf(l, "over").pp, "")}
               </td>
+              <td className={s.limit}>{stakeAt(row, l.seen) ?? "—"}</td>
             </tr>
           ))}
+        </tbody>
+      </table>
+      <table className={s.books + " " + s.ladder}>
+        <caption>Every move on {sideName(pick.side, pick.line.line)}</caption>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Odds</th>
+            <th>Change</th>
+            <th>Max bet</th>
+          </tr>
+        </thead>
+        <tbody>
+          {movesOf(row, pick.line, pick.side).map((m, i, list) => {
+            const net = m.was ? (100 * (m.odds - m.was)) / m.was : 0;
+            return (
+              <tr key={m.at}>
+                <th scope="row">{stamp(m.at, now)}</th>
+                <td>
+                  {m.was && odds(m.was) + " → "}
+                  <b>{odds(m.odds)}</b>
+                </td>
+                <td data-dir={net < 0 ? "down" : net > 0 ? "up" : ""}>
+                  {m.was ? signed(net, "%") : i === list.length - 1 ? "Opening" : "Same odds"}
+                </td>
+                <td className={s.limit} data-up={m.up || undefined}>
+                  {m.before && m.before + " → "}
+                  <b>{m.stake ?? "—"}</b>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </section>
@@ -290,12 +326,12 @@ export default function SideDesk() {
               {sideName(pick.side, pick.line.line)}
             </span>
             <Move pick={pick} />
+            <Stake row={r} />
           </span>
           <span className={s.who}>
             <span className={s.when}>
               {pick.line.changed > pick.line.opened ? <Age seconds={now - pick.line.changed} /> : <small>No move yet</small>}
             </span>
-            <Stake row={r} />
             <small>
               Opened {stamp(pick.line.opened, now)}
               {r.main[0] !== r.main[1] && ` · main line ${r.main[0]} → ${r.main[1]}`}
