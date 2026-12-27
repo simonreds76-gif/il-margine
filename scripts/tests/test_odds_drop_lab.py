@@ -944,5 +944,28 @@ class WiringTests(unittest.TestCase):
             self.assertEqual(text.count("/scripts/" + path.name + "\n"), 3, path.name)
 
 
+class OpinionTests(unittest.TestCase):
+    def test_each_book_view_without_its_margin(self):
+        kick, runs = 1_000_000.0, []
+
+        def add(book, market, line, prices):
+            key = json.dumps(["football", "e", kick, book, market, "full_time", line])
+            runs.append((key, kick - 20000, kick - 300, json.dumps(prices)))
+
+        for book, margin in (("crown", 1.02), ("macau", 1.10), ("sbobet", 1.02)):
+            odds = str(round(2 / margin, 4))
+            add(book, "asian_handicap", "0", {"home": odds, "away": odds})
+            add(book, "totals", "2.5", {"over": odds, "under": odds})
+            add(book, "1x2", "", {"home": "2.5", "draw": "3.2", "away": "2.8"})
+        found = lab.opinion_data(runs, {"e": {"home": "A", "away": "B", "league": "L"}}, {"e": (1, 0)}, kick + 9000)
+        view = found[0]["marks"]["3600"]
+        self.assertEqual(set(view), {"crown", "macau", "sbobet"})
+        self.assertAlmostEqual(view["macau"]["sup"], view["crown"]["sup"], places=3, msg="a bigger margin is not an opinion")
+        self.assertAlmostEqual(view["macau"]["sup"], 0, delta=0.02)
+        self.assertEqual(view["macau"]["win"], [2.5, 3.2, 2.8])
+        self.assertNotIn("43200", found[0]["marks"], "not on offer yet")
+        self.assertEqual(lab.opinion_data(runs, {}, {}, kick + 9000), [])
+
+
 if __name__ == "__main__":
     unittest.main()

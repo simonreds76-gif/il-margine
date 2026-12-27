@@ -1772,10 +1772,97 @@ def main(target, prices=None, catalogue=None):
     print("Private report saved as " + name, flush=True)
 
 
+# Book opinion study (exploratory, 27 Dec 2026). Not moves: does one book's own number, against the others at the same
+# minute, say something about the result? Margins are taken out first, or the book with the biggest margin would look
+# "lower" on every side.
+MARKS = (12 * 3600, 6 * 3600, 3 * 3600, 3600, 600)
+
+
+def opinion_data(runs, events, results, now):
+    grouped = {}
+    for run in runs:
+        try:
+            sport, event, kickoff = json.loads(run[0])[:3]
+        except (ValueError, TypeError):
+            continue
+        if sport == "football" and event in results and kickoff <= now:
+            grouped.setdefault((event, round(kickoff)), []).append(run)
+    out = []
+    for (event, kickoff), mine in sorted(grouped.items()):
+        books, scans = match_lines(mine, kickoff)
+        wins = {}
+        for series, start, end, prices in mine:
+            _, _, _, book, market, period, _ = json.loads(series)
+            if market == "1x2" and period == "full_time":
+                quoted = {s: float(v) for s, v in json.loads(prices).items()}
+                if set(quoted) == {"home", "draw", "away"} and min(quoted.values()) > 1:
+                    wins.setdefault(book, []).append((float(start), float(end), quoted))
+        for part in wins.values():
+            part.sort(key=lambda r: r[0])
+        marks = {}
+        for before in MARKS:
+            t = kickoff - before
+            seen = last_scan(scans, t)
+            path = match_path(books, scans, [t])
+            near = round(round(path[0][2] * 4) / 4, 2) if path else 2.5
+            view = {}
+            for (market, book), lines in books.items():
+                best = None
+                for name, part in lines.items():
+                    n = bisect.bisect_right(part, t, key=lambda r: r[0])
+                    if not n or part[n - 1][1] < (seen or 0) - 1 or t > part[n - 1][1] + GRACE:
+                        continue
+                    p = part[n - 1][2]
+                    if abs(p - 0.5) <= 0.25 and (best is None or abs(p - 0.5) < abs(best[1] - 0.5)):
+                        best = (name, p)
+                if best:
+                    team = market == "asian_handicap"
+                    goals = read_off(handicap_curve(best[0], near), SUPS, best[1]) if team else read_off(total_curve(best[0]), TOTALS, best[1])
+                    if goals is not None:
+                        view.setdefault(book, {})["sup" if team else "tot"] = round(goals, 4)
+            for book, part in wins.items():
+                quoted = standing(part, t, GRACE, seen)
+                if quoted:
+                    view.setdefault(book, {})["win"] = [quoted[s] for s in ("home", "draw", "away")]
+            if view:
+                marks[str(before)] = view
+        info = events.get(event, {})
+        out.append({"id": event, "kickoff": kickoff, "league": info.get("league"), "home": info.get("home"), "away": info.get("away"), "result": results[event], "marks": marks})
+    return out
+
+
+def opinion_main(target, *_):
+    """Reads the archive and saves one private file. No provider calls, no desk file, no alerts."""
+    now = time.time()
+    store = w.Storage()
+    today = date.fromisoformat(w.betting_day(now)[0])
+    day, days = date.fromisoformat(FIRST_DAY), []
+    while day <= today:
+        try:
+            days.append(json.loads(store.read(w.STATE, f"archive/{day}.bin")))
+        except RuntimeError:
+            days.append(None)
+        day += timedelta(days=1)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "state.sqlite3"
+        path.write_bytes(store.read(w.STATE, w.DB))
+        checkpoint = d.connect(path)
+        try:
+            steam.connect(checkpoint)
+            _, runs, events = gather(checkpoint, days)
+            results = {e: (h, a) for e, h, a in checkpoint.execute("SELECT event,home,away FROM steam_results WHERE state='final'")}
+        finally:
+            checkpoint.close()
+    data = opinion_data(runs, events, results, now)
+    with gzip.open(Path(target) / "book-opinion.json.gz", "wt", encoding="utf8") as file:
+        json.dump({"written": now, "matches": data}, file, separators=(",", ":"))
+    print(f"Book opinion study saved: {len(data)} matches.", flush=True)
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     try:
-        main(*sys.argv[1:4])
+        opinion_main(*sys.argv[1:4])
     except Exception as exc:  # noqa: BLE001 - no data or addresses in a public log
         where = exc.__traceback__
         while where.tb_next:
