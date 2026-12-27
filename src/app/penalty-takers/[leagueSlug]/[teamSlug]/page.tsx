@@ -6,6 +6,8 @@ import RelatedLinks from "@/components/RelatedLinks";
 import styles from "@/components/penalty-pages.module.css";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
+import ClubSetPieces from "@/components/ClubSetPieces";
+import { clubSetPieces, setPieceQuestions } from "@/lib/club-set-pieces";
 import ClubPenaltyReports from "@/components/ClubPenaltyReports";
 import ClubSeasonPenalties from "@/components/ClubSeasonPenalties";
 import { clubSeasonPenalties } from "@/lib/club-season-penalties";
@@ -122,6 +124,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const reviewReport = review ? reviewArticle(penaltyNews.articles, team.relativeUrl, review.articleSource || "", review.incident) : undefined;
   const hierarchyNote = buildClubPenaltyHierarchyNote(team);
   const faqItems = buildClubPenaltyFaq(team, penalties[0]);
+  const setPieces = team.isArchived ? null : clubSetPieces(team.relativeUrl);
   const checkedLabel = team.checkedLabel || team.leagueCheckedLabel;
   // An old review date says nothing once every later penalty has been recorded, so show how far the record runs instead.
   const recentReview = team.checkedAt >= penaltyNews.coverageStart;
@@ -161,7 +164,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const faqData = team.isArchived ? null : {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
+    mainEntity: [...faqItems, ...(setPieces ? setPieceQuestions(team.team, setPieces) : [])].map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -209,6 +212,8 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
           <ClubPenaltyNextFixture fixtures={clubFixtureLinks(fixtureSnapshot, team.leagueKey, team.logoPath, clubLogos)} checkedAt={fixtureSnapshot.checkedAt} expiresAt={fixtureSnapshot.expiresAt} clubUrl={team.relativeUrl} renderedAt={renderedAt} />
           <ClubPenaltyLog clubUrl={team.relativeUrl} club={team.team} />
         </> : <ClubPenaltyReports clubUrl={team.relativeUrl} club={team.team} />}
+
+        {setPieces ? <ClubSetPieces club={team.team} row={setPieces} crest={team.logoPath} /> : null}
 
         <section className={styles.section} aria-labelledby="club-questions">
           <h2 id="club-questions">{team.team} penalty taker FAQ</h2>
