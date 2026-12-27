@@ -14,6 +14,7 @@ import {
   readClubPenaltyData,
 } from "@/lib/club-penalty-takers";
 import { readWorldCupTeams, WORLD_CUP_PAGES_UPDATED, WORLD_CUP_PENALTIES_URL } from "@/lib/world-cup-penalties";
+import { SET_PIECE_KINDS, totals } from "@/lib/set-piece-pages";
 import { fetchSeoTipSitemapState } from "@/lib/tip-seo-server";
 import returnAtlasRelease from "@/data/return-atlas-release.json";
 import researchClubs from "@/data/football-research-clubs.json";
@@ -75,6 +76,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/return-atlas`, lastModified: new Date(`${returnAtlasRelease.checkedAt}T12:00:00Z`), changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/tennis-matchday`, lastModified: contentDate("2026-10-09", matchupRelease.checkedAt), changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/penalty-takers`, lastModified: clubPenaltyLastModified, changeFrequency: "weekly", priority: 0.8 },
+    ...Object.values(SET_PIECE_KINDS).flatMap(({ slug }) => [
+      { url: `${BASE_URL}/${slug}`, lastModified: contentDate("2026-12-27", totals(CLUB_LEAGUES).through), changeFrequency: "daily" as const, priority: 0.8 },
+      ...CLUB_LEAGUES.map(league => ({ url: `${BASE_URL}/${slug}/${league.key}`, lastModified: contentDate("2026-12-27", totals([league]).through), changeFrequency: "daily" as const, priority: 0.78 })),
+    ]),
     { url: `${BASE_URL}/penalty-news`, lastModified: new Date(penaltyNews.generatedAt), changeFrequency: "daily", priority: 0.7 },
     ...penaltyNews.articles.map((article) => ({ url: `${BASE_URL}/penalty-news/${article.slug}`, lastModified: new Date(article.updatedAt), changeFrequency: "weekly" as const, priority: 0.6 })),
     { url: `${BASE_URL}/penalty-takers/methodology`, lastModified: clubPenaltyLastModified, changeFrequency: "monthly", priority: 0.5 },

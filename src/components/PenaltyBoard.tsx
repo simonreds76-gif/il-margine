@@ -11,8 +11,9 @@ const normalize = (value: string) => foldNameText(value).toLowerCase().replace(/
 const LABELS = ["First choice", "Second choice", "Third choice"];
 
 /** Clubs and their takers, one row each. With leagues it can be filtered; with a short list first, the rest opens on request. */
-export default function PenaltyBoard({ rows, leagues = [], first, example = "Arsenal, Palmer, Grimaldo…" }: {
+export default function PenaltyBoard({ rows, leagues = [], first, example = "Arsenal, Palmer, Grimaldo…", labels = LABELS, total = "This season", nobody = "Not named yet" }: {
   rows: BoardRow[]; example?: string; leagues?: { key: string; label: string; logo: string }[]; first?: string[];
+  /** Column names, for the corner and free-kick pages. */ labels?: string[]; total?: string; nobody?: string;
 }) {
   const [query, setQuery] = useState(""), [league, setLeague] = useState("all"), [open, setOpen] = useState(!first);
   const words = normalize(query).split(" ").filter(Boolean);
@@ -33,7 +34,7 @@ export default function PenaltyBoard({ rows, leagues = [], first, example = "Ars
       </div>}
     </div>
     <p role="status" aria-live="polite" className={styles.count}>{short ? `${visible.length} popular clubs. Search or open all ${rows.length}.` : `${matches.length} ${matches.length === 1 ? "club" : "clubs"}`}</p>
-    {visible.length > 0 && <div className={styles.heads} aria-hidden="true"><span>Club</span>{LABELS.map(label => <span key={label}>{label}</span>)}<span>This season</span></div>}
+    {visible.length > 0 && <div className={styles.heads} aria-hidden="true"><span>Club</span>{labels.map(label => <span key={label}>{label}</span>)}<span>{total}</span></div>}
     <ul id="penalty-rows" className={styles.rows}>{visible.map(row => <li key={row.url} id={`club-${row.slug}`}>
       <Link href={row.url} prefetch={false}>
         <span className={styles.club}>
@@ -41,11 +42,11 @@ export default function PenaltyBoard({ rows, leagues = [], first, example = "Ars
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={row.crest} alt="" width={34} height={34} loading="lazy" /> : <i>{row.initials}</i>}
           <strong>{row.club}</strong></span>
-        {LABELS.map((label, i) => <span key={label} className={i === 0 ? styles.taker : styles.deputy}>
+        {labels.map((label, i) => <span key={label} className={i === 0 ? styles.taker : styles.deputy}>
           {row.players[i] ? <><PenaltyTakerPortrait name={row.players[i].name} src={row.players[i].photo} rank={i + 1} size={i === 0 ? "medium" : "small"} />
-            <span><small>{label}</small>{row.players[i].name}</span></> : <span className={styles.none}><small>{label}</small>Not named yet</span>}
+            <span><small>{label}</small>{row.players[i].name}{row.players[i].note && <em>{row.players[i].note}</em>}</span></> : <span className={styles.none}><small>{label}</small>{nobody}</span>}
         </span>)}
-        <span className={styles.season}>{row.taken ? <><b>{row.scored}/{row.taken}</b> scored</> : "No penalty yet"}</span>
+        <span className={styles.season}>{row.tally ? <><b>{row.tally.count}</b> {row.tally.text}</> : row.taken ? <><b>{row.scored}/{row.taken}</b> scored</> : "No penalty yet"}</span>
       </Link>
     </li>)}</ul>
     {!visible.length && <p className={styles.empty}>No club or taker with that name. {league !== "all" && <button type="button" onClick={() => setLeague("all")}>Search all leagues</button>}</p>}

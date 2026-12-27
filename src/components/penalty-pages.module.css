@@ -91,6 +91,23 @@
 .why p small { font-size: 14px; color: #91a6b4; }
 .why details { margin-top: 10px; font-size: 15px; color: #a9bac6; }
 .why summary { min-height: 40px; padding: 8px 0; font-weight: 600; color: #8ce5bd; cursor: pointer; }
+/* Penalties, free kicks or corners */
+.kinds { display: inline-flex; max-width: 100%; margin-bottom: 14px; padding: 4px; border: 1px solid #33463f; border-radius: 14px; background: #101b18; }
+.kinds a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15.5px; font-weight: 640; color: #cbdad3; white-space: nowrap; }
+.kinds a:hover { color: #fff; }
+.kinds a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+.kinds a[aria-current] { background: #1b3f31; color: #fff; }
+/* Corner and free-kick pages: the longest lists */
+.ranked { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin: 14px 0 0; padding: 0; list-style: none; }
+.ranked li { border-top: 1px solid #21303a; }
+.ranked a { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 74px; padding: 10px 0; font-size: 14px; color: #a4b5c3; }
+.ranked a:hover strong { color: #a9f0cf; }
+.ranked a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 2px; }
+.ranked strong { display: block; font-size: 16.5px; font-weight: 660; line-height: 1.3; color: #f1f5f9; }
+.ranked a > span:last-child { text-align: right; }
+.ranked b { display: block; font-size: 21px; font-weight: 720; line-height: 1.2; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+.section .compare { margin-top: 10px; font-size: 15px; line-height: 1.6; color: #a9bac6; }
+.compare a { text-decoration: underline; text-decoration-color: #4a7a68; text-underline-offset: 4px; }
 /* Club page: free kicks and corners */
 .setPieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin-top: 18px; }
 .setPieces h3 { margin: 0; font-size: 18.5px; font-weight: 690; line-height: 1.3; letter-spacing: -.01em; color: #f1f5f9; }
@@ -166,7 +183,7 @@
   .rows small { display: block; }
   .nationRows a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nationRows .taker { grid-column: auto; font-size: 17px; }
-  .takenAll { grid-template-columns: minmax(0, 1fr); }
+  .takenAll, .ranked { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .section { margin-top: 38px; }
@@ -192,4 +209,8 @@
   .facts li { padding: 14px; font-size: 14px; }
   .facts b { font-size: 23px; }
   .log li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 420px) {
+  .kinds { display: flex; }
+  .kinds a { flex: 1 1 auto; justify-content: center; padding: 0 10px; font-size: 15px; }
 }

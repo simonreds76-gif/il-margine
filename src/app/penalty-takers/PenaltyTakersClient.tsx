@@ -3,6 +3,7 @@ import ClubPenaltyLatestUpdates from "@/components/ClubPenaltyLatestUpdates";
 import Footer from "@/components/Footer";
 import PageHeading from "@/components/PageHeading";
 import PenaltyBoard from "@/components/PenaltyBoard";
+import TakerTabs from "@/components/TakerTabs";
 import RelatedLinks from "@/components/RelatedLinks";
 import styles from "@/components/penalty-pages.module.css";
 import type { ClubPenaltyLeague, ClubPenaltySeason } from "@/lib/club-penalty-takers";
@@ -29,6 +30,7 @@ export default function PenaltyTakersClient({ leagues, totalTeams, season, lates
     <main className="site-container">
       <PageHeading title={`Club penalty takers ${season.label}`} icon="penalty" meta={<span>League penalties recorded to <time dateTime={recorded}>{newsDate(recorded)}</time></span>}>
         <p>Who takes the penalties at all {totalTeams} clubs in the top five leagues: first, second and third choice, and every league penalty taken this season.</p></PageHeading>
+      <TakerTabs here="penalty-takers" />
       <PenaltyBoard rows={rows} first={popular} leagues={leagues.map(({ key, label, logoPath }) => ({ key, label, logo: logoPath }))} />
       <section id="league-guides" className={styles.section} aria-labelledby="leagues">
         <h2 id="leagues">By league</h2>

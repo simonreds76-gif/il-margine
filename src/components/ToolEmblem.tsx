@@ -3,7 +3,7 @@ import { useId } from "react";
 import { smallMarks } from "./small-marks";
 import "./tool-emblem.css";
 
-export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "managers" | "rules" | "matchup" | "price" | "football-price" | "handicap" | "margin" | "tennis" | "football" | "lab" | "penalty" | "kelly" | "returns" | "guide" | "record" | "closing" | "tools" | "players" | "faq" | "contact" | "method" | "safer" | "cookies";
+export type ToolEmblemName = "aerial" | "matchday" | "tennis-matchday" | "managers" | "rules" | "matchup" | "price" | "football-price" | "handicap" | "corner" | "free-kick" | "margin" | "tennis" | "football" | "lab" | "penalty" | "kelly" | "returns" | "guide" | "record" | "closing" | "tools" | "players" | "faq" | "contact" | "method" | "safer" | "cookies";
 
 const artwork: Partial<Record<ToolEmblemName, string>> = {
   matchday: "/football-atlas/matchday/mark-v1.svg",
@@ -30,6 +30,8 @@ export function emblemForHref(href: string): ToolEmblemName {
   if (href.includes("player-props")) return "football";
   if (href.includes("fair-odds-lab/aerial")) return "aerial";
   if (href.includes("tennis-matchup")) return "matchup";
+  if (href.includes("corner-takers")) return "corner";
+  if (href.includes("free-kick")) return "free-kick";
   if (href.includes("penalty")) return "penalty";
   if (href.includes("football-atlas")) return "football";
   if (href.includes("return-atlas/players")) return "players";
@@ -68,6 +70,8 @@ export default function ToolEmblem({ name, className = "", compact = false, smal
         {name === "players" && <><rect x="38" y="9" width="66" height="88" rx="12" fill={mint} transform="rotate(8 71 53)" /><rect x="16" y="15" width="70" height="94" rx="12" fill={white} /><rect x="23" y="22" width="56" height="54" rx="7" fill={ink} /><circle cx="51" cy="44" r="12" fill={white} /><path d="M39.500 41q11.500-5 23 0" stroke="#3fbf92" strokeWidth="5" strokeLinecap="butt" /><path d="M29 76c1-20 43-20 44 0Z" fill={mint} /><path d="M27 92h48" stroke="#8aa3a8" strokeWidth="4" /><path d="M37 92h24" stroke={ink} strokeWidth="8" /><circle cx="68" cy="92" r="6.500" fill="#2fae80" stroke="#fff" strokeWidth="2.500" /></>}
         {name === "price" && <><path d="M56 64L94.0 48.6A41 41 0 1 1 64.5 23.9Z" fill={white} /><path d="M56 64L94.0 48.6A41 41 0 0 1 36.8 100.2Z" fill={mint} /><path d="M66 52L74.5 11.9A41 41 0 0 1 104.0 36.6Z" fill="#eac77b" /></>}
         {name === "football-price" && <><rect x="8" y="26" width="32" height="50" rx="9" fill={white} /><rect x="44" y="26" width="32" height="50" rx="9" fill={mint} /><rect x="80" y="26" width="32" height="50" rx="9" fill={white} /><path d="m19 43 6-5v26M53 41l14 20m0-20L53 61M89 45c1-10 15-9 14 1-1 6-8 10-14 17h15" stroke={ink} strokeWidth="5.500" /><path d="M12 88v7h60v-7" stroke="#eac77b" strokeWidth="5" /></>}
+        {name === "corner" && <><path d="M12 106h96" stroke="#76939f" strokeWidth="5" /><path d="M36 106a40 40 0 0 1 40-40" stroke="#76939f" strokeWidth="5" fill="none" transform="matrix(-1 0 0 1 112 0)" /><path d="M36 106V16" stroke={white} strokeWidth="8" strokeLinecap="round" /><path d="M40 18 88 34 40 52Z" fill={mint} /><circle cx="82" cy="90" r="16" fill="#eac77b" /><path d="m82 81 8 6-3 9H77l-3-9Z" fill={ink} /></>}
+        {name === "free-kick" && <><path d="M10 106h100" stroke="#76939f" strokeWidth="5" />{[62, 80, 98].map(x => <g key={x}><circle cx={x} cy="48" r="8" fill={mint} /><rect x={x - 8} y="59" width="16" height="44" rx="6" fill={mint} /></g>)}<path d="M26 74C34 34 60 14 100 18" stroke={white} strokeWidth="6" strokeLinecap="round" strokeDasharray="3 12" fill="none" /><circle cx="26" cy="88" r="16" fill="#eac77b" /><path d="m26 79 8 6-3 9H21l-3-9Z" fill={ink} /></>}
         {name === "handicap" && <><path d="M10 104h100" stroke="#76939f" strokeWidth="5" /><rect x="16" y="58" width="38" height="44" rx="8" fill={white} /><rect x="66" y="28" width="38" height="74" rx="8" fill={mint} /><path d="M26 80h18" stroke={ink} strokeWidth="7" /><path d="M76 65h18m-9-9v18" stroke={ink} strokeWidth="7" /><circle cx="35" cy="34" r="17" fill="#eac77b" /><path d="m35 25 8 6-3 9H30l-3-9Z" fill={ink} /></>}
         {name === "lab" && <><path d="M47 13h28m-22 0v34L24 91c-5 8 0 16 9 16h54c9 0 14-8 9-16L69 47V13" stroke={white} strokeWidth="7" /><path d="m43 72-13 22c-2 4 0 7 5 7h49c5 0 7-3 5-7L76 72c-13-8-20 9-33 0Z" fill={mint} /><circle cx="55" cy="89" r="5" fill={ink} /><circle cx="69" cy="81" r="3" fill={ink} /><circle cx="60" cy="60" r="4" fill={mint} /><circle cx="86" cy="33" r="5" fill={mint} /></>}
         {name === "kelly" && <><g stroke={ink} strokeWidth="3"><path d="M20 88v11c0 8 17 14 38 14s38-6 38-14V88Z" fill={white} /><ellipse cx="58" cy="88" rx="38" ry="14" fill={white} /><path d="M20 72v11c0 8 17 14 38 14s38-6 38-14V72Z" fill={white} /><ellipse cx="58" cy="72" rx="38" ry="14" fill={white} /><path d="M32 23v11c0 8 17 14 38 14s38-6 38-14V23Z" fill={mint} /><ellipse cx="70" cy="23" rx="38" ry="14" fill={mint} /></g><path d="M36 89v10m22-6v11m22-15v10" stroke={ink} strokeWidth="4" /><ellipse cx="70" cy="23" rx="20" ry="6" stroke={ink} strokeWidth="3" /></>}

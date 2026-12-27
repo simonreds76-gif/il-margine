@@ -21,6 +21,8 @@ const groups = [
     { label: "Fair Odds Lab", href: "/fair-odds-lab" },
     { label: "Air Control", href: "/fair-odds-lab/aerial", detail: "Headers and crosses" },
     { label: "Penalty takers", href: "/penalty-takers" },
+    { label: "Free-kick takers", href: "/free-kick-takers" },
+    { label: "Corner takers", href: "/corner-takers" },
     { label: "Mind the Margin", href: "/bookmakers", detail: "Bookmaker margins" },
     { label: "Betting calculators", href: "/calculator" },
     { label: "All betting tools", href: "/tools" },

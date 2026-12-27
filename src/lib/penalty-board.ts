@@ -3,8 +3,9 @@ import type { SeasonPenalty } from "@/lib/club-season-penalties";
 
 export type BoardRow = {
   slug: string; club: string; url: string; crest: string; initials: string; league: string; leagueLabel: string;
-  /** First, second and third choice as filed. */ players: { name: string; photo: string | null }[];
+  /** First, second and third choice as filed. */ players: { name: string; photo: string | null; note?: string }[];
   taken: number; scored: number;
+  /** Corners or free kicks, in place of penalties scored. */ tally?: { count: string; text: string };
 };
 
 /** What the club lists show: the order as it is filed, and this season's league penalties. */

@@ -213,7 +213,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
           <ClubPenaltyLog clubUrl={team.relativeUrl} club={team.team} />
         </> : <ClubPenaltyReports clubUrl={team.relativeUrl} club={team.team} />}
 
-        {setPieces ? <ClubSetPieces club={team.team} row={setPieces} crest={team.logoPath} /> : null}
+        {setPieces ? <ClubSetPieces club={team.team} row={setPieces} crest={team.logoPath} league={{ key: team.leagueKey, label: team.leagueLabel }} /> : null}
 
         <section className={styles.section} aria-labelledby="club-questions">
           <h2 id="club-questions">{team.team} penalty taker FAQ</h2>
