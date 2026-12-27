@@ -159,10 +159,11 @@ def main() -> int:
     # Required production inputs: a failed rebuild must not price with stale tables.
     run_cmd(
         [sys.executable, str(ROOT / "scripts" / "refresh-tennis-context-serial.py"),
-         "--root", str(ROOT)],
+         "--root", str(ROOT), "--budget", "600"],
         label="0/6 Live altitude, leftie and big-server inputs",
         fatal=True,
-        timeout_seconds=240,
+        # A busy PC needed more than 200 s on 26 Dec 2026 and the whole night run stopped.
+        timeout_seconds=620,
     )
 
     if not args.skip_recent_activity:
