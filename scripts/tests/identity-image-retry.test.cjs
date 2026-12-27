@@ -88,7 +88,6 @@ test("served surfaces use the identity resolver, with a confirmed club and date 
     "src/lib/lab-crest.ts",
     "src/lib/lab-board-view.ts",
     "src/lib/tip-artwork.ts",
-    "src/app/fair-odds-lab/page.tsx",
     "src/app/model-monitor/shared.tsx",
   ])
     assert.match(code(f), /football-identity-artwork/, f);

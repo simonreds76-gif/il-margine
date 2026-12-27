@@ -63,29 +63,3 @@ export type LabArtifact = {
   signals: Signal[];
   isMock: boolean;
 };
-
-export type LabHighlight = {
-  kind?: "issued_call" | "price_comparison";
-  /** The club's published penalty-takers page, when the club resolves to exactly one. */
-  href?: string;
-  playerPhotoUrl?: string;
-  id: string;
-  date: string;
-  kickoff?: string;
-  competition: string;
-  league?: string;
-  match: string;
-  player: string;
-  team?: string;
-  bestBookmaker: string;
-  bestOdds: number;
-  fairOdds: number;
-  modelChancePct: number;
-  marketChancePct: number;
-  priceGapPp: number;
-  goalsScored: number;
-  superSubWin?: boolean;
-  superSubReplacement?: string;
-  superSubReplacementGoals?: number;
-  settledAt?: string;
-};

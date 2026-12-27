@@ -65,7 +65,7 @@ test("Atlas choices override automatic hits only for the exact season, club and 
 
 test("all football portrait surfaces use the guarded renderer", () => {
   for (const file of ["app/football-atlas/clubs/[club]/ClubForm","components/football-atlas/PlayerPicker",
-    ...["DailyPitchBoard","TacticalPitch","FixtureResearchView","LabHitsSection"].map(n=>"components/fair-odds-lab/"+n)]) {
+    ...["DailyPitchBoard","TacticalPitch","FixtureResearchView","LikelyScorers"].map(n=>"components/fair-odds-lab/"+n)]) {
     assert.match(fs.readFileSync(path.join(root,file+".tsx"),"utf8"), /<PlayerPortrait\b/,file);
   }
   for (const file of ["app/tips/[slugId]/page",
