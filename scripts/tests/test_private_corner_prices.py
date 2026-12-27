@@ -107,6 +107,26 @@ class PrivateCorners(unittest.TestCase):
         cards["away"] = "South (Corners)"
         self.assertFalse(c.extract(data, T)["cards"])
 
+    def test_max_bet_comes_from_the_period_when_the_line_has_none(self):
+        data = board()
+        cards = copy.deepcopy(data["events"][1])
+        cards.update(home="North (Bookings)", away="South (Bookings)", league_name="Example Bookings", event_id=303)
+        period = cards["periods"]["num_0"]
+        period["totals"] = {"4.5": dict(points=4.5, over=2.0, under=1.8)}
+        period["meta"] = {"max_total": 250, "max_spread": 900, "note": "do not persist"}
+        data["events"].append(cards)
+        result = c.extract(data, T)
+        self.assertEqual(result["cards"][0]["max"], 250)
+        self.assertEqual(result["lines"][0]["max"], 125)
+        self.assertEqual(result["card_fields"], ["max_spread", "max_total", "note", "over", "points", "under"])
+        self.assertNotIn("do not persist", json.dumps(result))
+        period["totals"]["4.5"]["max"] = 100
+        self.assertEqual(c.extract(data, T)["cards"][0]["max"], 100, "the line's own figure comes first")
+        del period["totals"]["4.5"]["max"]
+        for value in (None, 0, "x", -5):
+            period["meta"]["max_total"] = value
+            self.assertNotIn("max", c.extract(data, T)["cards"][0], value)
+
     def test_wrong_sport(self):
         with self.assertRaises(ValueError):
             c.extract(dict(sport_id=2, events=[]), T)

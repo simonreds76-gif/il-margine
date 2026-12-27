@@ -26,9 +26,14 @@ def seconds(text):
     return round(datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp())
 
 
+# In too many team names to show that two matches are the same one.
+COMMON = {"united", "city", "town", "rovers", "athletic", "wanderers", "county", "albion", "sporting", "real", "club", "women"}
+
+
 def words(name):
     text = unicodedata.normalize("NFKD", name.replace("ø", "o").replace("Ø", "O")).encode("ascii", "ignore").decode()
-    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 3} or {text.lower().strip()}
+    found = {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 3}
+    return found - COMMON or found or {text.lower().strip()}
 
 
 def fair_over(over, under):
