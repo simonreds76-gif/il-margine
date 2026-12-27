@@ -203,9 +203,9 @@ test('Rennes keeps Tambouret before 14 December and uses Regragui thereafter', (
   assert.equal(current.clubs, oldFixture.clubs);
 });
 
-test('the Ipswich coach shows his own credited photo on every coming match', () => {
+test('the Ipswich and Rennes coaches show their own credited photo on every coming match', () => {
   const manifest = JSON.parse(readFileSync(new URL('../../public/manager-atlas/portraits.json', import.meta.url)));
-  for (const [providerId, name, key] of [['c-b7391d07d03577618695a71f', 'Sone Aluko (interim)', 'coach-sone-aluko']]) {
+  for (const [providerId, name, key] of [['c-b7391d07d03577618695a71f', 'Sone Aluko (interim)', 'coach-sone-aluko'], ['c-d2f3d8e9f5f61b8e5927ef43', 'Walid Regragui', 'coach-walid-regragui']]) {
     const entry = manifest[key], appointment = reviews.clubs[providerId];
     // Once somebody else is in charge this check no longer applies.
     if (appointment.name !== name) continue;
