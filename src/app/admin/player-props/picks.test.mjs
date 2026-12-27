@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { gradeOf, ladderOf, readSnapshot, rowsFor } from "./picks.ts";
+import { gradeOf, ladderOf, positionLine, readSnapshot, rowsFor } from "./picks.ts";
 
 const read = "2026-12-26T10:00:00Z";
 const pick = (id, chance, odds, extra = {}) => {
@@ -103,4 +103,12 @@ test("shots and shots on target of one player are one tip, also at a chosen book
 test("a player who may not start is no better than a B at any bookmaker", () => {
   const s = { ...snapshot, picks: [pick("maybe", 0.5, { Bet365: 2.6 }, { doubt: true, grade: "B" })] };
   assert.deepEqual(rowsFor(s, { ...all, book: "Bet365" }).map((r) => r.shownGrade), ["B"]);
+});
+
+test("tonight's position comes with his own record there", () => {
+  const role = { name: "left back or wing back", moved: true, last: [4, 6, 2], over: 2 };
+  assert.equal(positionLine(role), "Position tonight: left back or wing back, not his usual one. There he beat this line in 2 of 3 starts: 4, 6, 2.");
+  assert.equal(positionLine({ name: "striker", moved: false, last: [], over: 0 }), "Position tonight: striker. No starts there in our team sheets yet.");
+  const s = readSnapshot(JSON.stringify({ ...snapshot, picks: [pick("a", 0.5, { Bet365: 2.6 }, { role })] }));
+  assert.deepEqual(rowsFor(s, all)[0].role, role);
 });
