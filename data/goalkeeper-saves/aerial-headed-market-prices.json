@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T09:57:10Z",
+  "generated_at": "2026-12-27T11:54:14Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -7723,13 +7723,13 @@
       "home": "Coventry City",
       "away": "Chelsea FC",
       "kickoff": "2026-12-27T14:00:00Z",
-      "captured_at": "2026-12-27T09:57:10Z",
+      "captured_at": "2026-12-27T11:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-27T06:56:01.258Z",
+          "updatedAt": "2026-12-27T11:23:10.115Z",
           "odds": [
             {
               "label": "Bobby Thomas",
@@ -7739,7 +7739,7 @@
             {
               "label": "Brandon Thomas-Asante",
               "hdp": 0.5,
-              "over": "5.50"
+              "over": "5.00"
             },
             {
               "label": "Cole Palmer",
@@ -7769,7 +7769,7 @@
             {
               "label": "Joao Pedro",
               "hdp": 0.5,
-              "over": "2.80"
+              "over": "2.75"
             },
             {
               "label": "Josh Acheampong",
@@ -7794,12 +7794,12 @@
             {
               "label": "Milan van Ewijk",
               "hdp": 0.5,
-              "over": "26.00"
+              "over": "31.00"
             },
             {
               "label": "Moises Caicedo",
               "hdp": 0.5,
-              "over": "26.00"
+              "over": "23.00"
             },
             {
               "label": "Morgan Rogers",
@@ -7835,23 +7835,1102 @@
       "home": "Coventry City",
       "away": "Chelsea FC",
       "kickoff": "2026-12-27T14:00:00Z",
-      "captured_at": "2026-12-27T09:57:10Z",
+      "captured_at": "2026-12-27T11:54:14Z",
       "bookmaker": "Bet365",
-      "source": "odds-api.io/v3/odds/multi",
-      "markets": []
+      "source": "moviodds_bet365",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "odds": [
+            {
+              "label": "Bobby Thomas (1)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687495",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Bobby Thomas",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Brandon Thomas-Asante (1)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687503",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Brandon Thomas-Asante",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Caleb Yirenkyi (1)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687510",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Caleb Yirenkyi",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Ellis Simms (1)",
+              "hdp": 0.5,
+              "over": 4,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687515",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Ellis Simms",
+                "odds_dec": 4,
+                "odds_frac": "3/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Ephron Mason-Clark (1)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687523",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Ephron Mason-Clark",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Ethan Pinnock (1)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687532",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Ethan Pinnock",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Frank Onyeka (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687539",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Frank Onyeka",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Gustavo Hamer (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687547",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Gustavo Hamer",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jack Rudoni (1)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687553",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Jack Rudoni",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jay Dasilva (1)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687561",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Jay Dasilva",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Joel Latibeaudiere (1)",
+              "hdp": 0.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687568",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Joel Latibeaudiere",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Kaine Kesler-Hayden (1)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687576",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Kaine Kesler-Hayden",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Loum Tchaouna (1)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687582",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Loum Tchaouna",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Matt Grimes (1)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687588",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Matt Grimes",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Milan van Ewijk (1)",
+              "hdp": 0.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687596",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Milan van Ewijk",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Sidiki Cherif (1)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687601",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Sidiki Cherif",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Stephen Mfuni (1)",
+              "hdp": 0.5,
+              "over": 4.5,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687608",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Stephen Mfuni",
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-26T00:26:56.291211219Z"
+              }
+            },
+            {
+              "label": "Tatsuhiro Sakamoto (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687625",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Tatsuhiro Sakamoto",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Victor Torp (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687631",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Victor Torp",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Yann Gboho (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767687638",
+                "n2": "Coventry",
+                "side": "1+",
+                "line": "Yann Gboho",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Cole Palmer (2)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767690933",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Cole Palmer",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Danny Welbeck (2)",
+              "hdp": 0.5,
+              "over": 4.333333333333334,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767690944",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Danny Welbeck",
+                "odds_dec": 4.333333333333334,
+                "odds_frac": "10/3",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Joao Pedro (2)",
+              "hdp": 0.5,
+              "over": 3.4,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767690965",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Joao Pedro",
+                "odds_dec": 3.4,
+                "odds_frac": "12/5",
+                "ts": "2026-12-27T10:45:57.093189953Z"
+              }
+            },
+            {
+              "label": "Estevao (2)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767690998",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Estevao",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Geovany Quenda (2)",
+              "hdp": 0.5,
+              "over": 3.4,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691009",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Geovany Quenda",
+                "odds_dec": 3.4,
+                "odds_frac": "12/5",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Jamie Bynoe-Gittens (2)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691019",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Jamie Bynoe-Gittens",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jordan Henderson (2)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691037",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Jordan Henderson",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jorrel Hato (2)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691055",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Jorrel Hato",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-27T10:45:57.093189953Z"
+              }
+            },
+            {
+              "label": "Josh Acheampong (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691075",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Josh Acheampong",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Pedro Neto (2)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691115",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Pedro Neto",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Malo Gusto (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691131",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Malo Gusto",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Marco Palestra (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691147",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Marco Palestra",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Maxence Lacroix (2)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691176",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Maxence Lacroix",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Moises Caicedo (2)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691191",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Moises Caicedo",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Morgan Rogers (2)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691209",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Morgan Rogers",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Pep Chavarria (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691225",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Pep Chavarria",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Romeo Lavia (2)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691244",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Romeo Lavia",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Valentin Barco (2)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691273",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Valentin Barco",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-27T10:45:57.093189953Z"
+              }
+            },
+            {
+              "label": "Wesley Fofana (2)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767691293",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Wesley Fofana",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Brandon Thomas-Asante (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767870870",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Brandon Thomas-Asante",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jorrel Hato (2)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767870883",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Jorrel Hato",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Yann Gboho (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767870915",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Yann Gboho",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jack Rudoni (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767870979",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Jack Rudoni",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Jordan Henderson (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767870989",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Jordan Henderson",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Geovany Quenda (2)",
+              "hdp": 1.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871001",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Geovany Quenda",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Geovany Quenda (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871010",
+                "n2": "Chelsea",
+                "side": "3+",
+                "line": "Geovany Quenda",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Maxence Lacroix (2)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871019",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Maxence Lacroix",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-27T10:45:57.093189953Z"
+              }
+            },
+            {
+              "label": "Ellis Simms (1)",
+              "hdp": 1.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871028",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Ellis Simms",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Joao Pedro (2)",
+              "hdp": 1.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871040",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Joao Pedro",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Joao Pedro (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871054",
+                "n2": "Chelsea",
+                "side": "3+",
+                "line": "Joao Pedro",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Valentin Barco (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871059",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Valentin Barco",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Stephen Mfuni (1)",
+              "hdp": 1.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871067",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Stephen Mfuni",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T05:15:24.281856017Z"
+              }
+            },
+            {
+              "label": "Ephron Mason-Clark (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871074",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Ephron Mason-Clark",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Cole Palmer (2)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871091",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Cole Palmer",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            },
+            {
+              "label": "Morgan Rogers (2)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871102",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Morgan Rogers",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Pedro Neto (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871111",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Pedro Neto",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Bobby Thomas (1)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871118",
+                "n2": "Coventry",
+                "side": "2+",
+                "line": "Bobby Thomas",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Wesley Fofana (2)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871126",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Wesley Fofana",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-24T15:14:34.452753688Z"
+              }
+            },
+            {
+              "label": "Danny Welbeck (2)",
+              "hdp": 1.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121601",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "767871134",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Danny Welbeck",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T10:46:46.285819171Z"
+              }
+            }
+          ],
+          "source": "moviodds_bet365",
+          "source_event_id": "205121601",
+          "source_group_id": "177727",
+          "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
+          "captured_at": "2026-12-27T11:53:50.158429086Z",
+          "updatedAt": "2026-12-27T10:46:46.285819171Z",
+          "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
+          "raw_group_status": {
+            "polled_at": "2026-12-27T11:53:50.158429086Z"
+          },
+          "source_site": "com"
+        }
+      ]
     },
     {
       "event_id": "72221530",
       "home": "Manchester United",
       "away": "Nottingham Forest",
       "kickoff": "2026-12-27T16:30:00Z",
-      "captured_at": "2026-12-27T09:57:10Z",
+      "captured_at": "2026-12-27T11:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-27T08:47:51.153Z",
+          "updatedAt": "2026-12-27T11:00:37.444Z",
           "odds": [
             {
               "label": "Amad Diallo",
@@ -7891,12 +8970,12 @@
             {
               "label": "Igor Jesus",
               "hdp": 0.5,
-              "over": "2.40"
+              "over": "2.50"
             },
             {
               "label": "Liam Delap",
               "hdp": 0.5,
-              "over": "3.60"
+              "over": "3.75"
             },
             {
               "label": "Lisandro Martinez",
@@ -7967,7 +9046,7 @@
       "home": "Manchester United",
       "away": "Nottingham Forest",
       "kickoff": "2026-12-27T16:30:00Z",
-      "captured_at": "2026-12-27T09:57:10Z",
+      "captured_at": "2026-12-27T11:54:14Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -7977,13 +9056,13 @@
       "home": "Crystal Palace",
       "away": "Arsenal FC",
       "kickoff": "2026-12-27T19:00:00Z",
-      "captured_at": "2026-12-27T09:57:10Z",
+      "captured_at": "2026-12-27T11:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-27T05:33:35.119Z",
+          "updatedAt": "2026-12-27T10:53:13.527Z",
           "odds": [
             {
               "label": "Ben White",
@@ -8003,17 +9082,17 @@
             {
               "label": "Chris Richards",
               "hdp": 0.5,
-              "over": "6.50"
+              "over": "7.00"
             },
             {
               "label": "Daichi Kamada",
               "hdp": 0.5,
-              "over": "23.00"
+              "over": "21.00"
             },
             {
               "label": "Declan Rice",
               "hdp": 0.5,
-              "over": "11.00"
+              "over": "10.00"
             },
             {
               "label": "Gabriel Magalhaes",
@@ -8079,7 +9158,7 @@
       "home": "Crystal Palace",
       "away": "Arsenal FC",
       "kickoff": "2026-12-27T19:00:00Z",
-      "captured_at": "2026-12-27T09:57:10Z",
+      "captured_at": "2026-12-27T11:54:14Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
