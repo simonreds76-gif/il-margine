@@ -60,3 +60,9 @@ test('the Lab says "not compared" in one way and never points readers to interna
   assert.match(board, /Not compared/);
   assert.doesNotMatch(board, />Held<|signal file|promotion cover|Comparison held/);
 });
+
+test('every link inside a menu has a mark, and the desktop bar stays words only', () => {
+  const nav = read('src/components/GlobalNav.tsx'), list = name => new RegExp(`const ${name}: MenuLink\\[\\] = \\[([\\s\\S]*?)\\n\\];`).exec(nav)[1].trim().split('\n');
+  for (const name of ['TIP_LINKS', 'PRIMARY_LINKS', 'RESOURCE_LINKS']) for (const line of list(name)) { assert.match(line, /mark: "/, line); assert.match(line, /label: "[^"]+"/, line); }
+  for (const [bar] of nav.matchAll(/PRIMARY_LINKS\.slice\([^)]*\)\.map[^\n]*/g)) assert.doesNotMatch(bar, /ToolEmblem/);
+});
