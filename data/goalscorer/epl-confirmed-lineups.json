@@ -1,34 +1,34 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Carl Rushworth",
-        "Jay DaSilva",
-        "Ethan Pinnock",
-        "Stephen Mfuni",
-        "Milan van Ewijk",
         "Bobby Thomas",
-        "Victor Torp",
+        "Ethan Pinnock",
+        "Aurèle Amenda",
+        "Milan van Ewijk",
         "Gustavo Hamer",
+        "Victor Torp",
+        "Stephen Mfuni",
         "Yann Gboho",
         "Tatsuhiro Sakamoto",
-        "Brandon Thomas-Asante"
+        "Sidiki Cherif"
       ],
       "away_players": [
         "Emiliano Martínez",
-        "Pep Chavarría",
-        "Moisés Caicedo",
-        "Wesley Fofana",
+        "Malo Gusto",
         "Josh Acheampong",
-        "Roméo Lavia",
+        "Maxence Lacroix",
+        "Pep Chavarría",
         "Jordan Henderson",
+        "Moisés Caicedo",
         "Cole Palmer",
         "Morgan Rogers",
         "Pedro Neto",
-        "Danny Welbeck"
+        "João Pedro"
       ],
       "home_starters": [
         {
@@ -41,14 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Jay DaSilva",
+          "name": "Bobby Thomas",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cf696d0f669853710de6ff42"
+          "lineup_player_key": "125498e74cb892a3ed9b7138"
         },
         {
           "name": "Ethan Pinnock",
@@ -61,14 +61,14 @@
           "lineup_player_key": "8771d7be1104a752f803f2a8"
         },
         {
-          "name": "Stephen Mfuni",
+          "name": "Aurèle Amenda",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "9cada4eb98e4154e6df17311"
+          "lineup_player_key": "f256a2b439f35b585a7dac89"
         },
         {
           "name": "Milan van Ewijk",
@@ -81,14 +81,14 @@
           "lineup_player_key": "d0e19dc102d5246f722724e9"
         },
         {
-          "name": "Bobby Thomas",
+          "name": "Gustavo Hamer",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "125498e74cb892a3ed9b7138"
+          "lineup_player_key": "cc0b731f68113e8e2427d583"
         },
         {
           "name": "Victor Torp",
@@ -101,14 +101,14 @@
           "lineup_player_key": "40fa3df3a2b5e1385d1b28ab"
         },
         {
-          "name": "Gustavo Hamer",
+          "name": "Stephen Mfuni",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cc0b731f68113e8e2427d583"
+          "lineup_player_key": "9cada4eb98e4154e6df17311"
         },
         {
           "name": "Yann Gboho",
@@ -131,14 +131,14 @@
           "lineup_player_key": "313962ffbe18eb63c9667efa"
         },
         {
-          "name": "Brandon Thomas-Asante",
+          "name": "Sidiki Cherif",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a94395d5d3d28afa92a3edea"
+          "lineup_player_key": "218fb98723c82945cbc6ab6f"
         }
       ],
       "away_starters": [
@@ -152,34 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Pep Chavarría",
+          "name": "Malo Gusto",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "285fa491408f971039f5d9ca"
-        },
-        {
-          "name": "Moisés Caicedo",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "34cd21972db4bc5eba7eb0c7"
-        },
-        {
-          "name": "Wesley Fofana",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "cd5153aa58f20b5b9637891b"
+          "lineup_player_key": "064e6fde24ba5635e1833a1b"
         },
         {
           "name": "Josh Acheampong",
@@ -192,14 +172,24 @@
           "lineup_player_key": "03a24e4ccfd88bb622ac0211"
         },
         {
-          "name": "Roméo Lavia",
+          "name": "Maxence Lacroix",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ae3f916b45c806031c66db3c"
+          "lineup_player_key": "8de11bb222b6559a6ef3e464"
+        },
+        {
+          "name": "Pep Chavarría",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "285fa491408f971039f5d9ca"
         },
         {
           "name": "Jordan Henderson",
@@ -210,6 +200,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "985b9b4e6bfd5b22b4546a81"
+        },
+        {
+          "name": "Moisés Caicedo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "34cd21972db4bc5eba7eb0c7"
         },
         {
           "name": "Cole Palmer",
@@ -242,14 +242,14 @@
           "lineup_player_key": "fa34cdcdcf7fae8bc0e736db"
         },
         {
-          "name": "Danny Welbeck",
+          "name": "João Pedro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "862340ade9d3fc5e9aa4ee6c"
+          "lineup_player_key": "a7f97dc8253f17a802e57411"
         }
       ],
       "home_subs": [],
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-27T14:00:00+00:00",
       "home_team": "Coventry City",
       "away_team": "Chelsea",
-      "observed_at": "2026-12-26T16:39:11.190278+00:00",
-      "changed_at": "2026-12-26T16:39:11.190278+00:00",
+      "observed_at": "2026-12-27T13:56:33.610220+00:00",
+      "changed_at": "2026-12-27T13:56:33.610220+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-6c730caeb1aa23a716a1ead0",
+        "kickoff_utc": "2026-12-27T14:00:00+00:00",
+        "lineup_fingerprint": "3d10287362574be5c608",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
