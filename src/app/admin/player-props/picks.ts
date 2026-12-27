@@ -15,7 +15,7 @@ export type Pick = {
   landed?: [number, number] | null;
   /** 4 of his last 20 or fewer: never better than a B. Set by panel.py. */
   rare?: boolean;
-  /** Under 85% to start and the teams are not out: no better than a B until they are. Set by panel.py. */
+  /** Under 75% to start and the teams are not out: no better than a B until they are. Set by panel.py. */
   doubt?: boolean;
   /** The lower of his shots and shots on target: for information, not a second tip. */
   second?: boolean;
