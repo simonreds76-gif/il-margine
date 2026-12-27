@@ -166,3 +166,13 @@ At most one alert per match on the teams and one on the goals. "Take" is 1.02 ti
 **What this cannot show.** Going further is not profit. Simone bets at soft books, and in the timed odds history bet365 was 1% or more above fair five minutes after a move in 14 of 353 cases. These six books send no stakes or limits, so real volume is not known.
 
 **What follows v4 from the next collector worker after this is merged.** The football alerts in the private chat. Basketball alerts stay on v3. The desk and the paper record stay as they are until a later change.
+
+## Which book knows the winner (registered 27 Dec 2026 11:34 UK)
+
+Simone's question: does Macau hold lower odds on the side that ends up winning, apart from any move? All six books are scored the same way.
+
+- An hour before kick-off, margins removed, count each side (home or away) a book rates at least 1 point higher than the median of at least three others.
+- Extra wins: how often those sides won, less what the other books said. ROI: at the best odds of the other books.
+- Counts matches from 27 Dec 13:00 UK. First reading at 400 sides of a book, the answer at 1,100. Ranges are 95% by match. With six books, one that looks good at the first reading is not proof.
+- No rule, alert or stake uses it.
+- A first look at the 293 matches before that shaped nothing here and settled nothing: every book's range includes zero.

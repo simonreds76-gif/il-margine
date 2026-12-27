@@ -1454,6 +1454,76 @@ def money_text(db, s, runs, read, now):
     )
 
 
+# Book opinion, registered 27 Dec 2026 (Simone's question): does a book hold lower odds on the side that ends up winning,
+# apart from any move? A book with a bigger margin is lower on everything, so margins come out first. Each side a book
+# rates at least a point higher than the others is counted an hour before kick-off, and set against what they said.
+OPINION_FROM = datetime(2026, 12, 27, 13, tzinfo=w.UK).timestamp()
+OPINION_AT = 3600
+OPINION_STEP = 0.01
+
+
+def opinions(runs, results, now):
+    """One row for each side a book rates higher than at least three others."""
+    grouped = {}
+    for series, start, end, prices in runs:
+        try:
+            sport, event, kickoff, book, market, period, _ = json.loads(series)
+            if sport != "football" or market != "1x2" or period != "full_time" or event not in results or kickoff > now:
+                continue
+            quoted = {s: float(v) for s, v in json.loads(prices).items()}
+        except (ValueError, TypeError):
+            continue
+        held = grouped.setdefault((event, round(kickoff)), ({}, set()))
+        held[1].update((float(start), float(end)))
+        if set(quoted) == {"home", "draw", "away"} and min(quoted.values()) > 1:
+            held[0].setdefault(book, []).append((float(start), float(end), quoted))
+    out = []
+    for (event, kickoff), (books, scans) in sorted(grouped.items()):
+        t, order = kickoff - OPINION_AT, ("home", "draw", "away")
+        seen, odds = last_scan(sorted(scans), t), {}
+        for book, part in books.items():
+            quoted = standing(sorted(part, key=lambda r: r[0]), t, GRACE, seen)
+            if quoted:
+                odds[book] = [quoted[s] for s in order]
+        chances = {book: fair(v) for book, v in odds.items()}
+        home, away = results[event]
+        for book in odds:
+            others = [o for o in odds if o != book]
+            for i, won in ((0, home > away), (2, away > home)):
+                said = statistics.median(chances[o][i] for o in others) if len(others) >= 3 else None
+                if said is not None and chances[book][i] - said >= OPINION_STEP:
+                    best = max(odds[o][i] for o in others)
+                    out.append({"book": book, "match": event, "kickoff": kickoff, "own": chances[book][i], "said": said, "won": won, "profit": best - 1 if won else -1.0})
+    return out
+
+
+def opinion_section(rows):
+    out = [
+        "",
+        "## Which book knows the winner (registered 27 Dec: matches from 27 Dec 13:00 UK)",
+        "",
+        "Sides a book rates at least 1 point higher than the others an hour before kick-off, margins removed. Extra wins = how often they won "
+        "less what the other books said. ROI at the best odds of the other books. First reading at 400 sides of a book, the answer at 1,100.",
+        "",
+        "| Book | Sides | Others said | Book said | Won | Extra wins, points | ROI |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for book in sorted(BOOK_NAMES):
+        mine = [r for r in rows if r["book"] == book and r["kickoff"] >= OPINION_FROM]
+        if not mine:
+            out.append(f"| {BOOK_NAMES[book]} | 0 | | | | | |")
+            continue
+        extra, roi = [(r["match"], r["won"] - r["said"]) for r in mine], [(r["match"], r["profit"]) for r in mine]
+
+        def cell(pairs, unit):
+            middle, spread = 100 * statistics.mean(v for _, v in pairs), interval(pairs) if len({m for m, _ in pairs}) >= 20 else None
+            return f"{middle:+.1f}{unit}" + (f" ({100 * spread[0]:+.1f} to {100 * spread[1]:+.1f})" if spread else " (too few)")
+
+        said, own, won = (100 * statistics.mean(r[k] for r in mine) for k in ("said", "own", "won"))
+        out.append(f"| {BOOK_NAMES[book]} | {len(mine)} | {said:.0f}% | {own:.0f}% | {won:.0f}% | {cell(extra, '')} | {cell(roi, '%')} |")
+    return out
+
+
 RECORD = "paper-record-v1.bin"
 
 
@@ -1693,6 +1763,7 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
         if sport == "football":
             signals, old = replay_money(moves, runs, results, now)
             out += fourth_section(signals, old, events)
+            out += opinion_section(opinions(runs, results, now))
         out += section("Test matches, rule v1 (kept for comparison)", [r for r in old_rows if r["test"]], False)
         out += section("Earlier matches, rule v2 (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
         out += section("Earlier matches, rule v1 (already seen, exploratory only)", [r for r in old_rows if not r["test"]], False)

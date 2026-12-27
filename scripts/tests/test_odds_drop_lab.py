@@ -944,5 +944,42 @@ class WiringTests(unittest.TestCase):
             self.assertEqual(text.count("/scripts/" + path.name + "\n"), 3, path.name)
 
 
+class OpinionTests(unittest.TestCase):
+    KICK = lab.OPINION_FROM + 7200
+
+    def rows(self, books, result=(1, 0)):
+        runs = [
+            (json.dumps(["football", "e", self.KICK, book, "1x2", "full_time", ""]), self.KICK - 20000, self.KICK - 300, json.dumps(dict(zip(("home", "draw", "away"), odds))))
+            for book, odds in books.items()
+        ]
+        return lab.opinions(runs, {"e": result}, self.KICK + 9000)
+
+    def test_a_bigger_margin_alone_is_not_an_opinion(self):
+        fair = (2.0, 4.0, 4.0)
+        books = {b: [1 / (1 / o) ** (1 / 1.03) for o in fair] for b in ("crown", "sbobet", "m8bet")}
+        books["macau"] = [1 / (1 / o) ** (1 / 1.12) for o in fair]
+        self.assertLess(books["macau"][0], books["crown"][0])
+        self.assertEqual(self.rows(books), [])
+
+    def test_a_side_rated_higher_is_counted_and_paid_at_the_others_best(self):
+        books = {b: [2.1, 3.3, 3.6] for b in ("crown", "sbobet", "m8bet")}
+        books["crown"], books["macau"] = [2.15, 3.3, 3.5], [1.9, 3.3, 4.2]
+        found = self.rows(books)
+        self.assertEqual([(r["book"], r["won"], r["profit"]) for r in found if r["book"] == "macau"], [("macau", True, 1.15)])
+        lost = [r for r in self.rows(books, (0, 0)) if r["book"] == "macau"]
+        self.assertEqual((lost[0]["won"], lost[0]["profit"]), (False, -1.0))
+        self.assertGreater(found[0]["own"], found[0]["said"])
+
+    def test_three_other_books_are_needed_and_the_result(self):
+        books = {"crown": [2.1, 3.3, 3.6], "sbobet": [2.1, 3.3, 3.6], "macau": [1.8, 3.4, 4.6]}
+        self.assertEqual(self.rows(books), [])
+
+    def test_the_table_counts_only_matches_after_it_was_registered(self):
+        row = {"book": "macau", "match": "e", "kickoff": lab.OPINION_FROM, "own": 0.5, "said": 0.46, "won": True, "profit": 1.1}
+        text = "\n".join(lab.opinion_section([row, {**row, "kickoff": lab.OPINION_FROM - 1}]))
+        self.assertIn("| Macau | 1 | 46% | 50% | 100% | +54.0 (too few) | +110.0% (too few) |", text)
+        self.assertIn("| Crown | 0 |", text)
+
+
 if __name__ == "__main__":
     unittest.main()
