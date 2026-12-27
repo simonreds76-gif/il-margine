@@ -447,11 +447,17 @@
     "16066613365097517549": "2026-12-27",
     "10694655475173299925": "2026-12-27",
     "13939685571928387112": "2026-12-26",
-    "3875629654611883741": "2026-12-26"
+    "3875629654611883741": "2026-12-26",
+    "15735216157255276497": "2026-12-27"
   },
-  "updated_at": "2026-12-27T19:25:20.270361+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-27T19:55:52.861558+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "6444103350072157334",
+      "reason": "No verified penalty source for Chelsea at Coventry City"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20046,12 +20052,12 @@
       "state": "pending",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-27T18:25:23.485667+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-27T19:55:52.861558+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Chelsea at Coventry City",
-      "next_attempt": "2026-12-27T19:25:23.485667+00:00"
+      "next_attempt": "2026-12-27T20:55:52.861558+00:00"
     },
     "15735216157255276497": {
       "league": "epl",
@@ -20075,15 +20081,18 @@
       },
       "date": "2026-12-27",
       "report_key": "15735216157255276497",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-27T18:25:23.485667+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-27T19:55:52.861558+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Nottingham Forest at Manchester United",
-      "next_attempt": "2026-12-27T19:25:23.485667+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "private_feed",
+      "verified_at": "2026-12-27T19:55:52.861558+00:00",
+      "penalty_count": 0
     },
     "1538640240193079167": {
       "league": "epl",
@@ -21070,7 +21079,7 @@
     },
     "20261222": {
       "ok": true,
-      "checked_at": "2026-12-27T16:57:56.302295+00:00",
+      "checked_at": "2026-12-27T19:55:52.861558+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21098,7 +21107,7 @@
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-27T19:25:20.270361+00:00",
+      "checked_at": "2026-12-27T19:55:52.861558+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21113,7 +21122,7 @@
     },
     "20261227": {
       "ok": true,
-      "checked_at": "2026-12-27T19:25:20.270361+00:00",
+      "checked_at": "2026-12-27T19:55:52.861558+00:00",
       "expected": 3,
       "match_ids": [
         "1538640240193079167",
@@ -21126,8 +21135,8 @@
   "coverage": {
     "expected": 453,
     "linked_duplicate_ids": 3,
-    "verified": 448,
-    "pending": 5,
+    "verified": 449,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
