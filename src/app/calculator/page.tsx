@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 
 export const dynamic = "force-static";
 const title = "Betting Calculators: Fair Odds, Kelly & Football | Il Margine";
-const description = "Five free betting calculators: 1X2, double chance and draw no bet, devig (no-vig) fair odds, Kelly staking, closing line value and a returns simulator.";
+const description = "Six free betting calculators: double chance and draw no bet, Asian handicap, devig (no-vig) fair odds, Kelly staking, closing line value and a returns simulator.";
 export const metadata = pageMetadata({ path: "/calculator", title, description });
 
 const faqs = [
@@ -24,7 +24,7 @@ const faqs = [
 export default function CalculatorsPage() {
   return <div className="calc-page"><main className="site-container">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Betting calculators", description, url: `${BASE_URL}/calculator`, mainEntity: { "@type": "ItemList", itemListElement: CALCULATORS.map((tool, i) => ({ "@type": "ListItem", position: i + 1, name: `${tool.title} calculator`, url: `${BASE_URL}${tool.href}` })) } }) }} />
-    <PageHeading title="Betting calculators" icon="tools" parent={{ href: "/tools", label: "Betting tools" }}><p>Five free calculators. Pick the question you have, type in your odds and get the answer.</p></PageHeading>
+    <PageHeading title="Betting calculators" icon="tools" parent={{ href: "/tools", label: "Betting tools" }}><p>Six free calculators. Pick the question you have, type in your odds and get the answer.</p></PageHeading>
     <div className={styles.cards}>{CALCULATORS.map(tool => <Link key={tool.key} href={tool.href} prefetch={false} className={styles.card}>
       <div className={styles.top}><ToolEmblem name={tool.icon} className={styles.art} /><div><h2>{tool.title}</h2><p className={styles.question}>{tool.question}</p></div></div>
       <p>{tool.description}</p>

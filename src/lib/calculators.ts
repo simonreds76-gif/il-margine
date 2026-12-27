@@ -1,11 +1,14 @@
 import type { ToolEmblemName } from "@/components/ToolEmblem";
 
-export type CalculatorKey = "football" | "devig" | "kelly" | "closing" | "returns";
+export type CalculatorKey = "football" | "handicap" | "devig" | "kelly" | "closing" | "returns";
 /** Every calculator, in the one order used on the hub, the strip above each tool, the tools page and the sitemap. */
 export const CALCULATORS: { key: CalculatorKey; href: string; icon: ToolEmblemName; short: string; title: string; question: string; description: string; example: [string, string, string] }[] = [
   { key: "football", href: "/calculator/football", icon: "football-price", short: "1X2", title: "1X2, double chance and draw no bet",
     question: "What should this football bet pay?", description: "Turn home, draw and away odds into fair odds for double chance and draw no bet.",
     example: ["1.95, 3.50 and 4.20", "Home, draw no bet", "1.46"] },
+  { key: "handicap", href: "/calculator/asian-handicap", icon: "handicap", short: "Handicap", title: "Asian handicap",
+    question: "What does this handicap pay?", description: "See what any line pays for every result, quarter lines included, and get the fair odds from the match odds.",
+    example: ["£10 on −0.75 at 1.95", "Returned if they win by one", "£14.75"] },
   { key: "devig", href: "/calculator/no-vig", icon: "price", short: "Devig", title: "Devig (no-vig fair odds)",
     question: "What are the odds without the margin?", description: "Take the bookmaker’s margin out of two or three prices and see the fair odds and chances left.",
     example: ["1.90 and 1.90", "Fair odds", "2.00"] },
