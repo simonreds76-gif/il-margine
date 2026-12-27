@@ -213,15 +213,6 @@ class LocalFreshness(unittest.TestCase):
             write(self.root, 'data/sackmann/atp_matches_qual_chall_2026.csv', 'tourney_id,tourney_date\n1,20260601\n')
             self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sackmann_matches']['state'], 'STALE')
 
-    def test_tennis_data_pinnacle_gap_is_flagged(self):
-        write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
-              'All-date range: 2026-01-04 -> 2026-11-22\nPSW/PSL date range: 2026-01-04 -> 2026-01-13\n')
-        stamp = (NOW - timedelta(hours=3)).timestamp()
-        os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
-        r = rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']
-        self.assertEqual(r['state'], 'CURRENT')  # the 13 Jan 2026 stop is at source and known
-        self.assertIn('13 Jan 2026', r['detail'])
-
     def test_date_only_field_counts_as_that_day(self):
         write(self.root, 'data/tennis-input-health/player-stats-source.json', {'state': 'ok', 'checked_on': '2026-12-01'})
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['advanced_h2h']['state'], 'STALE')
@@ -335,6 +326,7 @@ class HostedFreshness(unittest.TestCase):
     def releases(self, day='2026-12-15', atp_through='2026-11-22'):
         return {'src/data/return-atlas-release.json': {'checkedAt': '2026-11-23', 'through': atp_through},
                 'src/data/challenger-atlas-release.json': {'checkedAt': day, 'through': day},
+                'src/data/wta-atlas-release.json': {'checkedAt': day, 'through': day, 'bet365RecordedTo': day},
                 'src/data/tennis-matchup-release.json': {'checkedAt': day, 'through': atp_through},
                 'public/tennis-matchday/context.json': {'asOf': day, 'sourceUpdatedAt': f'{day}T10:07:35+00:00'}}
 
@@ -465,21 +457,11 @@ class FrozenOnPurpose(unittest.TestCase):
         self.assertEqual(r['state'], 'FROZEN')
         self.assertIn('OnCourt', r['detail'])
 
-    def test_tennis_data_known_pinnacle_stop_is_not_a_gap(self):
-        write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
-              'All-date range: 2026-01-04 -> 2026-11-22\nPSW/PSL date range: 2026-01-04 -> 2026-01-13\n')
-        stamp = (NOW - timedelta(hours=3)).timestamp()
-        os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
+    def test_tennis_data_is_frozen_since_we_stopped_downloading(self):
         r = rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']
-        self.assertEqual(r['state'], 'CURRENT')
+        self.assertEqual(r['state'], 'FROZEN')
+        self.assertIn('no automated downloads', r['detail'])
         self.assertIn('13 Jan 2026', r['detail'])
-
-    def test_a_new_pinnacle_gap_after_the_known_stop_still_alarms(self):
-        write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
-              'All-date range: 2027-01-04 -> 2027-06-01\nPSW/PSL date range: 2027-01-04 -> 2027-03-01\n')
-        stamp = (NOW - timedelta(hours=3)).timestamp()
-        os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
-        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']['state'], 'GAP')
 
 
 class WaitForMorningRun(unittest.TestCase):
@@ -524,7 +506,7 @@ class WaitForMorningRun(unittest.TestCase):
 
     def test_pc_report_and_every_public_tool_can_wait(self):
         self.assertEqual(set(f.MORNING_RUN_ROWS),
-                         {'pc_pipeline', 'return_atlas', 'challenger_atlas', 'matchup_lab', 'tennis_matchday'})
+                         {'pc_pipeline', 'return_atlas', 'challenger_atlas', 'wta_atlas', 'matchup_lab', 'tennis_matchday'})
 
     def test_recheck_due_while_rows_wait_today(self):
         now = datetime(2026, 12, 18, 11, 3, tzinfo=timezone.utc)
@@ -659,3 +641,33 @@ class VerifiedEmptySlate(unittest.TestCase):
         self.assertEqual([v['state'] for v in out.values()], ['STALE', 'STALE'])
         out = self.check(self.EMPTY, {'status': 'EMPTY_EXPORT_FRESHNESS_UNVERIFIED', 'checked_at': iso(2)})
         self.assertEqual(out['oncourt_import']['state'], 'STALE')
+
+    def after_failed_pricing(self, failed_hours=36, slate_hours=1, **sync):
+        """25 to 27 Dec 2026: pricing failed one night, then only team events were listed, so pricing never ran
+        again to replace its record, while every later run loaded the tables. The row said FAILED for two days."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            healthy(root)
+            write(root, 'data/tennis-input-health/forecast-freshness.json',
+                  {'state': 'CALCULATION_FAILED', 'exit_code': 1, 'imported_at': iso(failed_hours)})
+            write(root, 'data/backtest/masters-qualifying-coverage.json',
+                  {'status': 'team_events_only', 'scheduled_singles': 0, 'generated_at': iso(slate_hours)})
+            write(root, 'data/oncourt/recent-history-sync-status.json', {**self.SYNC, 'checked_at': iso(1.1), **sync})
+            return f.check_input(root, next(i for i in f.INPUTS if i.id == 'oncourt_import'), NOW)
+
+    def test_a_later_empty_run_with_a_verified_import_clears_an_old_pricing_failure(self):
+        for hours in (36, 12):      # late or not, the old record says nothing about the import that followed
+            out = self.after_failed_pricing(failed_hours=hours)
+            self.assertEqual(out['state'], 'CURRENT', out)
+            self.assertIn('Only team events', out['detail'])
+
+    def test_a_pricing_failure_after_the_empty_run_still_alerts(self):
+        self.assertEqual(self.after_failed_pricing(failed_hours=0.5)['state'], 'FAILED')
+
+    def test_an_import_that_did_not_verify_still_alerts_after_a_pricing_failure(self):
+        self.assertEqual(self.after_failed_pricing(status='FAILED')['state'], 'FAILED')
+        self.assertEqual(self.after_failed_pricing(checked_at=iso(37))['state'], 'FAILED')
+        self.assertEqual(self.after_failed_pricing(failed_hours=12, checked_at=iso(13))['state'], 'FAILED')
+
+    def test_an_old_empty_run_does_not_hide_a_newer_pricing_failure(self):
+        self.assertEqual(self.after_failed_pricing(failed_hours=12, slate_hours=13)['state'], 'FAILED')

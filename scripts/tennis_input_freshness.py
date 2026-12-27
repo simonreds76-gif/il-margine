@@ -339,6 +339,14 @@ def check_input(root, item, now):
     result = _check_input(root, item, now)
     if item.id in ('oncourt_import', 'pinnacle_daily') and result['state'] in ('STALE', 'MISSING'):
         result = empty_slate(root, item, now) or result
+    # The import row reads the last pricing record. A failed pricing run followed by a run with nothing to price
+    # leaves that record behind, so go by the later run, if both it and its verified import are newer.
+    elif item.id == 'oncourt_import' and result['state'] == 'FAILED':
+        failed = parse_time(result['last_update'])
+        run = parse_time((read_json(root / EMPTY_SLATE_RECEIPT) or {}).get('generated_at'))
+        later = empty_slate(root, item, now)
+        if later and failed and run > failed and parse_time(later['last_update']) > failed:
+            result = later
     # A table no job writes, accepted on purpose (live Elo): keep its real newest row date, but no daily alert.
     if item.frozen_since and item.writer is None and result['state'] == 'NO_WRITER':
         result = {**result, 'state': 'FROZEN',
