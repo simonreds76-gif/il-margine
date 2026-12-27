@@ -46,7 +46,7 @@ def read(feed, listed, saved, now, stop):
             if found is not None:
                 saved[str(m['id'])] = {**{k: m[k] for k in ('id', 'league_id', 'event_date', 'home_team_id', 'away_team_id')}, 'kicks': found}
                 new += 1
-    except stop as e:
+    except (stop, OSError) as e:  # the feed ran out or stopped answering: keep what was read, the rest waits for next time
         print('Stopped:', e)
     return new
 

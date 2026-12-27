@@ -72,6 +72,17 @@ class Reading(unittest.TestCase):
         fk.read(Feed({1: stats(1), 2: stats(2)}, stop_after=1), [match(1, '2026-12-20'), match(2, '2026-12-21')], saved, NOW, Stop)
         self.assertEqual(list(saved), ['1'])
 
+    def test_what_was_read_is_kept_when_the_feed_stops_answering(self):
+        class Silent(Feed):
+            def get(self, path, **q):
+                if self.asked:
+                    raise OSError('feed did not answer')
+                return super().get(path, **q)
+        saved = {}
+        listed = [match(1, '2026-12-20'), match(2, '2026-12-21'), match(3, '2026-12-22')]
+        self.assertEqual(fk.read(Silent({1: stats(1), 2: stats(2), 3: stats(3)}), listed, saved, NOW, Stop), 1)
+        self.assertEqual(list(saved), ['1'])
+
     def test_a_match_with_no_answer_is_asked_again_next_time(self):
         saved = {}
         fk.read(Feed({}), [match(1, '2026-12-20')], saved, NOW, Stop)
