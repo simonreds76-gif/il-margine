@@ -8,23 +8,28 @@ import { BRAND } from "@/lib/brand";
 import { ATLAS_TOOLS, MATCHDAY_TOOLS } from "@/lib/sport-tools.mjs";
 import ToolEmblem, { type ToolEmblemName } from "./ToolEmblem";
 
+type MenuLink = { href: string; label: string; mark?: ToolEmblemName; description?: string; heading?: string };
 // Names, lines and marks come from src/lib/sport-tools.mjs. Matchday is what is on now, so it is not in the Return Atlas menu.
 const MATCHDAY_LINKS = MATCHDAY_TOOLS.map(tool => ({ href: tool.href, label: tool.title, description: tool.line, image: tool.image! }));
-const ATLAS_LINKS = ATLAS_TOOLS.map((tool, i) => ({ href: tool.href, label: tool.short, description: tool.line, mark: tool.mark as ToolEmblemName, heading: tool.sport !== ATLAS_TOOLS[i - 1]?.sport ? (tool.sport === "football" ? "Football" : "Tennis") : "" }));
+const ATLAS_LINKS: MenuLink[] = ATLAS_TOOLS.map((tool, i) => ({ href: tool.href, label: tool.short, description: tool.line, mark: tool.mark as ToolEmblemName, heading: tool.sport !== ATLAS_TOOLS[i - 1]?.sport ? (tool.sport === "football" ? "Football" : "Tennis") : "" }));
 
-const TIP_LINKS = [{ href: "/tennis-tips", label: "Tennis tips" }, { href: "/player-props", label: "Player props" }];
-const PRIMARY_LINKS = [
-  { href: "/penalty-takers", label: "Penalty takers" },
-  { href: "/fair-odds-lab", label: "Fair Odds Lab" },
-  { href: "/track-record", label: "Track record" },
+// Every link inside a menu has its page's own mark. Links on the desktop bar itself are words only, apart from Matchday.
+const TIP_LINKS: MenuLink[] = [
+  { href: "/tennis-tips", label: "Tennis tips", mark: "tennis", description: "ATP and Challenger, with results" },
+  { href: "/player-props", label: "Player props", mark: "football", description: "Football player bets, with results" },
 ];
-const RESOURCE_LINKS = [
-  { href: "/tools", label: "All betting tools" },
-  { href: "/calculator", label: "Betting calculators" },
-  { href: "/bookmakers", label: "Mind the Margin" },
-  { href: "/penalty-news", label: "Penalty News" },
-  { href: "/the-edge", label: "Methodology" },
-  { href: "/resources", label: "Guides & insights" },
+const PRIMARY_LINKS: MenuLink[] = [
+  { href: "/penalty-takers", mark: "penalty", label: "Penalty takers" },
+  { href: "/fair-odds-lab", mark: "lab", label: "Fair Odds Lab" },
+  { href: "/track-record", mark: "record", label: "Track record" },
+];
+const RESOURCE_LINKS: MenuLink[] = [
+  { href: "/tools", mark: "tools", label: "All betting tools" },
+  { href: "/calculator", mark: "football-price", label: "Betting calculators" },
+  { href: "/bookmakers", mark: "margin", label: "Mind the Margin" },
+  { href: "/penalty-news", mark: "penalty", label: "Penalty News" },
+  { href: "/the-edge", mark: "method", label: "Methodology" },
+  { href: "/resources", mark: "guide", label: "Guides & insights" },
 ];
 
 function closeWhenFocusLeaves(event: FocusEvent<HTMLDetailsElement>) {
@@ -92,20 +97,20 @@ export default function GlobalNav() {
         </details>
         <details name="desktop-site-navigation" onBlur={closeWhenFocusLeaves} className="group relative">
           <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${TIP_LINKS.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}>Tips <Chevron /></summary>
-          <div className="absolute left-0 top-full mt-2 w-48 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{TIP_LINKS.map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full ${linkClass(link.href)}`}>{link.label}</Link>)}</div>
+          <div className="absolute left-0 top-full mt-2 w-72 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{TIP_LINKS.map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full gap-3 py-2 ${linkClass(link.href)}`}><ToolEmblem small name={link.mark!} className="nav-emblem" /><span>{link.label}<small className="block whitespace-nowrap text-[13px] font-normal text-slate-400">{link.description}</small></span></Link>)}</div>
         </details>
         {PRIMARY_LINKS.slice(0, 2).map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={linkClass(link.href)}>{link.label}</Link>)}
         <details name="desktop-site-navigation" onBlur={closeWhenFocusLeaves} className="group relative">
           <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${ATLAS_LINKS.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}>Return Atlas <Chevron /></summary>
           <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{ATLAS_LINKS.map((link) => <div key={link.href}>
             {link.heading && <p className="nav-group-label">{link.heading}</p>}
-            <Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full gap-3 py-2 ${linkClass(link.href)}`}><ToolEmblem small name={link.mark} className="nav-emblem" /><span>{link.label}<small className="block whitespace-nowrap text-[13px] font-normal text-slate-400">{link.description}</small></span></Link>
+            <Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full gap-3 py-2 ${linkClass(link.href)}`}><ToolEmblem small name={link.mark!} className="nav-emblem" /><span>{link.label}<small className="block whitespace-nowrap text-[13px] font-normal text-slate-400">{link.description}</small></span></Link>
           </div>)}</div>
         </details>
         {PRIMARY_LINKS.slice(2).map((link) => <Link prefetch={false} key={link.href} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={linkClass(link.href)}>{link.label}</Link>)}
         <details name="desktop-site-navigation" onBlur={closeWhenFocusLeaves} className="group relative">
           <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden ${resources.some((link) => active(link.href)) ? "text-emerald-300" : "text-slate-300"}`}>Tools &amp; guides <Chevron /></summary>
-          <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{resources.map((link) => <div key={link.href}>{link.href === "/calculator" && <p className="nav-group-label">Compare and calculate</p>}{link.href === "/penalty-news" && <p className="nav-group-label">News and guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full ${linkClass(link.href)}`}>{link.label}</Link></div>)}</div>
+          <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-700 bg-slate-950 p-2 shadow-xl shadow-black/30">{resources.map((link) => <div key={link.href}>{link.href === "/calculator" && <p className="nav-group-label">Compare and calculate</p>}{link.href === "/penalty-news" && <p className="nav-group-label">News and guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full gap-3 ${linkClass(link.href)}`}>{link.mark && <ToolEmblem small name={link.mark} className="nav-emblem" />}{link.label}</Link></div>)}</div>
         </details>
       </div>
       <details onBlur={closeWhenFocusLeaves} className="group xl:hidden">
@@ -120,7 +125,7 @@ export default function GlobalNav() {
           <div className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             {[{ label: "Tips", links: TIP_LINKS }, { label: "Explore", links: PRIMARY_LINKS }, { label: "Return Atlas", links: ATLAS_LINKS }, { label: "Tools & guides", links: resources }].map((group) => <div key={group.label}>
               <p className="mb-2 px-3 text-base font-bold text-slate-100">{group.label}</p>
-              <ul className="space-y-1">{group.links.map((link) => <li key={link.href}>{group.label === "Return Atlas" && "heading" in link && Boolean(link.heading) && <p className="nav-group-label">{String(link.heading)}</p>}{group.label === "Tools & guides" && link.href === "/calculator" && <p className="nav-group-label">Compare and calculate</p>}{group.label === "Tools & guides" && link.href === "/penalty-news" && <p className="nav-group-label">News and guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${active(link.href) ? "bg-emerald-400/10 text-emerald-200" : "text-slate-200 hover:bg-slate-800"}`}>{"mark" in link && <ToolEmblem small name={link.mark as ToolEmblemName} className="nav-emblem" />}<span>{link.label}{"description" in link && <small className="block text-[13px] font-normal text-slate-400">{String(link.description)}</small>}</span></Link></li>)}</ul>
+              <ul className="space-y-1">{group.links.map((link) => <li key={link.href}>{link.heading && <p className="nav-group-label">{link.heading}</p>}{group.label === "Tools & guides" && link.href === "/calculator" && <p className="nav-group-label">Compare and calculate</p>}{group.label === "Tools & guides" && link.href === "/penalty-news" && <p className="nav-group-label">News and guides</p>}<Link prefetch={false} href={link.href} onClick={closeMenus} aria-current={current(link.href)} className={`flex w-full min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${active(link.href) ? "bg-emerald-400/10 text-emerald-200" : "text-slate-200 hover:bg-slate-800"}`}>{link.mark && <ToolEmblem small name={link.mark} className="nav-emblem" />}<span>{link.label}{link.description && <small className="block text-[13px] font-normal text-slate-400">{link.description}</small>}</span></Link></li>)}</ul>
             </div>)}
           </div>
         </div>
