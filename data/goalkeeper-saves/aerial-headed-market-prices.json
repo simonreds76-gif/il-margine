@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T15:54:26Z",
+  "generated_at": "2026-12-27T17:54:00Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -9749,13 +9749,13 @@
       "home": "Crystal Palace",
       "away": "Arsenal FC",
       "kickoff": "2026-12-27T19:00:00Z",
-      "captured_at": "2026-12-27T15:54:26Z",
+      "captured_at": "2026-12-27T17:54:00Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-27T14:41:11.541Z",
+          "updatedAt": "2026-12-27T17:50:30.807Z",
           "odds": [
             {
               "label": "Ben White",
@@ -9775,7 +9775,7 @@
             {
               "label": "Chris Richards",
               "hdp": 0.5,
-              "over": "7.00"
+              "over": "6.50"
             },
             {
               "label": "Daichi Kamada",
@@ -9785,7 +9785,7 @@
             {
               "label": "Declan Rice",
               "hdp": 0.5,
-              "over": "10.00"
+              "over": "11.00"
             },
             {
               "label": "Gabriel Magalhaes",
@@ -9805,7 +9805,7 @@
             {
               "label": "Jørgen Strand Larsen",
               "hdp": 0.5,
-              "over": "3.75"
+              "over": "4.00"
             },
             {
               "label": "Kai Havertz",
@@ -9816,6 +9816,11 @@
               "label": "Martin Ødegaard",
               "hdp": 0.5,
               "over": "8.00"
+            },
+            {
+              "label": "Mikel Merino",
+              "hdp": 0.5,
+              "over": "2.30"
             },
             {
               "label": "Noni Madueke",
@@ -9840,7 +9845,7 @@
             {
               "label": "Yeremy Pino",
               "hdp": 0.5,
-              "over": "11.00"
+              "over": "12.00"
             }
           ]
         }
@@ -9851,10 +9856,1125 @@
       "home": "Crystal Palace",
       "away": "Arsenal FC",
       "kickoff": "2026-12-27T19:00:00Z",
-      "captured_at": "2026-12-27T15:54:26Z",
+      "captured_at": "2026-12-27T17:54:00Z",
       "bookmaker": "Bet365",
-      "source": "odds-api.io/v3/odds/multi",
-      "markets": []
+      "source": "moviodds_bet365",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "odds": [
+            {
+              "label": "Adam Wharton (1)",
+              "hdp": 0.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714632",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Adam Wharton",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Anan Khalaili (1)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714637",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Anan Khalaili",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Axel Disasi (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714642",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Axel Disasi",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Cheick Doucoure (1)",
+              "hdp": 0.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714651",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Cheick Doucoure",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Chris Richards (1)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714655",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Chris Richards",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Daichi Kamada (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714660",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Daichi Kamada",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Dario Osorio (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714664",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Dario Osorio",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Dwight McNeil (1)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714668",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Dwight McNeil",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Eddie Nketiah (1)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714672",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Eddie Nketiah",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Evann Guessand (1)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714678",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Evann Guessand",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Jaydee Canvot (1)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714694",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Jaydee Canvot",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Jefferson Lerma (1)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714701",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Jefferson Lerma",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Nathanael James Kalembo (1)",
+              "hdp": 0.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714715",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Nathanael James Kalembo",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Oscar Mingueza (1)",
+              "hdp": 0.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714719",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Oscar Mingueza",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Quinten Timber (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714723",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Quinten Timber",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Sebastian Williams (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714726",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Sebastian Williams",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Takehiro Tomiyasu (1)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714730",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Takehiro Tomiyasu",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-26T15:41:29.107562803Z"
+              }
+            },
+            {
+              "label": "Tyrick Mitchell (1)",
+              "hdp": 0.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714734",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Tyrick Mitchell",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Will Hughes (1)",
+              "hdp": 0.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714738",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Will Hughes",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Yeremy Pino (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714745",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Yeremy Pino",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Zavier Gozo (1)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766714748",
+                "n2": "Crystal Palace",
+                "side": "1+",
+                "line": "Zavier Gozo",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Ben White (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717753",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Ben White",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-27T02:50:23.703765733Z"
+              }
+            },
+            {
+              "label": "Ceadach O'Neill (2)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717770",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Ceadach O'Neill",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Christos Tzolis (2)",
+              "hdp": 0.5,
+              "over": 3.4,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717784",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Christos Tzolis",
+                "odds_dec": 3.4,
+                "odds_frac": "12/5",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Cristhian Mosquera (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717794",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Cristhian Mosquera",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Declan Rice (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717798",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Declan Rice",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Eberechi Eze (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717804",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Eberechi Eze",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-27T02:50:23.703765733Z"
+              }
+            },
+            {
+              "label": "Ezri Konsa (2)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717808",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Ezri Konsa",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-27T00:44:04.68794926Z"
+              }
+            },
+            {
+              "label": "Kai Havertz (2)",
+              "hdp": 0.5,
+              "over": 3.4,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717816",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Kai Havertz",
+                "odds_dec": 3.4,
+                "odds_frac": "12/5",
+                "ts": "2026-12-27T10:39:53.373375346Z"
+              }
+            },
+            {
+              "label": "Gabriel Magalhaes (2)",
+              "hdp": 0.5,
+              "over": 3.75,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717821",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Gabriel Magalhaes",
+                "odds_dec": 3.75,
+                "odds_frac": "11/4",
+                "ts": "2026-12-27T09:06:04.371554824Z"
+              }
+            },
+            {
+              "label": "Marli Salmon (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717826",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Marli Salmon",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Martin Odegaard (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717832",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Martin Odegaard",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Max Dowman (2)",
+              "hdp": 0.5,
+              "over": 4.5,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717838",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Max Dowman",
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-27T00:44:04.68794926Z"
+              }
+            },
+            {
+              "label": "Mikel Merino (2)",
+              "hdp": 0.5,
+              "over": 3.25,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717843",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Mikel Merino",
+                "odds_dec": 3.25,
+                "odds_frac": "9/4",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Bruno Guimaraes (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717849",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Bruno Guimaraes",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-27T14:02:19.535484016Z"
+              }
+            },
+            {
+              "label": "Myles Lewis-Skelly (2)",
+              "hdp": 0.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717855",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Myles Lewis-Skelly",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Noni Madueke (2)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717862",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Noni Madueke",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Piero Hincapie (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717868",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Piero Hincapie",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Riccardo Calafiori (2)",
+              "hdp": 0.5,
+              "over": 3.4,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717876",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Riccardo Calafiori",
+                "odds_dec": 3.4,
+                "odds_frac": "12/5",
+                "ts": "2026-12-27T02:50:23.703765733Z"
+              }
+            },
+            {
+              "label": "Viktor Gyokeres (2)",
+              "hdp": 0.5,
+              "over": 4.5,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717882",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "Viktor Gyokeres",
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-27T02:50:23.703765733Z"
+              }
+            },
+            {
+              "label": "William Saliba (2)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766717887",
+                "n2": "Arsenal",
+                "side": "1+",
+                "line": "William Saliba",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Max Dowman (2)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993434",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Max Dowman",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Ceadach O'Neill (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993449",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Ceadach O'Neill",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Eddie Nketiah (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993457",
+                "n2": "Crystal Palace",
+                "side": "2+",
+                "line": "Eddie Nketiah",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Riccardo Calafiori (2)",
+              "hdp": 1.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993465",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Riccardo Calafiori",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Riccardo Calafiori (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993476",
+                "n2": "Arsenal",
+                "side": "3+",
+                "line": "Riccardo Calafiori",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Mikel Merino (2)",
+              "hdp": 1.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993508",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Mikel Merino",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Mikel Merino (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993519",
+                "n2": "Arsenal",
+                "side": "3+",
+                "line": "Mikel Merino",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-27T12:36:07.886468909Z"
+              }
+            },
+            {
+              "label": "Christos Tzolis (2)",
+              "hdp": 1.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993550",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Christos Tzolis",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Christos Tzolis (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993558",
+                "n2": "Arsenal",
+                "side": "3+",
+                "line": "Christos Tzolis",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Jefferson Lerma (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993568",
+                "n2": "Crystal Palace",
+                "side": "2+",
+                "line": "Jefferson Lerma",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Chris Richards (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993574",
+                "n2": "Crystal Palace",
+                "side": "2+",
+                "line": "Chris Richards",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-26T18:29:25.758243805Z"
+              }
+            },
+            {
+              "label": "Evann Guessand (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993579",
+                "n2": "Crystal Palace",
+                "side": "2+",
+                "line": "Evann Guessand",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Kai Havertz (2)",
+              "hdp": 1.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993587",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Kai Havertz",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-26T00:26:57.023582149Z"
+              }
+            },
+            {
+              "label": "Gabriel Magalhaes (2)",
+              "hdp": 1.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993592",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Gabriel Magalhaes",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-27T09:06:04.371554824Z"
+              }
+            },
+            {
+              "label": "Noni Madueke (2)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993599",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Noni Madueke",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Viktor Gyokeres (2)",
+              "hdp": 1.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993606",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Viktor Gyokeres",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T00:44:04.68794926Z"
+              }
+            },
+            {
+              "label": "Ezri Konsa (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993620",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "Ezri Konsa",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Yeremy Pino (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993625",
+                "n2": "Crystal Palace",
+                "side": "2+",
+                "line": "Yeremy Pino",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-27T17:49:15.395322052Z"
+              }
+            },
+            {
+              "label": "William Saliba (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "766993631",
+                "n2": "Arsenal",
+                "side": "2+",
+                "line": "William Saliba",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-24T19:01:34.727192047Z"
+              }
+            },
+            {
+              "label": "Kai Havertz (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121606",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "790861501",
+                "n2": "Arsenal",
+                "side": "3+",
+                "line": "Kai Havertz",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-26T00:38:57.127118648Z"
+              }
+            }
+          ],
+          "source": "moviodds_bet365",
+          "source_event_id": "205121606",
+          "source_group_id": "177727",
+          "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
+          "captured_at": "2026-12-27T17:53:34.171616724Z",
+          "updatedAt": "2026-12-27T17:49:15.395322052Z",
+          "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
+          "raw_group_status": {
+            "polled_at": "2026-12-27T17:53:34.171616724Z"
+          },
+          "source_site": "com"
+        }
+      ]
     }
   ]
 }
