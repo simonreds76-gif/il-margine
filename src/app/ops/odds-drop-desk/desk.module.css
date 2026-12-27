@@ -1219,3 +1219,27 @@
     padding-left: 77px;
   }
 }
+
+/* Corners and cards: every line of the match, over and under. */
+.ladder {
+  margin-top: 10px;
+}
+.desk .ladder td button {
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--dim);
+}
+.desk .ladder td button:hover {
+  background: #13272b;
+}
+.desk .ladder td button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.ladder td button b {
+  color: var(--text);
+}
+/* The league list keeps its room where it is the only one. */
+.filters select:only-of-type {
+  min-width: 130px;
+  flex: none;
+}

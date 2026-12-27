@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile, stat } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { fileMark, loadPair, loadRecord } from "@/lib/odds-drop-store.mjs";
+import { fileMark, loadPair, loadRecord, loadSide } from "@/lib/odds-drop-store.mjs";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { createOpener } from "./opener";
 import { buildList, matchOf, scanOf, type Scope, type Snapshot } from "./rows";
@@ -83,4 +83,16 @@ export async function paperRecord() {
   const found = await loadRecord(getSupabaseAdmin().storage, process.env.SUPABASE_SERVICE_ROLE_KEY);
   record = { body: found ? gzipSync(JSON.stringify(found)) : null, at: Date.now() };
   return record.body;
+}
+
+// Corners and cards as compressed JSON, or null when there is no file yet. The
+// job writes it every 15 minutes, so one read is kept for a minute.
+let side: { body: Buffer; written: number; at: number } | null = null;
+export async function sideMarkets() {
+  if (side && Date.now() - side.at < 60_000) return side;
+  const found = directory
+    ? JSON.parse(await readFile(/* turbopackIgnore: true */ `${directory}/side-markets.json`, "utf8"))
+    : await loadSide(getSupabaseAdmin().storage, process.env.SUPABASE_SERVICE_ROLE_KEY);
+  side = found ? { body: gzipSync(JSON.stringify(found)), written: found.written, at: Date.now() } : null;
+  return side;
 }

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createCipheriv, hkdfSync, randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
-import { publish, loadSport, loadPair, fileMark, loadRecord } from "../../src/lib/odds-drop-store.mjs";
+import { publish, loadSport, loadPair, fileMark, loadRecord, loadSide } from "../../src/lib/odds-drop-store.mjs";
 
 const football = { sport: "football", run: { poll: 17 }, health: {}, moves: [{ sport: "football", home: "hidden team" }] };
 const basketball = { sport: "basketball", run: { poll: 17 }, health: {}, moves: [] };
@@ -102,4 +102,14 @@ test("a paper record with the wrong key, the wrong shape or in a public bucket i
   await assert.rejects(loadRecord(recordStore(sealedRecord({ bets: "x" })), "test"));
   await assert.rejects(loadRecord(recordStore(sealedRecord(record), true), "test"));
   await assert.rejects(loadRecord(recordStore(sealedRecord(record)), ""));
+});
+test("corners and cards: opened under their own name, empty when not written yet, refused when wrong", async () => {
+  const side = { schema: 1, written: 5, rows: [] };
+  const store = recordStore(sealedRecord(side, "test", "side-markets-v1.bin"));
+  assert.deepEqual(await loadSide(store, "test"), side);
+  assert.deepEqual(store.asked, ["side-markets-v1.bin"]);
+  assert.equal(await loadSide(recordStore(null), "test"), null);
+  await assert.rejects(loadSide(recordStore(sealedRecord(side)), "test"));
+  await assert.rejects(loadSide(recordStore(sealedRecord({ schema: 2 }, "test", "side-markets-v1.bin")), "test"));
+  await assert.rejects(loadSide(recordStore(sealedRecord(side, "test", "side-markets-v1.bin"), true), "test"));
 });

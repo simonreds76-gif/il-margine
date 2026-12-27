@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { priceAxis } from "@/app/drop-shot-desk/odds-scale";
-import { hm, hms, odds, span } from "./books";
+import { day, hm, hms, odds, span } from "./books";
 import s from "./desk.module.css";
 import { coverage, timeScale, timeTicks, valueAt, type Tick } from "./moves";
 
@@ -90,6 +90,9 @@ export default function BookChart({
   const ticks = timeTicks(scale, from, to, Math.max(3, Math.floor(plotW / 90))).filter((k) =>
     gapLabels.every((g) => Math.abs(PAD.left + k.x * plotW - g.x) > 52),
   );
+
+  // Over several days a clock time alone says too little.
+  const long = to - from > 36 * 3600000;
 
   // Odds hold until they change, so each series is drawn as steps.
   const paths = shown.map((x) => {
@@ -213,7 +216,7 @@ export default function BookChart({
           ))}
           {ticks.map((k) => (
             <text key={k.t} x={PAD.left + k.x * plotW} y={H - 8} textAnchor="middle" className={s.axis}>
-              {hm(k.t / 1000)}
+              {long ? day(k.t / 1000) : hm(k.t / 1000)}
             </text>
           ))}
           {kick > from && kick <= to && (
@@ -263,7 +266,7 @@ export default function BookChart({
             style={hoverX > width / 2 ? { right: width - hoverX + 12 } : { left: hoverX + 12 }}
             role="status"
           >
-            <strong>{hms(hover / 1000)}</strong>
+            <strong>{(long ? day(hover / 1000) + " " : "") + hms(hover / 1000)}</strong>
             {readout.length ? (
               readout.map((x) => (
                 <span key={x.book}>

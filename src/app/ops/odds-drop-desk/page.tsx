@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import { isAdminSession } from "@/lib/admin-auth";
 import Desk from "./Board";
 import { API, listQuery } from "./query";
+import SideDesk from "./SideDesk";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -15,7 +16,9 @@ export const metadata = {
 // is one opened file on the server and every request after the first is quick.
 export default async function Page({ searchParams }: { searchParams: Promise<{ sport?: string }> }) {
   if (!(await isAdminSession())) redirect("/admin");
-  const sport = (await searchParams).sport === "basketball" ? "basketball" : "football";
+  const asked = (await searchParams).sport;
+  if (asked === "side") return <SideDesk />;
+  const sport = asked === "basketball" ? "basketball" : "football";
   // The browser starts on the list while it is still loading the page's code.
   preload(API + listQuery(sport, "upcoming"), { as: "fetch", crossOrigin: "anonymous" });
   return <Desk key={sport} sport={sport} />;
