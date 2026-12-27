@@ -103,6 +103,17 @@ class Desk(unittest.TestCase):
         line = rows[0]["lines"][0]
         self.assertEqual((rows[0]["home"], line["now"], set(line["books"])), ("Inter Milan", [1.95, 1.87], {"pinnacle", "paddypower"}))
 
+    def test_a_common_word_in_two_names_does_not_link_or_split_a_match(self):
+        self.full(5, (9.5, 2.0, 1.8), home="Carlisle United", away="Hartlepool United")
+        self.full(4, (9.5, 2.0, 1.8), home="Sutton United", away="Southend United", parent_id="2")
+        pin = [("pinnacle", 9.5, "over", 1.95), ("pinnacle", 9.5, "under", 1.87)]
+        self.quick(1, pin, home="Carlisle United", away="Hartlepool United")
+        rows = self.build()["rows"]
+        self.assertEqual(sorted(r["id"] for r in rows), ["p1", "p2"])
+        self.assertEqual({r["id"]: r["lines"][0]["now"][0] for r in rows}, {"p1": 1.95, "p2": 2.0})
+        self.quick(1, pin, home="Woking United", away="Barrow United")
+        self.assertEqual(sorted(r["id"] for r in self.build()["rows"]), ["b77", "p1", "p2"])
+
     def test_a_match_only_the_second_feed_has_stays_on_its_own(self):
         self.full(24, (9.5, 2.1, 1.75))
         self.quick(2, [("pinnacle", 8.5, "over", 1.95), ("pinnacle", 8.5, "under", 1.87)], home="Genoa", away="Pisa")

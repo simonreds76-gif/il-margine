@@ -79,6 +79,9 @@ def pairs(child):
     if (child.get("is_have_odds") is not True or not available(period)
             or str(period.get("number", 0)) != "0" or not isinstance(period.get("totals"), dict)):
         return []
+    # Cards carry no maximum on the line itself, only one for all totals of the period.
+    meta = period.get("meta")
+    whole = number(meta.get("max_total")) if isinstance(meta, dict) else None
     result = defaultdict(list)
     for raw, offer in period["totals"].items():
         if not available(offer):
@@ -93,8 +96,24 @@ def pairs(child):
             pair["max"] = limit
             if re.fullmatch("[A-Z]{3}", str(offer.get("currency", ""))):
                 pair["currency"] = offer["currency"]
+        elif whole is not None and whole > 0:
+            pair["max"] = whole
         result[points].append(pair)
     return [items[0] for items in result.values() if len(items) == 1]
+
+
+def field_names(events):
+    """Names of the fields on card lines and their period, never values: shows where the feed keeps the maximum."""
+    names = set()
+    for event in events:
+        periods = event.get("periods")
+        period = periods.get("num_0") if isinstance(periods, dict) else None
+        period = period if isinstance(period, dict) else {}
+        totals = period.get("totals")
+        for part in [period.get("meta"), *(totals.values() if isinstance(totals, dict) else ())]:
+            if isinstance(part, dict):
+                names.update(str(k)[:40] for k in part)
+    return sorted(names)[:40]
 
 
 def extract(board, observed):
@@ -133,6 +152,7 @@ def extract(board, observed):
     events = {m: sum(len(v) for (kind, _), v in children.items() if kind == m) for m in found}
     return dict(schema=1, observed_at=stamp(observed), corner_events=events["total_corners"],
                 card_events=events["total_cards"], exclusions=dict(counts),
+                card_fields=field_names([e for (m, _), v in children.items() if m == "total_cards" for e in v]),
                 lines=found["total_corners"], cards=found["total_cards"])
 
 
