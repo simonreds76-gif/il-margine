@@ -5,6 +5,7 @@ import json
 
 DAILY_CAP = 5000
 RESERVE = 500
+# The free plan allows 100 calls a day in all: the Desk's 96 slots and these four.
 DESK = 96
 CORNER_CAP = 4
 STOP = {"http_401", "http_403", "http_429"}
@@ -33,7 +34,7 @@ def spare(root, at, reservation=None, *, review=False):
                 reported = max(reported, used)
     if not latest or at-latest > timedelta(minutes=30):
         raise ValueError("No fresh health records")
-    # UK windows are all after midday. Their UTC and UK dates agree all year.
+    # Readings only happen while the UTC and UK dates agree (corner_times.py).
     folder = root / "prices/football-corners" / day
     pending = {p.stem for p in (folder/"attempts").glob("*.json")}
     corners, left = 0, None

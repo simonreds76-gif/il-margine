@@ -91,6 +91,22 @@ class PrivateCorners(unittest.TestCase):
             a.write_bytes(b"bad")
             self.assertFalse(c.verified(a))
 
+    def test_cards_are_read_beside_corners(self):
+        data = board()
+        corners = c.extract(data, T)["lines"]
+        cards = copy.deepcopy(data["events"][1])
+        cards.update(home="North (Bookings)", away="South (Bookings)", league_name="Example Bookings", event_id=303)
+        cards["periods"]["num_0"]["totals"] = {"4.5": dict(points=4.5, over=2.0, under=1.8, max=500)}
+        data["events"].append(cards)
+        result = c.extract(data, T)
+        self.assertEqual(result["lines"], corners)
+        self.assertEqual((result["corner_events"], result["card_events"]), (1, 1))
+        row = result["cards"][0]
+        self.assertEqual((row["market"], row["home"], row["league"], row["line"], row["over"], row["max"]),
+                         ("total_cards", "North", "Example", 4.5, 2.0, 500))
+        cards["away"] = "South (Corners)"
+        self.assertFalse(c.extract(data, T)["cards"])
+
     def test_wrong_sport(self):
         with self.assertRaises(ValueError):
             c.extract(dict(sport_id=2, events=[]), T)

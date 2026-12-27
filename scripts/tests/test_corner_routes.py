@@ -4,33 +4,36 @@ from datetime import timedelta
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from test_private_corner_prices import c, T
 
 
 class Routes(unittest.TestCase):
-    def test_priority(self):
-        for outcome, expected in [("ok", "direct"), ("http_403", "private football feed")]:
-            results = [{"line": 8.5}]
-            secondary = Mock(return_value=results)
-            third = Mock(side_effect=AssertionError)
-            result = c.choose(lambda: (results if outcome == "ok" else [], [{"status": outcome}]),
-                              secondary, third)
-            self.assertEqual(result["lines"][0]["route"], expected)
-            self.assertEqual(secondary.call_count, int(outcome != "ok"))
+    def test_direct_lines_come_first_and_the_sharp_feed_adds_cards_and_every_match(self):
+        private = Mock(side_effect=AssertionError)
+        budget = {"spare": 2}
+        found = c.choose(lambda: ([{"line": 8.5}], [{"status": "ok"}]), private, lambda: budget)
+        self.assertEqual((found["private_status"], found["sharp"]["budget"]), ("unused", budget))
+        done = c.settle(found, [{"line": 9.5}], [{"line": 4.5}])
+        self.assertEqual([r["route"] for r in done["lines"]], ["direct"])
+        self.assertEqual((done["all_corners"][0]["line"], done["cards"][0]["line"]), (9.5, 4.5))
 
-    def test_only_last_fallback(self):
-        result = c.choose(lambda: ([], [{"status": "http_403"}]), lambda: [],
-                          lambda: ([{"line": 9}], {"attempted": True}))
-        self.assertEqual(result["lines"][0]["route"], "sharp feed")
-        self.assertEqual(result["direct"][0]["status"], "http_403")
+    def test_sharp_feed_then_private_feed_when_direct_is_refused(self):
+        def found():
+            return c.choose(lambda: ([], [{"status": "http_403"}]), lambda: [{"line": 8}], lambda: {"spare": 1})
+
+        self.assertFalse(found()["lines"])
+        self.assertEqual(c.settle(found(), [{"line": 9}])["lines"][0]["route"], "sharp feed")
+        done = c.settle(found())
+        self.assertEqual((done["lines"][0]["route"], done["cards"]), ("private football feed", []))
+        self.assertNotIn("spare", done)
+        self.assertEqual(done["private_reads"], 0)
 
     def test_failed_read_keeps_refusal(self):
-        result = c.choose(lambda: ([], [{"status": "http_403"}]), lambda: [],
-                          lambda: ([], {"attempted": False, "reason": "no_health"}))
+        result = c.settle(c.choose(lambda: ([], [{"status": "http_403"}]), lambda: [],
+                                   lambda: {"spare": 0, "reason": "no_health"}))
         self.assertEqual(result["direct"][0]["status"], "http_403")
-        self.assertEqual(result["private_reads"], 0)
         self.assertFalse(result["lines"])
         self.assertFalse(result["sharp"]["attempted"])
 
@@ -71,13 +74,25 @@ class Routes(unittest.TestCase):
             self.assertFalse(c.pair_direct(rows, T))
         self.assertFalse(c.pair_direct([row, under], T+timedelta(minutes=1)))
 
-    def test_window_and_duplicate(self):
-        with tempfile.TemporaryDirectory() as tmp:
+    def test_window_is_named_once_and_held_for_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("corner_times.due", return_value=True):
             folder = Path(tmp)
-            self.assertIsNone(c.window(T.replace(hour=11), folder))
-            self.assertIsNotNone(c.window(T, folder))
-            c.store(folder, {"observed_at": c.stamp(T), "window": c.window(T, folder), "lines":[]})
-            self.assertIsNone(c.window(T+timedelta(minutes=1), folder))
+            slot = c.window(T, folder)
+            self.assertEqual(c.held(slot, T + timedelta(minutes=3)), slot)
+            for late in (T - timedelta(minutes=1), T + timedelta(minutes=16), T + timedelta(days=1)):
+                with self.assertRaises(ValueError):
+                    c.held(slot, late)
+            for bad in (None, "", "2030-01-02", slot + "/../x"):
+                with self.assertRaises(ValueError):
+                    c.held(bad, T)
+            attempts = folder / str(T.date()) / "attempts"
+            attempts.mkdir(parents=True)
+            (attempts / (slot + ".json")).write_text("{}")
+            self.assertIsNone(c.window(T + timedelta(minutes=15), folder))
+            c.store(folder, {"observed_at": c.stamp(T), "window": slot, "lines": []})
+            self.assertIsNotNone(c.window(T + timedelta(minutes=15), folder))
+        with tempfile.TemporaryDirectory() as tmp, patch("corner_times.due", return_value=False):
+            self.assertIsNone(c.window(T, Path(tmp)))
 
 if __name__ == "__main__":
     unittest.main()

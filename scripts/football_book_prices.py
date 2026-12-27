@@ -82,7 +82,12 @@ def pages(get, path, **filters):
     raise PageError("Page limit reached")
 
 
-def fixtures(get, start):
+def named(value):
+    name = value.get("name") if isinstance(value, dict) else value
+    return name.strip() if isinstance(name, str) else ""
+
+
+def fixtures(get, start, matches=None):
     end = start + timedelta(hours=48)
     found = {}
     # Date filtering can also return postponed fixtures. Check the exact UTC window.
@@ -93,6 +98,10 @@ def fixtures(get, start):
             kickoff = datetime.fromisoformat(event["event_date"])
             if start < kickoff <= end:
                 found[event["id"]] = kickoff
+                if matches is not None:
+                    matches[str(event["id"])] = dict(
+                        home=named(event.get("home_team")), away=named(event.get("away_team")),
+                        league=named(event.get("league")) or named(event.get("league_name")), kickoff=stamp(kickoff))
     return sorted(found.items(), key=lambda item: (item[1], item[0]))
 
 
@@ -120,6 +129,13 @@ def event_changes(get, event, kickoff, clock, previous_start):
     return quotes
 
 
+def save_names(path, matches, now):
+    """Team names of the matches ahead and of the last day and a half, for the private desk."""
+    old = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    keep = {k: v for k, v in old.items() if v["kickoff"] >= stamp(now - timedelta(hours=36))}
+    path.write_text(json.dumps(dict(keep, **matches), sort_keys=True, indent=0) + "\n", "utf-8")
+
+
 def run(get, folder, now, *, clock=None):
     folder = Path(folder)
     state_path = folder / "state.json"
@@ -138,7 +154,8 @@ def run(get, folder, now, *, clock=None):
         calls += 1
         return get(path, params)
 
-    events = fixtures(read, now)
+    matches = {}
+    events = fixtures(read, now, matches)
     changed, prices = [], {}
     failed = completed = expired = first = 0
     for event, kickoff in events:
@@ -180,6 +197,7 @@ def run(get, folder, now, *, clock=None):
     folder.mkdir(parents=True, exist_ok=True)
     state = dict(last_start=stamp(now), last_rows=len(changed), last_calls=requests,
                  prices=prices, retry_starts=retry_starts)
+    save_names(folder / "matches.json", matches, now)
     tmp = state_path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, sort_keys=True, separators=(",", ":")) + "\n", "utf-8")
     tmp.replace(state_path)

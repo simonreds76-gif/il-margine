@@ -56,6 +56,20 @@ class Capture(unittest.TestCase):
         self.assertEqual(receipt["rows"], len(rows))
         return rows, receipt
 
+    def test_team_names_are_kept_without_extra_reads(self):
+        self.feed.events = [dict(fixture(), home_team="North", away_team={"name": "South"}, league={"name": "Cup"})]
+        self.capture()
+        self.assertEqual(len(self.feed.calls), 2)
+        names = self.folder / "matches.json"
+        self.assertEqual(json.loads(names.read_text())["1"],
+                         dict(home="North", away="South", league="Cup", kickoff="2026-12-12T18:00:05Z"))
+        self.feed.events = [fixture(2, hours=30)]
+        self.feed.prices[2] = [quote(2)]
+        self.capture(15)
+        self.assertEqual(set(json.loads(names.read_text())), {"1", "2"})
+        self.capture(60 * 48)
+        self.assertNotIn("1", json.loads(names.read_text()))
+
     def test_legacy_state_first_sight_then_only_price_changes(self):
         self.state.write_text(json.dumps(dict(last_start="2026-12-11T00:00:00Z")))
         rows, receipt = self.capture(clock=lambda: NOW + timedelta(seconds=7))
