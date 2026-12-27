@@ -15,6 +15,7 @@ import {
   sideBook,
   sideColor,
   sideItems,
+  stakeOf,
   ticksOf,
   type Pick,
   type Side,
@@ -66,6 +67,17 @@ function Move({ pick }: { pick: Pick }) {
   );
 }
 
+function Stake({ row }: { row: SideRow }) {
+  const stake = stakeOf(row);
+  if (!stake) return null;
+  return (
+    <span className={s.stake} title="Pinnacle's biggest stake on this market">
+      Max bet {stake.was && <>{stake.was} → </>}
+      <b data-up={stake.up || undefined}>{stake.now}</b>
+    </span>
+  );
+}
+
 function Detail({ row, now, close }: { row: SideRow; now: number; close?: () => void }) {
   const [chosen, setChosen] = useState<{ line: number; side: Side } | null>(null);
   const line = chosen && row.lines.find((l) => l.line === chosen.line);
@@ -102,6 +114,7 @@ function Detail({ row, now, close }: { row: SideRow; now: number; close?: () => 
           {sideName(pick.side, pick.line.line)}
         </span>
         <Move pick={pick} />
+        <Stake row={row} />
       </h3>
       <BookChart key={pick.line.line + pick.side} series={series} kickoff={row.kickoff} focus={null} hot="" />
       <table className={s.books}>
@@ -139,9 +152,9 @@ function Detail({ row, now, close }: { row: SideRow; now: number; close?: () => 
         </tbody>
       </table>
       <p className={s.fine}>
-        Pinnacle&apos;s margin-free odds for this bet are {odds(1 / chance(pick))}.
-        {row.max != null && <> Its biggest stake here is {row.max.toLocaleString("en-GB")}.</>} First seen{" "}
-        {stamp(pick.line.opened, now)}, last seen {stamp(pick.line.seen, now)}.
+        Pinnacle&apos;s margin-free odds for this bet are {odds(1 / chance(pick))}.{" "}
+        First seen {stamp(pick.line.opened, now)}, last seen {stamp(pick.line.seen, now)}.
+        {row.stakes && row.stakes.length > 1 && <> Max bet last changed {stamp(row.stakes.at(-1)![0], now)}.</>}
       </p>
       <table className={s.books + " " + s.ladder}>
         <thead>
@@ -282,6 +295,7 @@ export default function SideDesk() {
             <span className={s.when}>
               {pick.line.changed > pick.line.opened ? <Age seconds={now - pick.line.changed} /> : <small>No move yet</small>}
             </span>
+            <Stake row={r} />
             <small>
               Opened {stamp(pick.line.opened, now)}
               {r.main[0] !== r.main[1] && ` · main line ${r.main[0]} → ${r.main[1]}`}

@@ -620,6 +620,7 @@
 }
 .detail h3 {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   font-size: 14px;
@@ -1242,4 +1243,17 @@
 .filters select:only-of-type {
   min-width: 130px;
   flex: none;
+}
+
+/* Biggest stake the book takes. Mint when it has gone up since the opening. */
+.stake {
+  color: var(--dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.stake b {
+  color: var(--text);
+}
+.stake b[data-up] {
+  color: var(--mint);
 }
