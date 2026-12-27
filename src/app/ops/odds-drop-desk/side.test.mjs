@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sideLeague } from "./leagues.ts";
-import { bookIds, leadOf, pickOf, sideItems, ticksOf } from "./side.ts";
+import { bookIds, leadOf, pickOf, sideItems, stakeOf, ticksOf } from "./side.ts";
 
 const line = (over = {}) => ({
   line: 9.5, opened: 100, seen: 900, changed: 500, current: true,
@@ -53,4 +53,10 @@ test("a league with its country's flag, or as it came", () => {
   assert.deepEqual(sideLeague("Turkey - Super League"), { flags: ["tr"], label: "Turkey · Super League" });
   assert.deepEqual(sideLeague("Premier League"), { flags: [], label: "Premier League" });
   assert.deepEqual(sideLeague("AFC - Champions League Elite").flags, []);
+});
+test("the biggest stake, with the opening one when it changed", () => {
+  assert.deepEqual(stakeOf(row()), { was: null, now: "500", up: false });
+  assert.deepEqual(stakeOf(row({ max: 2500, currency: "USD", stakes: [[100, 500], [500, 2500]] })), { was: "$500", now: "$2,500", up: true });
+  assert.deepEqual(stakeOf(row({ max: 100, currency: "SEK", stakes: [[100, 250], [500, 100]] })), { was: "SEK 250", now: "SEK 100", up: false });
+  assert.equal(stakeOf(row({ max: null })), null);
 });

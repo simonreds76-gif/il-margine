@@ -28,7 +28,10 @@ export type SideRow = {
   seen: number;
   main: [number, number];
   lead: number;
+  // Pinnacle's biggest stake now, and each change since the opening.
   max: number | null;
+  stakes?: Points;
+  currency?: string | null;
   lines: SideLine[];
 };
 export type SideFile = { written: number; full: number; quick: number; rows: SideRow[] };
@@ -90,6 +93,20 @@ export function sideItems(rows: SideRow[], f: SideFilters, now: number): SideIte
         a.kickoff - b.kickoff ||
         a.id.localeCompare(b.id, "en"),
     );
+}
+
+const SIGN: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };
+export const money = (amount: number, currency?: string | null) =>
+  (currency ? (SIGN[currency] ?? currency + " ") : "") + Math.round(amount).toLocaleString("en-GB");
+// Biggest stake at the opening, when it was different, and now.
+export function stakeOf(row: SideRow): { was: string | null; now: string; up: boolean } | null {
+  if (row.max == null) return null;
+  const first = row.stakes?.[0]?.[1] ?? row.max;
+  return {
+    was: first === row.max ? null : money(first, row.currency),
+    now: money(row.max, row.currency),
+    up: row.max > first,
+  };
 }
 
 // Odds hold from one reading to the next, so every point joins the one before.
