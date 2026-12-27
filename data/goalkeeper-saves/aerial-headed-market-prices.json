@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T15:23:41Z",
+  "generated_at": "2026-12-27T15:54:26Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8354,24 +8354,14 @@
       "home": "Manchester United",
       "away": "Nottingham Forest",
       "kickoff": "2026-12-27T16:30:00Z",
-      "captured_at": "2026-12-27T15:23:41Z",
+      "captured_at": "2026-12-27T15:54:26Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-27T15:21:17.986Z",
+          "updatedAt": "2026-12-27T15:50:50.963Z",
           "odds": [
-            {
-              "label": "Amad Diallo",
-              "hdp": 0.5,
-              "over": "15.00"
-            },
-            {
-              "label": "Andrey Santos",
-              "hdp": 0.5,
-              "over": "4.50"
-            },
             {
               "label": "Bruno Fernandes",
               "hdp": 0.5,
@@ -8388,39 +8378,24 @@
               "over": "9.00"
             },
             {
-              "label": "Diogo Dalot",
-              "hdp": 0.5,
-              "over": "26.00"
-            },
-            {
               "label": "Harry Maguire",
-              "hdp": 0.5,
-              "over": "4.00"
-            },
-            {
-              "label": "Igor Jesus",
-              "hdp": 0.5,
-              "over": "2.40"
-            },
-            {
-              "label": "Liam Delap",
               "hdp": 0.5,
               "over": "3.75"
             },
             {
+              "label": "Liam Delap",
+              "hdp": 0.5,
+              "over": "3.60"
+            },
+            {
               "label": "Marcus Rashford",
               "hdp": 0.5,
-              "over": "7.50"
+              "over": "6.50"
             },
             {
               "label": "Mason Mount",
               "hdp": 0.5,
               "over": "17.00"
-            },
-            {
-              "label": "Matheus Cunha",
-              "hdp": 0.5,
-              "over": "6.50"
             },
             {
               "label": "Morgan Gibbs-White",
@@ -8433,16 +8408,6 @@
               "over": "8.00"
             },
             {
-              "label": "Neco Williams",
-              "hdp": 0.5,
-              "over": "17.00"
-            },
-            {
-              "label": "Nikola Milenkovic",
-              "hdp": 0.5,
-              "over": "8.50"
-            },
-            {
               "label": "Ousmane Diomande",
               "hdp": 0.5,
               "over": "5.50"
@@ -8450,12 +8415,7 @@
             {
               "label": "Patrick Dorgu",
               "hdp": 0.5,
-              "over": "8.00"
-            },
-            {
-              "label": "Ryan Yates",
-              "hdp": 0.5,
-              "over": "8.50"
+              "over": "13.00"
             }
           ]
         }
@@ -8466,7 +8426,7 @@
       "home": "Manchester United",
       "away": "Nottingham Forest",
       "kickoff": "2026-12-27T16:30:00Z",
-      "captured_at": "2026-12-27T15:23:41Z",
+      "captured_at": "2026-12-27T15:54:26Z",
       "bookmaker": "Bet365",
       "source": "moviodds_bet365",
       "markets": [
@@ -8476,7 +8436,7 @@
             {
               "label": "Amad Diallo (1)",
               "hdp": 0.5,
-              "over": 11,
+              "over": 10,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8486,15 +8446,15 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Amad Diallo",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Andrey Santos (1)",
               "hdp": 0.5,
-              "over": 8,
+              "over": 7,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8504,15 +8464,15 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Andrey Santos",
-                "odds_dec": 8,
-                "odds_frac": "7/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Ayden Heaven (1)",
               "hdp": 0.5,
-              "over": 9,
+              "over": 8,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8522,9 +8482,9 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Ayden Heaven",
-                "odds_dec": 9,
-                "odds_frac": "8/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -8566,7 +8526,7 @@
             {
               "label": "Daniel Armer (1)",
               "hdp": 0.5,
-              "over": 10,
+              "over": 9,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8576,15 +8536,15 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Daniel Armer",
-                "odds_dec": 10,
-                "odds_frac": "9/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Diogo Dalot (1)",
               "hdp": 0.5,
-              "over": 15,
+              "over": 13,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8594,9 +8554,9 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Diogo Dalot",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -8638,7 +8598,7 @@
             {
               "label": "Jack Fletcher (1)",
               "hdp": 0.5,
-              "over": 17,
+              "over": 15,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8648,9 +8608,9 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Jack Fletcher",
-                "odds_dec": 17,
-                "odds_frac": "16/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -8674,7 +8634,7 @@
             {
               "label": "Joshua Zirkzee (1)",
               "hdp": 0.5,
-              "over": 3.75,
+              "over": 3.5,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8684,9 +8644,9 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Joshua Zirkzee",
-                "odds_dec": 3.75,
-                "odds_frac": "11/4",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 3.5,
+                "odds_frac": "5/2",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -8908,7 +8868,7 @@
             {
               "label": "Tyler Fletcher (1)",
               "hdp": 0.5,
-              "over": 10,
+              "over": 9,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8918,15 +8878,15 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Tyler Fletcher",
-                "odds_dec": 10,
-                "odds_frac": "9/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Tynan Thompson (1)",
               "hdp": 0.5,
-              "over": 4.5,
+              "over": 4.333333333333334,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8936,9 +8896,9 @@
                 "n2": "Man Utd",
                 "side": "1+",
                 "line": "Tynan Thompson",
-                "odds_dec": 4.5,
-                "odds_frac": "7/2",
-                "ts": "2026-12-27T13:59:36.788275421Z"
+                "odds_dec": 4.333333333333334,
+                "odds_frac": "10/3",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -8980,7 +8940,7 @@
             {
               "label": "Callum Hudson-Odoi (2)",
               "hdp": 0.5,
-              "over": 23,
+              "over": 21,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -8990,15 +8950,15 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Callum Hudson-Odoi",
-                "odds_dec": 23,
-                "odds_frac": "22/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Chris Wood (2)",
               "hdp": 0.5,
-              "over": 3.25,
+              "over": 3,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9008,9 +8968,9 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Chris Wood",
-                "odds_dec": 3.25,
-                "odds_frac": "9/4",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 3,
+                "odds_frac": "2/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9124,7 +9084,7 @@
             {
               "label": "Liam Delap (2)",
               "hdp": 0.5,
-              "over": 4,
+              "over": 3.75,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9134,15 +9094,15 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Liam Delap",
-                "odds_dec": 4,
-                "odds_frac": "3/1",
-                "ts": "2026-12-27T13:59:36.788275421Z"
+                "odds_dec": 3.75,
+                "odds_frac": "11/4",
+                "ts": "2026-12-27T15:34:00.718080134Z"
               }
             },
             {
               "label": "Luca Netz (2)",
               "hdp": 0.5,
-              "over": 29,
+              "over": 26,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9152,15 +9112,15 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Luca Netz",
-                "odds_dec": 29,
-                "odds_frac": "28/1",
-                "ts": "2026-12-27T13:59:36.788275421Z"
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T15:34:00.718080134Z"
               }
             },
             {
               "label": "Igor Jesus (2)",
               "hdp": 0.5,
-              "over": 3,
+              "over": 2.75,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9170,9 +9130,9 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Igor Jesus",
-                "odds_dec": 3,
-                "odds_frac": "2/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 2.75,
+                "odds_frac": "7/4",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9196,7 +9156,7 @@
             {
               "label": "Neco Williams (2)",
               "hdp": 0.5,
-              "over": 13,
+              "over": 11,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9206,9 +9166,9 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Neco Williams",
-                "odds_dec": 13,
-                "odds_frac": "12/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9250,7 +9210,7 @@
             {
               "label": "Ola Aina (2)",
               "hdp": 0.5,
-              "over": 51,
+              "over": 41,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9260,15 +9220,15 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Ola Aina",
-                "odds_dec": 51,
-                "odds_frac": "50/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Ousmane Diomande (2)",
               "hdp": 0.5,
-              "over": 11,
+              "over": 8,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9278,9 +9238,9 @@
                 "n2": "Nottm Forest",
                 "side": "1+",
                 "line": "Ousmane Diomande",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-27T13:59:36.788275421Z"
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-27T15:46:42.765201365Z"
               }
             },
             {
@@ -9322,7 +9282,7 @@
             {
               "label": "Matthijs de Ligt (1)",
               "hdp": 1.5,
-              "over": 51,
+              "over": 41,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9332,9 +9292,9 @@
                 "n2": "Man Utd",
                 "side": "2+",
                 "line": "Matthijs de Ligt",
-                "odds_dec": 51,
-                "odds_frac": "50/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9358,7 +9318,7 @@
             {
               "label": "Joshua Zirkzee (1)",
               "hdp": 1.5,
-              "over": 21,
+              "over": 19,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9368,9 +9328,9 @@
                 "n2": "Man Utd",
                 "side": "2+",
                 "line": "Joshua Zirkzee",
-                "odds_dec": 21,
-                "odds_frac": "20/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9394,7 +9354,7 @@
             {
               "label": "Ayden Heaven (1)",
               "hdp": 1.5,
-              "over": 67,
+              "over": 51,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9404,15 +9364,15 @@
                 "n2": "Man Utd",
                 "side": "2+",
                 "line": "Ayden Heaven",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Ryan Yates (2)",
               "hdp": 1.5,
-              "over": 26,
+              "over": 23,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9422,9 +9382,9 @@
                 "n2": "Nottm Forest",
                 "side": "2+",
                 "line": "Ryan Yates",
-                "odds_dec": 26,
-                "odds_frac": "25/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9448,7 +9408,7 @@
             {
               "label": "Chris Wood (2)",
               "hdp": 2.5,
-              "over": 67,
+              "over": 51,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9458,9 +9418,9 @@
                 "n2": "Nottm Forest",
                 "side": "3+",
                 "line": "Chris Wood",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9502,7 +9462,7 @@
             {
               "label": "Tynan Thompson (1)",
               "hdp": 1.5,
-              "over": 26,
+              "over": 23,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9512,15 +9472,15 @@
                 "n2": "Man Utd",
                 "side": "2+",
                 "line": "Tynan Thompson",
-                "odds_dec": 26,
-                "odds_frac": "25/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
               "label": "Arnaud Kalimuendo (2)",
               "hdp": 1.5,
-              "over": 29,
+              "over": 26,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9530,9 +9490,9 @@
                 "n2": "Nottm Forest",
                 "side": "2+",
                 "line": "Arnaud Kalimuendo",
-                "odds_dec": 29,
-                "odds_frac": "28/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9610,7 +9570,7 @@
             {
               "label": "Igor Jesus (2)",
               "hdp": 1.5,
-              "over": 15,
+              "over": 13,
               "raw_quote": {
                 "fixture_id": "205121604",
                 "group_id": "177727",
@@ -9620,9 +9580,9 @@
                 "n2": "Nottm Forest",
                 "side": "2+",
                 "line": "Igor Jesus",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-27T13:52:32.286896326Z"
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
               }
             },
             {
@@ -9696,17 +9656,89 @@
                 "odds_frac": "66/1",
                 "ts": "2026-12-27T08:23:22.954562275Z"
               }
+            },
+            {
+              "label": "Nikola Milenkovic (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121604",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "797558705",
+                "n2": "Nottm Forest",
+                "side": "2+",
+                "line": "Nikola Milenkovic",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
+              }
+            },
+            {
+              "label": "Daniel Munoz (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121604",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "797558709",
+                "n2": "Nottm Forest",
+                "side": "2+",
+                "line": "Daniel Munoz",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
+              }
+            },
+            {
+              "label": "Bryan Mbeumo (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121604",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "800438128",
+                "n2": "Man Utd",
+                "side": "2+",
+                "line": "Bryan Mbeumo",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
+              }
+            },
+            {
+              "label": "Leny Yoro (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "205121604",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "800438136",
+                "n2": "Man Utd",
+                "side": "2+",
+                "line": "Leny Yoro",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-27T15:53:38.454204957Z"
+              }
             }
           ],
           "source": "moviodds_bet365",
           "source_event_id": "205121604",
           "source_group_id": "177727",
           "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
-          "captured_at": "2026-12-27T15:20:05.130585219Z",
-          "updatedAt": "2026-12-27T14:33:30.499677367Z",
+          "captured_at": "2026-12-27T15:53:42.110230755Z",
+          "updatedAt": "2026-12-27T15:53:38.454204957Z",
           "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
           "raw_group_status": {
-            "polled_at": "2026-12-27T15:20:05.130585219Z"
+            "polled_at": "2026-12-27T15:53:42.110230755Z"
           },
           "source_site": "com"
         }
@@ -9717,7 +9749,7 @@
       "home": "Crystal Palace",
       "away": "Arsenal FC",
       "kickoff": "2026-12-27T19:00:00Z",
-      "captured_at": "2026-12-27T15:23:41Z",
+      "captured_at": "2026-12-27T15:54:26Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -9819,7 +9851,7 @@
       "home": "Crystal Palace",
       "away": "Arsenal FC",
       "kickoff": "2026-12-27T19:00:00Z",
-      "captured_at": "2026-12-27T15:23:41Z",
+      "captured_at": "2026-12-27T15:54:26Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
