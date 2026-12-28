@@ -1,4 +1,4 @@
-"""Tells the private ops chat when Understat has real data again, and when our missing weeks are refilled.
+"""Tells the private ops chat when Understat has real data again, and when its missing weeks are in.
 
 Understat stopped at the end of October 2026. While it is down it answers every address, the data ones too, with a
 normal 200 and a holding page, so only real finished matches with xG count as back. The refill itself is done by the
@@ -57,8 +57,8 @@ def decide(latest, rows, told):
     total, missing = gap(rows)
     if "back" not in told:
         return "back", (f"Understat is back. Last finished Premier League match with xG: {latest:%-d %b}.\n"
-                        f"We are missing its xG for {len(missing)} matches since 30 Oct. The daily football job refills "
-                        "them by itself, and I will write again when that is done.\n"
+                        f"Its xG for the {len(missing)} matches since 30 Oct, which our own feed covers today, comes in with the "
+                        "daily football job. I will write again when that is done.\n"
                         "GK Saves v1 stays as it is. Nothing switches by itself.")
     if "filled" in told or not total or len(missing) > (1 - DONE) * total + 1e-9:
         return None, None
@@ -98,7 +98,7 @@ def run(saved, told, ask, send):
         rows = list(reader)
     latest = latest_match(ask())
     total, missing = gap(rows)
-    print(f"Understat: {f'data up to {latest}' if latest else 'still down'}. Without its xG since 30 Oct: "
+    print(f"Understat: {f'data up to {latest}' if latest else 'still down'}. Without Understat xG since 30 Oct: "
           f"{len(missing)} of {total}, {dict(Counter(r['league'] for r in missing))}")
     stage, text = decide(latest, rows, {p.name for p in Path(told).glob("*")})
     if not stage:
