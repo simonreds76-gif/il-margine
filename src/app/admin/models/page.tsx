@@ -2,6 +2,7 @@ import { monitorFamilies } from "@/lib/monitor-families";
 import MonitorFragment from "@/components/model-monitor/MonitorFragment";
 import { Suspense } from "react";
 import AirControlPaperPanel from "@/components/model-monitor/AirControlPaperPanel";
+import Tennis2027Panel from "@/components/model-monitor/Tennis2027Panel";
 import { redirect } from "next/navigation";
 import LineupPaperPanel from "./LineupPaperPanel";
 import MatchShapePanel from "@/components/model-monitor/MatchShapePanel";
@@ -93,6 +94,7 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
   const families = monitorFamilies(data.rows);
   const card = (r: ModelRow) => <ModelCard key={r.id} r={r} now={data.checkedAt} history={data.histories[r.id]} />;
   const panels: Record<string, React.ReactNode> = {
+    "tennis-2027": <Suspense fallback={<p>Loading the 2027 tennis models…</p>}><Tennis2027Panel /></Suspense>,
     keepers: <GoalkeeperBookComparison models={data.goalkeeperRoi} />,
     shape: <MatchShapePanel value={data.matchShape} />,
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
