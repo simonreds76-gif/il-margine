@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T19:14:10Z",
+  "generated_at": "2026-12-28T19:55:20Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -10,10 +10,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 102,
+    "signals": 104,
     "settled": 100,
     "void": 0,
-    "pending": 2,
+    "pending": 4,
     "wins": 52,
     "losses": 48,
     "pnl_units": 8.683000000000003,
@@ -22,10 +22,10 @@
     "mean_clv": 0.014424089743589743,
     "line_roles": {
       "main": {
-        "signals": 60,
+        "signals": 61,
         "settled": 59,
         "void": 0,
-        "pending": 1,
+        "pending": 2,
         "wins": 36,
         "losses": 23,
         "pnl_units": 7.7829999999999995,
@@ -34,10 +34,10 @@
         "mean_clv": 0.019380135135135135
       },
       "other": {
-        "signals": 42,
+        "signals": 43,
         "settled": 41,
         "void": 0,
-        "pending": 1,
+        "pending": 2,
         "wins": 16,
         "losses": 25,
         "pnl_units": 0.8999999999999995,
@@ -49,14 +49,14 @@
   },
   "history_to": "2026-12-27",
   "latest_scan": {
-    "scored_rows": 0,
-    "scored_fixtures": 0,
+    "scored_rows": 22,
+    "scored_fixtures": 2,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 0,
-      "lookups": 0,
-      "legacy_fallbacks": 0
+      "matched": 76,
+      "lookups": 76,
+      "legacy_fallbacks": 1
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-27. Left out: outside_capture_window=371, stale_price=260."
+  "explanation": "4 fresh paired contracts; 22 sides scored on the main line; 2 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-27. Match odds: 48 fixtures from this scan's own prices, 10 from the public file. Left out: outside_capture_window=291, stale_price=260."
 }
