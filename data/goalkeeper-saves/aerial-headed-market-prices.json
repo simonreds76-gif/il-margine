@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T21:54:04Z",
+  "generated_at": "2026-12-28T11:54:28Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -10975,6 +10975,225 @@
           "source_site": "com"
         }
       ]
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "kickoff": "2026-12-29T19:30:00Z",
+      "captured_at": "2026-12-28T11:54:28Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "kickoff": "2026-12-29T19:30:00Z",
+      "captured_at": "2026-12-28T11:54:28Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-28T11:35:17.35Z",
+          "odds": [
+            {
+              "label": "Andy Robertson",
+              "hdp": 0.5,
+              "over": "26.00"
+            },
+            {
+              "label": "Dominic Solanke",
+              "hdp": 0.5,
+              "over": "4.00"
+            },
+            {
+              "label": "Jack Hinshelwood",
+              "hdp": 0.5,
+              "over": "2.75"
+            },
+            {
+              "label": "Jan Paul van Hecke",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Lewis Dunk",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Lucas Bergvall",
+              "hdp": 0.5,
+              "over": "4.20"
+            },
+            {
+              "label": "Luka Vuskovic",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Mateus Fernandes",
+              "hdp": 0.5,
+              "over": "11.00"
+            },
+            {
+              "label": "Micky van de Ven",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Mohammed Kudus",
+              "hdp": 0.5,
+              "over": "17.00"
+            },
+            {
+              "label": "Pedro Porro",
+              "hdp": 0.5,
+              "over": "15.00"
+            },
+            {
+              "label": "Sandro Tonali",
+              "hdp": 0.5,
+              "over": "26.00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "kickoff": "2026-12-29T19:30:00Z",
+      "captured_at": "2026-12-28T11:54:28Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "kickoff": "2026-12-29T20:15:00Z",
+      "captured_at": "2026-12-28T11:54:28Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-28T05:47:26.543Z",
+          "odds": [
+            {
+              "label": "Antoine Semenyo",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Elliot Anderson",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Enzo Fernandez",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Erling Haaland",
+              "hdp": 0.5,
+              "over": "2.00"
+            },
+            {
+              "label": "Hayden Hackney",
+              "hdp": 0.5,
+              "over": "14.00"
+            },
+            {
+              "label": "Iliman Ndiaye",
+              "hdp": 0.5,
+              "over": "14.00"
+            },
+            {
+              "label": "Jake O'Brien",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "James Tarkowski",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Jarrad Branthwaite",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Jeremy Doku",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Josko Gvardiol",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Kiernan Dewsbury-Hall",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Marc Guehi",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Nico O'Reilly",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Phil Foden",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Rayan Cherki",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Ruben Dias",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Thierno Barry",
+              "hdp": 0.5,
+              "over": "3.00"
+            },
+            {
+              "label": "Vitaliy Mykolenko",
+              "hdp": 0.5,
+              "over": "36.00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "kickoff": "2026-12-29T20:15:00Z",
+      "captured_at": "2026-12-28T11:54:28Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
     }
   ]
 }
