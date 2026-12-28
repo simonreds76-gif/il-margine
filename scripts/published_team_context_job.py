@@ -5,7 +5,7 @@ import json
 import math
 import os
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,6 +17,10 @@ POLICY = "published-team-xg-v1"
 PREFIX = POLICY + "/"
 LEAGUES = {1:"epl",3:"la-liga",4:"serie-a",5:"bundesliga",6:"ligue-1"}
 MAX_DAILY_READS = 65
+# The first match in this feed is from 20 Nov 2026 and it only looks back 14 days; the source before it stopped on 29 Oct.
+# 'fill' reads the matches in between once: about 96, plus one list per league.
+FILL = (date(2026,10,30),date(2026,11,19))
+FILL_READS = 120
 
 
 def dated(s):
@@ -63,8 +67,10 @@ def parse_detail(f, doc, seen):
 
 
 class Reader:
-    def __init__(self,store):
+    def __init__(self,store,folder="reads",limit=MAX_DAILY_READS):
         self.store=store
+        self.folder=folder
+        self.limit=limit
         self.used=0
         self.next=1
         self.day=datetime.now(UTC).date()
@@ -76,10 +82,10 @@ class Reader:
 
     def get(self,route,params=None):
         if self.day!=datetime.now(UTC).date():raise RuntimeError("UTC day changed during collection")
-        while self.next<=MAX_DAILY_READS:
+        while self.next<=self.limit:
             n=self.next
             self.next+=1
-            if self.store.put(PREFIX+f"reads/{self.day}/{n:02}.json",{"at":datetime.now(UTC).isoformat()},False):
+            if self.store.put(PREFIX+f"{self.folder}/{self.day}/{n:02}.json",{"at":datetime.now(UTC).isoformat()},False):
                 break
         else:
             raise StopIteration
@@ -127,9 +133,10 @@ def save_state(store, before, state, now, pause=time.sleep):
     store.put(PREFIX+"current.json",{"slot":slot,"hash":sha,"previous":{k:head[k] for k in ("slot","hash") if k in head}})
 
 
-def refresh(read, store, state, now, single=False):
+def refresh(read, store, state, now, single=False, window=None):
     last=datetime(2026,11,28,tzinfo=UTC).date() if single else now.date()
     first=last if single else last-timedelta(days=14)
+    if window:first,last=window
     deadline=time.monotonic()+175
     candidates=[]
     for league in ([4] if single else LEAGUES):
@@ -151,6 +158,7 @@ def refresh(read, store, state, now, single=False):
         if time.monotonic()>deadline:break
         k=str(f["event"])
         old=state.get(k)
+        if window and old and old.get("record"):continue
         if not single and old and now-dated(old["checked"])<timedelta(days=1) and old["fixture"]==f:continue
         try:doc=read.get(f"/api/v2/events/{f['event']}/stats/")
         except StopIteration:break
@@ -176,7 +184,7 @@ def refresh(read, store, state, now, single=False):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=["refresh","read","rehearse"])
+    p.add_argument("mode",choices=["refresh","fill","read","rehearse"])
     p.add_argument("--output",type=Path,required=True)
     args=p.parse_args()
     store=PrivateStore()
@@ -185,14 +193,15 @@ def main():
     before=dict(state)
     stats={}
     if args.mode!="read":
-        reader=Reader(store)
-        try:stats=refresh(reader,store,state,now,args.mode=="rehearse")
+        fill=args.mode=="fill"
+        reader=Reader(store,"fill-reads",FILL_READS) if fill else Reader(store)
+        try:stats=refresh(reader,store,state,now,args.mode=="rehearse",FILL if fill else None)
         except (StopIteration,RuntimeError,requests.RequestException) as e:
             if args.mode=="rehearse":raise RuntimeError("Bounded cloud rehearsal failed") from None
             # Keep all successfully acquired rows and let unchanged inputs continue.
             print("::warning::Team context coverage is partial; previous verified observations retained.")
             stats={"partial":True,"requests":reader.used,"failure_type":type(e).__name__}
-        if args.mode=="refresh" and state:save_state(store,before,state,now)
+        if args.mode in ("refresh","fill") and state:save_state(store,before,state,now)
     rows=[v["record"] for _,v in sorted(state.items()) if v.get("record")]
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps({"policy":POLICY,"records":rows},sort_keys=True,separators=(",",":")),encoding="utf8")
