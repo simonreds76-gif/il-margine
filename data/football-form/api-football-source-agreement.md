@@ -1,6 +1,6 @@
 # API-Football Source Agreement
 
-- Generated: 2026-12-27T09:57:07Z
+- Generated: 2026-12-28T19:13:15Z
 - Status: no_overlap
 - Fixture overlap: 0/0 API rows (0.0%)
 - Decision: diagnostic only; no new field is wired into a model by this report.
