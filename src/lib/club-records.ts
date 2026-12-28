@@ -6,7 +6,10 @@ export type ClubRecord = ClubLine & {
   name: string; league: string; crest: string | null; first: string | null; last: string | null;
   luck: { low: number; high: number; position: "above" | "inside" | "below" } | null;
   chart: [string, number, number, number][]; ways: ClubLine[]; seasons: ClubLine[];
+  /** This season only. */ home: ClubLine; away: ClubLine;
 };
+/** What the most profitable clubs of one season returned in the next one. */
+export const nextSeason = data.next as { best: number; clubs: number; inProfit: number; bets: number; roi: number; before: number; from: string };
 export const clubRecords = data.records as unknown as ClubRecord[];
 const bySlug = new Map(clubRecords.map(record => [researchClubSlug(record.league, record.name), record]));
 export const clubRecord = (slug: string) => bySlug.get(slug) ?? null;

@@ -83,6 +83,20 @@ export function playerPage(data, id) {
   };
 }
 
+/** Players ranked by profit in the newest year with enough of them on 30 or more matches, so January still shows last year.
+ * @returns {{year:number,players:{name:string,slug:string,id:string,season:any,all:any}[]}} */
+export function seasonRanking(data, enough = 20) {
+  const listed = playerDirectory(data).map(entry => ({name:entry.name, slug:entry.slug, id:entry.id, rows:observations(data.matches, entry.id)}));
+  let year = data.years.at(-1), players = [];
+  for (year of data.years.toReversed()) {
+    players = listed.map(({rows, ...entry}) => ({...entry, season:summarise(rows.filter(r => r.date.startsWith(String(year)))), all:summarise(rows)}))
+      .filter(player => player.season.bets >= (data.minimum ?? PAGE_MINIMUM))
+      .sort((a, b) => b.season.profit - a.season.profit || a.name.localeCompare(b.name, 'en-GB'));
+    if (players.length >= enough) break;
+  }
+  return {year, players};
+}
+
 export const signed = (value, digits = 1) => { const text = value.toFixed(digits); return Number(text) > 0 ? `+${text}` : Number(text) === 0 ? text.replace('-', '') : text; };
 
 /** @returns {{title:string,description:string,question:string,answer:string,luck:string,split:string}} */

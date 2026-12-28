@@ -10,11 +10,12 @@ const groups = [
   { title: "Football & tennis", links: [
     { label: "Football Matchday", href: "/football-atlas/fixtures" },
     { label: "Football club returns", href: "/football-atlas" },
+    { label: "Most profitable teams", href: "/football-atlas/most-profitable-teams" },
     { label: "Football manager returns", href: "/manager-atlas" },
     { label: "Tennis Matchday", href: "/tennis-matchday" },
     { label: "Tennis returns, men", href: "/return-atlas" },
     { label: "Tennis returns, women", href: "/return-atlas/wta" },
-    { label: "Tennis players A to Z", href: "/return-atlas/players" },
+    { label: "Most profitable tennis players", href: "/return-atlas/players" },
     { label: "Tennis Matchup Lab", href: "/tennis-matchup" },
   ] },
   { title: "Betting tools", links: [
