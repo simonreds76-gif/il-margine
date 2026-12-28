@@ -248,7 +248,7 @@ def choose_row(files, f, pair, start, game):
     rows = [f['rows'][n] for n in f['pairs'][pair]]
     want = None
     for g in reversed(files):
-        if g['written'] < start and g['written'] >= f['written'] - LISTING_LOOKBACK and pair in g['pairs']:
+        if start - LISTING_LOOKBACK <= g['written'] < start and pair in g['pairs']:
             listed = [g['rows'][n] for n in g['pairs'][pair] if g['rows'][n]['listed'] == '1']
             if len(listed) > 1:
                 return None

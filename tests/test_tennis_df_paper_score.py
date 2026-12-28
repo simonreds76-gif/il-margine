@@ -224,6 +224,17 @@ class TwoDraws(Base):
         b = self.score()[1][0]
         self.assertEqual((b['tour_id'], float(b['mean']), b['status']), ('100', 3.0, 'settled'))
 
+    def test_a_listing_older_than_three_days_before_the_start_is_not_used(self):
+        at = START + timedelta(days=5)
+        self.forecast(at - timedelta(hours=80), [self.pair(1, 2, tour=100, listed=1, p1=(3.0, 0.15))])            # their earlier meeting, 3 days 8 hours before
+        self.forecast(at - timedelta(hours=10), [self.pair(1, 2, tour=100, listed=0, p1=(3.0, 0.15)), self.pair(1, 2, tour=400, best_of=3, listed=0, p1=(4.0, 0.15))])
+        self.price(at - timedelta(hours=5), 2.5, price_for(0.10, 3.0, 0.15, 2.5), start=at)
+        summary, bets = self.score()
+        self.assertEqual((bets, summary['counts']['player_draw_or_format_not_known_yet']), ([], 1))
+        self.forecast(at - timedelta(hours=71), [self.pair(1, 2, tour=400, best_of=3, listed=1, p1=(4.0, 0.15), listed_round=2)])
+        self.rows = []; self.price(at - timedelta(hours=5), 2.5, price_for(0.10, 4.0, 0.15, 2.5), start=at)
+        self.assertEqual(self.score()[1][0]['tour_id'], '400')                                                       # 2 days 23 hours before: used
+
     def test_a_listing_that_disagrees_with_the_played_match_gives_no_bet(self):
         at = self.both(listed_new=1)
         self.result(1, 2, 3, 1, tour=100, day=at.date().isoformat())
