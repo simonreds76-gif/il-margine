@@ -251,6 +251,69 @@ class MatchWinnerTest(unittest.TestCase):
         self.assertEqual(wta_result(hers, [event_("United Cup")])[1], {"score": "6-4 7-5", "result": "Won"})
         self.assertIsNone(wta_result(hers, [event_("Brisbane International")]))
 
+    def test_main_tour_labels_match_the_results_archive(self):
+        """The board writes the city, the archive writes "event - city"."""
+        from drop_desk_history import mens_grade
+        now, names = pilot.utc("2027-01-20T00:00:00Z"), {1: "player one", 2: "player two"}
+        def grade(league, name, rnd, tour="ATP", day="2027-01-06", played=None, began="2027-01-04"):
+            score = "6-3 6-4 6-4" if "Australian" in league and rnd >= 4 else "6-3 6-4"
+            games = [{"tour_id": 5, "round_id": rnd, "winner_id": 1, "loser_id": 2, "result": score, "date": played or day}]
+            ticket = dict(tour=tour, league=league, player="Player One", opponent="Player Two", start=day + "T09:00:00Z")
+            return (mens_grade(ticket, {5: {"name": name, "date": began}}, [], games, names, now) or {}).get("result")
+        for league, name, rnd in (("ATP Brisbane - R1", "Brisbane International - Brisbane", 4), ("ATP Hong Kong - R16", "Hong Kong Tennis Open - Hong Kong", 5),
+                                  ("ATP Brisbane - Qualifiers", "Brisbane International - Brisbane", 2), ("ATP Australian Open - R3", "Australian Open - Melbourne", 6),
+                                  ("ATP Australian Open - R4", "Australian Open - Melbourne", 7), ("ATP Adelaide - Final", "Adelaide International - Adelaide", 12)):
+            self.assertEqual(grade(league, name, rnd), "Won", league)
+        import drop_desk_history as history
+        self.assertIn(history.competition("ATP US Open"), history.tournament_labels("U.S. Open - New York"))
+        self.assertIn(history.competition("WTA Roland Garros"), history.tournament_labels("French Open - Paris"))
+        # Grand Slam qualifying is the week before the tournament's own date, its final two weeks after.
+        self.assertEqual(grade("ATP Australian Open - Qualifiers", "Australian Open - Melbourne", 1, day="2027-01-11", began="2027-01-17"), "Won")
+        self.assertEqual(grade("ATP Australian Open - Final", "Australian Open - Melbourne", 12, day="2027-01-19", began="2027-01-05"), "Won")
+        # Same players elsewhere, another round, another day, or a Challenger in that city is not the match.
+        self.assertIsNone(grade("ATP Brisbane - R1", "Hong Kong Tennis Open - Hong Kong", 4))
+        self.assertIsNone(grade("ATP Brisbane - R1", "Brisbane International - Brisbane", 9))
+        self.assertIsNone(grade("ATP Brisbane - R1", "Brisbane International - Brisbane", 4, played="2027-01-09"))
+        self.assertIsNone(grade("ATP Brisbane - R1", "Brisbane Challenger - Brisbane", 4))
+        self.assertIsNone(grade("ATP Challenger Brisbane - R1", "Brisbane International - Brisbane", 4, tour="Challenger"))
+
+    def test_womens_results_come_from_our_own_archive_first(self):
+        import drop_desk_history as history
+        now = pilot.utc("2027-01-07T12:00:00Z")
+        packet = {"schema": 1, "completed_at": "2027-01-07T10:05:00+00:00",
+                  "tours": [{"id": 5, "name": "Brisbane International - Brisbane", "date": "2027-01-04"}, {"id": 6, "name": "LP Open by IND - Colina", "date": "2027-01-04"},
+                            {"id": 7, "name": "United Cup - Australia", "date": "2027-01-01"}],
+                  "players": {"1": "Donna Vekic", "2": "Yulia Putintseva"},
+                  "games": [{"tour_id": 5, "round_id": 4, "winner_id": 1, "loser_id": 2, "result": "6-4 7-5", "date": "2027-01-05"},
+                            {"tour_id": 6, "round_id": 9, "winner_id": 2, "loser_id": 1, "result": "6-4 2-0 ret.", "date": "2027-01-06"},
+                            {"tour_id": 7, "round_id": 8, "winner_id": 1, "loser_id": 2, "result": "6-0 6-0", "date": "2027-01-01"}],
+                  "voids": [{"tour_id": 5, "round_id": 5, "player1_id": 1, "player2_id": 2, "result": "w/o", "date": "2027-01-06"}]}
+        t = dict(tour="WTA", league="WTA Brisbane - R1", player="Donna Vekic", opponent="Yulia Putintseva", start="2027-01-05T03:00:00Z")
+        with patch.object(history, "womens_archive", return_value=packet), patch.object(history, "wta_scoreboard") as web, patch.object(history, "wta_125_result") as official:
+            binding, grade = history.womens_result(dict(t), now)
+            self.assertEqual((binding, grade["result"], grade["score"]), (["oncourt-women", 5, 4, 1, 2], "Won", "6-4 7-5"))
+            self.assertEqual(history.womens_result(dict(t, player=t["opponent"], opponent=t["player"]), now)[1]["result"], "Lost")
+            self.assertEqual(history.womens_result(dict(t, tour="WTA 125", league="WTA 125k Colina - QF", start="2027-01-06T03:00:00Z"), now)[1]["result"], "Lost")
+            self.assertEqual(history.womens_result(dict(t, league="United Cup Women Singles - Round Robin", start="2027-01-01T03:30:00Z"), now)[1]["score"], "6-0 6-0")
+            self.assertEqual(history.womens_result(dict(t, league="WTA Brisbane - R2", start="2027-01-06T03:00:00Z"), now)[1]["result"], "Void")
+            # A Grand Slam women's match is best of three.
+            packet["tours"].append({"id": 8, "name": "Australian Open - Melbourne", "date": "2027-01-04"})
+            packet["games"].append({"tour_id": 8, "round_id": 6, "winner_id": 1, "loser_id": 2, "result": "6-1 6-2", "date": "2027-01-04"})
+            self.assertEqual(history.womens_result(dict(t, league="WTA Australian Open - R3", start="2027-01-04T03:00:00Z"), now)[1]["result"], "Won")
+            # Not in our export yet: wait for the next one before asking anyone else.
+            self.assertIsNone(history.womens_result(dict(t, league="WTA Auckland - R1", start="2027-01-07T01:00:00Z"), now))
+            web.assert_not_called()
+            official.assert_not_called()
+
+    def test_womens_backup_only_after_a_day_and_a_half_or_without_our_file(self):
+        import drop_desk_history as history
+        t = dict(tour="WTA", league="WTA Auckland - R1", player="Donna Vekic", opponent="Yulia Putintseva", start="2027-01-05T01:00:00Z")
+        empty = {"schema": 1, "completed_at": "2027-01-06T22:30:00+00:00", "tours": [], "players": {}, "games": [], "voids": []}
+        for packet, now, asked in ((empty, "2027-01-05T20:00:00Z", False), (empty, "2027-01-06T14:00:00Z", True), (None, "2027-01-05T20:00:00Z", True)):
+            with patch.object(history, "womens_archive", return_value=packet), patch.object(history, "wta_scoreboard", return_value=[]) as web:
+                self.assertIsNone(history.womens_result(dict(t), pilot.utc(now)))
+                self.assertEqual(web.called, asked, now)
+
     def test_davis_grades_tie_result_and_rubber_score_independently(self):
         from drop_desk_history import mens_grade
         # A country result is in rubbers, an independent singles result is in sets.
