@@ -603,6 +603,9 @@ def main():
     if QUICK:
         from oncourt_recent_history_sync import sync_recent_history
         sync_recent_history(DATA_DIR, SUPABASE_URL, _headers())
+        # Women's results go to the desk's private file: their numbers overlap with the men's tables.
+        from oncourt_women_results import publish as publish_women_results
+        publish_women_results(DATA_DIR, SUPABASE_URL, _headers())
 
     # 4. Games (skip in --quick mode)
     if QUICK:
