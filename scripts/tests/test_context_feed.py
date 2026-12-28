@@ -1,9 +1,12 @@
+import hashlib
+import os
 import sys
 import unittest
 from datetime import date,datetime,timezone
 from pathlib import Path
+from unittest import mock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from published_team_context_job import parse_detail,parse_fixture,get_state,save_state,refresh,PREFIX
+from published_team_context_job import parse_detail,parse_fixture,get_state,save_state,refresh,PREFIX,FILL,FILL_READS,MAX_DAILY_READS,Reader
 
 class CaptureContract(unittest.TestCase):
     def setUp(self):
@@ -40,6 +43,43 @@ class CaptureContract(unittest.TestCase):
         state={"10":old}; self.item["away_score"]=3
         refresh(Stub(),None,state,self.when)
         self.assertIsNone(state["10"]["record"])
+
+    def test_fill_reads_only_the_missing_weeks_and_never_touches_what_we_have(self):
+        asked=[]
+        early=dict(self.item,id=11,event_date="2026-11-01T14:00:00Z")
+        known=dict(self.item,id=12,event_date="2026-11-07T14:00:00Z",home_team_id=3,away_team_id=4)
+        class Stub:
+            used=0
+            def get(s,route,params=None):
+                if params:
+                    asked.append((params["date_from"],params["date_to"]))
+                    return {"results":[early,known] if params["league_id"]==4 else []}
+                asked.append(route)
+                return dict(self.doc,event_id=11)
+        have=dict(fixture={"kickoff":"2026-11-07T14:00:00+00:00"},checked="2026-11-08T10:00:00Z",record={"home_xg":9.9},availability="verified")
+        state={"12":dict(have)}
+        stats=refresh(Stub(),None,state,self.when,window=FILL)
+        self.assertEqual({a for a in asked if type(a) is tuple},{("2026-10-30","2026-11-19")})
+        self.assertEqual([a for a in asked if type(a) is str],["/api/v2/events/11/stats/"])
+        self.assertEqual(state["12"],have)
+        self.assertEqual((state["11"]["record"]["home_xg"],stats["checked"]),(1.10,1))
+
+    def test_fill_has_its_own_request_limit_and_leaves_the_daily_one_alone(self):
+        class Store(dict):
+            def put(s,p,value,replace=True):
+                s[p]=value;return True
+        class Ready(Reader):
+            def __init__(s,store,**more):
+                with mock.patch("published_team_context_job.ORIGIN_HASH",hashlib.sha256(b"").hexdigest()),mock.patch.dict(os.environ,FOOTBALL_CONTEXT_KEY="x"):
+                    super().__init__(store,**more)
+        answer=mock.Mock(status_code=200,json=lambda:{})
+        for more,folder,limit in (({},"reads/",MAX_DAILY_READS),(dict(folder="fill-reads",limit=FILL_READS),"fill-reads/",FILL_READS)):
+            st=Store();reader=Ready(st,**more)
+            with mock.patch("published_team_context_job.requests.get",return_value=answer):
+                with self.assertRaises(StopIteration):
+                    while True:reader.get("/x")
+            self.assertEqual(reader.used,limit)
+            self.assertTrue(all(k.startswith(PREFIX+folder) for k in st))
 
     def test_verified_checkpoints_and_immutable_revisions(self):
         class Store(dict):

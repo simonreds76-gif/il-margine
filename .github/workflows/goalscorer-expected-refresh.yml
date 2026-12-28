@@ -11,6 +11,10 @@ on:
         description: Refresh the private team-context cache only
         type: boolean
         default: false
+      team_context_fill:
+        description: With the cache-only switch, read the 30 Oct to 19 Nov 2026 matches once instead
+        type: boolean
+        default: false
       team_context_rehearsal:
         description: Compare a verified final to the prospective model inputs only
         type: boolean
@@ -450,4 +454,5 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
-        run: python scripts/published_team_context_job.py refresh --output "$RUNNER_TEMP/current-team-context.json"
+          MODE: ${{ inputs.team_context_cache_only && inputs.team_context_fill && 'fill' || 'refresh' }}
+        run: python scripts/published_team_context_job.py "$MODE" --output "$RUNNER_TEMP/current-team-context.json"
