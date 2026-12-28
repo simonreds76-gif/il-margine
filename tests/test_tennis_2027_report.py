@@ -1,6 +1,7 @@
-import csv, gzip, hashlib, io, json, sys, tempfile, unittest
+import argparse, csv, gzip, hashlib, io, json, sys, tempfile, unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 S = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(S))
@@ -115,6 +116,27 @@ class Refresh(unittest.TestCase):
         self.assertTrue(rp.refresh_due(evening - timedelta(hours=24), morning))
         self.assertFalse(rp.refresh_due(evening - timedelta(minutes=30), evening))
         self.assertTrue(rp.refresh_due(datetime(2027, 6, 1, 21, 40, tzinfo=UTC), datetime(2027, 6, 2, 21, 40, tzinfo=UTC)))    # 22:40 in summer time
+
+
+class WholeRun(unittest.TestCase):
+    def test_every_part_runs_and_the_womens_rows_reach_the_report(self):
+        row = {'market': 'match_odds', 'tour': 'WTA 125', 'tour_id': 5, 'tournament': 'Town', 'kickoff': '2027-01-19T03:00:00+00:00', 'p1_id': 10, 'p2_id': 20, 'p1': 'Ada One', 'p2': 'Bea Two', 'side': 'A', 'line': None,
+               'odds': 2.1, 'chance': .55, 'result': 'completed', 'outcome': 'A', 'profit': 1.1}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); oc = base / 'oncourt'; oc.mkdir()
+            (oc / 'games_atp.csv').write_text('winner_id,loser_id,tour_id,round_id,result,date\n'); (oc / 'stat_atp.csv').write_text('winner_id,loser_id,tour_id,round_id\n')
+            for n in ('players_atp.csv', 'tours_atp.csv'):
+                (oc / n).write_text('id,name\n')
+            (base / 'past.json').write_text('{}')
+            for n in ('df', 'paper', 'women'):
+                (base / n).mkdir(); (base / n / 'status.json').write_text(json.dumps({'state': 'CURRENT', 'checked_at': '2027-01-20T10:10:00+00:00', 'pairs': 4, 'listed_matches': 2}))
+            args = argparse.Namespace(out=base / 'out', past=base / 'past.json', df_forecasts=base / 'df', paper_prices=base / 'paper', review=base / 'review.py', women_status=base / 'women/status.json', women_code=base / 'code', oncourt=oc, no_upload=True)
+            with mock.patch.object(rp.women, 'score', return_value=[row]) as score, mock.patch.object(rp, 'score_match_models', return_value=[]):
+                report = rp.run(args, NOW)
+        self.assertEqual([m['problem'] for m in report['models']], [None] * 5)
+        self.assertEqual([m['forecast']['state'] for m in report['models']], ['CURRENT'] * 5)
+        self.assertEqual([(b['record'], b['pick'], b['status']) for b in report['bets']], [('w1-125', 'Ada One', 'win')])
+        self.assertEqual(score.call_args.args[:2], (base / 'code', base / 'women'))
 
 
 class Report(unittest.TestCase):
