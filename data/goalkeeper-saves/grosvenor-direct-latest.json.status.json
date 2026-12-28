@@ -1,23 +1,38 @@
 {
-  "captured_at": "2026-12-28T19:55:11.011031+00:00",
+  "captured_at": "2026-12-28T21:54:27.815304+00:00",
   "bookmaker": "Grosvenor",
   "requests": 1,
-  "matched": 2,
-  "rows": 176,
-  "errors": [],
-  "missing": [],
+  "matched": 0,
+  "rows": 0,
+  "errors": [
+    "catalog:england-premier-league:HTTPError"
+  ],
+  "missing": [
+    {
+      "id": "72221546",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72221554",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72221542",
+      "reason": "no_exact_fixture"
+    }
+  ],
   "deferred": [],
   "headed_goal_research": {
     "price_or_status_changes": 0,
-    "current_quotes": 154,
+    "current_quotes": 25,
     "mapped_quotes": 0,
     "rules": "unverified",
     "paper_selections": 0
   },
   "club_matcher": "confirmed-map",
   "club_names": {
-    "matched": 6,
-    "attempted": 6,
+    "matched": 0,
+    "attempted": 0,
     "legacy_fallbacks": 0
   }
 }
