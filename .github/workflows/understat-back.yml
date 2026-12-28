@@ -1,0 +1,85 @@
+name: Understat back check
+run-name: Understat back check
+# Four times a day after the outside clock's tick: is Understat giving real data again? One private Telegram message when
+# it is, one when our missing weeks are refilled, then silence. Reads one saved file, changes nothing. Delete it once
+# GK Saves v1 has been compared and decided.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/understat-back.yml
+      - scripts/understat_back.py
+      - scripts/tests/test_understat_back.py
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: understat-back-${{ github.event_name == 'pull_request' && github.event.number || 'main' }}
+  cancel-in-progress: false
+jobs:
+  check:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.ref == 'refs/heads/main' &&
+       (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         (endsWith(github.event.workflow_run.display_title, 'T08:00:00Z') ||
+          endsWith(github.event.workflow_run.display_title, 'T12:00:00Z') ||
+          endsWith(github.event.workflow_run.display_title, 'T16:00:00Z') ||
+          endsWith(github.event.workflow_run.display_title, 'T20:00:00Z')))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/understat-back.yml
+            /scripts/understat_back.py
+            /scripts/tests/test_understat_back.py
+      - name: Read the saved matches
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: site
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/team-shots/understat/all-understat-matches.csv
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts/tests/test_understat_back.py
+      - name: Was "back" already sent
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: told/back
+          key: understat-told-back-v1
+      - name: Was "filled" already sent
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: told/filled
+          key: understat-told-filled-v1
+      - name: Check
+        id: check
+        if: github.event_name != 'pull_request'
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python scripts/understat_back.py --saved site/data/team-shots/understat/all-understat-matches.csv --told told
+      - name: Remember the message
+        if: steps.check.outputs.stage != ''
+        uses: actions/cache/save@v4
+        with:
+          path: told/${{ steps.check.outputs.stage }}
+          key: understat-told-${{ steps.check.outputs.stage }}-v1
