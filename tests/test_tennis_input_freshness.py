@@ -345,6 +345,29 @@ class HostedFreshness(unittest.TestCase):
         r = rows(f.evaluate_hosted(local, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW, releases=self.releases()))
         self.assertEqual(r['return_atlas']['state'], 'STALE')
 
+    def challenger_row(self, checked, results, matchup, now=NOW):
+        rel = self.releases()
+        rel['src/data/challenger-atlas-release.json'] = {'checkedAt': checked, 'through': results, 'resultsThrough': results}
+        rel['src/data/tennis-matchup-release.json']['checkedAt'] = matchup
+        return rows(f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, now,
+                                      releases=rel))['challenger_atlas']
+
+    def test_challenger_without_new_matches_is_current_when_the_morning_run_published(self):
+        # 28 Dec: no Challenger match since the 20th, so the file kept its old date and was called late every day.
+        row = self.challenger_row('2026-12-08', '2026-12-07', '2026-12-15')
+        self.assertEqual(row['state'], 'CURRENT')
+        self.assertIn('2026-12-07', row['detail'])
+
+    def test_challenger_is_late_when_the_morning_run_did_not_publish(self):
+        self.assertEqual(self.challenger_row('2026-12-08', '2026-12-07', '2026-12-13')['state'], 'STALE')
+
+    def test_challenger_without_results_for_three_weeks_is_late(self):
+        # The longest normal gap is about two weeks at Christmas; beyond that something is stuck.
+        self.assertEqual(self.challenger_row('2026-11-21', '2026-11-20', '2026-12-15')['state'], 'STALE')
+
+    def test_challenger_with_no_result_date_stays_late(self):
+        self.assertEqual(self.challenger_row('2026-12-08', None, '2026-12-15')['state'], 'STALE')
+
     def test_old_or_missing_public_release_is_flagged(self):
         rel = self.releases(day='2026-12-12')
         del rel['public/tennis-matchday/context.json']

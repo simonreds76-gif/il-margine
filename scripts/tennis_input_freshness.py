@@ -221,6 +221,10 @@ PUBLIC = (
 )
 # Recordings are taken three times a day and read by the morning run.
 BET365_RECORDING_HOURS = 48
+# The Challenger file is saved only when a match is added, so its date stands still in weeks with no Challenger. The
+# morning run rebuilds and checks it just before Matchup Lab and stops on any error, so a fresh Matchup Lab proves it was
+# checked. The Christmas gap is about two weeks; with no result for longer than this the row is late again.
+CHALLENGER_QUIET_DAYS = 21
 PUBLIC_FILES = tuple(item[2] for item in PUBLIC)
 
 # The PC morning run starts at 10:05 UK and usually publishes these by 10:30 to 10:55. On a slow
@@ -477,6 +481,13 @@ def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
         result = judge(holder, parse_time(data.get(field)), now, f'{field} {data.get(field)}')
         if atp_only and season == 'OFF_SEASON' and result['state'] in PROBLEMS:
             result.update(state='PAUSED', detail=f"Off-season: no ATP main-tour results (results through {data.get(field)}).")
+        if key == 'challenger_atlas' and result['state'] == 'STALE':
+            matchup = next(r for r in PUBLIC if r[0] == 'matchup_lab')
+            checked = parse_time(((releases or {}).get(matchup[2]) or {}).get(matchup[3]))
+            results = parse_time(data.get('resultsThrough'))
+            if (checked and results and timedelta(0) <= now - checked <= timedelta(hours=matchup[4])
+                    and now - results <= timedelta(days=CHALLENGER_QUIET_DAYS)):
+                result = row(holder, GOOD, checked, now, f"Checked by the morning run; no Challenger match since {data['resultsThrough']}")
         if key == 'wta_atlas' and result['state'] == GOOD and 'bet365RecordedTo' in data:
             newest = parse_time(data['bet365RecordedTo'])
             if newest is None or now - newest > timedelta(hours=BET365_RECORDING_HOURS):
