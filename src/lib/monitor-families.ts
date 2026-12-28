@@ -1,6 +1,7 @@
 import type { ModelRow } from "./admin-model-summary";
 
 const catalogue = [
+  ["tennis-2027", "Tennis", "2027 models · AD1, F1, H2, W1, T1"],
   ["match", "Tennis", "Match odds"],
   ["challenger", "Tennis", "Challenger match odds"],
   ["indoor", "Tennis", "Indoor Scout"],
@@ -24,7 +25,7 @@ const catalogue = [
 ] as const;
 
 type FamilyId = typeof catalogue[number][0];
-const dedicatedPanels: FamilyId[] = ["shape", "breaks", "sisal", "lineup-paper", "air-control"];
+const dedicatedPanels: FamilyId[] = ["tennis-2027", "shape", "breaks", "sisal", "lineup-paper", "air-control"];
 
 function familyFor(row: ModelRow): FamilyId {
   const id = row.id;
