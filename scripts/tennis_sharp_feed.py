@@ -177,12 +177,17 @@ def board_rows(board, observed):
         league = str(event.get("league_name") or "").strip()
         circuit = re.match(r"^(ATP|WTA)(?:\s|$)", league, re.I)
         davis = desk_davis.market(league)
-        if (desk_davis.DAVIS.match(league) and not davis) or (not circuit and not davis):
+        united = bool(desk_davis.UNITED.match(league))
+        if (desk_davis.DAVIS.match(league) and not davis) or (not circuit and not davis and not united):
             counts["other_tour"] += 1
             continue
         names = [str(event.get(side) or "").strip() for side in ("home", "away")]
         if davis and not desk_davis.valid_sides(davis, names):
             counts["davis_unverified_sides"] += 1
+            continue
+        # Only singles that say whose tour they belong to. The log names the league, so a new spelling is seen.
+        if united and not desk_davis.united_tour(league, [n.removesuffix(" (Games)") for n in names]):
+            counts["united_cup_unclear"] += 1
             continue
         if (len(set(n.casefold() for n in names)) != 2 or not all(names)
                 or re.search(r"doubles|outright|special|\(games\)|\(sets\)|/|\btbd\b|winner of|^qualifier$", " ".join([league, *names]), re.I)
@@ -197,7 +202,7 @@ def board_rows(board, observed):
             continue
         identity = [league.casefold(), *sorted(n.casefold() for n in names)]
         uid = hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()[:32]
-        tour = "ATP" if davis else circuit[1].upper()
+        tour = "ATP" if davis else desk_davis.united_tour(league) if united else circuit[1].upper()
         if tour == "ATP" and "challenger" in league.lower():
             tour = "Challenger"
         elif tour == "WTA" and re.match(r"^WTA\s+125k?\b", league, re.I):
@@ -325,6 +330,14 @@ def limit_value_summary(board):
     meta_text = ", ".join(f"{k} {usable[k]}/{n}" for k, n in sorted(sent.items())) or "none"
     return (f"Tennis sharp feed usable limits: meta {meta_text}; spreads lines with max {lines['spreads'][0]}/{lines['spreads'][1]}; "
             f"totals lines with max {lines['totals'][0]}/{lines['totals'][1]}.")
+
+def team_event_summary(board):
+    """Names and counts of team events, so the log shows how the feed spells one before it is needed."""
+    events = board.get("events") if isinstance(board, dict) else None
+    leagues = (str(e.get("league_name") or "").strip()[:80] for e in (events if isinstance(events, list) else []) if isinstance(e, dict))
+    found = Counter(name for name in leagues if re.search(r"\bcup\b", name, re.I))
+    return "Team events on the board: " + (", ".join(f"{k} {v}" for k, v in sorted(found.items())[:12]) or "none") + "."
+
 
 def board_summary(snap):
     """One log line that says why a capture is empty: no events sent, or events without open prices."""
@@ -628,6 +641,7 @@ def run():
         snap=board_rows(board,datetime.now(timezone.utc))
         print(limit_field_summary(board))
         print(limit_value_summary(board))
+        print(team_event_summary(board))
         record_schedule_checks(store, last, snap)
         if not store.put("snapshots/"+path,snap): snap=store.get("snapshots/"+path)
     else:

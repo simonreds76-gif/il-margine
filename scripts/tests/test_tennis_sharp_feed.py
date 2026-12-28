@@ -195,6 +195,62 @@ class MatchWinnerTest(unittest.TestCase):
         self.assertFalse(desk_games.alert_moves(desk_games.compare(state2,c,state3,set())))
         self.assertFalse(snap([tie, dict(tie,event_type="live")],30)["events"])
 
+    def test_united_cup_singles_join_their_own_tour_and_nothing_else_does(self):
+        import desk_games
+        men, women = "United Cup Men Singles - Round Robin", "United Cup Women's Singles - Round Robin"
+        his = event(401, league_name=men, home="Dino Prizmic", away="Alexander Shevchenko")
+        hers = event(402, league_name=women, home="Donna Vekic", away="Yulia Putintseva")
+        games = event(411, league_name=men, parent_id=401, home="Dino Prizmic (Games)", away="Alexander Shevchenko (Games)",
+                      periods={"num_0": {"status": "open", "totals": {"21.5": {"points": 21.5, "over": 1.9, "under": 1.95, "max": 900}}}})
+        wrong = [event(501, league_name="United Cup - Tie Winner", home="Croatia", away="Kazakhstan"),
+                 event(502, league_name=men, home="Croatia", away="Kazakhstan"),
+                 event(503, league_name="ATP United Cup", home="Poland", away="Great Britain"),
+                 event(504, league_name="United Cup Mixed Doubles", home="Iga Swiatek", away="Belinda Bencic"),
+                 event(505, league_name="United Cup Men - Outright", home="Team One", away="Team Two"),
+                 event(506, league_name="United Cup", home="Dino Prizmic", away="Hubert Hurkacz"),
+                 event(507, league_name="Manchester United Cup Men", home="Player One", away="Player Two")]
+        for e in (his, hers):
+            e["periods"]["num_0"]["money_line"]["max"] = 500
+        a = snap([his, hers, games, *wrong], 60)
+        self.assertEqual({k: v["tour"] for k, v in a["events"].items()}, {"401": "ATP", "402": "WTA"})
+        self.assertEqual(set(a["events"]["401"]["contracts"]), {"totals:21.5"})
+        self.assertEqual(a["excluded"]["united_cup_unclear"], 6)
+        self.assertEqual(a["excluded"]["other_tour"], 1)
+        # Other spellings a price board could use.
+        for name, tour in (("ATP United Cup - Group A", "ATP"), ("WTA United Cup - Final", "WTA"), ("United Cup Women - QF", "WTA"), ("United Cup (M)", "ATP")):
+            self.assertEqual(snap([dict(his, league_name=name)], 60)["events"]["401"]["tour"], tour)
+        state, _ = pilot.advance({}, a, track_first=False)
+        desk_games.compare({}, a, state, set())
+        moved = [dict(e, periods={"num_0": {"number": 0, "status": "open", "money_line": {"home": 1.75, "away": 2.0, "max": 500}}}) for e in (his, hers)]
+        b = snap(moved, 45)
+        state2, _ = pilot.advance(state, b, track_first=False)
+        alerts = desk_games.alert_moves(desk_games.compare(state, b, state2, set()))
+        self.assertEqual({(m["tour"], m["selection"]) for m in alerts}, {("ATP", "Dino Prizmic"), ("WTA", "Donna Vekic")})
+
+    def test_log_names_team_events_so_a_new_spelling_shows(self):
+        board = {"events": [event(1, league_name="United Cup X"), event(2, league_name="United Cup X"), event(3, league_name="ITF Women"), None]}
+        self.assertEqual(pilot.team_event_summary(board), "Team events on the board: United Cup X 2.")
+        self.assertEqual(pilot.team_event_summary({}), "Team events on the board: none.")
+
+    def test_united_cup_singles_settle_from_their_own_results(self):
+        from drop_desk_history import mens_grade, wta_result
+        now, start = pilot.utc("2027-01-03T00:00:00Z"), "2027-01-01T02:00:00Z"
+        tours = {7: {"name": "United Cup - Australia", "date": "2027-01-01"}, 8: {"name": "Test Open - Brisbane", "date": "2027-01-01"}}
+        names = {1: "dino prizmic", 2: "alexander shevchenko"}
+        row = {"round_id": 8, "winner_id": 1, "loser_id": 2, "result": "6-3 6-4", "date": "2027-01-01"}
+        ticket = dict(tour="ATP", league="United Cup Men Singles - Round Robin", player="Alexander Shevchenko", opponent="Dino Prizmic", start=start)
+        self.assertEqual(mens_grade(dict(ticket), tours, [], [dict(row, tour_id=7)], names, now)["result"], "Lost")
+        self.assertIsNone(mens_grade(dict(ticket), tours, [], [dict(row, tour_id=8)], names, now))
+        self.assertIsNone(mens_grade(dict(ticket), tours, [], [dict(row, tour_id=7, date="2027-01-05")], names, now))
+        side = lambda i, name, won, sets: {"id": i, "winner": won, "athlete": {"displayName": name}, "linescores": [{"value": v} for v in sets]}
+        game = {"id": "9", "date": "2027-01-01T03:30Z", "round": {"displayName": "Group Stage"}, "venue": {"fullName": "Perth, Australia"},
+                "status": {"type": {"completed": True, "state": "post", "name": "STATUS_FINAL"}},
+                "competitors": [side("1", "Donna Vekic", True, (6, 7)), side("2", "Yulia Putintseva", False, (4, 5))]}
+        event_ = lambda name: {"id": "918", "name": name, "groupings": [{"grouping": {"slug": "womens-singles"}, "competitions": [game]}]}
+        hers = dict(tour="WTA", league="United Cup Women Singles - Round Robin", player="Donna Vekic", opponent="Yulia Putintseva", start=start)
+        self.assertEqual(wta_result(hers, [event_("United Cup")])[1], {"score": "6-4 7-5", "result": "Won"})
+        self.assertIsNone(wta_result(hers, [event_("Brisbane International")]))
+
     def test_davis_grades_tie_result_and_rubber_score_independently(self):
         from drop_desk_history import mens_grade
         # A country result is in rubbers, an independent singles result is in sets.
