@@ -1,11 +1,11 @@
 import PublicSiteFrame from "@/components/PublicSiteFrame";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import GlobalNav from "@/components/GlobalNav";
 import StructuredData from "@/components/StructuredData";
 import CookieBanner from "@/components/CookieBanner";
+import AnalyticsClient from "@/components/AnalyticsClient";
 import SpeedInsightsClient from "@/components/SpeedInsightsClient";
 import { BASE_URL, GA_MEASUREMENT_ID } from "@/lib/config";
 import { CONSENT_PREPAINT_SCRIPT } from "@/lib/cookie-consent";
@@ -79,7 +79,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <CookieBanner measurementId={GA_MEASUREMENT_ID} />
         <SpeedInsightsClient />
-        <Analytics />
+        <AnalyticsClient />
         <StructuredData />
         <GlobalNav />
         <PublicSiteFrame>{children}</PublicSiteFrame>
