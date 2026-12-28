@@ -1,0 +1,66 @@
+/* Most profitable teams this season: tables that read without script. */
+.frame { margin-top: 16px; border: 1px solid #2b3c46; border-radius: 18px; background: #121c24; overflow: hidden; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; color: #d5e0e6; }
+.table :is(th, td) { padding: 10px 14px; text-align: right; font-weight: 500; }
+.table thead th { padding-block: 13px 11px; font-size: 13.5px; color: #91a6b4; white-space: nowrap; }
+.table tbody tr { border-top: 1px solid #21303a; }
+.table tbody tr:hover { background: #172630; }
+.table tr > :first-child { width: 44px; padding: 10px 0 10px 18px; text-align: left; color: #91a6b4; }
+.table tr > :nth-child(2) { text-align: left; }
+.table tr > :last-child { padding-right: 20px; }
+.club { display: flex; align-items: center; gap: 13px; min-height: 40px; }
+.club img { flex: none; width: 34px; height: 34px; padding: 2px; border-radius: 9px; background: #fff; object-fit: contain; }
+.club i { flex: none; width: 34px; }
+.club a { font-size: 16px; font-weight: 650; line-height: 1.25; color: #f1f5f9; }
+.club a:hover { color: #a9f0cf; text-decoration: underline; text-underline-offset: 3px; }
+.club a:focus-visible, .leaders a:focus-visible { outline: 2px solid #8ce5bd; outline-offset: 3px; }
+.table small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; line-height: 1.35; color: #91a6b4; }
+.table [data-tone] { font-weight: 650; }
+.table [data-tone=up] { color: #7fe3b6; }
+.table [data-tone=down] { color: #f0a5a5; }
+.table .narrow { display: none; }
+.table small > span + .narrow::before { content: ", "; }
+.frame + .after, .later + .after { margin-top: 14px; font-size: 14px; line-height: 1.55; color: #91a6b4; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.pair h3 { margin: 18px 0 0; font-size: 18px; font-weight: 680; color: #f1f5f9; }
+.pair .wide { display: none; }
+.pair .narrow { display: inline; }
+.leagueHead { display: flex; align-items: center; gap: 13px; }
+.leagueHead img { width: 38px; height: 38px; padding: 3px; border-radius: 10px; background: #fff; object-fit: contain; }
+.later { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0 0; }
+.later div { padding: 18px 20px; border: 1px solid #2b3c46; border-radius: 16px; background: #121c24; }
+.later dt { font-size: 14.5px; line-height: 1.45; color: #a9bac6; }
+.later dd { margin: 0 0 4px; font-size: 32px; font-weight: 740; letter-spacing: -.03em; line-height: 1.15; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+.later div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.later [data-tone=up] { color: #7fe3b6; }
+.later [data-tone=down] { color: #f0a5a5; }
+
+/* The line on the club returns page */
+.leaders { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 4px 0 22px; padding: 14px 18px; border: 1px solid #35604f; border-radius: 16px; background: #14291f; font-size: 14.5px; color: #bcd6ca; }
+.leaders .leadersTitle { margin: 0; letter-spacing: -.01em; font-size: 16px; font-weight: 680; color: #f1f5f9; }
+.leaders ul { display: flex; flex: 1 1 520px; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; list-style: none; }
+.leaders li { position: relative; display: flex; align-items: center; gap: 8px; }
+.leaders li img { width: 24px; height: 24px; padding: 1px; border-radius: 6px; background: #fff; object-fit: contain; }
+.leaders b { font-weight: 660; color: #7fe3b6; font-variant-numeric: tabular-nums; }
+.leaders > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; color: #8ce5bd; text-decoration: underline; text-decoration-color: #4a7a68; text-underline-offset: 4px; }
+
+@media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+@media (max-width: 640px) {
+  .table { font-size: 14px; }
+  .table .wide { display: none; }
+  .table .narrow { display: inline; }
+  .table :is(th, td) { padding: 10px 6px; }
+  .table tr > :first-child { width: 30px; padding: 10px 0 10px 12px; }
+  .table tr > :last-child { padding-right: 12px; }
+  .club { gap: 9px; }
+  .club img, .club i { width: 28px; height: 28px; }
+  .club a { font-size: 15px; }
+  .later { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .table small > span { display: block; white-space: nowrap; }
+  .table thead th:last-child { width: 78px; white-space: normal; }
+  .table small > span + .narrow { display: block; }
+  .table small > span + .narrow::before { content: none; }
+  .leaders { gap: 6px 18px; padding: 12px 14px 6px; }
+  .leaders ul { flex-basis: 100%; }
+  .leaders li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

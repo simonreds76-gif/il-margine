@@ -55,6 +55,7 @@
 .letters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .letters a { display: grid; place-items: center; min-width: 40px; min-height: 40px; border: 1px solid var(--edge); border-radius: 8px; color: #b5c8d5; font-size: 14px; }
 .letter { padding-top: 24px; }
+.page .every { margin: 44px 0 14px; font-size: 1.5rem; }
 .links { margin: 32px 0; padding: 24px; border: 1px solid #2b3c46; border-radius: 16px; background: #121c24; }
 .links h2 { color: #f1f5f9; font-size: 1.4rem; font-weight: 700; letter-spacing: -.02em; }
 .links p { margin: 8px 0 12px; color: #b4c4cf; font-size: 14px; }

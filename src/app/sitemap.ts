@@ -72,6 +72,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/bookmakers`, lastModified: contentDate("2026-12-26", bookmakerMargins.checkedAt), changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/fair-odds-lab`, lastModified: REVIEW_LAST_MODIFIED, changeFrequency: "daily", priority: 0.8 },
     { url: `${BASE_URL}/football-atlas`, lastModified: contentDate("2026-10-01", footballAtlasRelease.checkedAt), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE_URL}/football-atlas/most-profitable-teams`, lastModified: contentDate("2026-12-28", footballAtlasRelease.checkedAt), changeFrequency: "weekly", priority: 0.8 },
     ...researchClubs.map(({ slug }) => ({ url: `${BASE_URL}/football-atlas/clubs/${slug}`, lastModified: new Date(footballAtlasRelease.checkedAt), changeFrequency: "weekly" as const, priority: 0.6 })),
     { url: `${BASE_URL}/return-atlas`, lastModified: new Date(`${returnAtlasRelease.checkedAt}T12:00:00Z`), changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/tennis-matchday`, lastModified: contentDate("2026-10-09", matchupRelease.checkedAt), changeFrequency: "daily", priority: 0.8 },

@@ -11,8 +11,8 @@ const pages = [
   ...files('src/app/return-atlas'), ...files('src/app/tennis-matchup'), 'src/components/PopularPlayers.tsx', 'src/components/LuckBar.tsx', 'src/components/HomeFixtures.tsx',
   'src/lib/manager-atlas-faq.ts', 'src/lib/tennis-matchup-faq.ts', 'src/lib/atlas-player-pages.mjs', 'src/lib/club-records.ts', 'src/lib/betting-tools.ts',
 ];
-/** The question people type into Google, its short answer, and the page title Google already knows. */
-const kept = ['Is a high ROI skill or luck?', 'Usually luck.', 'Football Club Betting Returns: ROI, Profit and Luck'];
+/** The question people type into Google and its short answer. */
+const kept = ['Is a high ROI skill or luck?', 'Usually luck.'];
 
 test('the labels and the explanation are the agreed words', () => {
   assert.equal(VARIANCE_RANGE, 'Variance range: where 95 in 100 records like this would finish if the odds were right.');
@@ -27,12 +27,12 @@ test('no page uses luck as a label or in a sentence', () => {
   }
 });
 
-test('the question people search for, its answer and the page title stay', () => {
+test('the question people search for and its answer stay, and the page title says variance', () => {
   for (const file of ['src/app/football-atlas/page.tsx', 'src/app/return-atlas/page.tsx', 'src/lib/manager-atlas-faq.ts']) {
     assert.ok(read(file).includes('Is a high ROI skill or luck?'), file);
     assert.ok(read(file).includes('Usually luck.'), file);
   }
-  assert.ok(read('src/app/football-atlas/page.tsx').includes(kept[2]));
+  assert.ok(read('src/app/football-atlas/page.tsx').includes('Football Club Betting Returns: ROI, Profit and Variance'));
 });
 
 test('every page that shows the range explains it', () => {

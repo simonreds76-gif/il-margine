@@ -27,7 +27,7 @@ export default function ClubRecordPanel({ record, name }: { record: ClubRecord; 
     </dl>
     {record.chart.length > 1 && <PlayerProfitChart name={name} curve={record.chart.map(point => point[1])} band={record.chart.map(([, , low, high]) => ({ low, high }))} dates={chartDates(record.chart)} matches={record.bets} />}
     <div className={styles.tables}><Lines title="Where it came from" first="1u on" rows={record.ways} /><Lines title="By season" first="Season" rows={record.seasons} /></div>
-    <div className={styles.actions}><Link href={`/football-atlas?club=${encodeURIComponent(record.name)}`} prefetch={false}>Filter this record</Link><Link href="/football-atlas" prefetch={false}>Compare every club</Link></div>
+    <div className={styles.actions}><Link href={`/football-atlas?club=${encodeURIComponent(record.name)}`} prefetch={false}>Filter this record</Link><Link href="/football-atlas" prefetch={false}>Compare every club</Link><Link href={`/football-atlas/most-profitable-teams#${record.league}`} prefetch={false}>Most profitable teams this season</Link></div>
     <p className={styles.note}>Top-division league matches at recorded odds. The favourite has the shorter odds to win. Rows with fewer than 10 bets are dimmed. Past results, not a forecast. 18+</p>
   </section>;
 }
