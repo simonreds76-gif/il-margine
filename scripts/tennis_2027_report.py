@@ -305,8 +305,8 @@ def run(args, now=None):
     now = (now or datetime.now(UTC)).astimezone(UTC)
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     past = json.loads(Path(args.past).read_text(encoding='utf-8'))
-    paper_status, women = read_json(Path(args.paper_prices) / 'status.json'), read_json(args.women_status)
-    statuses = {'ad1': read_json(Path(args.df_forecasts) / 'status.json'), 'f1': paper_status, 'h2': paper_status, 'w1': women, 't1': women}
+    paper_status, women_status = read_json(Path(args.paper_prices) / 'status.json'), read_json(args.women_status)
+    statuses = {'ad1': read_json(Path(args.df_forecasts) / 'status.json'), 'f1': paper_status, 'h2': paper_status, 'w1': women_status, 't1': women_status}
     work = Path(tempfile.mkdtemp(prefix='work-', dir=out))
     df, match_rows, women_rows, problems = ([], {}), [], [], {}
     try:
