@@ -11,10 +11,10 @@ It changes no model, price, bet rule, verdict or public page and sends no messag
 What it reads
   AD1     the double-fault forecast files and tennis_df_paper_score.py, with Bet365 lines taken from origin's site branch,
           because the PC's own copy of the lines is not kept complete.
-  F1, H2  the paper price files and the private January scorer. Once a day, and only the last week is scored again:
+  F1, H2  the paper price files and the private January scorer. Once a day in the evening run, and only the last week is scored again:
           older settled rows are kept, so the price download and the memory stay small. The registered review itself is
           still run in full by hand.
-  W1, T1  the forecast status only, until their scorer exists.
+  W1, T1  the forecast status and the past tests only. Their forward test has its own scorer and look dates.
 A model that cannot be scored keeps its last saved figures and shows the problem. The others go on.
 """
 import argparse, csv, gzip, hashlib, importlib.util, io, json, math, os, shutil, subprocess, sys, tempfile, urllib.request
@@ -31,7 +31,7 @@ VERSION = 'tennis-2027-1'
 BUCKET, PATH = 'statshub-daily-private', 'tennis-evidence-v1/models-2027/report.json'
 BRANCH, INBOX = 'golden-with-speed-insights', 'data/tennis-props/inbox/'
 MATCH_START = datetime(2027, 1, 4, tzinfo=UTC)
-RESCORE_DAYS, REFRESH_HOURS = 7, 18
+RESCORE_DAYS = 7
 LIVE_BETS_SHOWN = 400
 
 MODELS = (
@@ -189,13 +189,20 @@ def score_double_faults(forecasts, small, work, out, now):
     return sb._read(Path(out) / 'double-faults' / 'ledger.csv'), summary
 
 
+def refresh_due(last, now):
+    """F1 and H2 are scored in the evening run, so bets on the night's matches show before they start. The morning run steps in
+    only when an evening was missed."""
+    hours = (now - last).total_seconds() / 3600
+    return hours >= 30 or (hours >= 10 and now.astimezone(UTC).hour >= 18)
+
+
 def score_match_models(review, paper, small, played, work, out, now):
-    """F1 and H2 with the January scorer. Only the last week is scored again, at most once in 18 hours."""
+    """F1 and H2 with the January scorer. Only the last week is scored again, once a day, in the evening run."""
     if now < MATCH_START:
         return []
     saved_path = Path(out) / 'match-models.json'
     saved = json.loads(saved_path.read_text(encoding='utf-8')) if saved_path.is_file() else {'at': '2000-01-01T00:00:00+00:00', 'rows': []}
-    if now - sb_time(saved['at']) < timedelta(hours=REFRESH_HOURS):
+    if not refresh_due(sb_time(saved['at']), now):
         return saved['rows']
     since = max(MATCH_START, (now - timedelta(days=RESCORE_DAYS)).replace(hour=0, minute=0, second=0, microsecond=0))
     trim_paper(paper, work / 'paper', played, since - timedelta(days=2))
@@ -225,11 +232,11 @@ def build(*, now, statuses, past, df, match_rows, problems, previous):
             live[f"{model}-{'atp' if b.pop('tier') == 'ATP' else 'challenger'}"].append(b)
     plan = {'ad1': [('ad1-player', 'Player double faults'), ('ad1-match', 'Match double faults')], 'f1': [('f1-atp', 'ATP'), ('f1-challenger', 'Challenger')],
             'h2': [('h2-atp', 'ATP'), ('h2-challenger', 'Challenger')], 'w1': [], 't1': []}
-    past_bets = defaultdict(list)
-    for b in past.get('bets', []):
-        past_bets[(b['model'], b['record'], b['label'])].append(b)
     old_models = {m['id']: m for m in (previous or {}).get('models', [])}
-    old_bets = [b for b in (previous or {}).get('bets', []) if b['kind'] == 'live']
+    old_bets = (previous or {}).get('bets', [])
+    at = now.astimezone(UTC).replace(microsecond=0).isoformat()
+    key = lambda b: (b['record'], b['tour'], b['match'], b['pick'])      # not the start: matches are moved
+    seen = {key(b): b['seen'] for b in old_bets}
     models, bets = [], []
     for mid, name, what in MODELS:
         problem = problems.get(mid)
@@ -246,18 +253,14 @@ def build(*, now, statuses, past, df, match_rows, problems, previous):
                     r['target'] = {'bets': rule['verdict'], 'tournaments': rule['tournaments'], 'date': scorer.FINAL_DATE.isoformat()}
                     r['word'] = summary.get('tests', {}).get(rid.split('-')[1], {}).get('word')
                 records.append(r)
-                bets += [{**b, 'model': mid, 'record': rid, 'label': label, 'kind': 'live'} for b in sorted(live[rid], key=lambda b: b['start'])[-LIVE_BETS_SHOWN:]]
-        for (model, rid, label), rows in past_bets.items():
-            if model == mid:
-                extra = past.get('extra', {}).get(rid, {})
-                records.append({**record(rid, label, 'past', rows), **extra})
-                bets += [{**b, 'kind': 'past'} for b in rows]
+                rows = [{**b, 'model': mid, 'record': rid, 'label': label} for b in sorted(live[rid], key=lambda b: b['start'])[-LIVE_BETS_SHOWN:]]
+                bets += [{**b, 'seen': seen.get(key(b), at)} for b in rows]
         records += [{k: v for k, v in r.items() if k != 'model'} for r in past.get('records', []) if r['model'] == mid]
         status = statuses.get(mid)
         models.append({'id': mid, 'name': name, 'what': what, 'problem': problem, 'note': past.get('notes', {}).get(mid, ''), 'records': records,
                        'forecast': None if not status else {k: status.get(k) for k in ('state', 'checked_at', 'pairs', 'listed_matches')}})
-    bets.sort(key=lambda b: (b['kind'] != 'live', b['start']), reverse=False)
-    return {'version': VERSION, 'at': now.astimezone(UTC).replace(microsecond=0).isoformat(), 'starts': MATCH_START.date().isoformat(), 'models': models, 'bets': bets}
+    bets.sort(key=lambda b: b['start'])
+    return {'version': VERSION, 'at': at, 'starts': MATCH_START.date().isoformat(), 'models': models, 'bets': bets}
 
 
 def load_env():

@@ -107,13 +107,28 @@ class Trim(unittest.TestCase):
         self.assertEqual(len((self.base / 'small/games_atp.csv').read_text().splitlines()), 2)
 
 
+class Refresh(unittest.TestCase):
+    def test_match_models_are_scored_in_the_evening_run_and_in_the_morning_only_if_an_evening_was_missed(self):
+        evening, morning = datetime(2027, 1, 20, 22, 40, tzinfo=UTC), datetime(2027, 1, 21, 10, 15, tzinfo=UTC)
+        self.assertTrue(rp.refresh_due(evening - timedelta(hours=24), evening))
+        self.assertFalse(rp.refresh_due(evening, morning))
+        self.assertTrue(rp.refresh_due(evening - timedelta(hours=24), morning))
+        self.assertFalse(rp.refresh_due(evening - timedelta(minutes=30), evening))
+        self.assertTrue(rp.refresh_due(datetime(2027, 6, 1, 21, 40, tzinfo=UTC), datetime(2027, 6, 2, 21, 40, tzinfo=UTC)))    # 22:40 in summer time
+
+
 class Report(unittest.TestCase):
-    past = {'records': [{'model': 'f1', **{k: v for k, v in rp.record('f1-past', 'ATP', 'past', []).items()}, 'settled': 526, 'range': [-15.9, 5.7]}],
-            'bets': [{'model': 'ad1', 'record': 'ad1-past-player', 'label': 'Player double faults', **bet('2026-08-05T03:00:00Z', 'win', 2.0), 'match': 'A v B', 'pick': 'A over 2.5', 'line': 2.5, 'count': 4, 'later': 2.8}]}
+    past = {'records': [{'model': 'ad1', **rp.record('ad1-past-player', 'Player double faults', 'past', [bet('2026-08-05T03:00:00Z', 'win', 2.0)])}]}
 
     def build(self, **k):
         base = dict(now=NOW, statuses={}, past=self.past, df=([], {}), match_rows=[], problems={}, previous=None)
         return rp.build(**{**base, **k})
+
+    def test_a_live_bet_keeps_the_time_it_was_first_seen(self):
+        row = {'market': 'total_games', 'pick': 'over', 'chance': .6, 'status': 'pending', 'won': None, 'p1': 'A', 'p2': 'B', 'line': 22.5, 'kickoff': '2027-01-21T03:00:00+00:00', 'profit': None, 'price': 1.9, 'tour_id': 7, 'close_price': None, 'group': 'ATP main'}
+        first = self.build(match_rows=[row])
+        later = self.build(match_rows=[{**row, 'kickoff': '2027-01-21T05:00:00+00:00'}, {**row, 'p2': 'C'}], previous=first, now=NOW + timedelta(hours=12))
+        self.assertEqual({b['match']: b['seen'] for b in later['bets']}, {'A v B': NOW.isoformat(), 'A v C': (NOW + timedelta(hours=12)).isoformat()})
 
     def test_all_five_models_are_there_with_past_and_live_kept_apart(self):
         r = self.build()
@@ -121,7 +136,7 @@ class Report(unittest.TestCase):
         ad1 = r['models'][0]
         self.assertEqual([x['kind'] for x in ad1['records']], ['live', 'live', 'past'])
         self.assertEqual((ad1['records'][2]['settled'], ad1['records'][2]['profit']), (1, 2.0))
-        self.assertEqual([b['kind'] for b in r['bets']], ['past'])
+        self.assertEqual(r['bets'], [])                          # past tests show figures and a graph, never a list of old bets
         self.assertEqual((ad1['records'][0]['target'], ad1['records'][0]['word']), ({'bets': 300, 'tournaments': 20, 'date': '2027-07-31'}, None))      # shown before the first bet
 
     def test_the_registered_word_and_counts_come_from_the_scorer(self):
@@ -135,7 +150,7 @@ class Report(unittest.TestCase):
         f1 = second['models'][1]
         self.assertEqual((f1['records'][0]['settled'], f1['problem']), (1, 'TimeoutError'))
         self.assertIsNone(first['models'][1]['problem'])
-        self.assertEqual([b['model'] for b in second['bets'] if b['kind'] == 'live'], ['f1'])
+        self.assertEqual([b['model'] for b in second['bets']], ['f1'])
 
     def test_forecast_status_is_passed_on(self):
         r = self.build(statuses={'ad1': {'state': 'CURRENT', 'checked_at': '2027-01-20T10:10:00+00:00', 'pairs': 40, 'listed_matches': 12}})
