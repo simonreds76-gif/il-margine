@@ -23,8 +23,12 @@ The join, as registered for the forward record and its first amendment:
             before its start, the played tournament and round decide.
   bet       flat 1 unit on the over when chance x price is 5% to 40% above 1 and the price is 1.40 to 6.00. One bet
             per player and match (per match for totals): the line with the highest edge.
-  result    the one OnCourt result for that pair within two days of the start, at a main tour event. A retirement,
-            walkover or default is listed apart and is not in the main numbers. No result yet is pending, never a loss.
+            A forecast made for another draw than the match's own is never used: the next capture is tried.
+  result    the one OnCourt result for that pair within two days of the start, at a main tour event. No result yet is
+            pending, never a loss; a week after the start it is marked not played.
+  retired   the bookmaker's rule, read 28 Dec 2026: after a retirement or disqualification a bet is void unless it was
+            already decided. So an over that had passed its line is paid and any other is void. Walkovers and abandoned
+            matches are void. The profit on completed matches only is always shown beside the main number.
 
 Output, under --out: ledger.csv (one row per bet) and summary.json (counts, both tests, names left out).
 """
@@ -46,6 +50,7 @@ TESTS = {
 }
 RULE = {'ev_min': 0.05, 'ev_max': 0.40, 'odds_min': 1.40, 'odds_max': 6.00}
 MAX_FORECAST_AGE = timedelta(hours=36)
+NOT_PLAYED_AFTER = timedelta(days=7)
 RESULT_WINDOW_DAYS = 2
 RECORD_START = date(2027, 1, 1)
 FINAL_DATE = date(2027, 7, 31)
@@ -218,6 +223,11 @@ def stopped_early(result):
     return bool(re.search(r'ret|w/o|def|unf|abn', result, re.I))
 
 
+def decided_by_retirement(result):
+    """True for a match that began and ended in a retirement or disqualification, not a walkover or an abandoned match."""
+    return bool(re.search(r'ret|def', result, re.I)) and not re.search(r'w/o|unf|abn', result, re.I)
+
+
 def eligible(files, pair, t):
     """The newest forecast file that existed for this pair when the price was taken, or None."""
     for f in reversed(files):
@@ -233,10 +243,9 @@ def choose_row(files, f, pair, start, game):
     """The forecast row for this meeting. A pair can be saved twice in one file: in two formats at a Grand Slam, or in two
     draws listed at once. Then the row of the draw and round the match was listed in is taken; if no file listed the match
     in the three days before its start, the played tournament and round decide. If the two disagree, or neither is known
-    yet, there is no bet: nothing is guessed."""
+    yet, there is no bet: nothing is guessed. A single row is checked the same way, because last week's draw can be the
+    only one saved when a price comes out."""
     rows = [f['rows'][n] for n in f['pairs'][pair]]
-    if len(rows) == 1:
-        return rows[0]
     want = None
     for g in reversed(files):
         if g['written'] < start and g['written'] >= f['written'] - LISTING_LOOKBACK and pair in g['pairs']:
@@ -250,6 +259,8 @@ def choose_row(files, f, pair, start, game):
     if want is not None and played is not None and want != played:
         return None                          # the listing and the played match disagree: left out, not guessed
     want = want or played
+    if want is None and len(rows) == 1:
+        return rows[0]
     hit = [r for r in rows if (r['tour_id'], r['best_of']) == want]
     return hit[0] if len(hit) == 1 else None
 
@@ -268,23 +279,29 @@ def match_names(lines, names):
 
 
 def group_contracts(rows):
-    """One contract = test, pair, player (or the match), line, and one meeting. Two meetings of a pair more than three days apart are two contracts."""
-    loose = defaultdict(list)
+    """One contract = test, pair, player (or the match), line, and one meeting. Meetings are worked out per pair over all its
+    prices, so every line and both tests agree on them. Two starts more than three days apart are two meetings; the start
+    of a meeting is the latest one listed."""
+    starts, meeting = defaultdict(set), {}
     for r in rows:
-        loose[(r['test'], r['pair'], r['player_id'] if r['test'] == 'player' else 0, r['line'])].append(r)
+        starts[r['pair']].add(r['start'])
+    for pair, times in starts.items():
+        groups = []
+        for t in sorted(times):
+            if groups and t - groups[-1][-1] <= timedelta(days=3):
+                groups[-1].append(t)
+            else:
+                groups.append([t])
+        for n, group in enumerate(groups):
+            meeting.update({(pair, t): (n, group[-1]) for t in group})
     contracts = {}
-    for (test, pair, who, line), caps in loose.items():
-        caps.sort(key=lambda c: (c['start'], c['t']))
-        meeting, last = 0, caps[0]['start']
-        for c in caps:
-            if c['start'] - last > timedelta(days=3):
-                meeting += 1
-            last = c['start']
-            contracts.setdefault((test, pair[0], pair[1], who, line, meeting), []).append(c)
+    for r in rows:
+        n, start = meeting[(r['pair'], r['start'])]
+        contracts.setdefault((r['test'], r['pair'][0], r['pair'][1], r['player_id'] if r['test'] == 'player' else 0, r['line'], n), []).append({**r, 'start': start})
     return contracts
 
 
-def build(files, rows, results):
+def build(files, rows, results, now):
     """Every bet the rule picks, with its prices, forecast and result. Returns (bets, counts)."""
     counts = defaultdict(int)
     contracts = group_contracts(rows)
@@ -295,17 +312,21 @@ def build(files, rows, results):
             counts[f'{test}_whole_number_line'] += 1
             continue
         caps.sort(key=lambda c: c['t'])
-        pair, start = (lo, hi), max(c['start'] for c in caps)
+        pair, start = (lo, hi), caps[0]['start']
         state, game = find_result(results, pair, start)
-        used = next(((c, f) for c in caps for f in [eligible(files, pair, c['t'])] if f is not None), None)
+        any_file, used = False, None
+        for c in caps:
+            f = eligible(files, pair, c['t'])
+            if f is None:
+                continue
+            any_file, row = True, choose_row(files, f, pair, start, game)
+            if row is not None:
+                used = (c, f, row)
+                break
         if used is None:
-            counts[f'{test}_no_forecast_before_any_price'] += 1
+            counts[f"{test}_{'draw_or_format_not_known_yet' if any_file else 'no_forecast_before_any_price'}"] += 1
             continue
-        cap, f = used
-        row = choose_row(files, f, pair, start, game)
-        if row is None:
-            counts[f'{test}_draw_or_format_not_known_yet'] += 1
-            continue
+        cap, f, row = used
         if cap is not caps[0]:
             counts[f'{test}_had_an_earlier_price'] += 1
         side = 'match' if test == 'match' else ('p1' if who == lo else 'p2')
@@ -328,6 +349,8 @@ def build(files, rows, results):
                'status': 'pending', 'count': '', 'won': '', 'profit': '', 'profit_at_later_price': '', 'result': '', 'event_id': cap['event_id']}
         if p['state'] == 'unclear':
             bet['status'] = 'unclear'
+        elif game is None and now - p['start'] > NOT_PLAYED_AFTER:
+            bet['status'] = 'not_played'
         elif game is not None:
             bet['result'] = game['result']
             w_df, l_df = (game['stat'] or (None, None, None, None))[:2]
@@ -336,8 +359,10 @@ def build(files, rows, results):
             except (TypeError, ValueError):
                 count = None
             bet['count'] = '' if count is None else count
-            if stopped_early(game['result']):
-                bet['status'] = 'retired'
+            if stopped_early(game['result']) and not decided_by_retirement(game['result']):
+                bet['status'] = 'void'
+            elif stopped_early(game['result']) and count is not None and count < p['line']:
+                bet['status'] = 'void'
             elif count is None:
                 bet['status'] = 'no_stats'
             else:
@@ -366,9 +391,10 @@ def lower_bound(bets, key, rng):
 def read_test(name, bets, today):
     """The registered reading of one test: counts, profit, bounds and the word."""
     rule = TESTS[name]
-    mine = [b for b in bets if b['test'] == name]
+    mine = [b for b in bets if b['test'] == name and b['start_utc'][:10] <= FINAL_DATE.isoformat()]
     settled = sorted((b for b in mine if b['status'] == 'settled'), key=lambda b: (b['start_utc'], b['p1_id'], b['p2_id'], str(b['player_id'])))
-    out = {'bets_picked': len(mine), 'settled': len(settled), 'pending': sum(b['status'] == 'pending' for b in mine), 'retired_listed_apart': sum(b['status'] == 'retired' for b in mine),
+    out = {'bets_picked': len(mine), 'settled': len(settled), 'pending': sum(b['status'] == 'pending' for b in mine), 'void': sum(b['status'] == 'void' for b in mine), 'not_played': sum(b['status'] == 'not_played' for b in mine),
+           'paid_before_a_retirement': sum(stopped_early(b['result']) for b in settled), 'settled_completed_only': sum(not stopped_early(b['result']) for b in settled),
            'no_stats': sum(b['status'] == 'no_stats' for b in mine), 'unclear': sum(b['status'] == 'unclear' for b in mine), 'look_at': rule['look'], 'verdict_at': rule['verdict'],
            'tournaments_needed': rule['tournaments'], 'final_date': FINAL_DATE.isoformat()}
     look_failed = False
@@ -376,15 +402,22 @@ def read_test(name, bets, today):
         first = settled[:rule['look']]
         out['look_profit_per_bet'] = round(sum(b['profit'] for b in first) / len(first), 4)
         look_failed = out['look_profit_per_bet'] <= LOOK_FAIL
-    counted = settled[:rule['verdict']]
-    tournaments = len({b['tour_id'] for b in counted})
+    counted, seen = [], set()                  # the first bets that meet both counts, else all of them
+    for b in settled:
+        if len(counted) >= rule['verdict'] and len(seen) >= rule['tournaments']:
+            break
+        counted.append(b); seen.add(b['tour_id'])
+    tournaments = len(seen)
     out['tournaments'] = tournaments
     if counted:
-        n = len(counted); profit = sum(b['profit'] for b in counted); expected = sum(b['chance'] for b in counted); wins = sum(b['won'] for b in counted)
-        spread = math.sqrt(sum(b['chance'] * (1 - b['chance']) for b in counted))
+        n = len(counted); profit = sum(b['profit'] for b in counted)
+        full_length = [b for b in counted if not stopped_early(b['result'])]          # wins against expected: completed matches, since a retirement can only add wins
+        expected = sum(b['chance'] for b in full_length); wins = sum(b['won'] for b in full_length)
+        spread = math.sqrt(sum(b['chance'] * (1 - b['chance']) for b in full_length))
         rng = random.Random(BOOT_SEED)
         by_tournament = lower_bound(counted, lambda b: b['tour_id'], rng); by_match = lower_bound(counted, lambda b: (b['p1_id'], b['p2_id'], b['start_utc']), rng)
         out.update({'bets_counted': n, 'wins': wins, 'wins_expected': round(expected, 2), 'profit': round(profit, 4), 'profit_per_bet': round(profit / n, 4),
+                    'profit_per_bet_completed_only': round(sum(b['profit'] for b in full_length) / len(full_length), 4) if full_length else None,
                     'profit_per_bet_at_later_price': round(sum(b['profit_at_later_price'] for b in counted) / n, 4), 'average_price': round(sum(b['price'] for b in counted) / n, 3),
                     'lower_bound_by_tournament': None if by_tournament is None else round(by_tournament, 4), 'lower_bound_by_match': None if by_match is None else round(by_match, 4),
                     'half_of_bets_from_tournaments': _half(counted)})
@@ -428,7 +461,7 @@ def run(forecasts, lines, oncourt, aliases, out, now=None, since=RECORD_START):
     alias_rows = [(r['alias'], r['player_name']) for r in sb._read(aliases) if r.get('tour') == 'ATP'] if aliases and Path(aliases).is_file() else []
     rows, missed, unmatched = match_names(rows, Names(players, forecast_players(forecasts), alias_rows))
     files = read_forecasts(forecasts, {r['pair'] for r in rows})
-    bets, counts = build(files, rows, read_results(oncourt, since))
+    bets, counts = build(files, rows, read_results(oncourt, since), now)
     counts['rows_name_not_matched'] = missed
     text = io.StringIO()
     writer = csv.DictWriter(text, fieldnames=LEDGER, lineterminator='\n')
@@ -438,7 +471,7 @@ def run(forecasts, lines, oncourt, aliases, out, now=None, since=RECORD_START):
     summary = {'version': VERSION, 'scored_at': sb._stamp(now), 'forecast_files': len(files), 'price_rows_matched': len(rows), 'rows_unreadable': left.get('unreadable', 0), 'rows_without_an_over_price': left.get('no_over_price', 0),
                'counts': dict(sorted(counts.items())), 'names_not_matched': unmatched, 'tests': {name: read_test(name, bets, now.date()) for name in TESTS},
                'ledger_sha256': hashlib.sha256(text.getvalue().encode('utf-8')).hexdigest(), 'real_stake': 0,
-               'note': 'Paper only. Retired matches are listed apart and are not in the numbers. The earlier price is description only.'}
+               'note': 'Paper only. After a retirement an over that had passed its line is paid, any other bet is void. The earlier price is description only.'}
     sb._atomic(out / 'summary.json', json.dumps(summary, indent=2, sort_keys=True).encode())
     return summary
 
@@ -453,7 +486,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     summary = run(args.forecasts, args.lines, args.oncourt, args.aliases, args.out)
     for name, t in summary['tests'].items():
-        print(f"{name}: {t['settled']} settled of {t['bets_picked']} picked ({t['pending']} pending, {t['retired_listed_apart']} retired apart), "
+        print(f"{name}: {t['settled']} settled of {t['bets_picked']} picked ({t['pending']} pending, {t['void']} void), "
               f"profit per bet {t.get('profit_per_bet', 'n/a')}, {t['word']}")
     return 0
 

@@ -244,11 +244,34 @@ class Results(Base):
         b = self.score()[1][0]
         self.assertEqual((b['count'], b['won'], float(b['profit'])), ('2', '0', -1.0))
 
-    def test_retired_is_listed_apart_and_not_in_the_numbers(self):
+    def test_retired_after_the_line_was_passed_is_paid(self):
         self.bet(); self.result(1, 2, 4, 0, score='6-3 2-1 ret.')
         summary, bets = self.score()
-        self.assertEqual((bets[0]['status'], bets[0]['count'], bets[0]['profit']), ('retired', '4', ''))
-        self.assertEqual((summary['tests']['player']['retired_listed_apart'], summary['tests']['player']['settled']), (1, 0))
+        self.assertEqual((bets[0]['status'], bets[0]['count'], bets[0]['won'], float(bets[0]['profit'])), ('settled', '4', '1', round(self.good - 1, 4)))
+        t = summary['tests']['player']
+        self.assertEqual((t['settled'], t['paid_before_a_retirement'], t['void'], t['settled_completed_only']), (1, 1, 0, 0))
+
+    def test_retired_before_the_line_was_passed_is_void(self):
+        self.bet(); self.result(1, 2, 2, 0, score='6-3 2-1 ret.')
+        summary, bets = self.score()
+        self.assertEqual((bets[0]['status'], bets[0]['count'], bets[0]['won'], bets[0]['profit']), ('void', '2', '', ''))
+        self.assertEqual((summary['tests']['player']['void'], summary['tests']['player']['settled']), (1, 0))
+
+    def test_a_walkover_is_void_and_a_retirement_without_stats_is_not_guessed(self):
+        self.bet(); self.result(1, 2, 0, 0, score='w/o', stats=False)
+        self.assertEqual(self.score()[1][0]['status'], 'void')
+        self.games = []; self.result(1, 2, 0, 0, score='6-3 2-1 ret.', stats=False)
+        self.assertEqual(self.score()[1][0]['status'], 'no_stats')
+
+    def test_an_abandoned_match_is_void_even_when_the_line_was_passed(self):
+        self.bet(); self.result(1, 2, 9, 0, score='6-3 2-1 unf.')
+        self.assertEqual(self.score()[1][0]['status'], 'void')          # the rule names retirement and disqualification only
+
+    def test_a_match_with_no_result_after_a_week_is_marked_not_played(self):
+        self.bet()
+        self.assertEqual(self.score(START + timedelta(days=6))[1][0]['status'], 'pending')
+        summary, bets = self.score(START + timedelta(days=8))
+        self.assertEqual((bets[0]['status'], summary['tests']['player']['not_played'], summary['tests']['player']['pending']), ('not_played', 1, 0))
 
     def test_no_result_is_pending_and_no_stats_is_not_a_loss(self):
         self.bet()
@@ -268,6 +291,35 @@ class Results(Base):
         self.price(T0 + timedelta(hours=1), 5.5, price_for(0.10, *MATCH, 5.5), market='match_double_faults', name='Totals (Double Faults)'); self.result(2, 1, 4, 2)
         b = self.score()[1][0]
         self.assertEqual((b['count'], b['won']), ('6', '1'))
+
+
+class TwoMeetings(Base):
+    def test_a_line_offered_only_at_the_second_meeting_is_not_mixed_with_the_first(self):
+        again = START + timedelta(days=30); at = again - timedelta(hours=16)
+        self.forecast(at, [self.pair(1, 2)])
+        self.price(T0 + timedelta(hours=1), 2.5, price_for(0.10, *P1, 2.5))
+        self.price(at + timedelta(hours=1), 2.5, price_for(0.08, *P1, 2.5), start=again, event='9002')
+        self.price(at + timedelta(hours=1), 3.5, price_for(0.20, *P1, 3.5), start=again, event='9002')
+        bets = self.score()[1]
+        self.assertEqual(sorted((b['start_utc'][:10], float(b['line'])) for b in bets), [('2027-01-05', 2.5), ('2027-02-04', 3.5)])
+
+
+class WrongDraw(Base):
+    """A price can come out while only last week's draw is saved. That forecast is for another tournament."""
+
+    def test_last_weeks_draw_is_not_used_and_the_next_capture_with_the_right_draw_is(self):
+        new = T0 + timedelta(hours=12); start = T0 + timedelta(hours=30)
+        self.forecast(new, [self.pair(1, 2, tour=400, best_of=3, listed=1, listed_round=1, p1=(4.0, 0.15))])
+        good = price_for(0.10, 4.0, 0.15, 2.5)
+        self.price(T0 + timedelta(hours=1), 2.5, 3.0, start=start); self.price(new + timedelta(hours=1), 2.5, good, start=start)
+        summary, bets = self.score()
+        self.assertEqual([(b['tour_id'], float(b['mean']), float(b['price'])) for b in bets], [('400', 4.0, good)])
+        self.assertEqual(summary['counts']['player_had_an_earlier_price'], 1)
+
+    def test_a_forecast_for_another_tournament_than_the_played_one_gives_no_bet(self):
+        self.price(T0 + timedelta(hours=1), 2.5, price_for(0.10, *P1, 2.5)); self.result(1, 2, 3, 1, tour=400, rnd=1)
+        summary, bets = self.score()
+        self.assertEqual((bets, summary['counts']['player_draw_or_format_not_known_yet']), ([], 1))
 
 
 class Files(Base):
@@ -291,7 +343,7 @@ class Files(Base):
 
 
 def made_bets(n, tournaments, win_every, price=3.0, chance=0.36):
-    return [{'test': 'player', 'status': 'settled', 'start_utc': f'2027-02-{1 + i % 27:02d}T10:{i % 60:02d}:00+00:00', 'p1_id': i, 'p2_id': i + 1000, 'player_id': i, 'tour_id': i % tournaments,
+    return [{'test': 'player', 'status': 'settled', 'result': '6-3 6-4', 'start_utc': f'2027-02-{1 + i % 27:02d}T10:{i % 60:02d}:00+00:00', 'p1_id': i, 'p2_id': i + 1000, 'player_id': i, 'tour_id': i % tournaments,
              'chance': chance, 'price': price, 'won': int((i // tournaments) % win_every == 0), 'profit': price - 1 if (i // tournaments) % win_every == 0 else -1.0,
              'profit_at_later_price': price - 1.1 if (i // tournaments) % win_every == 0 else -1.0}
             for i in range(n)]          # every tournament gets the same share of wins
@@ -329,6 +381,22 @@ class Words(unittest.TestCase):
     def test_only_the_first_300_settled_bets_count(self):
         t = sc.read_test('player', made_bets(400, 20, 2), self.early)
         self.assertEqual((t['settled'], t['bets_counted']), (400, 300))
+
+    def test_300_bets_from_too_few_tournaments_keep_counting_until_the_20th(self):
+        bets = made_bets(300, 19, 2) + [dict(b, start_utc='2027-03-15T10:00:00+00:00', p1_id=9000 + i, tour_id=50) for i, b in enumerate(made_bets(5, 1, 2))]
+        t = sc.read_test('player', bets, self.early)
+        self.assertEqual((t['bets_counted'], t['tournaments'], t['word']), (301, 20, 'READY FOR USER REVIEW'))
+
+    def test_bets_after_the_final_date_are_not_counted(self):
+        bets = made_bets(200, 20, 2) + [dict(b, start_utc='2027-08-02T10:00:00+00:00', p1_id=9000 + i) for i, b in enumerate(made_bets(150, 20, 2))]
+        t = sc.read_test('player', bets, date(2027, 8, 10))
+        self.assertEqual((t['bets_counted'], t['word']), (200, 'INCONCLUSIVE: NO CHANGE'))
+
+    def test_the_completed_only_number_is_shown_beside_the_main_one(self):
+        bets = [dict(b, result='6-3 2-1 ret.' if i == 0 else '6-3 6-4') for i, b in enumerate(made_bets(40, 4, 2))]
+        t = sc.read_test('player', bets, self.early)
+        self.assertEqual((t['settled'], t['paid_before_a_retirement'], t['settled_completed_only']), (40, 1, 39))
+        self.assertLess(t['profit_per_bet_completed_only'], t['profit_per_bet'])
 
     def test_match_test_has_its_own_counts(self):
         bets = [dict(b, test='match') for b in made_bets(150, 12, 2)]
