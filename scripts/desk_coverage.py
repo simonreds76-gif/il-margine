@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import re
 
-from desk_davis import folded, market as davis_market
+from desk_davis import UNITED, folded, market as davis_market
 from desk_match_returns import ReportingStore
 from desk_schedule import next_singles, schedules
 import requests
@@ -33,6 +33,7 @@ def next_programme(latest, moved, day, matches, checked, retained=False):
                 continue
             name = re.sub(r"^(?:ATP(?: Challenger)?|WTA(?: 125k?)?)\s+", "", row["league"].split(" - ")[0],flags=re.I).strip()
             if davis_market(row["league"])=="tie": name="Davis Cup country ties"
+            if UNITED.match(row["league"]): name="United Cup"
             tour = "WTA" if row["tour"].startswith("WTA") else "ATP"
             if uid:
                 g = group(tour, name)
@@ -190,6 +191,8 @@ def coverage(events, failed, latest, moved):
         label=re.sub(r"^(?:ATP(?: Challenger)?|WTA(?: 125k?)?)\s+","",row["league"].split(" - ")[0],flags=re.I).strip()
         if davis_market(row["league"])=="tie":
             label="Davis Cup country ties"
+        if UNITED.match(row["league"]):
+            label="United Cup"
         places=[(d,k) for d in days for k in city_index[tour,d,folded(label)] if playing_day(d,k)]
         if len(places)==1:
             target,key=places[0]

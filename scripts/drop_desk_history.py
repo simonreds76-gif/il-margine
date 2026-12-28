@@ -154,6 +154,8 @@ def tournament_labels(name):
     labels = {exact}
     if desk_davis.ARCHIVE.fullmatch(name):
         labels.add("davis cup")
+    if desk_davis.UNITED.match(name):
+        labels.add("united cup")
     if "challenger" in normal(name).split():
         # A price board can omit the edition number on successive weeks in one city.
         labels.add(re.sub(r" [1-9][0-9]?$", "", exact))
@@ -209,7 +211,8 @@ def bind(ticket, tours, schedule, games, names):
     label, _, round_label = ticket["league"].rpartition(" - ")
     rounds = round_ids(round_label, ticket["tour"])
     davis_singles = desk_davis.market(ticket["league"]) == "singles"
-    wanted = "davis cup" if davis_singles else competition(label)
+    united = desk_davis.united_tour(ticket["league"]) == "ATP"
+    wanted = "davis cup" if davis_singles else "united cup" if united else competition(label)
     matches = set()
     for row in [*schedule, *games]:
         tour = tours.get(row["tour_id"])
@@ -218,7 +221,7 @@ def bind(ticket, tours, schedule, games, names):
         if davis_singles:
             if not desk_davis.singles_round(ticket["league"], tour["name"]) or row["round_id"] not in {13,14,15,16}:
                 continue
-        elif row["round_id"] not in rounds:
+        elif not united and row["round_id"] not in rounds:
             continue
         if ("challenger" in tour["name"].casefold()) != (ticket["tour"] == "Challenger"):
             continue
@@ -226,7 +229,7 @@ def bind(ticket, tours, schedule, games, names):
             continue
         if wanted not in tournament_labels(tour["name"]):
             continue
-        if wanted != competition(tour["name"]):
+        if united or wanted != competition(tour["name"]):
             row_day = row.get("date")
             if row_day:
                 if abs((day - date.fromisoformat(row_day[:10])).days) > 1:
@@ -381,7 +384,7 @@ def event_data(tickets):
     days = [date.fromisoformat(t["start"][:10]) for t in tickets]
     tours = {r["id"]:r for r in api_rows("oncourt_tours","id,date,name",
              **{"and":f"(date.gte.{min(days)-timedelta(days=14)},date.lte.{max(days)+timedelta(days=3)})"})}
-    wanted = {"davis cup" if desk_davis.market(t["league"]) else competition(t["league"].rpartition(" - ")[0])
+    wanted = {"davis cup" if desk_davis.market(t["league"]) else "united cup" if desk_davis.UNITED.match(t["league"]) else competition(t["league"].rpartition(" - ")[0])
               for t in tickets}
     ids = sorted(i for i,r in tours.items() if tournament_labels(r["name"]) & wanted)
     schedule, games, names = [], [], {}
@@ -409,16 +412,19 @@ def wta_result(ticket, events):
     if numbered:
         expected = {"round of " + numbered[1]}
     names = (normal(ticket["player"]), normal(ticket["opponent"]))
+    united = bool(desk_davis.UNITED.match(ticket["league"]))
     matches = []
     for event in events:
+        if united and not any(desk_davis.UNITED.match(event.get(k) or "") for k in ("name", "shortName")):
+            continue
         for group in event.get("groupings", []):
             if group.get("grouping", {}).get("slug") != "womens-singles":
                 continue
             for game in group.get("competitions", []):
                 city = normal((game.get("venue") or {}).get("fullName","").split(",")[0])
-                if not location or location not in {city, normal(event.get("name","")), normal(event.get("shortName",""))}:
+                if not united and (not location or location not in {city, normal(event.get("name","")), normal(event.get("shortName",""))}):
                     continue
-                if normal((game.get("round") or {}).get("displayName","")) not in expected:
+                if not united and normal((game.get("round") or {}).get("displayName","")) not in expected:
                     continue
                 played = utc(game.get("date"))
                 if not played or abs((played.date() - utc(ticket["start"]).date()).days) > 1:
@@ -466,8 +472,8 @@ def wta_result(ticket, events):
 
 
 @lru_cache(maxsize=32)
-def wta_scoreboard(day):
-    response = requests.get("https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard",
+def wta_scoreboard(day, circuit="wta"):
+    response = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/tennis/{circuit}/scoreboard",
                             params={"dates":day.replace("-","")}, timeout=12, allow_redirects=False)
     response.raise_for_status()
     events = response.json()["events"]
@@ -587,7 +593,12 @@ def womens_result(ticket):
     try:
         if ticket["tour"]=="WTA 125":
             return wta_125_result(ticket)
-        return wta_result(ticket,wta_scoreboard(ticket["start"][:10]))
+        day = ticket["start"][:10]
+        found = wta_result(ticket,wta_scoreboard(day))
+        if not found and desk_davis.UNITED.match(ticket["league"]):
+            # A mixed event may be listed with the men.
+            found = wta_result(ticket,wta_scoreboard(day,"atp"))
+        return found
     except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
         print(f"WTA score check unavailable for {ticket['start'][:10]}: {type(exc).__name__}.")
         return None

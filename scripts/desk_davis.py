@@ -1,4 +1,4 @@
-"""Davis Cup price-board markets and tie identities in the men's results archive."""
+"""Davis Cup and United Cup price-board markets, and Davis Cup tie identities in the men's results archive."""
 import re
 import unicodedata
 from datetime import date, datetime
@@ -199,6 +199,18 @@ def valid_sides(kind, names):
     if kind == "tie":
         return all(codes) and codes[0] != codes[1]
     return not any(codes) and all(len(folded(n).split()) >= 2 for n in names)
+
+UNITED = re.compile(r"^(?:(?:ATP|WTA|ITF)\s+)?United Cup\b", re.I)
+
+def united_tour(league, names=None):
+    """ATP or WTA for a United Cup singles match, None for a country tie, doubles, or a league that names no tour."""
+    if not UNITED.match(league):
+        return None
+    words = set(folded(league).split())
+    if words & {"tie", "outright", "winner", "champion", "mixed", "doubles"} or (names and not valid_sides("singles", names)):
+        return None
+    women, men = bool(words & {"wta", "women", "womens", "ladies", "w"}), bool(words & {"atp", "men", "mens", "m"})
+    return None if women == men else "WTA" if women else "ATP"
 
 def singles_round(league, archive):
     parsed = ARCHIVE.fullmatch(archive)
