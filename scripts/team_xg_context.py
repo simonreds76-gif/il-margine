@@ -14,6 +14,9 @@ from pathlib import Path
 from football_team_names import football_form_team_key as club
 
 POLICY = "published-team-xg-v1"
+# Clubs whose feed name does not reduce to our name for them, by their id in the feed. Until 28 Dec 2026 every match
+# of these four was left without xG. The other 92 clubs of the five leagues join by name (checked by id that day).
+OUR_NAMES = {93: "Mainz", 105: "Brest", 106: "Lille", 1400: "Santander"}
 
 
 def time_utc(text):
@@ -42,6 +45,7 @@ def load_context(now):
     index = {}
     used = defaultdict(set)
     for f in doc["records"]:
+        f = dict(f, home=OUR_NAMES.get(f.get("home_id"), f["home"]), away=OUR_NAMES.get(f.get("away_id"), f["away"]))
         if not (numeric(f["home_xg"]) and numeric(f["away_xg"])):
             raise ValueError("Invalid team xG")
         kick, seen = time_utc(f["kickoff"]),time_utc(f["seen"])
