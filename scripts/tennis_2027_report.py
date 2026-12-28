@@ -6,7 +6,8 @@ the profit curves and the bets in one file and saves it in a private storage fol
 It changes no model, price, bet rule, verdict or public page and sends no message. This file holds no result.
 
     python scripts/tennis_2027_report.py --out <private folder> --past <private past-tests.json>
-        --df-forecasts <folder> --paper-prices <folder> --review <private january_review.py> --women-status <status.json> [--no-upload]
+        --df-forecasts <folder> --paper-prices <folder> --review <private january_review.py>
+        --women-status <status.json> --women-code <private folder> [--no-upload]
 
 What it reads
   AD1     the double-fault forecast files and tennis_df_paper_score.py, with Bet365 lines taken from origin's site branch,
@@ -14,7 +15,7 @@ What it reads
   F1, H2  the paper price files and the private January scorer. Once a day in the evening run, and only the last week is scored again:
           older settled rows are kept, so the price download and the memory stay small. The registered review itself is
           still run in full by hand.
-  W1, T1  the forecast status and the past tests only. Their forward test has its own scorer and look dates.
+  W1, T1  the women's part, tennis_2027_women.py: every bet at the first Bet365 odds. Their registered test is not run here.
 A model that cannot be scored keeps its last saved figures and shows the problem. The others go on.
 """
 import argparse, csv, gzip, hashlib, importlib.util, io, json, math, os, shutil, subprocess, sys, tempfile, urllib.request
@@ -23,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tennis_2027_women as women
 import tennis_softbook_forecast as sb
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -220,7 +222,7 @@ def score_match_models(review, paper, small, played, work, out, now):
     return merged
 
 
-def build(*, now, statuses, past, df, match_rows, problems, previous):
+def build(*, now, statuses, past, df, match_rows, problems, previous, women_rows=()):
     """The report the page reads. Past tests and the 2027 record are never added together."""
     ledger, summary = df
     names = summary.get('_names', {})
@@ -230,8 +232,10 @@ def build(*, now, statuses, past, df, match_rows, problems, previous):
     for market, model in (('match_winner', 'f1'), ('total_games', 'h2')):
         for b in match_model_bets(match_rows, market):
             live[f"{model}-{'atp' if b.pop('tier') == 'ATP' else 'challenger'}"].append(b)
+    for b in women.women_bets(women_rows):
+        live[b.pop('record')].append(b)
     plan = {'ad1': [('ad1-player', 'Player double faults'), ('ad1-match', 'Match double faults')], 'f1': [('f1-atp', 'ATP'), ('f1-challenger', 'Challenger')],
-            'h2': [('h2-atp', 'ATP'), ('h2-challenger', 'Challenger')], 'w1': [], 't1': []}
+            'h2': [('h2-atp', 'ATP'), ('h2-challenger', 'Challenger')], **women.RECORDS}
     old_models = {m['id']: m for m in (previous or {}).get('models', [])}
     old_bets = (previous or {}).get('bets', [])
     at = now.astimezone(UTC).replace(microsecond=0).isoformat()
@@ -304,7 +308,7 @@ def run(args, now=None):
     paper_status, women = read_json(Path(args.paper_prices) / 'status.json'), read_json(args.women_status)
     statuses = {'ad1': read_json(Path(args.df_forecasts) / 'status.json'), 'f1': paper_status, 'h2': paper_status, 'w1': women, 't1': women}
     work = Path(tempfile.mkdtemp(prefix='work-', dir=out))
-    df, match_rows, problems = ([], {}), [], {}
+    df, match_rows, women_rows, problems = ([], {}), [], [], {}
     try:
         played = trim_oncourt(ROOT / 'data/oncourt' if args.oncourt is None else args.oncourt, work / 'oncourt', '2026-12-28')
         try:
@@ -316,9 +320,13 @@ def run(args, now=None):
             match_rows = score_match_models(args.review, args.paper_prices, work / 'oncourt', played, work, out, now)
         except (Exception, SystemExit) as exc:
             problems['f1'] = problems['h2'] = type(exc).__name__
+        try:
+            women_rows = women.score(args.women_code, Path(args.women_status).parent, ROOT / 'data/oncourt' if args.oncourt is None else args.oncourt, out / 'prices', work, out, now)
+        except (Exception, SystemExit) as exc:
+            problems['w1'] = problems['t1'] = type(exc).__name__
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    report = build(now=now, statuses=statuses, past=past, df=df, match_rows=match_rows, problems=problems, previous=read_json(out / 'report.json'))
+    report = build(now=now, statuses=statuses, past=past, df=df, match_rows=match_rows, women_rows=women_rows, problems=problems, previous=read_json(out / 'report.json'))
     sb._atomic(out / 'report.json', json.dumps(report, separators=(',', ':')).encode())
     if not args.no_upload:
         load_env()
@@ -328,7 +336,7 @@ def run(args, now=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for name in ('out', 'past', 'df-forecasts', 'paper-prices', 'review', 'women-status'):
+    for name in ('out', 'past', 'df-forecasts', 'paper-prices', 'review', 'women-status', 'women-code'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--oncourt', type=Path, help='the OnCourt export folder (default: the repo folder)')
     parser.add_argument('--no-upload', action='store_true')
