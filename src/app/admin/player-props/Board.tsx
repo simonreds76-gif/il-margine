@@ -19,7 +19,7 @@ const gradeTone: Record<Grade, string> = {
   B: "bg-sky-300 text-sky-950",
   C: "bg-slate-600 text-slate-100",
 };
-const teamsText: Record<Match["teams"], string> = { official: "Teams official", expected: "Expected teams", none: "No teams yet" };
+const teamsText: Record<Match["teams"], string> = { official: "Teams official", expected: "Expected teams", none: "No teams yet, usual starters only" };
 
 function GradeMark({ grade }: { grade: Grade }) {
   return (
@@ -184,16 +184,16 @@ export default function Board({ snapshot, badges, bases, post }: {
       <section aria-label="Status" className="mb-4 rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm leading-relaxed">
         <p>
           <strong>Updated {day(snapshot.at)}, {clock(snapshot.at)} UK.</strong>{" "}
-          {snapshot.matches.length} {snapshot.matches.length === 1 ? "match" : "matches"} in the next 36 hours, {official} with official teams.
+          {snapshot.matches.length} {snapshot.matches.length === 1 ? "match" : "matches"} in the next 5 days, {official} with official teams.
         </p>
         <p className="mt-1 text-slate-300">
-          First list about 07:00, new odds every hour, final signals about an hour before kick-off when teams are official. Those also go to Telegram.
+          First list about 07:00, new odds every hour, final signals about an hour before kick-off when teams are official. New early picks and final signals also go to Telegram. In tests the early odds held most of the value, and about half of the EV shown was real.
         </p>
         {books.length > 0 && (
           <p className="mt-1 text-xs text-slate-400">Odds read: {[...new Set(books.map((b) => snapshot.reads[b]))].map((at) => `${books.filter((b) => snapshot.reads[b] === at).join(", ")} at ${clock(at)} on ${day(at)}`).join("; ")}.</p>
         )}
         {waiting.length > 0 && (
-          <p className="mt-1 text-xs text-amber-200">No teams yet, so no signals: {waiting.map((m) => `${m.home} v ${m.away}`).join(", ")}.</p>
+          <p className="mt-1 text-xs text-amber-200">No expected teams yet, so only players who started the last two matches: {waiting.map((m) => `${m.home} v ${m.away}`).join(", ")}.</p>
         )}
       </section>
 
@@ -203,7 +203,7 @@ export default function Board({ snapshot, badges, bases, post }: {
         </select>
         <select aria-label="Match" className={control} value={filters.match} onChange={(e) => set({ match: e.target.value })}>
           <option value="all">All matches</option>
-          {snapshot.matches.map((m) => <option key={m.id} value={m.id}>{clock(m.kickoff)} {m.home} v {m.away}</option>)}
+          {snapshot.matches.map((m) => <option key={m.id} value={m.id}>{day(m.kickoff)} {clock(m.kickoff)} {m.home} v {m.away}</option>)}
         </select>
         <select aria-label="Market" className={control} value={filters.market} onChange={(e) => set({ market: e.target.value })}>
           <option value="all">All markets</option>
