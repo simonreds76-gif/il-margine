@@ -39,6 +39,19 @@ class TeamContext(unittest.TestCase):
         self.assertFalse(self.load([self.fact,self.fact],"2026-12-04T00:00:00"))
         self.assertEqual(count_view(self.rows[:1],self.load([self.fact],"2026-12-04T00:00:00"))[1],0)
 
+    def test_clubs_the_feed_names_differently_join_by_their_id(self):
+        for number,name,ours,league in ((93,"1. FSV Mainz 05","Mainz","bundesliga"),(105,"Stade Brestois","Brest","ligue-1"),
+                                        (106,"LOSC Lille","Lille","ligue-1"),(1400,"Real Racing Club","Santander","la-liga")):
+            fact=dict(self.fact,league=league,home=name,home_id=number,away_id=7)
+            rows=[{k:(ours if v=="Torino" else v) for k,v in dict(r,league=league).items()} for r in self.rows]
+            context=self.load([fact],"2026-12-04T00:00:00")
+            out,joined=count_view(rows,context)
+            self.assertEqual((joined,out[0]["xg_for"],out[1]["xg_for"]),(1,"1.1","2.43"),name)
+            summary=scorer_summary(dict(xg_per_match=0.4,xga_per_match=0.3),[],context,league,ours,"2026-12-04",0.9)
+            self.assertEqual(summary,dict(xg_per_match=1.1,xga_per_match=2.43),name)
+            # The same name under another id is another club: never joined by the name.
+            self.assertEqual(count_view(rows,self.load([dict(fact,home_id=8)],"2026-12-04T00:00:00"))[1],0)
+
     def test_disposable_publisher_copy_preserves_the_registered_input(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp)/"source.csv"
