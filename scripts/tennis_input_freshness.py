@@ -73,6 +73,8 @@ EXTERNAL_PATHS = {
         'TENNIS_PAPER_PRICES_STATUS', r'D:\IlMargine\benchmark\tennis-2027\fable\forward\paper-prices\status.json'),
     'women_forecasts': os.environ.get(
         'TENNIS_WOMEN_STATUS', r'D:\IlMargine\benchmark\tennis-2027\wta\forward\forecasts\status.json'),
+    'df_forecasts': os.environ.get(
+        'TENNIS_DF_STATUS', r'D:\IlMargine\benchmark\tennis-2027\aces\forward\forecasts\status.json'),
 }
 
 
@@ -162,6 +164,11 @@ INPUTS: tuple[Input, ...] = (
           'Twice daily after the 10:05 and 22:30 OnCourt exports', 30, 'json_time',
           'external:women_forecasts', 'checked_at', 'state', ('CURRENT',),
           note='Research tier: paper forecasts for WTA main tour and WTA 125 singles, nothing live reads them'),
+    Input('df_forecasts', "Men's double-fault forecasts (2027 paper record)", ('Research',),
+          'Frozen double-fault model, OnCourt exports', 'tennis_df_forecast.py',
+          'Twice daily after the 10:05 and 22:30 OnCourt exports', 30, 'json_time',
+          'external:df_forecasts', 'checked_at', 'state', ('CURRENT',),
+          note='Research tier: paper forecasts for ATP main tour singles, nothing live reads them'),
     Input('pinnacle_daily', 'Pinnacle daily odds file', ALL,
           'Pinnacle', 'pinnacle-scrape-odds.py', DAILY, 30, 'glob_latest', 'data/pinnacle-odds-*.csv'),
     Input('injuries', 'Injured players list', ALL,
