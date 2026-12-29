@@ -270,29 +270,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Konstantinos Tzolakis",
+        "Paddy McNair",
         "Semi Ajayi",
         "John Egan",
-        "Nobel Mendy",
-        "Sorba Thomas",
-        "Mohamed Belloumi",
+        "Ryan Giles",
         "Matt Crooks",
+        "Joe Gelhardt",
         "Regan Slater",
-        "Jens Hjertø-Dahl",
-        "Mohamed Ali Cho",
-        "Ilyas Ansah"
+        "Mohamed Belloumi",
+        "Ilyas Ansah",
+        "Sorba Thomas"
       ],
       "away_players": [
         "James Trafford",
-        "Melvin Bard",
-        "Tarik Muharemović",
+        "Joe Rodon",
         "Nico Elvedi",
+        "Tarik Muharemović",
         "Jayden Bogle",
-        "James Justin",
         "Ethan Ampadu",
         "Ao Tanaka",
+        "James Justin",
+        "Sean Longstaff",
         "Noah Okafor",
-        "Dominic Calvert-Lewin",
-        "Harry Wilson"
+        "Dominic Calvert-Lewin"
       ],
       "home_starters": [
         {
@@ -303,6 +303,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Paddy McNair",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9f9eaa3b2c768934530e33a9"
         },
         {
           "name": "Semi Ajayi",
@@ -325,34 +335,14 @@
           "lineup_player_key": "27375d09f74ff4712477f1b9"
         },
         {
-          "name": "Nobel Mendy",
+          "name": "Ryan Giles",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "89d42a174e190305b268ac50"
-        },
-        {
-          "name": "Sorba Thomas",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e4f5637ce0baa673616e36a7"
-        },
-        {
-          "name": "Mohamed Belloumi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1db6d87a22d5b6fd7e9e782b"
+          "lineup_player_key": "2f7b5faa4f306a83c4b1c943"
         },
         {
           "name": "Matt Crooks",
@@ -365,6 +355,16 @@
           "lineup_player_key": "45bfdc1cc0b5e4d146a78162"
         },
         {
+          "name": "Joe Gelhardt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2aa74223b344a385d2f95dd5"
+        },
+        {
           "name": "Regan Slater",
           "line_index": -1,
           "line_size": 0,
@@ -375,24 +375,14 @@
           "lineup_player_key": "294867cb70518be42fda6019"
         },
         {
-          "name": "Jens Hjertø-Dahl",
+          "name": "Mohamed Belloumi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "95e9382d49da02bc0cf10bee"
-        },
-        {
-          "name": "Mohamed Ali Cho",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1e0d68a1c119fdf6f8132673"
+          "lineup_player_key": "1db6d87a22d5b6fd7e9e782b"
         },
         {
           "name": "Ilyas Ansah",
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "34dd7159eb1f2c0fd7faf5e4"
+        },
+        {
+          "name": "Sorba Thomas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e4f5637ce0baa673616e36a7"
         }
       ],
       "away_starters": [
@@ -416,24 +416,14 @@
           "position_id": ""
         },
         {
-          "name": "Melvin Bard",
+          "name": "Joe Rodon",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c51fb392ae356d0921236073"
-        },
-        {
-          "name": "Tarik Muharemović",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4f60f3be1c70d98aa35c72e9"
+          "lineup_player_key": "a822bb65661b1aff58cdf7eb"
         },
         {
           "name": "Nico Elvedi",
@@ -446,6 +436,16 @@
           "lineup_player_key": "7e785855d192d86aa507b328"
         },
         {
+          "name": "Tarik Muharemović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4f60f3be1c70d98aa35c72e9"
+        },
+        {
           "name": "Jayden Bogle",
           "line_index": -1,
           "line_size": 0,
@@ -454,16 +454,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e9ff415088349ae39a18d9e7"
-        },
-        {
-          "name": "James Justin",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "20cf6a9a98707713d701f3fa"
         },
         {
           "name": "Ethan Ampadu",
@@ -486,6 +476,26 @@
           "lineup_player_key": "c874397a600f0c2461a51b82"
         },
         {
+          "name": "James Justin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "20cf6a9a98707713d701f3fa"
+        },
+        {
+          "name": "Sean Longstaff",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1c23264382203cc42b450c0c"
+        },
+        {
           "name": "Noah Okafor",
           "line_index": -1,
           "line_size": 0,
@@ -504,16 +514,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e8e6d7b335844fe80a37ecbc"
-        },
-        {
-          "name": "Harry Wilson",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "310b1ef05428bd5613490cc5"
         }
       ],
       "home_subs": [],
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-29T19:30:00+00:00",
       "home_team": "Hull City",
       "away_team": "Leeds United",
-      "observed_at": "2026-12-28T10:25:43.798937+00:00",
-      "changed_at": "2026-12-28T10:25:43.798937+00:00",
+      "observed_at": "2026-12-29T18:19:41.361287+00:00",
+      "changed_at": "2026-12-29T18:19:41.361287+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -534,15 +534,15 @@
       "away_status": "Expected XI",
       "home_players": [
         "Antonín Kinský",
-        "Andy Robertson",
-        "Micky van de Ven",
-        "Jan Paul van Hecke",
         "Pedro Porro",
+        "Jan Paul van Hecke",
+        "Micky van de Ven",
+        "Andy Robertson",
         "Sandro Tonali",
         "Mateus Fernandes",
-        "Mathys Tel",
-        "James Maddison",
         "Mohammed Kudus",
+        "James Maddison",
+        "Luca Williams-Barnett",
         "Dominic Solanke"
       ],
       "away_players": [
@@ -550,12 +550,12 @@
         "Ferdi Kadıoğlu",
         "Luka Vušković",
         "Pascal Struijk",
-        "Costinha",
+        "Olivier Boscagli",
         "Pascal Groß",
         "Chema Andrés",
-        "Ibrahim Osman",
-        "Georginio Rutter",
         "Diego Gómez",
+        "Jack Hinshelwood",
+        "Maxim De Cuyper",
         "Charalampos Kostoulas"
       ],
       "home_starters": [
@@ -569,24 +569,14 @@
           "position_id": ""
         },
         {
-          "name": "Andy Robertson",
+          "name": "Pedro Porro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f46adf371179ed2c8e4bcfcc"
-        },
-        {
-          "name": "Micky van de Ven",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c90a1387fbae7b448f3b9122"
+          "lineup_player_key": "c916f1cb0fb78379ef7c20ca"
         },
         {
           "name": "Jan Paul van Hecke",
@@ -599,14 +589,24 @@
           "lineup_player_key": "e61b82a114e392fdf639dd0a"
         },
         {
-          "name": "Pedro Porro",
+          "name": "Micky van de Ven",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c916f1cb0fb78379ef7c20ca"
+          "lineup_player_key": "c90a1387fbae7b448f3b9122"
+        },
+        {
+          "name": "Andy Robertson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f46adf371179ed2c8e4bcfcc"
         },
         {
           "name": "Sandro Tonali",
@@ -629,14 +629,14 @@
           "lineup_player_key": "5e8264395823cd122d052d25"
         },
         {
-          "name": "Mathys Tel",
+          "name": "Mohammed Kudus",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f18ffcb77e7985c1405dbdd7"
+          "lineup_player_key": "68b6593f666eef4042c664f3"
         },
         {
           "name": "James Maddison",
@@ -649,14 +649,14 @@
           "lineup_player_key": "a62840201908113f35d3ef40"
         },
         {
-          "name": "Mohammed Kudus",
+          "name": "Luca Williams-Barnett",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "68b6593f666eef4042c664f3"
+          "lineup_player_key": "32c44126fec4a6ec8fce4487"
         },
         {
           "name": "Dominic Solanke",
@@ -710,14 +710,14 @@
           "lineup_player_key": "45544c351541b202468e28e0"
         },
         {
-          "name": "Costinha",
+          "name": "Olivier Boscagli",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7fa974ba1afeecdd18bc915e"
+          "lineup_player_key": "9ffa1296a70fb4dd083dbb75"
         },
         {
           "name": "Pascal Groß",
@@ -740,26 +740,6 @@
           "lineup_player_key": "942f24ad7b6fec05f8418c1a"
         },
         {
-          "name": "Ibrahim Osman",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b9166e8918d1589978ba3262"
-        },
-        {
-          "name": "Georginio Rutter",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "224ab3726e906befdc3585ac"
-        },
-        {
           "name": "Diego Gómez",
           "line_index": -1,
           "line_size": 0,
@@ -768,6 +748,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "0299bac34c5e93516282660f"
+        },
+        {
+          "name": "Jack Hinshelwood",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0f2b2748f6f41cf59a67c4eb"
+        },
+        {
+          "name": "Maxim De Cuyper",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a6f036d3502ca141caa19008"
         },
         {
           "name": "Charalampos Kostoulas",
@@ -787,8 +787,8 @@
       "kickoff_utc": "2026-12-29T19:30:00+00:00",
       "home_team": "Tottenham Hotspur",
       "away_team": "Brighton & Hove Albion",
-      "observed_at": "2026-12-28T10:25:43.798937+00:00",
-      "changed_at": "2026-12-28T10:25:43.798937+00:00",
+      "observed_at": "2026-12-29T18:19:41.361287+00:00",
+      "changed_at": "2026-12-29T18:19:41.361287+00:00",
       "home_formation": "",
       "away_formation": ""
     },
