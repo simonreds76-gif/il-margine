@@ -447,16 +447,29 @@
     "16066613365097517549": "2026-12-29",
     "10694655475173299925": "2026-12-29",
     "13939685571928387112": "2026-12-29",
-    "3875629654611883741": "2026-12-28",
+    "3875629654611883741": "2026-12-29",
     "6444103350072157334": "2026-12-29",
     "15735216157255276497": "2026-12-29",
     "1538640240193079167": "2026-12-29",
     "15076272884798759125": "2026-12-29",
     "13585963151782109871": "2026-12-29"
   },
-  "updated_at": "2026-12-29T22:24:53.553733+00:00",
-  "checked_this_run": 1,
-  "errors": [],
+  "updated_at": "2026-12-29T22:56:05.071090+00:00",
+  "checked_this_run": 4,
+  "errors": [
+    {
+      "match_id": "11236345758553118575",
+      "reason": "unresolved_player_timeline"
+    },
+    {
+      "match_id": "2036462142731469393",
+      "reason": "unresolved_player_timeline"
+    },
+    {
+      "match_id": "6243784166924892929",
+      "reason": "No verified penalty source for Leeds United at Hull City"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18058,11 +18071,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-29T16:55:18.922416+00:00",
-      "attempts": 62,
+      "last_attempt": "2026-12-29T22:56:05.071090+00:00",
+      "attempts": 63,
       "proof_version": 4,
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-29T22:55:18.922416+00:00",
+      "next_attempt": "2026-12-30T04:56:05.071090+00:00",
       "observed_penalties": [
         [
           "home",
@@ -18076,8 +18089,8 @@
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-14T00:38:34.217211+00:00",
-        "attempts": 56,
-        "last_observed": "2026-12-29T16:55:18.922416+00:00",
+        "attempts": 57,
+        "last_observed": "2026-12-29T22:56:05.071090+00:00",
         "escalated_at": "2026-12-16T10:24:55.508486+00:00"
       }
     },
@@ -19540,8 +19553,8 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-29T16:55:18.922416+00:00",
-      "attempts": 34,
+      "last_attempt": "2026-12-29T22:56:05.071090+00:00",
+      "attempts": 35,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -19556,12 +19569,12 @@
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-20T20:01:03.070291+00:00",
-        "attempts": 34,
-        "last_observed": "2026-12-29T16:55:18.922416+00:00",
+        "attempts": 35,
+        "last_observed": "2026-12-29T22:56:05.071090+00:00",
         "escalated_at": "2026-12-22T20:25:15.282125+00:00"
       },
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-29T22:55:18.922416+00:00"
+      "next_attempt": "2026-12-30T04:56:05.071090+00:00"
     },
     "12260774681106086849": {
       "league": "la-liga",
@@ -20016,13 +20029,13 @@
       "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-28T22:54:40.839702+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-29T22:56:05.071090+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-28T22:54:40.839702+00:00",
+      "verified_at": "2026-12-29T22:56:05.071090+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -20156,8 +20169,8 @@
       "state": "pending",
       "first_seen": "2026-12-29T00:39:05.062208+00:00",
       "pending_since": "2026-12-29T00:39:05.062208+00:00",
-      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-29T22:56:05.071090+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -20169,7 +20182,7 @@
         ]
       ],
       "reason": "No verified penalty source for Leeds United at Hull City",
-      "next_attempt": "2026-12-29T22:25:07.122686+00:00"
+      "next_attempt": "2026-12-29T23:56:05.071090+00:00"
     },
     "15076272884798759125": {
       "league": "epl",
@@ -21190,7 +21203,7 @@
     },
     "20261221": {
       "ok": true,
-      "checked_at": "2026-12-29T18:53:02.192577+00:00",
+      "checked_at": "2026-12-29T22:56:05.071090+00:00",
       "expected": 2,
       "match_ids": [
         "15858868389461544913",
@@ -21254,14 +21267,14 @@
     },
     "20261228": {
       "ok": true,
-      "checked_at": "2026-12-29T22:24:53.553733+00:00",
+      "checked_at": "2026-12-29T22:56:05.071090+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-29T22:24:53.553733+00:00",
+      "checked_at": "2026-12-29T22:56:05.071090+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
