@@ -1,11 +1,80 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T18:17:17.451040+00:00",
+  "generatedAt": "2026-12-29T23:56:35.446358+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-12-21",
+  "checkedThrough": "2026-12-29",
   "captureStatus": "complete",
-  "matchesChecked": 41,
+  "matchesChecked": 3,
   "articles": [
+    {
+      "id": "p-798054581e659a2cd4ae249f",
+      "slug": "2026-12-29-dominic-calvert-lewin-798054581e659a2cd4ae249f",
+      "matchId": "m-713f0cff7c53aec54099e791",
+      "eventId": "798054581e659a2cd4ae249f",
+      "date": "2026-12-29",
+      "kickoff": "2026-12-29T19:30:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "18",
+      "player": "Dominic Calvert-Lewin",
+      "playerId": null,
+      "portrait": null,
+      "club": "Leeds",
+      "clubSlug": "leeds",
+      "clubUrl": "/penalty-takers/epl/leeds",
+      "crest": "/team-logos/epl/leeds.png",
+      "opponent": "Hull City",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "homeScore": 0,
+      "awayScore": 5,
+      "minute": "5",
+      "outcome": "scored",
+      "title": "Dominic Calvert-Lewin scores from the spot against Hull City",
+      "sentences": [
+        "Dominic Calvert-Lewin scored a penalty for Leeds in minute 5 against Hull City.",
+        "The match finished Hull City 0–5 Leeds United."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Matt Crooks",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "3"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Matt Crooks."
+      },
+      "stats": {
+        "minutes": 67,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Dominic Calvert-Lewin converted a penalty in the 5th minute of Leeds’s 5–0 win over Hull City.",
+        "The penalty was awarded for a handball by Matt Crooks. The goal put the team ahead at 1–0.",
+        "Dominic Calvert-Lewin finished with 1 goal and 1 shot, including 1 on target, in 67 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "b914e01fe657809675a38475",
+      "eventHash": "a24ca4626eb2923f9802c2f1",
+      "publishedAt": "2026-12-29T23:56:35.446358+00:00",
+      "updatedAt": "2026-12-29T23:56:35.446358+00:00"
+    },
     {
       "id": "p-d02d595b21597194f7921857",
       "slug": "2026-12-20-kylian-mbappe-d02d595b21597194f7921857",
