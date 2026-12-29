@@ -68,7 +68,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "publication",
+  "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -80,7 +80,7 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 42,
+      "current_quotes": 154,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 8,
@@ -89,20 +89,20 @@
     "matched": 3,
     "missing": [],
     "requests": 4,
-    "rows": 270
+    "rows": 271
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221542": "2026-12-29T09:59:09Z",
-    "72221546": "2026-12-29T09:59:09Z",
-    "72221554": "2026-12-29T09:59:09Z"
+    "72221542": "2026-12-29T11:54:08Z",
+    "72221546": "2026-12-29T11:54:08Z",
+    "72221554": "2026-12-29T11:54:08Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 3,
   "events_supported": 3,
   "events_with_lines": 3,
-  "generated_at": "2026-12-29T09:59:09Z",
+  "generated_at": "2026-12-29T11:54:08Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -230,7 +230,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-29T09:59:15.969453+00:00",
+    "received_at": "2026-12-29T11:54:15.005508+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
