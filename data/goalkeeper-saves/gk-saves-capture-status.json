@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 31,
+    "history_rows_added": 16,
     "saved_ladders": {
       "events_with_saved_ladder": 0,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 31
+    "shown_not_counted": 16
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 3,
-      "events_with_save_markets": 3,
-      "named_player_lines": 31,
+      "events_with_observed_save_markets": 1,
+      "events_with_save_markets": 1,
+      "named_player_lines": 16,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 3,
+      "events_with_save_markets": 6,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 26
+      "unnamed_or_team_lines": 52
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 3,
+      "events_with_any_market": 6,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -52,6 +52,7 @@
         "ML HT",
         "Player Fouls",
         "Player Headed Shots on Target incl. Substitute",
+        "Player Props",
         "Player Shots",
         "Player Shots on Target",
         "Player Shots on Target Outside Box incl. Substitute",
@@ -73,41 +74,42 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 9,
+      "attempted": 18,
       "legacy_fallbacks": 0,
-      "matched": 9
+      "matched": 18
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 44,
+      "current_quotes": 88,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 6,
+      "price_or_status_changes": 37,
       "rules": "unverified"
     },
-    "matched": 3,
+    "matched": 6,
     "missing": [],
-    "requests": 4,
-    "rows": 270
+    "requests": 7,
+    "rows": 542
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221542": "2026-12-29T17:54:53Z",
-    "72221546": "2026-12-29T17:54:53Z",
-    "72221554": "2026-12-29T17:54:53Z"
+    "72221538": "2026-12-29T19:54:14Z",
+    "72221540": "2026-12-29T19:54:14Z",
+    "72221542": "2026-12-29T19:54:14Z",
+    "72221544": "2026-12-29T19:54:14Z",
+    "72221550": "2026-12-29T19:54:14Z",
+    "72221552": "2026-12-29T19:54:14Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 3,
-  "events_supported": 3,
-  "events_with_lines": 3,
-  "generated_at": "2026-12-29T17:54:53Z",
+  "events_selected": 6,
+  "events_supported": 6,
+  "events_with_lines": 6,
+  "generated_at": "2026-12-29T19:54:14Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "72221542": "public_card_unavailable",
-      "72221546": "public_card_unavailable",
-      "72221554": "public_card_unavailable"
+      "72221542": "public_card_unavailable"
     },
     "verified_cells": 0,
     "verified_events": 0
@@ -119,8 +121,8 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 3,
-      "with_prices": 3
+      "selected": 6,
+      "with_prices": 6
     },
     "la-liga": {
       "selected": 0,
@@ -135,7 +137,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 241,
+  "market_inventory_rows_added": 466,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -168,6 +170,7 @@
     "Player Headed Shots on Target",
     "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
+    "Player Props",
     "Player Saves",
     "Player Shots",
     "Player Shots on Target",
@@ -197,57 +200,74 @@
       "conflicting_quotes": 0
     },
     "failing_since": null,
-    "goalkeeper_coverage_status": "COMPLETE",
-    "goalkeeper_display_only": 31,
+    "goalkeeper_coverage_status": "INCOMPLETE",
+    "goalkeeper_display_only": 16,
     "goalkeeper_fixture_coverage": [
-      {
-        "away": "Leeds United",
-        "event_id": "72221546",
-        "home": "Hull City",
-        "market_polled_at": "2026-12-29T17:54:52.7711912Z",
-        "quote_count": 5,
-        "source_event_id": "206330089",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Brighton & Hove Albion",
-        "event_id": "72221554",
-        "home": "Tottenham Hotspur",
-        "market_polled_at": "2026-12-29T17:54:52.765237216Z",
-        "quote_count": 10,
-        "source_event_id": "206330092",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
       {
         "away": "Manchester City",
         "event_id": "72221542",
         "home": "Everton FC",
-        "market_polled_at": "2026-12-29T17:54:38.295073794Z",
+        "market_polled_at": "2026-12-29T19:54:16.765870788Z",
         "quote_count": 16,
         "source_event_id": "206330099",
         "source_site": "com",
         "status": "CAPTURED"
+      },
+      {
+        "away": "Brentford FC",
+        "event_id": "72221538",
+        "home": "Coventry City",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "AFC Bournemouth",
+        "event_id": "72221540",
+        "home": "Crystal Palace",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Arsenal FC",
+        "event_id": "72221544",
+        "home": "Fulham FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Sunderland AFC",
+        "event_id": "72221550",
+        "home": "Manchester United",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Nottingham Forest",
+        "event_id": "72221552",
+        "home": "Newcastle United",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
-    "goalkeeper_match_checks": {
-      "invalid_contract": 1,
-      "ladder_with_invalid_rung": 5
-    },
+    "goalkeeper_match_checks": {},
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 6,
+    "market_count": 2,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 0,
+      "deferred_outside_window": 5,
       "errors": {},
-      "read": 3,
-      "requests": 4,
+      "read": 1,
+      "requests": 2,
       "wrong_fixture": 0
     },
-    "quote_count": 226,
-    "received_at": "2026-12-29T17:55:05.006189+00:00",
-    "requests": 5,
+    "quote_count": 79,
+    "received_at": "2026-12-29T19:54:21.803462+00:00",
+    "requests": 3,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -257,31 +277,52 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 26,
-  "rows_observed": 26,
+  "rows_added": 52,
+  "rows_observed": 52,
   "selected_events": [
-    {
-      "away": "Leeds United",
-      "competition": "England - Premier League",
-      "home": "Hull City",
-      "id": 72221546,
-      "kickoff_at": "2026-12-29T19:30:00Z"
-    },
-    {
-      "away": "Brighton & Hove Albion",
-      "competition": "England - Premier League",
-      "home": "Tottenham Hotspur",
-      "id": 72221554,
-      "kickoff_at": "2026-12-29T19:30:00Z"
-    },
     {
       "away": "Manchester City",
       "competition": "England - Premier League",
       "home": "Everton FC",
       "id": 72221542,
       "kickoff_at": "2026-12-29T20:15:00Z"
+    },
+    {
+      "away": "Brentford FC",
+      "competition": "England - Premier League",
+      "home": "Coventry City",
+      "id": 72221538,
+      "kickoff_at": "2026-12-30T19:30:00Z"
+    },
+    {
+      "away": "AFC Bournemouth",
+      "competition": "England - Premier League",
+      "home": "Crystal Palace",
+      "id": 72221540,
+      "kickoff_at": "2026-12-30T19:30:00Z"
+    },
+    {
+      "away": "Arsenal FC",
+      "competition": "England - Premier League",
+      "home": "Fulham FC",
+      "id": 72221544,
+      "kickoff_at": "2026-12-30T19:30:00Z"
+    },
+    {
+      "away": "Sunderland AFC",
+      "competition": "England - Premier League",
+      "home": "Manchester United",
+      "id": 72221550,
+      "kickoff_at": "2026-12-30T19:30:00Z"
+    },
+    {
+      "away": "Nottingham Forest",
+      "competition": "England - Premier League",
+      "home": "Newcastle United",
+      "id": 72221552,
+      "kickoff_at": "2026-12-30T19:30:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 3
+  "three_way_events": 6
 }

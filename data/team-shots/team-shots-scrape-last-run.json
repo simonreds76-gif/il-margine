@@ -1,7 +1,7 @@
 {
   "capture_mode": "near_kickoff",
-  "control_odds_rows_added": 323,
-  "control_odds_rows_observed": 323,
+  "control_odds_rows_added": 640,
+  "control_odds_rows_observed": 640,
   "days_ahead": 2,
   "discovery_diagnostics": [
     {
@@ -20,87 +20,89 @@
         "errors": [],
         "requests": 0,
         "skipped": {
-          "fixture_not_matched": 9,
-          "stale_read": 42
+          "corner_ladder_out_of_order": 6,
+          "corner_line_not_understood": 74,
+          "fixture_not_matched": 5,
+          "stale_read": 39
         },
         "source": "oddsdirect_bet365",
-        "status": "NO_FRESH_MARKETS",
-        "team_shots_quotes": 0
+        "status": "OK",
+        "team_shots_quotes": 24
       },
       "direct_source": {
         "bookmaker": "Grosvenor",
         "club_matcher": "confirmed-map",
         "club_names": {
-          "attempted": 9,
+          "attempted": 18,
           "legacy_fallbacks": 0,
-          "matched": 9
+          "matched": 18
         },
         "deferred": [],
         "errors": [],
         "headed_goal_research": {
-          "current_quotes": 44,
+          "current_quotes": 88,
           "mapped_quotes": 0,
           "paper_selections": 0,
           "price_or_status_changes": 0,
           "rules": "unverified"
         },
-        "matched": 3,
+        "matched": 6,
         "missing": [],
         "requests": 1,
-        "rows": 270
+        "rows": 542
       },
-      "from": "2026-12-29T17:55:34Z",
+      "from": "2026-12-29T19:54:36Z",
       "kickoff_within_minutes": 1440,
       "league": "epl",
-      "league_events": 10,
-      "provider_events": 201,
-      "rows_scraped": 107,
-      "selected_events": 3,
+      "league_events": 8,
+      "provider_events": 145,
+      "rows_scraped": 236,
+      "selected_events": 6,
       "state": "PRICES_CAPTURED",
-      "to": "2026-12-31T17:55:34Z"
+      "to": "2026-12-31T19:54:36Z"
     },
     {
-      "from": "2026-12-29T17:55:34Z",
+      "from": "2026-12-29T19:54:36Z",
       "kickoff_within_minutes": 1440,
       "league": "serie-a",
       "league_events": 0,
-      "provider_events": 201,
+      "provider_events": 145,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-31T17:55:34Z"
+      "to": "2026-12-31T19:54:36Z"
     },
     {
-      "from": "2026-12-29T17:55:34Z",
+      "from": "2026-12-29T19:54:36Z",
       "kickoff_within_minutes": 1440,
       "league": "la-liga",
       "league_events": 0,
-      "provider_events": 201,
+      "provider_events": 145,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-31T17:55:34Z"
+      "to": "2026-12-31T19:54:36Z"
     },
     {
-      "from": "2026-12-29T17:55:34Z",
+      "from": "2026-12-29T19:54:36Z",
       "kickoff_within_minutes": 1440,
       "league": "bundesliga",
       "league_events": 0,
-      "provider_events": 201,
+      "provider_events": 145,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-31T17:55:34Z"
+      "to": "2026-12-31T19:54:36Z"
     },
     {
-      "from": "2026-12-29T17:55:34Z",
+      "from": "2026-12-29T19:54:36Z",
       "kickoff_within_minutes": 1440,
       "league": "ligue-1",
       "league_events": 0,
-      "provider_events": 201,
+      "provider_events": 145,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-31T17:55:34Z"
+      "to": "2026-12-31T19:54:36Z"
     }
   ],
-  "events_found": 3,
+  "events_found": 6,
   "kickoff_within_minutes": 1440,
   "leagues": [
     "epl",
@@ -112,9 +114,9 @@
   "odds_api_http_request_limit": 9,
   "odds_api_http_requests": 2,
   "provider_errors": [],
-  "rows_scraped": 107,
-  "run_at": "2026-12-29T17:55:34Z",
-  "run_url": "https://github.com/simonreds76-gif/il-margine/actions/runs/52579662250",
+  "rows_scraped": 236,
+  "run_at": "2026-12-29T19:54:36Z",
+  "run_url": "https://github.com/simonreds76-gif/il-margine/actions/runs/52601040869",
   "sources_used": [
     "odds-api",
     "odds-api",

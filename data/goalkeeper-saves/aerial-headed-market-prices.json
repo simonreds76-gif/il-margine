@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T17:54:53Z",
+  "generated_at": "2026-12-29T19:54:14Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -2515,13 +2515,13 @@
       "home": "Everton FC",
       "away": "Manchester City",
       "kickoff": "2026-12-29T20:15:00Z",
-      "captured_at": "2026-12-29T17:54:53Z",
+      "captured_at": "2026-12-29T19:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-29T17:54:24.936Z",
+          "updatedAt": "2026-12-29T19:34:03.095Z",
           "odds": [
             {
               "label": "Antoine Semenyo",
@@ -2529,29 +2529,24 @@
               "over": "7.00"
             },
             {
+              "label": "Brennan Johnson",
+              "hdp": 0.5,
+              "over": "15.00"
+            },
+            {
+              "label": "Carlos Alcaraz",
+              "hdp": 0.5,
+              "over": "3.75"
+            },
+            {
               "label": "Elliot Anderson",
               "hdp": 0.5,
               "over": "8.00"
             },
             {
-              "label": "Enzo Fernandez",
-              "hdp": 0.5,
-              "over": "4.50"
-            },
-            {
               "label": "Erling Haaland",
               "hdp": 0.5,
-              "over": "2.00"
-            },
-            {
-              "label": "Hayden Hackney",
-              "hdp": 0.5,
-              "over": "14.00"
-            },
-            {
-              "label": "Iliman Ndiaye",
-              "hdp": 0.5,
-              "over": "14.00"
+              "over": "1.91"
             },
             {
               "label": "Jake O'Brien",
@@ -2574,14 +2569,9 @@
               "over": "9.00"
             },
             {
-              "label": "Josko Gvardiol",
-              "hdp": 0.5,
-              "over": "4.50"
-            },
-            {
               "label": "Kiernan Dewsbury-Hall",
               "hdp": 0.5,
-              "over": "6.00"
+              "over": "6.50"
             },
             {
               "label": "Marc Guehi",
@@ -2594,11 +2584,6 @@
               "over": "4.33"
             },
             {
-              "label": "Phil Foden",
-              "hdp": 0.5,
-              "over": "5.00"
-            },
-            {
               "label": "Rayan Cherki",
               "hdp": 0.5,
               "over": "7.00"
@@ -2606,17 +2591,12 @@
             {
               "label": "Ruben Dias",
               "hdp": 0.5,
-              "over": "9.50"
-            },
-            {
-              "label": "Thierno Barry",
-              "hdp": 0.5,
-              "over": "3.00"
+              "over": "9.00"
             },
             {
               "label": "Vitaliy Mykolenko",
               "hdp": 0.5,
-              "over": "36.00"
+              "over": "41.00"
             }
           ]
         }
@@ -2627,7 +2607,7 @@
       "home": "Everton FC",
       "away": "Manchester City",
       "kickoff": "2026-12-29T20:15:00Z",
-      "captured_at": "2026-12-29T17:54:53Z",
+      "captured_at": "2026-12-29T19:54:14Z",
       "bookmaker": "Bet365",
       "source": "moviodds_bet365",
       "markets": [
@@ -2673,7 +2653,7 @@
             {
               "label": "Brennan Johnson (1)",
               "hdp": 0.5,
-              "over": 15,
+              "over": 13,
               "raw_quote": {
                 "fixture_id": "206330099",
                 "group_id": "177727",
@@ -2683,9 +2663,9 @@
                 "n2": "Everton",
                 "side": "1+",
                 "line": "Brennan Johnson",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-27T16:01:54.91196371Z"
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-29T19:08:39.364555306Z"
               }
             },
             {
@@ -3773,13 +3753,212 @@
           "source_event_id": "206330099",
           "source_group_id": "177727",
           "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
-          "captured_at": "2026-12-29T17:53:38.553387587Z",
-          "updatedAt": "2026-12-29T02:49:43.413496823Z",
+          "captured_at": "2026-12-29T19:54:02.84045841Z",
+          "updatedAt": "2026-12-29T19:08:39.364555306Z",
           "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
           "raw_group_status": {
-            "polled_at": "2026-12-29T17:53:38.553387587Z"
+            "polled_at": "2026-12-29T19:54:02.84045841Z"
           },
           "source_site": "com"
+        }
+      ]
+    },
+    {
+      "event_id": "72221544",
+      "home": "Fulham FC",
+      "away": "Arsenal FC",
+      "kickoff": "2026-12-30T19:30:00Z",
+      "captured_at": "2026-12-29T19:54:14Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-29T18:35:22.117Z",
+          "odds": [
+            {
+              "label": "Alex Iwobi",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Ben White",
+              "hdp": 0.5,
+              "over": "14.00"
+            },
+            {
+              "label": "Bruno Guimaraes",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Bukayo Saka",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Calvin Bassey",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Declan Rice",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Eberechi Eze",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Emile Smith Rowe",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Gabriel Magalhaes",
+              "hdp": 0.5,
+              "over": "4.33"
+            },
+            {
+              "label": "Gonzalo Garcia",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Kai Havertz",
+              "hdp": 0.5,
+              "over": "2.70"
+            },
+            {
+              "label": "Martin Ødegaard",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Mikel Merino",
+              "hdp": 0.5,
+              "over": "2.60"
+            },
+            {
+              "label": "Noni Madueke",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Piero Hincapie",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Riccardo Calafiori",
+              "hdp": 0.5,
+              "over": "4.20"
+            },
+            {
+              "label": "Rodrigo Muniz",
+              "hdp": 0.5,
+              "over": "2.80"
+            },
+            {
+              "label": "Sander Berge",
+              "hdp": 0.5,
+              "over": "31.00"
+            },
+            {
+              "label": "Viktor Gyokeres",
+              "hdp": 0.5,
+              "over": "4.50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72221550",
+      "home": "Manchester United",
+      "away": "Sunderland AFC",
+      "kickoff": "2026-12-30T19:30:00Z",
+      "captured_at": "2026-12-29T19:54:14Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-29T15:59:37.427Z",
+          "odds": [
+            {
+              "label": "Amad Diallo",
+              "hdp": 0.5,
+              "over": "14.00"
+            },
+            {
+              "label": "Andrey Santos",
+              "hdp": 0.5,
+              "over": "4.33"
+            },
+            {
+              "label": "Bruno Fernandes",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Bryan Mbeumo",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Daniel Ballard",
+              "hdp": 0.5,
+              "over": "3.30"
+            },
+            {
+              "label": "Diogo Dalot",
+              "hdp": 0.5,
+              "over": "21.00"
+            },
+            {
+              "label": "Harry Maguire",
+              "hdp": 0.5,
+              "over": "4.20"
+            },
+            {
+              "label": "Joshua Zirkzee",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Luke O'Nien",
+              "hdp": 0.5,
+              "over": "19.00"
+            },
+            {
+              "label": "Marcus Rashford",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Mason Mount",
+              "hdp": 0.5,
+              "over": "14.00"
+            },
+            {
+              "label": "Matheus Cunha",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Patrick Dorgu",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Reinildo Mandava",
+              "hdp": 0.5,
+              "over": "6.50"
+            }
+          ]
         }
       ]
     }
