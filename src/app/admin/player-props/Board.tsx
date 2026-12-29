@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 
-import { ladderOf, MARKETS, positionLine, rowsFor, type Filters, type Grade, type Match, type Row, type Snapshot } from "./picks";
+import { ladderOf, MARKETS, positionLine, rowsFor, type Filters, type Grade, type Match, type Row, type SavesRecord, type Snapshot } from "./picks";
 import PostTip from "./PostTip";
 import { postedTip, selectionFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
@@ -28,6 +28,8 @@ function GradeMark({ grade }: { grade: Grade }) {
     </span>
   );
 }
+
+const starts = (r: Row, m: Match) => (r.start == null ? "Expected" : r.market !== "saves" && m.teams === "official" ? "Yes" : r.start === 1 ? "Yes" : `${Math.round(100 * r.start)}%`);
 
 /** How often he beat this line in his last starts, amber when it is rare, and why a grade was held back. */
 function Landed({ row }: { row: Row }) {
@@ -60,6 +62,7 @@ function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
   const markets = ladderOf(snapshot, row);
   if (!markets.length) return null;
   const most = Math.max(...markets.map((m) => m.rungs.length));
+  const saves = row.market === "saves";
   return (
     <section aria-label={`Every line for ${row.player}`}>
       <h3 className="mb-2 text-sm font-semibold text-white">Every line for {row.player}</h3>
@@ -79,7 +82,7 @@ function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
                   const r = rungs[i];
                   if (!r) return <td key={i} className="px-2 py-2 text-slate-600">-</td>;
                   const signal = market === row.market && r.line === row.line;
-                  const tone = r.ev >= 0.05 ? (r.best >= 1.3 && r.best <= 5 ? "text-emerald-300" : "text-amber-300") : r.ev >= 0 ? "text-slate-100" : "text-rose-300";
+                  const tone = r.ev >= 0.05 ? (r.best >= (saves ? 1.7 : 1.3) && r.best <= (saves ? 3 : 5) ? "text-emerald-300" : "text-amber-300") : r.ev >= 0 ? "text-slate-100" : "text-rose-300";
                   return (
                     <td key={i} className={`px-2 py-2 align-top ${signal ? "bg-emerald-400/10 outline outline-1 -outline-offset-1 outline-emerald-400/60" : ""}`}>
                       <span className={`block text-sm font-bold ${tone}`}>{signed(100 * r.ev)}</span>
@@ -95,7 +98,8 @@ function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
         </table>
       </div>
       <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400">
-        EV first, then the best odds, the bookmaker and our fair odds. The outlined box is the signal. Amber looks like value but is outside our odds range of 1.30 to 5.00: above 5.00 such bets made nothing in our tests, so do not back them on this number. A green box that is not outlined is less value than the signal, or a line he has not hit in his last ten starts.
+        EV first, then the best odds, the bookmaker and our fair odds. The outlined box is the signal.{" "}
+        {saves ? "The model takes one line in each match, at odds of 1.70 to 3.00 and nearest to 2.00. Amber looks like value but is outside that range." : "Amber looks like value but is outside our odds range of 1.30 to 5.00: above 5.00 such bets made nothing in our tests, so do not back them on this number. A green box that is not outlined is less value than the signal, or a line he has not hit in his last ten starts."}
         {row.boost && " Counts are his own only, so the signal box here is without Bench Boost."}
       </p>
     </section>
@@ -151,8 +155,8 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
   );
 }
 
-export default function Board({ snapshot, badges, bases, post }: {
-  snapshot: Snapshot; badges: Record<string, string>; bases: Record<string, TipBase>; post: { bookmakers: Bookmaker[]; posted: Posted[] } | null;
+export default function Board({ snapshot, saves, badges, bases, post }: {
+  snapshot: Snapshot; saves: { at: string; record: SavesRecord } | null; badges: Record<string, string>; bases: Record<string, TipBase>; post: { bookmakers: Bookmaker[]; posted: Posted[] } | null;
 }) {
   const [filters, setFilters] = useState<Filters>({ grade: "AB", match: "all", market: "all", book: "all", search: "" });
   const [open, setOpen] = useState<string | null>(null);
@@ -191,6 +195,11 @@ export default function Board({ snapshot, badges, bases, post }: {
         </p>
         {books.length > 0 && (
           <p className="mt-1 text-xs text-slate-400">Odds read: {[...new Set(books.map((b) => snapshot.reads[b]))].map((at) => `${books.filter((b) => snapshot.reads[b] === at).join(", ")} at ${clock(at)} on ${day(at)}`).join("; ")}.</p>
+        )}
+        {saves ? (
+          <p className="mt-1 text-xs text-slate-400">Goalkeeper saves come from GK Saves v1{saves.at && <>, updated {day(saves.at)}, {clock(saves.at)}</>}. New odds every two hours from about 10:00 to 22:00.</p>
+        ) : (
+          <p role="alert" className="mt-1 text-xs text-amber-200">The goalkeeper saves picks could not be loaded. This does not mean there are none. Refresh to try again.</p>
         )}
         {waiting.length > 0 && (
           <p className="mt-1 text-xs text-amber-200">No expected teams yet, so only players who started the last two matches: {waiting.map((m) => `${m.home} v ${m.away}`).join(", ")}.</p>
@@ -251,7 +260,7 @@ export default function Board({ snapshot, badges, bases, post }: {
                         <td className="px-3 py-2.5 text-right"><strong className="text-base tabular-nums text-white">{r.shownOdds.toFixed(2)}</strong><span className="block text-xs text-slate-400">{r.shownBooks.join(", ")}</span></td>
                         <td className="px-3 py-2.5 text-right tabular-nums">{r.fair.toFixed(2)}</td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-300">{signed(100 * r.shownEv, 1)}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{m.teams === "official" ? "Yes" : `${Math.round(100 * r.start)}%`}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{starts(r, m)}</td>
                         <td className="px-3 py-2.5 text-right tabular-nums text-slate-300">{r.matchup == null ? "-" : signed(r.matchup)}</td>
                         <td className="px-3 py-2.5 text-xs"><OtherOdds row={r} /></td>
                         <td className="px-3 py-2.5 text-right">
@@ -286,7 +295,7 @@ export default function Board({ snapshot, badges, bases, post }: {
                     <div><dt className="text-xs text-slate-400">Best odds</dt><dd className="font-bold text-white">{r.shownOdds.toFixed(2)}</dd></div>
                     <div><dt className="text-xs text-slate-400">Fair</dt><dd>{r.fair.toFixed(2)}</dd></div>
                     <div><dt className="text-xs text-slate-400">EV</dt><dd className="font-semibold text-emerald-300">{signed(100 * r.shownEv)}</dd></div>
-                    <div><dt className="text-xs text-slate-400">Starts</dt><dd>{m.teams === "official" ? "Yes" : `${Math.round(100 * r.start)}%`}</dd></div>
+                    <div><dt className="text-xs text-slate-400">Starts</dt><dd>{starts(r, m)}</dd></div>
                   </dl>
                   <p className="mt-2 text-xs text-slate-300">{r.shownBooks.join(", ")}</p>
                   <div className="mt-1 text-xs"><OtherOdds row={r} /></div>
@@ -315,6 +324,11 @@ export default function Board({ snapshot, badges, bases, post }: {
             );
           })}
         </ul>
+        {saves && (
+          <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">
+            Goalkeeper saves use the same limits, but the results above are not theirs. The model&apos;s own settled bets so far: {(["A", "B", "C"] as const).map((g) => `${g} ${signed(saves.record[g].roi)} on ${saves.record[g].bets}`).join(", ")}. Too few to say an A beats a B, so both start at 0.5 units.
+          </p>
+        )}
       </section>
     </>
   );

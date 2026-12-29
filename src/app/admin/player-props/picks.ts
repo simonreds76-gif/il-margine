@@ -7,9 +7,10 @@ export type Match = {
 };
 export type Pick = {
   id: string; match: string; pid: string; player: string; club: string;
-  market: "shots" | "shots_on_target" | "fouls_committed" | "tackles"; line: number; boost: boolean;
+  market: "shots" | "shots_on_target" | "fouls_committed" | "tackles" | "saves"; line: number; boost: boolean;
   best: number; books: string[]; odds: Odds[]; chance: number; fair: number; ev: number; grade: Grade; take: number;
-  start: number; expected: number | null; matchup: number | null; zone: number | null; rate: number | null; mins: number | null;
+  /** Null for a goalkeeper who is expected but not confirmed: the saves model gives no percentage. */
+  start: number | null; expected: number | null; matchup: number | null; zone: number | null; rate: number | null; mins: number | null;
   first: { at: string; odds: number };
   /** How often he beat this line in his last starts: [times, starts]. Missing in files saved before 27 December 2026. */
   landed?: [number, number] | null;
@@ -34,7 +35,7 @@ export type Snapshot = {
   ladders?: Record<string, Rung[]>;
 };
 
-export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles" };
+export const MARKETS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles", saves: "Saves" };
 /** At 2.00 or shorter, 5% of value is enough for a B. The same rule as panel.py in the match archive. */
 export const gradeOf = (ev: number, odds: number, capped = false): Grade => (ev >= 0.2 - 1e-9 ? (capped ? "B" : "A") : ev >= 0.1 - 1e-9 || odds <= 2 + 1e-9 ? "B" : "C");
 
@@ -104,4 +105,66 @@ export function rowsFor(s: Snapshot, f: Filters): Row[] {
     (!f.search || `${r.player} ${r.club}`.toLowerCase().includes(f.search.trim().toLowerCase())) &&
     (f.grade === "all" || (f.grade === "A" ? r.shownGrade === "A" : r.shownGrade !== "C")));
   return rows.sort((a, b) => b.shownEv - a.shownEv);
+}
+
+/* GK Saves v1 picks in the same shape as the other signals, so they share the list, the grades and the Post form. */
+type Line = Record<string, string>;
+export type SavesRecord = Record<Grade, { bets: number; roi: number }>;
+
+const OLD = 3 * 3600_000; // The model reads odds every two hours by day.
+const LEAGUES: Record<string, string> = { epl: "Premier League", "serie-a": "Serie A", "la-liga": "La Liga", bundesliga: "Bundesliga", "ligue-1": "Ligue 1", "champions-league": "Champions League" };
+const num = (v: string | undefined) => (v?.trim() ? Number(v) : NaN);
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const bet = (r: Line) => `${r.event_id}|${plain(r.goalkeeper)}|${num(r.line)}`;
+
+/**
+ * The model's own choice in each match, one line per match as in its record. Where it already holds a bet, only that one
+ * is shown, while it is still worth 5%. `same` says whether two club names are one club by our own ids.
+ */
+export function withSaves(s: Snapshot, rows: Line[], ledger: Line[], now: number, same: (a: string, b: string) => boolean): Snapshot {
+  const open = rows.filter((r) => r.side === "over" && Date.parse(r.kickoff_at) > now && num(r.odds_decimal) > 1 && num(r.model_probability) > 0 && r.candidate_status !== "blocked");
+  const held = new Map(ledger.filter((r) => r.status === "pending").map((r) => [r.event_id, r]));
+  const chosen = new Map<string, Line>();
+  for (const r of open) {
+    const mine = held.get(r.event_id);
+    if (r.candidate_status === "eligible_shadow" && (mine ? bet(mine) === bet(r) : r.strongest_for_fixture === "yes")) chosen.set(r.event_id, r);
+  }
+  const matches: Match[] = [...s.matches], picks: Pick[] = [...s.picks], ladders = { ...s.ladders };
+  for (const r of chosen.values()) {
+    const read = (x: Line): Odds => ({ book: x.bookmaker, odds: num(x.odds_decimal), read: x.captured_at, old: !(now - Date.parse(x.captured_at) <= OLD) });
+    const keeper = open.filter((x) => x.event_id === r.event_id && plain(x.goalkeeper) === plain(r.goalkeeper));
+    const odds = keeper.filter((x) => bet(x) === bet(r)).map(read).sort((a, b) => b.odds - a.odds);
+    const best = Math.max(0, ...odds.filter((o) => !o.old).map((o) => o.odds));
+    const chance = num(r.model_probability), ev = best * chance - 1;
+    if (ev < 0.05 - 1e-9) continue;
+    let match = matches.find((m) => m.kickoff.slice(0, 10) === r.kickoff_at.slice(0, 10) && same(m.home, r.home_team) && same(m.away, r.away_team));
+    if (!match) matches.push(match = { id: `gk-${r.event_id}`, kickoff: r.kickoff_at, league: LEAGUES[r.league] ?? r.league, home: r.home_team, away: r.away_team, teams: "expected", priced: [] });
+    const pid = `gk-${plain(r.goalkeeper)}`, mine = held.get(r.event_id);
+    picks.push({
+      id: `gk|${bet(r)}`, match: match.id, pid, player: r.goalkeeper, club: same(match.home, r.team) ? match.home : match.away,
+      market: "saves", line: num(r.line), boost: false, best, books: odds.filter((o) => !o.old && o.odds === best).map((o) => o.book), odds,
+      chance, fair: 1 / chance, ev, grade: gradeOf(ev, best), take: 1.05 / chance,
+      start: r.lineup_status === "confirmed_starter" ? 1 : null, expected: num(r.model_mean), matchup: null, zone: null, rate: null, mins: null,
+      first: mine ? { at: mine.created_at, odds: num(mine.odds_decimal) } : { at: r.captured_at, odds: num(r.odds_decimal) },
+    });
+    ladders[`${match.id}|${pid}`] = [...new Set(keeper.map((x) => num(x.line)))].sort((a, b) => a - b).flatMap((line): Rung[] => {
+      const offers = keeper.filter((x) => num(x.line) === line).map(read).filter((o) => !o.old);
+      if (!offers.length) return [];
+      const top = Math.max(...offers.map((o) => o.odds)), p = num(keeper.find((x) => num(x.line) === line)!.model_probability);
+      return [{ market: "saves", line, chance: p, fair: 1 / p, best: top, books: offers.filter((o) => o.odds === top).map((o) => o.book), ev: top * p - 1 }];
+    });
+  }
+  matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  return { ...s, matches, picks, ladders };
+}
+
+/** What the model's own settled bets did in each grade, one unit each at the odds taken. Only bets under today's rules: the first 11, in August 2026, were at 5.50 to 11.00. */
+export function savesRecord(ledger: Line[]): SavesRecord {
+  const settled = ledger.filter((r) => (r.status === "won" || r.status === "lost") && !r.quarantine_reason && r.selection_policy === "near_even_value_v2");
+  const of = (g: Grade) => {
+    const mine = settled.filter((r) => gradeOf(num(r.edge), num(r.odds_decimal)) === g);
+    const won = mine.reduce((sum, r) => sum + (r.status === "won" ? num(r.odds_decimal) - 1 : -1), 0);
+    return { bets: mine.length, roi: mine.length ? (100 * won) / mine.length : 0 };
+  };
+  return { A: of("A"), B: of("B"), C: of("C") };
 }
