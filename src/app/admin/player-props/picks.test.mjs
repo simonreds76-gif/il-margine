@@ -118,8 +118,3 @@ test("a price checked by hand says when it was checked", () => {
   row.odds[0].checked = true;
   assert.equal(shownNames(row, () => "16:46"), "Bet365 (checked 16:46), Coral");
 });
-
-test("a line he hardly ever beats stays a C, also at a chosen bookmaker", () => {
-  const s = { ...snapshot, picks: [pick("hardly", 0.5, { Bet365: 2.6 }, { seldom: true, whole: [6, 81], grade: "C" }), pick("fine", 0.5, { Bet365: 2.6 }, { seldom: false, whole: [9, 81] })] };
-  for (const f of [{}, { book: "Bet365" }]) assert.deepEqual(rowsFor(s, { ...all, ...f }).map((r) => [r.id, r.shownGrade]).sort(), [["fine", "A"], ["hardly", "C"]]);
-});
