@@ -1454,6 +1454,88 @@ def money_text(db, s, runs, read, now):
     )
 
 
+# Book check, 29 Dec 2026 (Simone's question): one book's odds often jump up and come back within minutes. Do the paper Bets
+# and the v4 alerts lean on odds nobody could have held? Exploratory, on matches already seen: it changes no rule.
+JUMPY = "m8bet"
+JUMP = 600  # odds that were under the minimum this recently had jumped up, not stayed up
+
+
+def jumped_back(runs, side, t, minimum):
+    """True when the same book was under the minimum on this line within ten minutes before t."""
+    return any(start <= t and end >= t - JUMP and prices.get(side, minimum) < minimum for start, end, prices in runs)
+
+
+def lasted(runs, side, t, minimum, scans, kickoff):
+    """Seconds until the book fell under the minimum or left the line, read at the match's own scans. None if it stayed to kick-off."""
+    for at in scans:
+        if t < at < kickoff:
+            prices = standing(runs, at, GRACE, at)
+            if not prices or prices.get(side, 0) < minimum:
+                return round(at - t)
+    return None
+
+
+def without_book(moves, runs, book):
+    """The archive as if we had never read this book."""
+    return [m for m in moves if m["book"] != book], [r for r in runs if json.loads(r[0])[3] != book]
+
+
+def football_rows(moves, runs, results, events, now):
+    """Rule v2 rows for football, each Bet with whether its odds had just jumped back and how long they stayed."""
+    found = waves_of(moves, "football")
+    scans = {}
+    lines = timeline(runs, {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}, scans)
+    rows, _ = score(found, lines, results, events, now, scans, True)
+    for r in rows:
+        if r["delay"] == 60 and r["verdict"] == "Bet":
+            market, period, handicap, side = r["sel"]
+            own = lines[r["match"], round(r["kickoff"]), market, period, handicap][r["book"]]
+            r["jumped"] = jumped_back(own, side, r["taken"], r["minimum"])
+            r["lasted"] = lasted(own, side, r["taken"], r["minimum"], scans[r["match"]], r["kickoff"])
+    return rows
+
+
+def book_section(book, rows, rows_without, signals, signals_without):
+    """The Bets by the book they were at, and the Bets and v4 alerts with one book left out."""
+    name = BOOK_NAMES[book]
+    bets = [r for r in rows if r["delay"] == 60 and r["verdict"] == "Bet"]
+    other = [r for r in rows_without if r["delay"] == 60 and r["verdict"] == "Bet"]
+    out = [
+        "", f"## Do odds that jump up and back flatter the record? ({name}, exploratory)", "",
+        "Jumped back = the book was under the minimum on this line within ten minutes before the Bet. "
+        "Typical stay = the middle time the odds stayed at the minimum or better after the Bet, over every Bet at that book.", "",
+        "| Best book | Bets | Jumped back | Gone in 5 min | Typical stay |", "|---|---|---|---|---|",
+    ]
+    for at in sorted({r["book"] for r in bets}):
+        mine = [r for r in bets if r["book"] == at]
+        stays = sorted(math.inf if r["lasted"] is None else r["lasted"] for r in mine)
+        middle = stays[(len(stays) - 1) // 2]
+        stay = "stayed to kick-off" if middle == math.inf else f"{int(middle // 60)}m {int(middle % 60):02d}s"
+        out.append(f"| {BOOK_NAMES.get(at, at)} | {len(mine)} | {sum(r['jumped'] for r in mine)} | {sum(s <= 300 for s in stays)} | {stay} |")
+    for title, key in (("Rule v2 Bets, all matches", "verdict"), ("Rule v3 Bets, all matches", "verdict3")):
+        mine = [r for r in bets if r[key] == "Bet"]
+        out += table(title, [
+            ("All", mine),
+            (f"{name} had the best odds", [r for r in mine if r["book"] == book]),
+            ("Another book had them", [r for r in mine if r["book"] != book]),
+            ("Odds had jumped back", [r for r in mine if r["jumped"]]),
+            ("Odds had not", [r for r in mine if not r["jumped"]]),
+            ("Odds stayed 5 minutes or more", [r for r in mine if r["lasted"] is None or r["lasted"] > 300]),
+            (f"If {name} had never been read", [r for r in other if r[key] == "Bet"]),
+        ])
+    key = lambda s: (s["match"], round(s["kickoff"]), s["subject"])  # noqa: E731
+    had, kept = {key(s) for s in signals}, {key(s) for s in signals_without}
+    out += [
+        "", f"**Rule v4 alerts with and without {name}, all matches**", "",
+        "| Alerts | Number | With close | Went further | Kept going | Turned back over 3% | ROI on results |", "|---|---|---|---|---|---|---|",
+        money_line("As sent", signals),
+        money_line(f"Alerts that needed {name}", [s for s in signals if key(s) not in kept]),
+        money_line("Alerts that did not", [s for s in signals if key(s) in kept]),
+        money_line(f"New ones without {name}", [s for s in signals_without if key(s) not in had]),
+    ]
+    return out
+
+
 # Book opinion, registered 27 Dec 2026 (Simone's question): does a book hold lower odds on the side that ends up winning,
 # apart from any move? A book with a bigger margin is lower on everything, so margins come out first. Each side a book
 # rates at least a point higher than the others is counted an hour before kick-off, and set against what they said.
@@ -1764,6 +1846,11 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
             signals, old = replay_money(moves, runs, results, now)
             out += fourth_section(signals, old, events)
             out += opinion_section(opinions(runs, results, now))
+            less = without_book(moves, runs, JUMPY)
+            out += book_section(
+                JUMPY, football_rows(moves, runs, results, events, now), football_rows(*less, results, events, now),
+                signals, replay_money(*less, results, now)[0],
+            )
         out += section("Test matches, rule v1 (kept for comparison)", [r for r in old_rows if r["test"]], False)
         out += section("Earlier matches, rule v2 (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
         out += section("Earlier matches, rule v1 (already seen, exploratory only)", [r for r in old_rows if not r["test"]], False)

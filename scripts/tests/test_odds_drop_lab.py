@@ -981,5 +981,59 @@ class OpinionTests(unittest.TestCase):
         self.assertIn("| Crown | 0 |", text)
 
 
+class BookCheckTests(unittest.TestCase):
+    """Does a book whose odds jump up and back flatter the record? (29 Dec 2026)"""
+
+    def test_odds_that_were_under_the_minimum_minutes_before_jumped_back(self):
+        runs = [(0, 500, {"home": 2.27}), (560, 900, {"home": 2.54})]
+        self.assertTrue(lab.jumped_back(runs, "home", 900, 2.35))
+        self.assertFalse(lab.jumped_back(runs, "home", 500 + lab.JUMP + 1, 2.35))
+        self.assertFalse(lab.jumped_back(runs, "home", 900, 2.20))
+        self.assertFalse(lab.jumped_back([(560, 900, {"home": 2.54})], "home", 900, 2.35))
+        # Odds seen only later say nothing about before.
+        self.assertFalse(lab.jumped_back([(0, 900, {"home": 2.54}), (960, 1200, {"home": 2.27})], "home", 900, 2.35))
+
+    def test_how_long_the_odds_stayed_at_the_minimum_or_better(self):
+        runs = [(0, 1000, {"home": 2.54}), (1060, 1200, {"home": 2.40}), (1260, 2000, {"home": 2.27})]
+        scans = [0, 500, 1000, 1060, 1200, 1260, 2000]
+        self.assertEqual(lab.lasted(runs, "home", 500, 2.35, scans, 9000), 760)
+        self.assertEqual(lab.lasted(runs, "home", 500, 2.45, scans, 9000), 560)
+        # Still there at the last reading before kick-off.
+        self.assertIsNone(lab.lasted(runs, "home", 500, 2.20, scans, 9000))
+        self.assertIsNone(lab.lasted(runs, "home", 500, 2.35, scans, 1250))
+        # Gone from the line altogether.
+        self.assertEqual(lab.lasted([(0, 600, {"home": 2.54})], "home", 500, 2.35, [0, 500, 600, 700], 9000), 200)
+
+    def test_leaving_a_book_out_takes_its_moves_and_its_odds(self):
+        moves = [{"book": "m8bet"}, {"book": "crown"}]
+        runs = [(json.dumps(["football", EVENT, KICKOFF, b, "totals", "full_time", "2.5"]), 0, 1, "{}") for b in ("m8bet", "crown")]
+        kept, held = lab.without_book(moves, runs, "m8bet")
+        self.assertEqual(kept, [{"book": "crown"}])
+        self.assertEqual(held, runs[1:])
+
+    def test_the_section_splits_bets_and_alerts(self):
+        def bet(book, jumped, last, profit):
+            return {
+                "delay": 60, "verdict": "Bet", "verdict3": "Bet", "book": book, "match": EVENT, "kickoff": KICKOFF, "jumped": jumped, "lasted": last,
+                "clv": {m: 0.02 for m in lab.METHODS}, "profit": profit,
+            }
+
+        def alert(event, went):
+            return {"match": event, "kickoff": KICKOFF, "subject": "goals", "went": went, "profit": 1.0}
+
+        text = "\n".join(
+            lab.book_section(
+                "m8bet", [bet("m8bet", True, 40, 1.0), bet("crown", False, None, -1.0)], [bet("crown", False, None, -1.0)],
+                [alert("a", 0.02), alert("b", -0.05)], [alert("a", 0.02), alert("c", 0.01)],
+            )
+        )
+        self.assertIn("| M8bet | 1 | 1 | 1 | 0m 40s |", text)
+        self.assertIn("| Crown | 1 | 0 | 0 | stayed to kick-off |", text)
+        self.assertIn("| Alerts that needed M8bet | 1 | 1 | -5.0%", text)
+        self.assertIn("| Alerts that did not | 1 | 1 | +2.0%", text)
+        self.assertIn("| New ones without M8bet | 1 | 1 | +1.0%", text)
+        self.assertNotIn(EVENT, text)
+
+
 if __name__ == "__main__":
     unittest.main()
