@@ -15,7 +15,7 @@ export default function PostTip({ row, base, bookmakers, posted, onPosted }: {
   const first = bookmakerFor(bookmakers, row.shownBooks.find((b) => bookmakerFor(bookmakers, b)) ?? "");
   const [odds, setOdds] = useState(row.shownOdds.toFixed(2));
   const [book, setBook] = useState(first ? String(first.id) : "");
-  const [units, setUnits] = useState(unitsFor(row.shownGrade));
+  const [units, setUnits] = useState(unitsFor(row.shownGrade, row.market));
   const [note, setNote] = useState(row.boost ? "Needs Bench Boost" : "");
   const [state, setState] = useState<"idle" | "sending" | "check">("idle");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);

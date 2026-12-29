@@ -6,14 +6,15 @@ export type Bookmaker = { id: number; name: string };
 export type TipBase = { event: string; player: string; category: string; date: string; known: boolean };
 export type Posted = { event: string; player: string; selection: string; odds: number; stake: number; match_date: string };
 
-const WORDS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on Target", fouls_committed: "Fouls", tackles: "Tackles" };
+const WORDS: Record<Pick["market"], string> = { shots: "Shots", shots_on_target: "Shots on Target", fouls_committed: "Fouls", tackles: "Tackles", saves: "Saves" };
 const LEAGUES: Record<string, string> = { "Premier League": "pl", "Serie A": "seriea", "La Liga": "laliga", Bundesliga: "bundesliga", "Ligue 1": "ligue1", "Champions League": "ucl" };
 const SITE_BOOKS: Record<string, string> = { Bet365: "bet365", Grosvenor: "Grosvenor Sport", "Betfair Sportsbook": "Betfair" };
 const UNITS: Record<Grade, string> = { A: "0.75", B: "0.5", C: "0.25" };
 
 export const selectionFor = (p: { market: Pick["market"]; line: number }) => `Over ${p.line} ${WORDS[p.market]}`;
 export const categoryFor = (league: string) => LEAGUES[league] ?? "other";
-export const unitsFor = (grade: Grade) => UNITS[grade];
+/** Saves: A and B 0.5u and nothing for a C, as in the model's own record. Look again at 50 settled A bets or on 31 March 2027. */
+export const unitsFor = (grade: Grade, market?: Pick["market"]) => (market === "saves" ? (grade === "C" ? "" : "0.5") : UNITS[grade]);
 export const bookmakerFor = (books: Bookmaker[], book: string) =>
   books.find((b) => b.name.toLowerCase() === (SITE_BOOKS[book] ?? book).toLowerCase());
 /** The odds we hold for one of the site's bookmakers, if any, so changing the bookmaker also changes the odds. */

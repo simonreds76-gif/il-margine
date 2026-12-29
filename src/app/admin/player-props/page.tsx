@@ -4,11 +4,13 @@ import { adminFootballIdentity } from "@/lib/admin-football-identity";
 import { isAdminSession } from "@/lib/admin-auth";
 import { siteIdentities } from "@/lib/identity-images";
 import { readPlayerRecord } from "@/lib/player-props-record";
+import { parseMonitorCsv } from "@/lib/monitor-csv";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
+import { readTeamShotsLiveFile } from "@/lib/team-shots-live-files";
 import { classifyTipIdentity } from "@/lib/tip-identity-match";
 import Board from "./Board";
 import Results from "./Results";
-import { readSnapshot, type Snapshot } from "./picks";
+import { readSnapshot, savesRecord, withSaves, type SavesRecord, type Snapshot } from "./picks";
 import { categoryFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +24,23 @@ async function load<T>(name: string, read: (text: string) => T): Promise<T | nul
     return file.error || !file.data ? null : read(await file.data.text());
   } catch {
     return null;
+  }
+}
+
+/** Adds the GK Saves v1 picks. Null for `saves` when its files cannot be read: the board then says so and shows the rest. */
+async function addSaves(snapshot: Snapshot): Promise<{ snapshot: Snapshot; saves: { at: string; record: SavesRecord } | null }> {
+  try {
+    const [board, bets] = await Promise.all(["candidates", "shadow-signals"].map((n) => readTeamShotsLiveFile(`data/goalkeeper-saves/gk-saves-v1-${n}.csv`)));
+    const rows = parseMonitorCsv(board), ledger = parseMonitorCsv(bets);
+    if (!ledger.length || board == null) return { snapshot, saves: null };
+    const map = siteIdentities();
+    const id = (name: string) => map?.lookupPublic({ kind: "clubs", name })?.id ?? name;
+    return {
+      snapshot: withSaves(snapshot, rows, ledger, Date.now(), (a, b) => id(a) === id(b)),
+      saves: { at: rows[0]?.generated_at ?? "", record: savesRecord(ledger) },
+    };
+  } catch {
+    return { snapshot, saves: null };
   }
 }
 
@@ -68,7 +87,8 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
   const { show } = await searchParams;
   const trial = show === "fouls-won";
   const results = show === "results" || trial;
-  const snapshot = results ? null : await load("current", readSnapshot);
+  const props = results ? null : await load("current", readSnapshot);
+  const { snapshot, saves } = props ? await addSaves(props) : { snapshot: null, saves: null };
   const record = results ? await load(trial ? "fouls-won" : "record", readPlayerRecord) : null;
   const badges: Record<string, string> = {};
   const bases = snapshot ? tipBases(snapshot) : {};
@@ -91,7 +111,7 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
           <a href="/admin/player-props?show=fouls-won" aria-current={trial ? "page" : undefined} className={`${tab} ${trial ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>Fouls won test</a>
         </nav>
         {snapshot ? (
-          <Board snapshot={snapshot} badges={badges} bases={bases} post={post} />
+          <Board snapshot={snapshot} saves={saves} badges={badges} bases={bases} post={post} />
         ) : record ? (
           <Results key={trial ? "trial" : "signals"} record={record} trial={trial} />
         ) : (
