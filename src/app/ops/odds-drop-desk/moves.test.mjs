@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sequenceIndex, ordered, keyOf, groupByFixture, checkAt } from "./moves.ts";
+import { sequenceIndex, ordered, keyOf, groupByFixture, checkAt, afterSignal, flickerOf } from "./moves.ts";
 
 const a = {
   sport: "football",
@@ -426,4 +426,56 @@ test("the first-mover tally counts leads, follows and the typical delay", () => 
   assert.deepEqual(t.books[0], { book: "macau", led: 2, followed: 1, lag: 30 });
   assert.deepEqual(t.books[1], { book: "crown", led: 1, followed: 2, lag: 30 });
   assert.deepEqual(t.books.find((b) => b.book === "m8bet"), { book: "m8bet", led: 0, followed: 2, lag: 75 });
+});
+
+test("After a signal: every book's odds then and now, and what moved since", () => {
+  const signal = { ...a, book: "m8bet", received: 1000, quoted: 900, old: "2.69", new: "2.37", kickoff: 9000 };
+  const at = (t, price, joined = true) => ({ t: t * 1000, price, joined });
+  const series = [
+    { book: "m8bet", points: [at(100, 2.69, false), at(1000, 2.37), at(1400, 2.37)] },
+    { book: "nova88", points: [at(100, 2.72, false), at(1100, 2.6), at(1200, 2.5), at(1300, 2.65), at(1400, 2.65)] },
+    // Changed after the signal, and both came in with the same scan.
+    { book: "sbobet", points: [at(100, 2.6, false), at(1000, 2.5), at(1400, 2.5)] },
+    // Changed before the signal, and only the next scan brought it.
+    { book: "macau", points: [at(100, 2.8, false), at(1100, 2.4), at(1400, 2.4)] },
+    // Not on the line yet when the signal came.
+    { book: "hkjc", points: [at(1200, 2.4, false), at(1400, 2.4)] },
+    { book: "crown", points: [] },
+  ];
+  const nova = { ...signal, book: "nova88", received: 1100, quoted: 1090, old: "2.72", new: "2.6" };
+  const moves = [
+    signal,
+    { ...signal, book: "sbobet", quoted: 930, old: "2.6", new: "2.5" },
+    { ...signal, book: "macau", quoted: 880, received: 1100, old: "2.8", new: "2.4" },
+    nova,
+    { ...nova, received: 1200, quoted: 1190, old: "2.6", new: "2.5" },
+    { ...nova, received: 1300, quoted: 1290, old: "2.5", new: "2.65" },
+    { ...nova, line: "3", received: 1250, quoted: 1240 },
+    { ...nova, line: "3", received: 900, quoted: 890 },
+  ];
+  const after = afterSignal(signal, series, moves);
+  assert.equal(after.until, 1400000);
+  assert.deepEqual(after.books, [
+    { book: "m8bet", then: 2.37, now: 2.37, low: 2.37, high: 2.37, moves: 0 },
+    { book: "nova88", then: 2.72, now: 2.65, low: 2.5, high: 2.72, moves: 3 },
+    { book: "sbobet", then: 2.6, now: 2.5, low: 2.5, high: 2.6, moves: 1 },
+    { book: "macau", then: 2.4, now: 2.4, low: 2.4, high: 2.4, moves: 0 },
+    { book: "hkjc", then: null, now: 2.4, low: 2.4, high: 2.4, moves: 0 },
+  ]);
+  assert.equal(after.own, 4);
+  assert.equal(after.other, 1);
+  assert.deepEqual(after.list.map((m) => m.quoted), [1290, 1240, 1190, 1090, 930]);
+  assert.equal(afterSignal({ ...signal, kind: "shift" }, series, moves), null);
+});
+
+test("A drop that only returns to odds the book had minutes ago is a flicker", () => {
+  const drop = { ...a, book: "m8bet", received: 1000, old: "2.69", new: "2.37", drop: 11.9 };
+  const at = (t, price, joined = true) => ({ t: t * 1000, price, joined });
+  const flick = [at(100, 2.37, false), at(940, 2.37), at(945, 2.72), at(1000, 2.37)];
+  assert.equal(flickerOf(drop, flick), 60);
+  // The same odds an hour ago are not a flicker, nor are lower ones now.
+  assert.equal(flickerOf(drop, [at(100, 2.37, false), at(200, 2.72), at(1000, 2.37)]), null);
+  assert.equal(flickerOf(drop, [at(100, 2.72, false), at(900, 2.6), at(1000, 2.37)]), null);
+  assert.equal(flickerOf({ ...drop, drop: -11.9 }, flick), null);
+  assert.equal(flickerOf(drop, undefined), null);
 });

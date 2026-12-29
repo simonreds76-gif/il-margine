@@ -17,6 +17,8 @@ const RANGES = [
   [6, "6h"],
   [0, "All"],
 ] as const;
+// The half hour before the signal, and everything since.
+const LEAD = 30 * 60000;
 
 // The part of a series inside the window, starting from the odds that
 // were standing at its left edge.
@@ -49,6 +51,8 @@ export default function BookChart({
   const [width, setWidth] = useState(640);
   const [mode, setMode] = useState<"odds" | "chance">("odds");
   const [range, setRange] = useState(0);
+  // Follows the signal: it keeps growing with every scan, unlike a zoom.
+  const [around, setAround] = useState(false);
   const [zoom, setZoom] = useState<[number, number] | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [drag, setDrag] = useState<[number, number] | null>(null);
@@ -71,7 +75,8 @@ export default function BookChart({
 
   const first = Math.min(...live.map((x) => x.points[0].t));
   const last = Math.max(...live.map((x) => x.points.at(-1)!.t));
-  const from = zoom ? zoom[0] : range ? Math.max(first, last - range * 3600000) : first;
+  const near = around && focus != null && focus.t < last;
+  const from = zoom ? zoom[0] : near ? Math.max(first, focus.t - LEAD) : range ? Math.max(first, last - range * 3600000) : first;
   const to = zoom ? zoom[1] : last;
   const shown = live.map((x) => ({ ...x, points: windowed(x.points, from, to) })).filter((x) => x.points.length);
   const scale = timeScale(coverage(shown.map((x) => x.points)), from, to);
@@ -140,15 +145,29 @@ export default function BookChart({
             <button
               type="button"
               key={label}
-              aria-pressed={!zoom && range === hours}
+              aria-pressed={!zoom && !near && range === hours}
               onClick={() => {
                 setRange(hours);
+                setAround(false);
                 setZoom(null);
               }}
             >
               {label}
             </button>
           ))}
+          {focus && focus.t < last && (
+            <button
+              type="button"
+              aria-pressed={!zoom && near}
+              title="Half an hour before the signal, and everything since"
+              onClick={() => {
+                setAround(true);
+                setZoom(null);
+              }}
+            >
+              Signal
+            </button>
+          )}
         </div>
         {zoom ? (
           <button type="button" className={s.link} onClick={() => setZoom(null)}>
@@ -224,6 +243,26 @@ export default function BookChart({
               <line x1={X(kick)} x2={X(kick)} y1={PAD.top} y2={PAD.top + plotH} className={s.kick} />
               <text x={X(kick) - 4} y={PAD.top + 10} textAnchor="end" className={s.axis}>
                 Kick-off
+              </text>
+            </g>
+          )}
+          {mark && (
+            <g>
+              <rect
+                x={X(mark.t)}
+                y={PAD.top}
+                width={Math.max(0, X(to) - X(mark.t))}
+                height={plotH}
+                className={s.since}
+              />
+              <line x1={X(mark.t)} x2={X(mark.t)} y1={PAD.top} y2={PAD.top + plotH} className={s.signal} />
+              <text
+                x={X(mark.t) + (X(mark.t) > PAD.left + 90 ? -5 : 5)}
+                y={PAD.top + 10}
+                textAnchor={X(mark.t) > PAD.left + 90 ? "end" : "start"}
+                className={s.signalText}
+              >
+                Signal, read {hm(mark.t / 1000)}
               </text>
             </g>
           )}

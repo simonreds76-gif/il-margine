@@ -9,6 +9,7 @@ import { leagueInfo } from "./leagues";
 import PaperRecord from "./PaperRecord";
 import { Age, SparkLine, SportNav, useNarrow } from "./parts";
 import {
+  afterSignal,
   bookOrder,
   chartIndex,
   chartPoints,
@@ -537,6 +538,80 @@ function CallCard({ call }: { call: Call & { old?: boolean } }) {
   );
 }
 
+// What each book did once the signal was in: its odds then, now, and how far
+// they went in between.
+function After({
+  after,
+  signal,
+  started,
+  show,
+}: {
+  after: NonNullable<ReturnType<typeof afterSignal>>;
+  signal: Move;
+  started: boolean;
+  show: () => void;
+}) {
+  return (
+    <div className={s.after}>
+      <h4>
+        After the signal
+        <small>
+          since {hms(signal.quoted)}, last read {hms(after.until / 1000)}
+        </small>
+      </h4>
+      <table className={s.books}>
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>At signal</th>
+            <th>{started ? "Last" : "Now"}</th>
+            <th>Change</th>
+            <th>Range since</th>
+            <th>Moves</th>
+          </tr>
+        </thead>
+        <tbody>
+          {after.books.map((x) => {
+            const net = x.then == null ? null : (100 * (x.now - x.then)) / x.then;
+            return (
+              <tr key={x.book}>
+                <th scope="row">
+                  <BookChip book={x.book} />
+                </th>
+                <td>{x.then == null ? "—" : odds(x.then)}</td>
+                <td>
+                  <b>{odds(x.now)}</b>
+                </td>
+                <td data-dir={net == null ? "" : net < -0.005 ? "down" : net > 0.005 ? "up" : ""}>
+                  {net == null
+                    ? "—"
+                    : Math.abs(net) <= 0.005
+                      ? "same"
+                      : (net < 0 ? "−" : "+") + Math.abs(net).toFixed(1) + "%"}
+                </td>
+                <td>{x.low === x.high ? "—" : odds(x.low) + " to " + odds(x.high)}</td>
+                <td>{x.moves}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className={s.fine}>
+        {after.own
+          ? `${after.own} ${after.own === 1 ? "move" : "moves"} on this selection since. `
+          : "No book has changed this selection since. "}
+        {after.other > 0 ? (
+          <button type="button" className={s.link} onClick={show}>
+            {after.other} {after.other === 1 ? "move" : "moves"} on the match&apos;s other lines
+          </button>
+        ) : (
+          "Nothing on the match's other lines either."
+        )}
+      </p>
+    </div>
+  );
+}
+
 type Chosen = { fx: string; sel: string; key: string; name: string };
 
 function Detail({
@@ -558,7 +633,7 @@ function Detail({
   const sequences = useMemo(() => sequenceIndex([...data.leadIn, ...data.moves]), [data]);
   const [hot, setHot] = useState("");
   const [off, setOff] = useState<Set<string>>(new Set());
-  const [whole, setWhole] = useState(false);
+  const [scope, setScope] = useState<"selection" | "match" | "after">("selection");
   const [all, setAll] = useState(false);
   const match = data.moves;
   const priced = match.filter((m) => m.kind === "price");
@@ -591,7 +666,11 @@ function Detail({
   const quiet = Object.keys(BOOKS).filter((book) => !series.some((x) => x.book === book));
   const side = head.side === "home" ? head.home : head.side === "away" ? head.away : "";
   const order = focus.kind === "price" && Number(focus.drop) > 0 ? bookOrder(sequences.get(focus)) : [];
-  const list = (whole ? match : own.concat(match.filter((m) => m.kind === "shift" && m.market === head.market)))
+  const after = selection(focus) === sel ? afterSignal(focus, series, match) : null;
+  // A line move has nothing "after": the list falls back to the selection.
+  const listed = scope === "after" && !after ? "selection" : scope;
+  const whole = listed !== "selection";
+  const list = (listed === "after" ? after!.list : whole ? match : own.concat(match.filter((m) => m.kind === "shift" && m.market === head.market)))
     .slice()
     .sort((a, b) => b.quoted - a.quoted || b.received - a.received);
   const started = now >= focus.kickoff;
@@ -725,6 +804,9 @@ function Detail({
       {quiet.length > 0 && (
         <p className={s.fine}>No change recorded at {quiet.map(bookName).join(", ")} on this selection.</p>
       )}
+      {after && (
+        <After after={after} signal={focus} started={started} show={() => setScope("after")} />
+      )}
       {order.length > 0 && (
         <div className={s.order}>
           <h4>Who moved first</h4>
@@ -753,16 +835,28 @@ function Detail({
       )}
       <div className={s.log}>
         <div className={s.logHead}>
-          <h4>{whole ? "Every move in this match" : "Every move on this selection"}</h4>
+          <h4>
+            {listed === "after"
+              ? "Every move in this match since the signal"
+              : whole
+                ? "Every move in this match"
+                : "Every move on this selection"}
+          </h4>
           <div className={s.seg} role="group" aria-label="Moves shown">
-            <button type="button" aria-pressed={!whole} onClick={() => setWhole(false)}>
+            <button type="button" aria-pressed={!whole} onClick={() => setScope("selection")}>
               Selection
             </button>
-            <button type="button" aria-pressed={whole} onClick={() => setWhole(true)}>
+            <button type="button" aria-pressed={listed === "match"} onClick={() => setScope("match")}>
               Whole match
             </button>
+            {after && (
+              <button type="button" aria-pressed={listed === "after"} onClick={() => setScope("after")}>
+                After signal
+              </button>
+            )}
           </div>
         </div>
+        {list.length === 0 && <p className={s.fine}>Nothing has moved since.</p>}
         <ul>
           {list.slice(0, all ? undefined : 40).map((m) => (
             <li key={keyOf(m)} data-active={keyOf(m) === keyOf(focus)}>
@@ -1037,7 +1131,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     const isOpen = expanded.has(e.id);
     const others = e.moves.filter((x) => x !== m);
     const call = shownCall(m, m.kickoff, now, seenAt);
-    const { now: state, tag: kind, undone, below: apart, day: onDay, order = [] } = m;
+    const { now: state, tag: kind, undone, flicker, below: apart, day: onDay, order = [] } = m;
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
     // Name the other headline only when it says something the row does not.
@@ -1076,7 +1170,15 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
               ) : (
                 kind === "low" && <i className={s.low}>new low</i>
               )}
-              {apart != null && (
+              {flicker != null && undone == null && (
+                <i
+                  className={s.blip}
+                  title="This book had the same odds minutes before: its feed jumped up and came back, so this is not a real drop"
+                >
+                  same odds {span(flicker)} ago
+                </i>
+              )}
+              {apart != null && flicker == null && (
                 <i className={s.back} title="How far below the lowest of the other books the odds were at that moment">
                   {apart}% below other books
                 </i>
