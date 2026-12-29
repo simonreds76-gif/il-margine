@@ -15,7 +15,7 @@ on:
       books:
         description: OddsPapi bookmakers on the plan, with commas
         required: true
-        default: bet365
+        default: bet365,betfred,unibet
         type: string
 permissions:
   contents: read
