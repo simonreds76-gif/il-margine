@@ -446,15 +446,21 @@
     "3639353787033079499": "2026-12-29",
     "16066613365097517549": "2026-12-29",
     "10694655475173299925": "2026-12-29",
-    "13939685571928387112": "2026-12-28",
+    "13939685571928387112": "2026-12-29",
     "3875629654611883741": "2026-12-28",
     "6444103350072157334": "2026-12-29",
     "15735216157255276497": "2026-12-29",
-    "1538640240193079167": "2026-12-28"
+    "1538640240193079167": "2026-12-29",
+    "15076272884798759125": "2026-12-29"
   },
-  "updated_at": "2026-12-29T20:54:32.751694+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-29T21:25:07.122686+00:00",
+  "checked_this_run": 4,
+  "errors": [
+    {
+      "match_id": "6243784166924892929",
+      "reason": "No verified penalty source for Leeds United at Hull City"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19979,14 +19985,14 @@
       "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-28T21:06:42.334420+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-28T21:06:42.334420+00:00",
+      "verified_at": "2026-12-29T21:25:07.122686+00:00",
       "penalty_count": 0
     },
     "3875629654611883741": {
@@ -20119,13 +20125,13 @@
       "state": "verified",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-28T21:06:42.334420+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-28T21:06:42.334420+00:00",
+      "verified_at": "2026-12-29T21:25:07.122686+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -20145,7 +20151,7 @@
         "status": {
           "utcTime": "2026-12-29T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -20153,7 +20159,21 @@
       "report_key": "6243784166924892929",
       "state": "pending",
       "first_seen": "2026-12-29T00:39:05.062208+00:00",
-      "pending_since": "2026-12-29T00:39:05.062208+00:00"
+      "pending_since": "2026-12-29T00:39:05.062208+00:00",
+      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "dominic calvert lewin",
+          5,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "No verified penalty source for Leeds United at Hull City",
+      "next_attempt": "2026-12-29T22:25:07.122686+00:00"
     },
     "15076272884798759125": {
       "league": "epl",
@@ -20171,15 +20191,24 @@
         "status": {
           "utcTime": "2026-12-29T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-29",
       "report_key": "15076272884798759125",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-29T00:39:05.062208+00:00",
-      "pending_since": "2026-12-29T00:39:05.062208+00:00"
+      "pending_since": "2026-12-29T00:39:05.062208+00:00",
+      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-29T21:25:07.122686+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "13585963151782109871": {
       "league": "epl",
@@ -21173,7 +21202,7 @@
     },
     "20261223": {
       "ok": true,
-      "checked_at": "2026-12-29T17:25:01.462768+00:00",
+      "checked_at": "2026-12-29T21:25:07.122686+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21220,14 +21249,14 @@
     },
     "20261228": {
       "ok": true,
-      "checked_at": "2026-12-29T20:54:32.751694+00:00",
+      "checked_at": "2026-12-29T21:25:07.122686+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-29T20:54:32.751694+00:00",
+      "checked_at": "2026-12-29T21:25:07.122686+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21240,8 +21269,8 @@
   "coverage": {
     "expected": 456,
     "linked_duplicate_ids": 3,
-    "verified": 451,
-    "pending": 5,
+    "verified": 452,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
