@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T18:12:08Z",
+  "generated_at": "2026-12-29T19:07:18Z",
   "team_shots_v3_ema20": {
     "label": "Team Shots V3 EMA20 Research",
     "model": "canonical_form_v3_ema20_nb",
@@ -82,7 +82,7 @@
       "settled": 77,
       "pnl_units": 10.927,
       "avg_published_to_close_clv": 0.003236168831168831,
-      "avg_model_to_close_clv": 0.21182289610389612,
+      "avg_model_to_close_clv": 0.21138012987012988,
       "positive_clv_share": 0.025974025974025976,
       "sample_state": "actionable",
       "pause_rule_fired": false
@@ -179,7 +179,7 @@
     }
   },
   "football_counts_vnext": {
-    "generated_at": "2026-12-22T18:12:06Z",
+    "generated_at": "2026-12-29T19:07:16Z",
     "team_shots_v4": {
       "count_gate": "PASS",
       "prospective_status": "AUTHORIZED_SHADOW",
@@ -317,7 +317,7 @@
       },
       "latest_scan": {
         "state": "ELIGIBLE_CANDIDATES_PRESENT",
-        "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 53 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 · 2026-12-22T17:54:36.554198+00:00. Completed-fixture coverage checked at 2026-12-22T09:57:38.037743+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 430). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+        "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 53 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 · 2026-12-29T17:55:42.478058+00:00. Completed-fixture coverage checked at 2026-12-29T09:58:31.746377+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 362). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
         "scored_rows": 58,
         "scored_fixtures": 1,
         "eligible_rows": 2,
@@ -353,13 +353,13 @@
       },
       "input_integrity": {
         "policy": "shots-input-integrity-20261113-v1",
-        "generated_at": "2026-12-22T17:54:36.554198+00:00",
-        "base_sha256": "3be25c7be5c1bef6f95612c82592ccf0b8061f937f670cdf67c39ac97a5ef5a8",
+        "generated_at": "2026-12-29T17:55:42.478058+00:00",
+        "base_sha256": "6a629ff5dfc1946bbc27ee5f37076b47c17eed4ee3368bf8d71992ee77509fe7",
         "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-        "source_rows": 44668,
-        "prediction_rows": 44662,
-        "latest_result_date": "2026-12-21",
-        "recent_missing_xg_team_rows": 430,
+        "source_rows": 44688,
+        "prediction_rows": 44682,
+        "latest_result_date": "2026-12-27",
+        "recent_missing_xg_team_rows": 362,
         "applied_corrections": [
           {
             "fixture": [
@@ -401,7 +401,7 @@
             "reason": "awarded_match_missing_counts_not_zero"
           }
         ],
-        "check_observed_at": "2026-12-22T09:57:38.037743+00:00",
+        "check_observed_at": "2026-12-29T09:58:31.746377+00:00",
         "blocked_leagues": {},
         "missing_completed": [],
         "historical_records_changed": false,
@@ -573,7 +573,7 @@
     ]
   },
   "shots_fable": {
-    "generated_at": "2026-12-22T17:54:38Z",
+    "generated_at": "2026-12-29T17:55:45Z",
     "activated_at": "2026-12-07T16:30:00+00:00",
     "status": "ACTIVE_SHADOW",
     "display_name": "Shots Fable 5.2",
@@ -584,44 +584,44 @@
     "promotion_gate": "PAPER ONLY",
     "live_routing": false,
     "prospective": {
-      "signals": 84,
-      "settled": 82,
+      "signals": 106,
+      "settled": 100,
       "void": 0,
-      "pending": 2,
-      "wins": 42,
-      "losses": 40,
-      "pnl_units": 7.705000000000001,
-      "roi": 0.09396341463414636,
-      "true_close_count": 64,
-      "mean_clv": 0.015165546875,
+      "pending": 6,
+      "wins": 52,
+      "losses": 48,
+      "pnl_units": 8.683000000000003,
+      "roi": 0.08683000000000003,
+      "true_close_count": 78,
+      "mean_clv": 0.014424089743589743,
       "line_roles": {
         "main": {
-          "signals": 48,
-          "settled": 47,
+          "signals": 62,
+          "settled": 59,
           "void": 0,
-          "pending": 1,
-          "wins": 27,
-          "losses": 20,
-          "pnl_units": 3.6049999999999995,
-          "roi": 0.07670212765957446,
-          "true_close_count": 29,
-          "mean_clv": 0.025562172413793105
+          "pending": 3,
+          "wins": 36,
+          "losses": 23,
+          "pnl_units": 7.7829999999999995,
+          "roi": 0.13191525423728812,
+          "true_close_count": 37,
+          "mean_clv": 0.019380135135135135
         },
         "other": {
-          "signals": 36,
-          "settled": 35,
+          "signals": 44,
+          "settled": 41,
           "void": 0,
-          "pending": 1,
-          "wins": 15,
-          "losses": 20,
-          "pnl_units": 4.1,
-          "roi": 0.11714285714285713,
-          "true_close_count": 35,
-          "mean_clv": 0.0065512
+          "pending": 3,
+          "wins": 16,
+          "losses": 25,
+          "pnl_units": 0.8999999999999995,
+          "roi": 0.02195121951219511,
+          "true_close_count": 41,
+          "mean_clv": 0.009951560975609758
         }
       }
     },
-    "history_to": "2026-12-21",
+    "history_to": "2026-12-27",
     "latest_scan": {
       "scored_rows": 0,
       "scored_fixtures": 0,
@@ -632,10 +632,10 @@
         "legacy_fallbacks": 0
       }
     },
-    "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-21. Left out: stale_price=270."
+    "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-27. Left out: stale_price=1377."
   },
   "corners_fable": {
-    "generated_at": "2026-12-22T17:54:42Z",
+    "generated_at": "2026-12-29T17:55:50Z",
     "activated_at": "2026-12-07T21:30:00+00:00",
     "status": "ACTIVE_SHADOW",
     "display_name": "Corners Fable 5.2",
@@ -646,57 +646,57 @@
     "promotion_gate": "PAPER ONLY",
     "live_routing": false,
     "prospective": {
-      "signals": 46,
-      "settled": 46,
+      "signals": 58,
+      "settled": 52,
       "void": 0,
-      "pending": 0,
-      "wins": 13,
-      "losses": 33,
+      "pending": 6,
+      "wins": 15,
+      "losses": 37,
       "pushes": 0,
-      "pnl_units": -13.304999999999996,
-      "roi": -0.2892391304347825,
-      "true_close_count": 43,
-      "mean_clv": 0.05468134883720931,
+      "pnl_units": -14.884999999999996,
+      "roi": -0.28624999999999995,
+      "true_close_count": 49,
+      "mean_clv": 0.04758940816326532,
       "line_roles": {
         "main": {
-          "signals": 10,
-          "settled": 10,
+          "signals": 15,
+          "settled": 13,
           "void": 0,
-          "pending": 0,
-          "wins": 7,
-          "losses": 3,
+          "pending": 2,
+          "wins": 8,
+          "losses": 5,
           "pushes": 0,
-          "pnl_units": 7.015000000000001,
-          "roi": 0.7015,
-          "true_close_count": 10,
-          "mean_clv": 0.025099400000000004
+          "pnl_units": 6.035,
+          "roi": 0.4642307692307692,
+          "true_close_count": 13,
+          "mean_clv": 0.01781361538461539
         },
         "other": {
-          "signals": 36,
-          "settled": 36,
+          "signals": 43,
+          "settled": 39,
           "void": 0,
-          "pending": 0,
-          "wins": 6,
-          "losses": 30,
+          "pending": 4,
+          "wins": 7,
+          "losses": 32,
           "pushes": 0,
-          "pnl_units": -20.319999999999997,
-          "roi": -0.5644444444444443,
-          "true_close_count": 33,
-          "mean_clv": 0.06364557575757575
+          "pnl_units": -20.919999999999998,
+          "roi": -0.5364102564102564,
+          "true_close_count": 36,
+          "mean_clv": 0.05834177777777776
         }
       }
     },
-    "history_to": "2026-12-21",
+    "history_to": "2026-12-27",
     "latest_scan": {
-      "scored_rows": 0,
-      "scored_fixtures": 0,
+      "scored_rows": 18,
+      "scored_fixtures": 3,
       "club_matching": {
         "source": "confirmed-only",
-        "matched": 0,
-        "lookups": 0,
-        "legacy_fallbacks": 0
+        "matched": 97,
+        "lookups": 97,
+        "legacy_fallbacks": 2
       },
-      "explanation": "0 fresh prices on 0 priced fixtures; 0 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-21 (5 league(s) downloaded). Left out: stale_price=396."
+      "explanation": "156 fresh prices on 3 priced fixtures; 18 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-27 (5 league(s) downloaded). Match odds: 49 fixtures from this scan's own prices, 0 from the public file. Left out: stale_price=2726."
     }
   },
   "api_football_counts": {
@@ -796,24 +796,24 @@
       },
       "database_writes": 0,
       "errors": [
-        "fixtures epl 2026-12-22: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures serie-a 2026-12-22: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures la-liga 2026-12-22: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures bundesliga 2026-12-22: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures ligue-1 2026-12-22: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures epl 2026-12-21: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures serie-a 2026-12-21: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures la-liga 2026-12-21: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures bundesliga 2026-12-21: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures ligue-1 2026-12-21: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures epl 2026-12-20: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures serie-a 2026-12-20: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures la-liga 2026-12-20: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures bundesliga 2026-12-20: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures ligue-1 2026-12-20: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}"
+        "fixtures epl 2026-12-29: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures serie-a 2026-12-29: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures la-liga 2026-12-29: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures bundesliga 2026-12-29: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures ligue-1 2026-12-29: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures epl 2026-12-28: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures serie-a 2026-12-28: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures la-liga 2026-12-28: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures bundesliga 2026-12-28: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures ligue-1 2026-12-28: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures epl 2026-12-27: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures serie-a 2026-12-27: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures la-liga 2026-12-27: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures bundesliga 2026-12-27: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures ligue-1 2026-12-27: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}"
       ],
       "fixtures_discovered": 0,
-      "generated_at": "2026-12-22T09:57:59Z",
+      "generated_at": "2026-12-29T09:59:00Z",
       "latest_fixture_date": null,
       "max_requests": 30,
       "new_rows": 0,
@@ -873,12 +873,12 @@
           "within_one_pct": 0.0
         }
       },
-      "generated_at": "2026-12-22T18:07:34Z",
+      "generated_at": "2026-12-29T19:03:18Z",
       "latest_api_fixture_date": null,
       "match_rate_pct": 0.0,
       "matched_fixtures": 0,
       "model_use": "diagnostic_only_until_definitions_and_coverage_are_accepted",
-      "reference_rows": 4248,
+      "reference_rows": 4258,
       "status": "no_overlap"
     }
   },
@@ -896,7 +896,7 @@
         "opening_1x2_closeness_vs_total_fouls_correlation": 0.20236620673672806,
         "total_shots_vs_total_fouls_correlation": -0.1826485756525495
       },
-      "generated_at": "2026-12-22T18:07:35Z",
+      "generated_at": "2026-12-29T19:03:18Z",
       "leg_structure": {
         "bundesliga": {
           "alpha_away_after_raw_frailty": 0.005185795899176435,
@@ -1069,8 +1069,8 @@
         "hierarchical_nb_wins": 2,
         "ladder_checks": [
           {
-            "delta_mae": 0.008309432102291847,
-            "delta_nll": 0.0013823912093324786,
+            "delta_mae": 0.008315710828489031,
+            "delta_nll": 0.001381697239891455,
             "from": "core",
             "n": 748,
             "passed": false,
@@ -1079,8 +1079,8 @@
             "to": "core_referee"
           },
           {
-            "delta_mae": -0.02368935134630412,
-            "delta_nll": -0.007036584225910136,
+            "delta_mae": -0.0236939146013877,
+            "delta_nll": -0.007030889893764769,
             "from": "core_referee",
             "n": 3454,
             "passed": true,
@@ -1089,8 +1089,8 @@
             "to": "core_referee_market"
           },
           {
-            "delta_mae": 6.919741869237939e-05,
-            "delta_nll": 1.954447333041287e-05,
+            "delta_mae": 6.838749573168101e-05,
+            "delta_nll": 1.4165748801531208e-05,
             "from": "core_referee_market",
             "n": 3454,
             "passed": false,
@@ -1099,8 +1099,8 @@
             "to": "full"
           },
           {
-            "delta_mae": -0.00783001465651978,
-            "delta_nll": -0.002555561448026822,
+            "delta_mae": -0.007829502078835926,
+            "delta_nll": -0.00256713514506135,
             "from": "core",
             "n": 760,
             "passed": true,
@@ -1109,8 +1109,8 @@
             "to": "core_referee"
           },
           {
-            "delta_mae": -0.016531201062898404,
-            "delta_nll": -0.005330975717676267,
+            "delta_mae": -0.016531254052993827,
+            "delta_nll": -0.005330110352966155,
             "from": "core_referee",
             "n": 3468,
             "passed": true,
@@ -1119,8 +1119,8 @@
             "to": "core_referee_market"
           },
           {
-            "delta_mae": -8.144745515092922e-05,
-            "delta_nll": -7.031662362866342e-05,
+            "delta_mae": -7.966034201745131e-05,
+            "delta_nll": -6.851671221319577e-05,
             "from": "core_referee_market",
             "n": 3468,
             "passed": false,
@@ -1131,11 +1131,11 @@
         ],
         "mae_checks": [
           {
-            "improvement_pct": 7.688071222471381,
+            "improvement_pct": 7.688087886558687,
             "season": "2024-2025"
           },
           {
-            "improvement_pct": 8.2855868191587,
+            "improvement_pct": 8.285660850088579,
             "season": "2025-2026"
           }
         ],
@@ -1147,177 +1147,177 @@
         {
           "causal_baseline_mae": 3.075242712182472,
           "coefficients": {
-            "intercept": -0.01599363659811152,
-            "opening_closeness": 0.03834430279148505,
-            "opening_strength": -0.017916260142446124,
-            "opponent_cards": -0.0005767009666073238,
-            "opponent_drawn": 0.06541599398529219,
-            "referee_epl": 0.015402001808206623,
-            "team_cards": -4.041409469593897e-05,
-            "team_committed": 0.06811055794665304
+            "intercept": -0.015995331439086546,
+            "opening_closeness": 0.03834637832561719,
+            "opening_strength": -0.0179163378256735,
+            "opponent_cards": -0.0005743833893524579,
+            "opponent_drawn": 0.06541621730622596,
+            "referee_epl": 0.015401580928558102,
+            "team_cards": -4.2480410753131296e-05,
+            "team_committed": 0.06810810388038749
           },
           "distribution": {
             "by_league": [
               {
-                "fixed_alpha_brier": 0.17779704314628492,
-                "hierarchical_nb_brier": 0.17781747875661214,
+                "fixed_alpha_brier": 0.1777970572546004,
+                "hierarchical_nb_brier": 0.1778174896861636,
                 "league": "bundesliga",
                 "matches": 586,
-                "poisson_brier": 0.17801694050562025
+                "poisson_brier": 0.1780169464999613
               },
               {
-                "fixed_alpha_brier": 0.18144190780562003,
-                "hierarchical_nb_brier": 0.1812410979614396,
+                "fixed_alpha_brier": 0.1814419185942564,
+                "hierarchical_nb_brier": 0.1812410956426982,
                 "league": "epl",
                 "matches": 748,
-                "poisson_brier": 0.18122401984403874
+                "poisson_brier": 0.1812240141074197
               },
               {
-                "fixed_alpha_brier": 0.19296706004817646,
-                "hierarchical_nb_brier": 0.1925009037270335,
+                "fixed_alpha_brier": 0.19296728221882403,
+                "hierarchical_nb_brier": 0.19250110395560807,
                 "league": "la-liga",
                 "matches": 760,
-                "poisson_brier": 0.19210986675805763
+                "poisson_brier": 0.19211003676971306
               },
               {
-                "fixed_alpha_brier": 0.20138674681324498,
-                "hierarchical_nb_brier": 0.2013551307909805,
+                "fixed_alpha_brier": 0.2013868954011767,
+                "hierarchical_nb_brier": 0.20135526588060726,
                 "league": "ligue-1",
                 "matches": 612,
-                "poisson_brier": 0.2013156475637255
+                "poisson_brier": 0.20131577841966816
               },
               {
-                "fixed_alpha_brier": 0.19741599611325752,
-                "hierarchical_nb_brier": 0.1968749002276399,
+                "fixed_alpha_brier": 0.1974157516184234,
+                "hierarchical_nb_brier": 0.19687459289442957,
                 "league": "serie-a",
                 "matches": 748,
-                "poisson_brier": 0.1968297753127888
+                "poisson_brier": 0.19682945049888773
               }
             ],
             "empirical_total_vmr": 1.3727451743900692,
-            "fixed_alpha_brier": 0.19035276030728535,
-            "fixed_alpha_log_loss": 0.5612290170722138,
-            "hierarchical_nb_brier": 0.1900873873982131,
-            "hierarchical_nb_log_loss": 0.5603819562481548,
+            "fixed_alpha_brier": 0.19035278730228938,
+            "fixed_alpha_log_loss": 0.5612290630874422,
+            "hierarchical_nb_brier": 0.19008739018733645,
+            "hierarchical_nb_log_loss": 0.5603819397981346,
             "league_alpha": {
-              "bundesliga": 0.005852573197952074,
+              "bundesliga": 0.0058524922147576925,
               "epl": 0.0020000000036067226,
-              "la-liga": 0.006762944110629008,
-              "ligue-1": 0.004882865207372854,
+              "la-liga": 0.006763076793481465,
+              "ligue-1": 0.004882866084315109,
               "serie-a": 0.004432633843730673
             },
-            "poisson_brier": 0.19001471944375434,
-            "poisson_log_loss": 0.5601610297137798,
-            "pooled_alpha": 0.004421500344677076,
-            "priced_total_vmr": 1.4312897134052847,
+            "poisson_brier": 0.1900147094708494,
+            "poisson_log_loss": 0.5601609738397285,
+            "pooled_alpha": 0.004421500344677084,
+            "priced_total_vmr": 1.4312894879039078,
             "reliability": {
               "bins": [
                 {
                   "actual": 0.07775020678246485,
                   "bin": 1,
-                  "gap": -0.00041632179868314467,
+                  "gap": -0.0004162751696646788,
                   "n": 2418,
-                  "predicted": 0.0773338849837817
+                  "predicted": 0.07733393161280017
                 },
                 {
                   "actual": 0.1567411083540116,
                   "bin": 2,
-                  "gap": -5.152839015143407e-06,
+                  "gap": -6.03901671156204e-06,
                   "n": 2418,
-                  "predicted": 0.15673595551499644
+                  "predicted": 0.15673506933730003
                 },
                 {
                   "actual": 0.21721141911460487,
                   "bin": 3,
-                  "gap": 0.005846044501997688,
+                  "gap": 0.005844543270477592,
                   "n": 2417,
-                  "predicted": 0.22305746361660256
+                  "predicted": 0.22305596238508246
                 },
                 {
-                  "actual": 0.2837055417700579,
+                  "actual": 0.2841191066997519,
                   "bin": 4,
-                  "gap": 0.0061418756217140325,
+                  "gap": 0.0057262477824929214,
                   "n": 2418,
-                  "predicted": 0.28984741739177194
+                  "predicted": 0.2898453544822448
                 },
                 {
-                  "actual": 0.3626964433416046,
+                  "actual": 0.36228287841191065,
                   "bin": 5,
-                  "gap": -0.0013479091278126853,
+                  "gap": -0.0009366038791273623,
                   "n": 2418,
-                  "predicted": 0.3613485342137919
+                  "predicted": 0.3613462745327833
                 },
                 {
                   "actual": 0.4400330851943755,
                   "bin": 6,
-                  "gap": -0.0027737990652009215,
+                  "gap": -0.0027762908328973213,
                   "n": 2418,
-                  "predicted": 0.4372592861291746
+                  "predicted": 0.4372567943614782
                 },
                 {
                   "actual": 0.532258064516129,
                   "bin": 7,
-                  "gap": -0.014854055319286186,
+                  "gap": -0.014856871481813694,
                   "n": 2418,
-                  "predicted": 0.5174040091968428
+                  "predicted": 0.5174011930343153
                 },
                 {
                   "actual": 0.604054613156806,
                   "bin": 8,
-                  "gap": -0.002314681351891723,
+                  "gap": -0.0023176597036759228,
                   "n": 2417,
-                  "predicted": 0.6017399318049143
+                  "predicted": 0.60173695345313
                 },
                 {
                   "actual": 0.695616211745244,
                   "bin": 9,
-                  "gap": -0.0021487616677172694,
+                  "gap": -0.002151745732371535,
                   "n": 2418,
-                  "predicted": 0.6934674500775267
+                  "predicted": 0.6934644660128725
                 },
                 {
                   "actual": 0.8101736972704715,
                   "bin": 10,
-                  "gap": 0.0009308144227446746,
+                  "gap": 0.0009279828713677496,
                   "n": 2418,
-                  "predicted": 0.8111045116932162
+                  "predicted": 0.8111016801418393
                 }
               ],
-              "max_abs_gap": 0.014854055319286186
+              "max_abs_gap": 0.014856871481813694
             },
             "residual_nu": {
-              "bundesliga": 0.009426300640780691,
-              "epl": 0.006406847153891511,
+              "bundesliga": 0.009426354432014688,
+              "epl": 0.006406920531204065,
               "la-liga": 0.0019489309562178677,
-              "ligue-1": 0.010051180186968222,
-              "serie-a": 0.010045015728967066
+              "ligue-1": 0.010051227767384548,
+              "serie-a": 0.01004509186151922
             },
-            "total_vmr_gap": 0.0585445390152155
+            "total_vmr_gap": 0.0585443135138386
           },
           "rungs": {
             "core": {
-              "alpha": 0.006081988465204304,
-              "bias": -0.0014155274769084036,
-              "mae": 2.860579854750157,
-              "nll": 2.685848753684711
+              "alpha": 0.006094962842917672,
+              "bias": -0.0014002141669273783,
+              "mae": 2.8605803330222863,
+              "nll": 2.685847268489553
             },
             "core_referee": {
-              "alpha": 0.005931441482874802,
-              "bias": 0.023809128326017174,
-              "mae": 2.8624360161336346,
-              "nll": 2.686179942394514
+              "alpha": 0.005937151867017033,
+              "bias": 0.023874046977655838,
+              "mae": 2.8624408768505485,
+              "nll": 2.686180057532902
             },
             "core_referee_market": {
-              "alpha": 0.004462950432493455,
-              "bias": 0.02481535282896261,
-              "mae": 2.8387466647873305,
-              "nll": 2.679143358168604
+              "alpha": 0.004420047717098073,
+              "bias": 0.024927649321491628,
+              "mae": 2.838746962249161,
+              "nll": 2.679149167639137
             },
             "full": {
-              "alpha": 0.0044196858611408926,
-              "bias": 0.02521924218444948,
-              "mae": 2.838815862206023,
-              "nll": 2.6791629026419344
+              "alpha": 0.004417322128999569,
+              "bias": 0.025196929605447525,
+              "mae": 2.8388153497448925,
+              "nll": 2.6791633333879386
             }
           },
           "season": "2024-2025",
@@ -1325,24 +1325,24 @@
           "train": 34850,
           "transitions": [
             {
-              "delta_mae": 0.008309432102291847,
-              "delta_nll": 0.0013823912093324786,
+              "delta_mae": 0.008315710828489031,
+              "delta_nll": 0.001381697239891455,
               "from": "core",
               "n": 748,
               "scope": "epl",
               "to": "core_referee"
             },
             {
-              "delta_mae": -0.02368935134630412,
-              "delta_nll": -0.007036584225910136,
+              "delta_mae": -0.0236939146013877,
+              "delta_nll": -0.007030889893764769,
               "from": "core_referee",
               "n": 3454,
               "scope": "all",
               "to": "core_referee_market"
             },
             {
-              "delta_mae": 6.919741869237939e-05,
-              "delta_nll": 1.954447333041287e-05,
+              "delta_mae": 6.838749573168101e-05,
+              "delta_nll": 1.4165748801531208e-05,
               "from": "core_referee_market",
               "n": 3454,
               "scope": "all",
@@ -1355,177 +1355,177 @@
         {
           "causal_baseline_mae": 3.042545116904369,
           "coefficients": {
-            "intercept": -0.01610847782596962,
-            "opening_closeness": 0.037827956694299635,
-            "opening_strength": -0.018368140119747314,
-            "opponent_cards": -0.00011328552063922273,
-            "opponent_drawn": 0.0656497456452775,
-            "referee_epl": 0.014514305231071018,
-            "team_cards": -0.0009179114441752652,
-            "team_committed": 0.07011557618658015
+            "intercept": -0.01611356331946811,
+            "opening_closeness": 0.037809024431505245,
+            "opening_strength": -0.01838685399686873,
+            "opponent_cards": -9.039062769346722e-05,
+            "opponent_drawn": 0.06563893729120669,
+            "referee_epl": 0.014509701735098884,
+            "team_cards": -0.0009298718914551748,
+            "team_committed": 0.0701210867171408
           },
           "distribution": {
             "by_league": [
               {
-                "fixed_alpha_brier": 0.16699147335208386,
-                "hierarchical_nb_brier": 0.16670509567915975,
+                "fixed_alpha_brier": 0.16699161418826475,
+                "hierarchical_nb_brier": 0.1667052290047283,
                 "league": "bundesliga",
                 "matches": 612,
-                "poisson_brier": 0.1666108341044052
+                "poisson_brier": 0.16661097824097
               },
               {
-                "fixed_alpha_brier": 0.17796579154918016,
-                "hierarchical_nb_brier": 0.17765139138030006,
+                "fixed_alpha_brier": 0.17796431527280596,
+                "hierarchical_nb_brier": 0.1776496964450251,
                 "league": "epl",
                 "matches": 760,
-                "poisson_brier": 0.17767174245842296
+                "poisson_brier": 0.17766998651748075
               },
               {
-                "fixed_alpha_brier": 0.19568352367374545,
-                "hierarchical_nb_brier": 0.19506919029126055,
+                "fixed_alpha_brier": 0.19568491259834947,
+                "hierarchical_nb_brier": 0.1950703820983879,
                 "league": "la-liga",
                 "matches": 748,
-                "poisson_brier": 0.19504649304482186
+                "poisson_brier": 0.19504760683046457
               },
               {
-                "fixed_alpha_brier": 0.19804382607947435,
-                "hierarchical_nb_brier": 0.19776410452970733,
+                "fixed_alpha_brier": 0.19804482109268368,
+                "hierarchical_nb_brier": 0.1977649830911707,
                 "league": "ligue-1",
                 "matches": 600,
-                "poisson_brier": 0.19783621747410407
+                "poisson_brier": 0.19783706777096635
               },
               {
-                "fixed_alpha_brier": 0.1894578874689506,
-                "hierarchical_nb_brier": 0.18840257656895035,
+                "fixed_alpha_brier": 0.18945958671855606,
+                "hierarchical_nb_brier": 0.1884040264368892,
                 "league": "serie-a",
                 "matches": 748,
-                "poisson_brier": 0.1882197480357179
+                "poisson_brier": 0.18822110213909837
               }
             ],
             "empirical_total_vmr": 1.4593579543460864,
-            "fixed_alpha_brier": 0.18580301454765794,
-            "fixed_alpha_log_loss": 0.5503773408910905,
-            "hierarchical_nb_brier": 0.18527506353343076,
-            "hierarchical_nb_log_loss": 0.5487053883650604,
+            "fixed_alpha_brier": 0.18580355410473032,
+            "fixed_alpha_log_loss": 0.5503785918205785,
+            "hierarchical_nb_brier": 0.18527543739567578,
+            "hierarchical_nb_log_loss": 0.5487061882955319,
             "league_alpha": {
-              "bundesliga": 0.005847870657794325,
+              "bundesliga": 0.005847115071008397,
               "epl": 0.0020000000036067226,
-              "la-liga": 0.0068005010534671635,
-              "ligue-1": 0.004896729873782424,
-              "serie-a": 0.0050411592061607195
+              "la-liga": 0.006800503892467542,
+              "ligue-1": 0.004896572379464912,
+              "serie-a": 0.005041332456476248
             },
-            "poisson_brier": 0.1852310362032878,
-            "poisson_log_loss": 0.5485239779125973,
-            "pooled_alpha": 0.00460418138851036,
-            "priced_total_vmr": 1.4820178087268698,
+            "poisson_brier": 0.18523135623084583,
+            "poisson_log_loss": 0.5485246407643848,
+            "pooled_alpha": 0.004604171594017222,
+            "priced_total_vmr": 1.4819665094445102,
             "reliability": {
               "bins": [
                 {
                   "actual": 0.06507413509060955,
                   "bin": 1,
-                  "gap": 0.007653372345655912,
+                  "gap": 0.007654148894369106,
                   "n": 2428,
-                  "predicted": 0.07272750743626546
+                  "predicted": 0.07272828398497866
                 },
                 {
                   "actual": 0.14132674083230326,
                   "bin": 2,
-                  "gap": 0.007161928021666875,
+                  "gap": 0.007159523232555337,
                   "n": 2427,
-                  "predicted": 0.14848866885397013
+                  "predicted": 0.1484862640648586
                 },
                 {
                   "actual": 0.21869851729818782,
                   "bin": 3,
-                  "gap": -0.0013834153861660148,
+                  "gap": -0.0013891631028681017,
                   "n": 2428,
-                  "predicted": 0.2173151019120218
+                  "predicted": 0.21730935419531971
                 },
                 {
                   "actual": 0.28141738772146685,
                   "bin": 4,
-                  "gap": 0.004578493073951639,
+                  "gap": 0.004569632049364114,
                   "n": 2427,
-                  "predicted": 0.2859958807954185
+                  "predicted": 0.28598701977083096
                 },
                 {
                   "actual": 0.35502471169686983,
                   "bin": 5,
-                  "gap": 0.002933469754097695,
+                  "gap": 0.0029220801839629496,
                   "n": 2428,
-                  "predicted": 0.3579581814509675
+                  "predicted": 0.3579467918808328
                 },
                 {
                   "actual": 0.4316309719934102,
                   "bin": 6,
-                  "gap": 0.0030762341347155275,
+                  "gap": 0.0030628812677430117,
                   "n": 2428,
-                  "predicted": 0.43470720612812574
+                  "predicted": 0.43469385326115323
                 },
                 {
                   "actual": 0.5109188298310672,
                   "bin": 7,
-                  "gap": 0.004331502005689658,
+                  "gap": 0.004317014192136481,
                   "n": 2427,
-                  "predicted": 0.5152503318367568
+                  "predicted": 0.5152358440232037
                 },
                 {
-                  "actual": 0.6161449752883031,
+                  "actual": 0.6165568369028006,
                   "bin": 8,
-                  "gap": -0.015462279422656988,
+                  "gap": -0.015889732794873268,
                   "n": 2428,
-                  "predicted": 0.6006826958656462
+                  "predicted": 0.6006671041079273
                 },
                 {
-                  "actual": 0.6983930778739185,
+                  "actual": 0.6979810465595385,
                   "bin": 9,
-                  "gap": -0.00233284656722077,
+                  "gap": -0.0019376743039680733,
                   "n": 2427,
-                  "predicted": 0.6960602313066977
+                  "predicted": 0.6960433722555704
                 },
                 {
                   "actual": 0.8422570016474464,
                   "bin": 10,
-                  "gap": -0.020902143717690724,
+                  "gap": -0.02091987070575385,
                   "n": 2428,
-                  "predicted": 0.8213548579297557
+                  "predicted": 0.8213371309416926
                 }
               ],
-              "max_abs_gap": 0.020902143717690724
+              "max_abs_gap": 0.02091987070575385
             },
             "residual_nu": {
-              "bundesliga": 0.009307908437519337,
-              "epl": 0.006330786676169668,
+              "bundesliga": 0.009308078114679201,
+              "epl": 0.006331162099517786,
               "la-liga": 0.0019489309562178677,
-              "ligue-1": 0.009881146248911817,
-              "serie-a": 0.008743400648201744
+              "ligue-1": 0.009881032414721732,
+              "serie-a": 0.008743704216274073
             },
-            "total_vmr_gap": 0.02265985438078344
+            "total_vmr_gap": 0.022608555098423855
           },
           "rungs": {
             "core": {
-              "alpha": 0.006241619961230235,
-              "bias": -0.06343734888692684,
-              "mae": 2.8087198001789995,
-              "nll": 2.6679928570469165
+              "alpha": 0.006248393588636595,
+              "bias": -0.0635562018940136,
+              "mae": 2.8087140825328794,
+              "nll": 2.6679927709266864
             },
             "core_referee": {
-              "alpha": 0.0061092021055989204,
-              "bias": -0.052577223760013184,
-              "mae": 2.807065048249233,
-              "nll": 2.66746353479786
+              "alpha": 0.0060922292473147245,
+              "bias": -0.05264609822065671,
+              "mae": 2.807061061701753,
+              "nll": 2.667462030482893
             },
             "core_referee_market": {
-              "alpha": 0.004623966470818947,
-              "bias": 0.001159800628027321,
-              "mae": 2.790533847186335,
-              "nll": 2.6621325590801836
+              "alpha": 0.004623229534759233,
+              "bias": 0.0010692883964747704,
+              "mae": 2.7905298076487592,
+              "nll": 2.662131920129927
             },
             "full": {
-              "alpha": 0.004611363963026149,
-              "bias": 0.003416676921280036,
-              "mae": 2.790452399731184,
-              "nll": 2.662062242456555
+              "alpha": 0.004598347380420723,
+              "bias": 0.003298894668329374,
+              "mae": 2.790450147306742,
+              "nll": 2.6620634034177137
             }
           },
           "season": "2025-2026",
@@ -1533,24 +1533,24 @@
           "train": 38304,
           "transitions": [
             {
-              "delta_mae": -0.00783001465651978,
-              "delta_nll": -0.002555561448026822,
+              "delta_mae": -0.007829502078835926,
+              "delta_nll": -0.00256713514506135,
               "from": "core",
               "n": 760,
               "scope": "epl",
               "to": "core_referee"
             },
             {
-              "delta_mae": -0.016531201062898404,
-              "delta_nll": -0.005330975717676267,
+              "delta_mae": -0.016531254052993827,
+              "delta_nll": -0.005330110352966155,
               "from": "core_referee",
               "n": 3468,
               "scope": "all",
               "to": "core_referee_market"
             },
             {
-              "delta_mae": -8.144745515092922e-05,
-              "delta_nll": -7.031662362866342e-05,
+              "delta_mae": -7.966034201745131e-05,
+              "delta_nll": -6.851671221319577e-05,
               "from": "core_referee_market",
               "n": 3468,
               "scope": "all",
@@ -1561,7 +1561,7 @@
           "validation_matches": 1734
         }
       ],
-      "generated_at": "2026-12-22T18:08:04Z",
+      "generated_at": "2026-12-29T19:03:32Z",
       "market_gate": "BLOCKED_TEAM_FOULS_NOT_OBSERVED",
       "registered": {
         "ema_decay": 0.93,
@@ -1653,10 +1653,10 @@
             "nll": 2.6878140626533593
           },
           "f1_control": {
-            "hierarchical_nb_brier": 0.1900873873982131,
-            "hierarchical_nb_log_loss": 0.5603819562481548,
-            "poisson_brier": 0.19001471944375434,
-            "poisson_log_loss": 0.5601610297137798
+            "hierarchical_nb_brier": 0.19008739018733645,
+            "hierarchical_nb_log_loss": 0.5603819397981346,
+            "poisson_brier": 0.1900147094708494,
+            "poisson_log_loss": 0.5601609738397285
           },
           "f2": {
             "bias": -0.000788072339270124,
@@ -1797,10 +1797,10 @@
           },
           "causal_baseline_mae": 3.042545116904369,
           "coefficients": {
-            "intercept": -0.015149336912723558,
-            "opening_strength": -0.01582815684625007,
-            "opponent_drawn": 0.06705777228981037,
-            "team_committed": 0.0754898860150934
+            "intercept": -0.015149336912723554,
+            "opening_strength": -0.015828156846250063,
+            "opponent_drawn": 0.06705777228981036,
+            "team_committed": 0.07548988601509338
           },
           "core": {
             "bias": -0.06335459188160263,
@@ -1808,13 +1808,13 @@
             "nll": 2.66882258373639
           },
           "f1_control": {
-            "hierarchical_nb_brier": 0.18527506353343076,
-            "hierarchical_nb_log_loss": 0.5487053883650604,
-            "poisson_brier": 0.1852310362032878,
-            "poisson_log_loss": 0.5485239779125973
+            "hierarchical_nb_brier": 0.18527543739567578,
+            "hierarchical_nb_log_loss": 0.5487061882955319,
+            "poisson_brier": 0.18523135623084583,
+            "poisson_log_loss": 0.5485246407643848
           },
           "f2": {
-            "bias": -0.06304745448157707,
+            "bias": -0.063047454481577,
             "mae": 2.8072570453837686,
             "nll": 2.668732065554199
           },
@@ -1875,16 +1875,16 @@
                 {
                   "actual": 0.14585908529048208,
                   "bin": 2,
-                  "gap": -0.0062239765163585314,
+                  "gap": -0.006223976516358504,
                   "n": 2427,
-                  "predicted": 0.13963510877412355
+                  "predicted": 0.13963510877412358
                 },
                 {
                   "actual": 0.22364085667215816,
                   "bin": 3,
-                  "gap": -0.016586019364573518,
+                  "gap": -0.01658601936457349,
                   "n": 2428,
-                  "predicted": 0.20705483730758464
+                  "predicted": 0.20705483730758467
                 },
                 {
                   "actual": 0.2826534816646065,
@@ -1936,7 +1936,7 @@
                   "predicted": 0.823133904737275
                 }
               ],
-              "max_abs_gap": 0.016586019364573518
+              "max_abs_gap": 0.01658601936457349
             }
           },
           "season": "2025-2026",
@@ -1946,7 +1946,7 @@
           "validation_matches": 1734
         }
       ],
-      "generated_at": "2026-12-22T18:08:08Z",
+      "generated_at": "2026-12-29T19:03:34Z",
       "market_gate": "BLOCKED_TEAM_FOULS_NOT_OBSERVED",
       "registered": {
         "distribution": "poisson",
@@ -1995,7 +1995,7 @@
         "passed": false,
         "within_one_pct": 98.38709677419355
       },
-      "generated_at": "2026-12-22T18:08:08Z",
+      "generated_at": "2026-12-29T19:03:34Z",
       "requirements": {
         "independent_sources_required": [
           "api-football",
@@ -2017,12 +2017,12 @@
       "player_count_history": "STALE"
     },
     "reason": "elo_refresh_writer_and_cutoff_not_verified",
-    "run_id": "55ba672e6aa24b47a218345c08d2c6d1",
+    "run_id": "fca5d74ff28849e7b9bb1cfdfa8720f5",
     "status": "ELO_LINEAGE_UNVERIFIED",
     "version": "tennis-input-health-v1",
     "elo_rows": 126,
     "retention": "Lossless gzip; at most 128 MiB / 10000 captures. On capacity limit health warns; pricing continues. No automatic deletion.",
-    "checked_at": "2026-12-21T23:20:21.392542+00:00",
+    "checked_at": "2026-12-29T10:18:33.436137+00:00",
     "elo_lineage": "UNVERIFIED",
     "elo_sources": {
       "live": {
@@ -2035,41 +2035,43 @@
         "ATP": {
           "role": "paper_comparison_only",
           "tour": "ATP",
-          "state": "LAST_ATTEMPT_FAILED_OR_INCOMPLETE",
+          "state": "STALE_PUBLICATION",
           "raw_sha256": "d5707c94babdafd203e9bdc69ad63867962f0235b577ec3614e0b2a870a18750",
           "observed_at": "2026-12-20T10:56:36.782657+00:00",
           "mapped_players": 544,
           "source_players": 577,
-          "last_attempt_at": "2026-12-21T23:17:01.703049+00:00",
+          "last_attempt_at": "2026-12-23T10:22:29.874155+00:00",
           "snapshot_sha256": "69c5c26106aadfa45b6f0ad6e5c42ffb1efb72ade4e04fde3fe9f94f50dd205f",
-          "source_age_days": 7,
+          "source_age_days": 15,
           "publication_date": "2026-12-14",
           "integrity_verified": true,
           "last_attempt_state": "FAILED",
           "live_ratings_changed": false,
+          "collection_retired_on": "2026-12-23",
           "unresolved_source_identities": 33
         },
         "WTA": {
           "role": "paper_comparison_only",
           "tour": "WTA",
-          "state": "LAST_ATTEMPT_FAILED_OR_INCOMPLETE",
+          "state": "STALE_PUBLICATION",
           "raw_sha256": "887295eba5067482d2e4211d56b6c75a8db7383ed5192f5e1fb06ebd749b6bec",
           "observed_at": "2026-12-20T10:56:40.978362+00:00",
           "mapped_players": 524,
           "source_players": 569,
-          "last_attempt_at": "2026-12-21T23:17:10.333995+00:00",
+          "last_attempt_at": "2026-12-23T10:22:31.328138+00:00",
           "snapshot_sha256": "beaf0768ebe403926493d5beb41f89f60f3d45f4eabf0834124317b46811a269",
-          "source_age_days": 7,
+          "source_age_days": 15,
           "publication_date": "2026-12-14",
           "integrity_verified": true,
           "last_attempt_state": "FAILED",
           "live_ratings_changed": false,
+          "collection_retired_on": "2026-12-23",
           "unresolved_source_identities": 45
         }
       },
       "native_adult_research": {
         "role": "research_source_only",
-        "state": "SOURCE_EXPORTS_CHANGED",
+        "state": "VALIDATED_RESEARCH_SOURCE",
         "method": {
           "initial": 1500,
           "overall_k": 22,
@@ -2078,20 +2080,17 @@
           "within_day": "same_pre_day_ratings",
           "surface_policy": "separate observed indoor; no hard-to-indoor substitution"
         },
-        "checked_at": "2026-12-20T10:58:22.206915+00:00",
+        "checked_at": "2026-12-29T10:18:26.426152+00:00",
         "limitation": "Restored adult ITF source; not promoted and not proof of live source freshness.",
-        "rating_rows": 118214,
+        "rating_rows": 118273,
         "followup_scope": "current active fixture gaps; recomputed on every health observation",
-        "as_of_exclusive": "2026-12-20",
-        "changed_exports": [
-          "data/oncourt/players_atp.csv",
-          "data/oncourt/games_atp.csv"
-        ],
-        "history_matches": 987634,
-        "candidate_sha256": "f9a42018578e2eaf579468ab2145a75d9561d2a9caf269c281567ab87061fdcd",
+        "as_of_exclusive": "2026-12-29",
+        "changed_exports": [],
+        "history_matches": 987928,
+        "candidate_sha256": "b81fa3c3cf4aae2668db3003165c2ecd5e59101dcc1e747ff7b0ecc3bdaca98e",
         "integrity_verified": true,
         "live_ratings_changed": false,
-        "latest_available_result": "2026-12-19",
+        "latest_available_result": "2026-12-28",
         "missing_player_followup": []
       }
     },
@@ -2131,7 +2130,7 @@
       "invalid_player_id": 0,
       "identified_doubles": 0,
       "named_draw_placeholder": 0,
-      "self_pair_draw_placeholder": 24
+      "self_pair_draw_placeholder": 68
     },
     "missing_input_classification": {
       "history_unverified": 0,
@@ -2270,7 +2269,7 @@
         "signals": 236,
         "pnl_units": 21.37,
         "as_of_date": "2026-10-18",
-        "generated_at": "2026-12-21T22:54:09+00:00",
+        "generated_at": "2026-12-28T22:40:43+00:00",
         "staked_units": 270.0,
         "evidence_period": "clean"
       },
@@ -2284,7 +2283,7 @@
         "signals": 16,
         "pnl_units": -4.526,
         "as_of_date": "2026-07-24",
-        "generated_at": "2026-12-21T22:54:15+00:00",
+        "generated_at": "2026-12-28T22:40:48+00:00",
         "staked_units": 28.0,
         "evidence_period": "clean"
       },
@@ -2298,7 +2297,7 @@
         "signals": 33,
         "pnl_units": -8.03,
         "as_of_date": "2026-07-13",
-        "generated_at": "2026-12-21T22:54:17+00:00",
+        "generated_at": "2026-12-28T22:40:49+00:00",
         "staked_units": 33.0,
         "evidence_period": "clean"
       },
@@ -2312,7 +2311,7 @@
         "signals": 17,
         "pnl_units": -3.114,
         "as_of_date": "2026-06-24",
-        "generated_at": "2026-12-21T22:54:16+00:00",
+        "generated_at": "2026-12-28T22:40:48+00:00",
         "staked_units": 17.0,
         "evidence_period": "clean"
       },
@@ -2331,7 +2330,7 @@
         "signals": 48,
         "pnl_units": 0.798,
         "as_of_date": "2026-09-30",
-        "generated_at": "2026-12-21T22:54:11+00:00",
+        "generated_at": "2026-12-28T22:40:45+00:00",
         "staked_units": 92.0,
         "evidence_period": "clean"
       },
@@ -2350,7 +2349,7 @@
         "signals": 173,
         "pnl_units": -17.247,
         "as_of_date": "2026-12-17",
-        "generated_at": "2026-12-21T22:54:13+00:00",
+        "generated_at": "2026-12-28T22:40:46+00:00",
         "staked_units": 167.0,
         "evidence_period": "clean"
       },
@@ -2369,7 +2368,7 @@
         "signals": 125,
         "pnl_units": -1.22,
         "as_of_date": "2026-10-06",
-        "generated_at": "2026-12-21T22:54:10+00:00",
+        "generated_at": "2026-12-28T22:40:44+00:00",
         "staked_units": 119.0,
         "evidence_period": "clean"
       },
@@ -2396,8 +2395,8 @@
         "settled": 31,
         "excluded": 0,
         "pnl_units": 4.425,
-        "as_of_date": "2026-12-21",
-        "generated_at": "2026-12-21T23:23:38.812765+00:00",
+        "as_of_date": "2026-12-29",
+        "generated_at": "2026-12-29T10:30:02.467460+00:00",
         "staked_units": 15.5,
         "recent_pending": 0,
         "evidence_period": "Reconstructed model-selection history; first recorded price, 0.5u per fixture. Shared selections assigned to their existing alert lane. Not a record of confirmed Telegram delivery.",
@@ -2418,8 +2417,8 @@
         "settled": 86,
         "excluded": 0,
         "pnl_units": 6.161,
-        "as_of_date": "2026-12-21",
-        "generated_at": "2026-12-21T23:23:38.812765+00:00",
+        "as_of_date": "2026-12-29",
+        "generated_at": "2026-12-29T10:30:02.467460+00:00",
         "staked_units": 43.0,
         "recent_pending": 0,
         "evidence_period": "Reconstructed model-selection history; first recorded price, 0.5u per fixture. Shared selections assigned to their existing alert lane. Not a record of confirmed Telegram delivery.",
@@ -2432,22 +2431,22 @@
       "lanes": {
         "strict": {
           "status": "FRESH",
-          "age_days": 0.02,
-          "generated_at": "2026-12-21T22:54:09+00:00"
+          "age_days": 0.49,
+          "generated_at": "2026-12-28T22:40:43+00:00"
         },
         "spread_v1": {
           "status": "FRESH",
-          "age_days": 0.02,
-          "generated_at": "2026-12-21T22:54:11+00:00"
+          "age_days": 0.49,
+          "generated_at": "2026-12-28T22:40:45+00:00"
         },
         "volume_200": {
           "status": "FRESH",
-          "age_days": 0.02,
-          "generated_at": "2026-12-21T22:54:10+00:00"
+          "age_days": 0.49,
+          "generated_at": "2026-12-28T22:40:44+00:00"
         }
       },
       "status": "FRESH",
-      "oldest_generated_at": "2026-12-21T22:54:09+00:00"
+      "oldest_generated_at": "2026-12-28T22:40:43+00:00"
     },
     "gap_source_status": "OK",
     "gap_status": "SHADOW_ONLY_NO_LIVE_ROUTING_CHANGE",
@@ -2842,7 +2841,7 @@
       "required_clv_pct": 1.0,
       "required_roi_pct": 0.0
     },
-    "generated_at": "2026-12-21T22:57:53Z",
+    "generated_at": "2026-12-29T10:20:16Z",
     "model_status": "PARTIAL_PASS",
     "model_generated_at": "2026-07-13T18:41:06.437523+00:00"
   },
@@ -2912,7 +2911,7 @@
       "mean_fixture_point_log_loss": 0.6275111184298982,
       "profit_per_settled_opportunity": 0.012888888888888901
     },
-    "as_of": "2026-12-21T23:14:37.424836+00:00",
+    "as_of": "2026-12-29T10:20:13.697565+00:00",
     "turin": [
       {
         "audit": "verified",
@@ -3167,20 +3166,18 @@
     "void": 0,
     "latest": [],
     "priced": 0,
-    "status": "NO_ELIGIBLE_FIXTURES",
+    "status": "CHECK_REQUIRED",
     "capture": {
-      "state": "NO_ELIGIBLE_FIXTURES",
-      "fixtures": [],
-      "packet_at": "2026-12-20T10:44:42.940947+00:00",
-      "checked_at": "2026-12-20T15:45:03.271103+00:00",
-      "eligible_rows": 0
+      "state": "CHECK_REQUIRED",
+      "reason": "no issued snapshot in 24 hours",
+      "checked_at": "2026-12-29T10:21:10.782276+00:00"
     },
     "editions": 0,
     "settlement": {
       "holds": {},
-      "checked_at": "2026-12-21T23:14:37.313077+00:00"
+      "checked_at": "2026-12-29T10:21:10.780154+00:00"
     },
-    "generated_at": "2026-12-21T23:14:37.313077+00:00",
+    "generated_at": "2026-12-29T10:21:10.782276+00:00",
     "registered_at": "2026-11-18T13:30:48.460417+00:00",
     "pending_fixtures": 0,
     "settled_fixtures": 0
@@ -4109,7 +4106,7 @@
         "captured_at": "2026-11-02T10:36:11.287107+00:00"
       }
     ],
-    "generated_at": "2026-12-21T23:00:43.195288+00:00",
+    "generated_at": "2026-12-29T10:20:43.348611+00:00",
     "registered_at": "2026-10-24T17:01:12.539482+00:00",
     "next_review_at": 100,
     "pending_quotes": 12,
@@ -4283,7 +4280,7 @@
     "quarantined": 0,
     "stake_units": 5,
     "actual_stake": 0,
-    "generated_at": "2026-12-21T23:12:51.254408+00:00",
+    "generated_at": "2026-12-28T22:43:22.560530+00:00",
     "registered_at": "2026-10-31T11:38:19.528453+00:00",
     "paired_accuracy": {
       "model": {
@@ -4347,7 +4344,7 @@
     "capture": {
       "state": "WAITING_FOR_FRESH_FORECAST",
       "reason": "No verified post-registration component packet within two hours",
-      "checked_at": "2026-12-21T23:12:30.458652+00:00",
+      "checked_at": "2026-12-28T22:43:15.329422+00:00",
       "actual_stake": 0
     },
     "overdue": 0,
@@ -4678,7 +4675,7 @@
     "category_mix": {
       "ATP250": 12
     },
-    "generated_at": "2026-12-21T23:12:30.458652+00:00",
+    "generated_at": "2026-12-28T22:43:15.329422+00:00",
     "max_drawdown": 0,
     "registered_at": "2026-11-11T12:03:54.007337+00:00",
     "paired_accuracy": {
@@ -7518,7 +7515,7 @@
       "ambiguous_or_conflicting": 16,
       "unmapped_unique_identity": 4453
     },
-    "generated_at": "2026-12-21T23:08:25.385373+00:00",
+    "generated_at": "2026-12-28T22:42:31.384166+00:00",
     "last_capture": "2026-11-03T23:30:38.100879+00:00",
     "quote_health": {
       "verified": 11,
@@ -11260,7 +11257,7 @@
       }
     ],
     "ledger_head": "380f4f67816c3f9950e1a43f4eff736abd41bd8a203e7f64e31722d1f29ad97f",
-    "generated_at": "2026-12-21T23:02:26.908602+00:00",
+    "generated_at": "2026-12-29T10:20:54.485892+00:00",
     "registered_at": "2026-10-27T17:21:26.662203+00:00",
     "format_results": {
       "3": {
@@ -11562,7 +11559,7 @@
             }
           ],
           "ledger_head": "380f4f67816c3f9950e1a43f4eff736abd41bd8a203e7f64e31722d1f29ad97f",
-          "generated_at": "2026-12-21T23:02:26.908602+00:00",
+          "generated_at": "2026-12-29T10:20:54.485892+00:00",
           "registered_at": "2026-10-27T17:21:26.662203+00:00",
           "format_results": {
             "3": {
@@ -11798,7 +11795,7 @@
             }
           ],
           "ledger_head": "380f4f67816c3f9950e1a43f4eff736abd41bd8a203e7f64e31722d1f29ad97f",
-          "generated_at": "2026-12-21T23:02:26.908602+00:00",
+          "generated_at": "2026-12-29T10:20:54.485892+00:00",
           "registered_at": "2026-10-27T17:21:26.662203+00:00",
           "format_results": {
             "3": {
@@ -11898,7 +11895,7 @@
     "capture": {
       "status": "CAPTURING",
       "forecasts": 32,
-      "checked_at": "2026-12-21T23:22:09.261187+00:00",
+      "checked_at": "2026-12-29T10:19:26.923620+00:00",
       "exclusions": {
         "STALE_OR_STARTED": 148,
         "PRE_ACTIVATION_QUOTE": 92
@@ -11922,11 +11919,11 @@
         "parity_different_prefer_sackmann": 2
       },
       "inputs": {
-        "stat": "e276496e0b99ac183546dfc77d55f4b7695306b4467e870fe84eeef4d5d12734",
-        "games": "a08f6e974bfdecbd18aaf45bcf116e253666df0324b76256afc66f990db69291",
+        "stat": "6e0ce435c71e587ddeed601edc237e9269d6ea97ab9f2dfaa8088708ed43e38f",
+        "games": "17ba2fb52fba591e7de09fd811d1029e763f34b8882e680873d9f9ba3be43116",
         "tours": "52c3ce4ff7f3d81159f55e896fa08a7d4871b21c8608e0bebc2c40e2c2e8008a",
         "aliases": "c21c8950c695b5b9ff98d3247f924bad293a484860abc475b039326ee7988bca",
-        "players": "23c8fb0296ba6877c42f9a90018a55fcba1153223d5f6dc6c19913efa271b1fe",
+        "players": "68bd0fbd0df45ea4a564efdf97cacb3cb142461cc84d309fb4f0b03032ab031f",
         "data\\sackmann\\atp_matches_2022.csv": "503506bbcb5d0b16198d7af7d608b898d1c4b1605d03e42671e92a9da649ed66",
         "data\\sackmann\\atp_matches_2023.csv": "9b9671aa7c8156e74c2e4466675b7ed4e762bb8a58b7237a30daefd84ffceff5",
         "data\\sackmann\\atp_matches_2024.csv": "73aec32247a0db68d8aa8fd8003eefea132905177f1cb145502d9215b53311be",
@@ -11945,10 +11942,10 @@
         "unfinished_or_unsupported_score": 697
       },
       "raw_hashes": {
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\stat_atp.csv": "e276496e0b99ac183546dfc77d55f4b7695306b4467e870fe84eeef4d5d12734",
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\games_atp.csv": "a08f6e974bfdecbd18aaf45bcf116e253666df0324b76256afc66f990db69291",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\stat_atp.csv": "6e0ce435c71e587ddeed601edc237e9269d6ea97ab9f2dfaa8088708ed43e38f",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\games_atp.csv": "17ba2fb52fba591e7de09fd811d1029e763f34b8882e680873d9f9ba3be43116",
         "D:\\IlMargine\\il-margine\\data\\oncourt\\tours_atp.csv": "52c3ce4ff7f3d81159f55e896fa08a7d4871b21c8608e0bebc2c40e2c2e8008a",
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\players_atp.csv": "23c8fb0296ba6877c42f9a90018a55fcba1153223d5f6dc6c19913efa271b1fe",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\players_atp.csv": "68bd0fbd0df45ea4a564efdf97cacb3cb142461cc84d309fb4f0b03032ab031f",
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_2022.csv": "503506bbcb5d0b16198d7af7d608b898d1c4b1605d03e42671e92a9da649ed66",
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_2023.csv": "9b9671aa7c8156e74c2e4466675b7ed4e762bb8a58b7237a30daefd84ffceff5",
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_2024.csv": "73aec32247a0db68d8aa8fd8003eefea132905177f1cb145502d9215b53311be",
@@ -11961,7 +11958,7 @@
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_qual_chall_2026.csv": "40714449f1cb565033e038f38b7a868cefb601861e9d1e9b48c026a5d12ec67d"
       },
       "last_result": "2026-11-14",
-      "generated_at": "2026-12-21T23:23:29.289176+00:00",
+      "generated_at": "2026-12-29T10:19:49.018653+00:00",
       "history_sha256": "b26de50c546f97bd431c2030f1a747d4b8b1962e7a774cc7467fbb0fbc9b5d41"
     },
     "records": [
@@ -14725,7 +14722,7 @@
       "UNFINISHED_CONTRACT_REVIEW": 1
     },
     "activation": "2026-11-01T16:23:43.032402+00:00",
-    "updated_at": "2026-12-21T23:23:30.093229+00:00",
+    "updated_at": "2026-12-29T10:19:49.219280+00:00",
     "calibration": {
       "C": {
         "brier": 0.24862553247834354,
@@ -15137,10 +15134,11 @@
       }
     },
     "capture": {
-      "state": "INPUT_REFRESH_REQUIRED",
-      "reason": "forecast_predates_current_inputs",
+      "state": "BLOCKED",
+      "reason": "operational_code_changed: scripts/tennis_tournament_category.py",
       "captured": 0,
-      "checked_at": "2026-12-21T23:13:31.478397+00:00"
+      "checked_at": "2026-12-28T22:43:34.316776+00:00",
+      "operational_guard": "manual_review_required"
     },
     "records": [
       {
@@ -24406,7 +24404,7 @@
       "excluded": 10
     },
     "contracts": 110,
-    "updated_at": "2026-12-21T23:13:31.478397+00:00",
+    "updated_at": "2026-12-24T22:47:40.227623+00:00",
     "exploratory": {
       "arms": {
         "MJ1": {
@@ -24826,7 +24824,7 @@
         "state": "INPUT_REFRESH_REQUIRED",
         "reason": "forecast_predates_current_inputs",
         "captured": 0,
-        "checked_at": "2026-12-21T23:13:31.478397+00:00",
+        "checked_at": "2026-12-28T22:43:34.316776+00:00",
         "settlement_only": true
       },
       "records": [
@@ -25860,7 +25858,7 @@
       },
       "conflicts": 0,
       "contracts": 14,
-      "updated_at": "2026-12-21T23:13:31.478397+00:00",
+      "updated_at": "2026-12-28T22:43:34.316776+00:00",
       "uncertainty": "Descriptive 95% normal intervals across independent fixtures; small samples are inconclusive.",
       "actual_stake": 0,
       "registered_at": "2026-11-10T17:26:15.265499+00:00",
@@ -25894,12 +25892,11 @@
       "Unfinished/ambiguous grading remains explicit and excluded; no bookmaker settlement claim."
     ],
     "operational": {
-      "state": "VERIFIED",
-      "conflicts": 0,
-      "checked_at": "2026-12-21T23:13:31.478397+00:00",
-      "manifest_sha256": "1cdd1d1906f8bb56d2e4c10cd7c1aa68cf040595ff97ca2a8f9d91e6b60a0540",
-      "retained_fixtures": 4,
-      "retained_evidence_packets": 58
+      "state": "BLOCKED",
+      "reason": "operational_code_changed: scripts/tennis_tournament_category.py",
+      "captured": 0,
+      "checked_at": "2026-12-28T22:43:34.316776+00:00",
+      "operational_guard": "manual_review_required"
     },
     "actual_stake": 0,
     "registered_at": "2026-11-01T21:05:40.946823+00:00",
@@ -26163,7 +26160,7 @@
         },
         "pending": 12,
         "settled": 3104,
-        "age_days": 107,
+        "age_days": 114,
         "candidate": {
           "bets": 231,
           "wins": 48,
@@ -26256,7 +26253,7 @@
         },
         "pending": 10,
         "settled": 3380,
-        "age_days": 107,
+        "age_days": 114,
         "candidate": {
           "bets": 520,
           "wins": 168,
@@ -26307,11 +26304,11 @@
     },
     "freshness": {
       "status": "FRESH",
-      "age_days": 0.02,
-      "generated_at": "2026-12-21T22:54:18.293552+00:00"
+      "age_days": 0.01,
+      "generated_at": "2026-12-29T10:19:50.648174+00:00"
     },
     "config_hash": "28f35b5a1c2b16cdd8c3ad1cbafe83787ddfdd193f4cc453491f6466d5d81912",
-    "generated_at": "2026-12-21T22:54:18.293552+00:00",
+    "generated_at": "2026-12-29T10:19:50.648174+00:00",
     "quote_cohorts": {
       "two_way": {
         "aces": {
@@ -26338,7 +26335,7 @@
           },
           "pending": 0,
           "settled": 99,
-          "age_days": 107,
+          "age_days": 114,
           "candidate": {
             "bets": 63,
             "wins": 33,
@@ -26389,7 +26386,7 @@
           },
           "pending": 0,
           "settled": 96,
-          "age_days": 107,
+          "age_days": 114,
           "candidate": {
             "bets": 64,
             "wins": 37,
@@ -26463,7 +26460,7 @@
           },
           "pending": 12,
           "settled": 3005,
-          "age_days": 82,
+          "age_days": 89,
           "candidate": {
             "bets": 168,
             "wins": 15,
@@ -26556,7 +26553,7 @@
           },
           "pending": 10,
           "settled": 3284,
-          "age_days": 82,
+          "age_days": 89,
           "candidate": {
             "bets": 456,
             "wins": 131,
@@ -26655,7 +26652,7 @@
           },
           "pending": 0,
           "settled": 1144,
-          "age_days": 107,
+          "age_days": 114,
           "candidate": {
             "bets": 123,
             "wins": 32,
@@ -26748,7 +26745,7 @@
           },
           "pending": 0,
           "settled": 1345,
-          "age_days": 107,
+          "age_days": 114,
           "candidate": {
             "bets": 201,
             "wins": 73,
@@ -26843,7 +26840,7 @@
           },
           "pending": 0,
           "settled": 1560,
-          "age_days": 75,
+          "age_days": 82,
           "candidate": {
             "bets": 71,
             "wins": 9,
@@ -26936,7 +26933,7 @@
           },
           "pending": 10,
           "settled": 1804,
-          "age_days": 75,
+          "age_days": 82,
           "candidate": {
             "bets": 259,
             "wins": 82,
@@ -27031,7 +27028,7 @@
           },
           "pending": 12,
           "settled": 128,
-          "age_days": 51,
+          "age_days": 58,
           "candidate": {
             "bets": 11,
             "wins": 3,
@@ -27117,7 +27114,7 @@
           },
           "pending": 0,
           "settled": 34,
-          "age_days": 49,
+          "age_days": 57,
           "candidate": {
             "bets": 6,
             "wins": 1,
@@ -27205,7 +27202,7 @@
           },
           "pending": 0,
           "settled": 272,
-          "age_days": 46,
+          "age_days": 53,
           "candidate": {
             "bets": 26,
             "wins": 4,
@@ -27298,7 +27295,7 @@
           },
           "pending": 0,
           "settled": 197,
-          "age_days": 42,
+          "age_days": 49,
           "candidate": {
             "bets": 54,
             "wins": 12,
@@ -27434,7 +27431,7 @@
       },
       "fixtures": 0,
       "void_offers": 0,
-      "generated_at": "2026-12-21T23:00:43.138456+00:00",
+      "generated_at": "2026-12-29T10:20:43.341272+00:00",
       "pending_offers": 0,
       "settled_fixtures": 0
     },
@@ -27500,7 +27497,7 @@
         "overdue": 0,
         "pending": 0,
         "settled": 159,
-        "age_days": 75,
+        "age_days": 82,
         "candidate": {
           "bets": 12,
           "wins": 2,
@@ -27594,7 +27591,7 @@
         "overdue": 0,
         "pending": 0,
         "settled": 173,
-        "age_days": 75,
+        "age_days": 82,
         "candidate": {
           "bets": 40,
           "wins": 7,
@@ -28674,7 +28671,7 @@
     ],
     "config_hash": "2a0130a79ff868a21f36abfbf51682144992558103b64899ae214729a78de633",
     "ledger_head": "53fbdbdd4d4bb83697899def91c2b87750a205662591783cbe2cb396da22932b",
-    "generated_at": "2026-12-21T22:54:18.293552+00:00",
+    "generated_at": "2026-12-29T10:19:50.648174+00:00",
     "quote_cohorts": {
       "two_way": {
         "aces": {
@@ -28794,7 +28791,7 @@
           },
           "pending": 0,
           "settled": 159,
-          "age_days": 75,
+          "age_days": 82,
           "candidate": {
             "bets": 12,
             "wins": 2,
@@ -28880,7 +28877,7 @@
           },
           "pending": 0,
           "settled": 173,
-          "age_days": 75,
+          "age_days": 82,
           "candidate": {
             "bets": 40,
             "wins": 7,
@@ -28981,7 +28978,7 @@
           },
           "pending": 0,
           "settled": 159,
-          "age_days": 75,
+          "age_days": 82,
           "candidate": {
             "bets": 12,
             "wins": 2,
@@ -29067,7 +29064,7 @@
           },
           "pending": 0,
           "settled": 173,
-          "age_days": 75,
+          "age_days": 82,
           "candidate": {
             "bets": 40,
             "wins": 7,
@@ -29171,7 +29168,7 @@
             },
             "pending": 0,
             "settled": 159,
-            "age_days": 75,
+            "age_days": 82,
             "candidate": {
               "bets": 12,
               "wins": 2,
@@ -29257,7 +29254,7 @@
             },
             "pending": 0,
             "settled": 173,
-            "age_days": 75,
+            "age_days": 82,
             "candidate": {
               "bets": 41,
               "wins": 7,
@@ -30332,7 +30329,7 @@
           }
         ],
         "config_hash": "190de593f4a85e44ce9e02cc265923eb665f8bd6b8306bdf953f02a9b5ca3966",
-        "generated_at": "2026-12-21T22:54:18.293552+00:00",
+        "generated_at": "2026-12-29T10:19:50.648174+00:00",
         "quote_cohorts": {
           "two_way": {
             "aces": {
@@ -30452,7 +30449,7 @@
               },
               "pending": 0,
               "settled": 159,
-              "age_days": 75,
+              "age_days": 82,
               "candidate": {
                 "bets": 12,
                 "wins": 2,
@@ -30538,7 +30535,7 @@
               },
               "pending": 0,
               "settled": 173,
-              "age_days": 75,
+              "age_days": 82,
               "candidate": {
                 "bets": 41,
                 "wins": 7,
@@ -30637,7 +30634,7 @@
               },
               "pending": 0,
               "settled": 159,
-              "age_days": 75,
+              "age_days": 82,
               "candidate": {
                 "bets": 12,
                 "wins": 2,
@@ -30723,7 +30720,7 @@
               },
               "pending": 0,
               "settled": 173,
-              "age_days": 75,
+              "age_days": 82,
               "candidate": {
                 "bets": 41,
                 "wins": 7,
@@ -30826,7 +30823,7 @@
             },
             "pending": 0,
             "settled": 571,
-            "age_days": 82,
+            "age_days": 89,
             "candidate": {
               "bets": 36,
               "wins": 10,
@@ -30919,7 +30916,7 @@
             },
             "pending": 0,
             "settled": 643,
-            "age_days": 82,
+            "age_days": 89,
             "candidate": {
               "bets": 57,
               "wins": 14,
@@ -32126,7 +32123,7 @@
           }
         ],
         "config_hash": "82a9d822d2a17fdb9acf88db8779d0d4648fc28679a4d28fa290a358ecd13294",
-        "generated_at": "2026-12-21T22:54:18.293552+00:00",
+        "generated_at": "2026-12-29T10:19:50.648174+00:00",
         "quote_cohorts": {
           "two_way": {
             "aces": {
@@ -32246,7 +32243,7 @@
               },
               "pending": 0,
               "settled": 571,
-              "age_days": 82,
+              "age_days": 89,
               "candidate": {
                 "bets": 36,
                 "wins": 10,
@@ -32339,7 +32336,7 @@
               },
               "pending": 0,
               "settled": 643,
-              "age_days": 82,
+              "age_days": 89,
               "candidate": {
                 "bets": 57,
                 "wins": 14,
@@ -32438,7 +32435,7 @@
               },
               "pending": 0,
               "settled": 571,
-              "age_days": 82,
+              "age_days": 89,
               "candidate": {
                 "bets": 36,
                 "wins": 10,
@@ -32531,7 +32528,7 @@
               },
               "pending": 0,
               "settled": 643,
-              "age_days": 82,
+              "age_days": 89,
               "candidate": {
                 "bets": 57,
                 "wins": 14,
@@ -32592,7 +32589,7 @@
       "settlement_only": true
     },
     "candidate_description": "Identical models with the full OnCourt input refresh; no recent-rate multiplier.",
-    "reporting_generated_at": "2026-12-21T22:58:05.942163+00:00",
+    "reporting_generated_at": "2026-12-29T10:20:22.394694+00:00",
     "implementation_revision": "same-event-phase-reference-v2"
   },
   "tennis_context_forward": {
@@ -32635,7 +32632,7 @@
     },
     "registered": 61,
     "actual_stake": 0,
-    "generated_at": "2026-12-21T22:58:08.393414+00:00",
+    "generated_at": "2026-12-29T10:20:23.196298+00:00",
     "paired_scores": {
       "control": {
         "n": 58,
@@ -32744,7 +32741,7 @@
     "excluded_fixtures": 3,
     "closing_price_status": "NOT_COLLECTED",
     "independent_fixtures": 61,
-    "result_source_sha256": "a08f6e974bfdecbd18aaf45bcf116e253666df0324b76256afc66f990db69291",
+    "result_source_sha256": "17ba2fb52fba591e7de09fd811d1029e763f34b8882e680873d9f9ba3be43116",
     "active_input_contract": "oncourt-surface-points-20261007-v1",
     "historical_replay_bets": 69,
     "review_milestones_reached": [
@@ -32769,9 +32766,10 @@
     "wins": 4,
     "losses": 5,
     "capture": {
-      "state": "BLOCKED",
-      "reason": "Current input revision: refreshed-context-20261024. Prior original: 0W/1L, -1.00u on 1u, kept separately. frozen model code or environment changed: scripts/oncourt-compute-fair-odds.py, scripts/tennis_hardcourt_scout.py, scripts/tennis_pricing_context.py",
-      "checked_at": "2026-12-20T11:07:01.378869+00:00",
+      "state": "AWAITING_FRESH_FORECAST",
+      "reason": "Current input revision: refreshed-context-20261024. Prior original: 0W/1L, -1.00u on 1u, kept separately. No fresh post-registration component packet; next normal forecast required.",
+      "captured": 0,
+      "checked_at": "2026-12-29T10:21:00.200122+00:00",
       "actual_stake": 0
     },
     "overdue": 0,
@@ -32988,7 +32986,7 @@
     "stake_units": 9,
     "timing_note": "Pre scheduled kickoff only; actual first serve and fill limits unverified.",
     "actual_stake": 0,
-    "generated_at": "2026-12-21T23:00:18.893852+00:00",
+    "generated_at": "2026-12-29T10:21:00.200122+00:00",
     "registered_at": "2026-10-13T20:51:52.920988+00:00",
     "next_review_at": 50,
     "recent_pending": 0,
@@ -34912,7 +34910,7 @@
     "paper_stake_per_bet": 1,
     "registered_fixtures": 449,
     "closing_price_status": "NOT_VERIFIED",
-    "result_source_sha256": "a08f6e974bfdecbd18aaf45bcf116e253666df0324b76256afc66f990db69291",
+    "result_source_sha256": "17ba2fb52fba591e7de09fd811d1029e763f34b8882e680873d9f9ba3be43116",
     "selection_exclusions": {
       "side_flip": 41,
       "market_gap": 52,
@@ -35044,7 +35042,7 @@
     "quarantined": 0,
     "stake_units": 1,
     "actual_stake": 0,
-    "generated_at": "2026-12-21T22:58:42.108240+00:00",
+    "generated_at": "2026-12-29T10:20:28.962049+00:00",
     "paired_scores": {
       "model": {
         "n": 208,
@@ -38497,7 +38495,7 @@
     "clv_mean_pct": 0.8696282352941176,
     "count_mae_v3": null,
     "count_mae_v4": null,
-    "generated_at": "2026-12-21T22:54:18+00:00",
+    "generated_at": "2026-12-29T10:19:50+00:00",
     "rows_pending": 6,
     "rows_settled": 558,
     "count_bias_v3": null,
@@ -38779,7 +38777,7 @@
     "rows_pending": 31,
     "rows_settled": 884,
     "rows_registered": 1067,
-    "generated_at_utc": "2026-12-21T22:57:54+00:00",
+    "generated_at_utc": "2026-12-29T10:20:16+00:00",
     "player_count_mae": 3.232377519379845,
     "rows_quarantined": 104,
     "rows_quote_ready": 631,
@@ -39705,10 +39703,10 @@
     "version": "most-aces-fixed-reference-v1",
     "settlement": {
       "held": {},
-      "checked_at": "2026-12-21T22:54:18.293552+00:00",
+      "checked_at": "2026-12-29T10:19:50.648174+00:00",
       "newly_settled": 0
     },
-    "generated_at": "2026-12-21T22:54:18.293552+00:00",
+    "generated_at": "2026-12-29T10:19:50.648174+00:00",
     "real_stake_units": 0
   },
   "tennis_most_aces_single": {
@@ -40681,10 +40679,10 @@
     "version": "most-aces-single-book-v1",
     "settlement": {
       "held": {},
-      "checked_at": "2026-12-21T22:54:18.293552+00:00",
+      "checked_at": "2026-12-29T10:19:50.648174+00:00",
       "newly_settled": 0
     },
-    "generated_at": "2026-12-21T22:54:18.293552+00:00",
+    "generated_at": "2026-12-29T10:19:50.648174+00:00",
     "real_stake_units": 0,
     "aggregate_eligible": false
   },
@@ -41025,7 +41023,7 @@
       "price_integrity",
       "pipeline_health"
     ],
-    "generated_at": "2026-12-21T23:24:27Z",
+    "generated_at": "2026-12-29T10:30:38Z",
     "staked_units": 282.0,
     "settled_slams": [
       "US Open"
@@ -41037,8 +41035,8 @@
   "tennis_evidence_source": {
     "status": "FRESH",
     "source": "supabase",
-    "generated_at": "2026-12-21T23:24:36Z",
-    "age_days": 0.78,
+    "generated_at": "2026-12-29T10:30:43Z",
+    "age_days": 0.36,
     "error": ""
   },
   "goalscorer_v2": {
@@ -41168,7 +41166,7 @@
     },
     "freshness": {
       "generated_at": "2026-12-08T20:51:19+00:00",
-      "age_days": 13.89,
+      "age_days": 20.93,
       "status": "STALE"
     }
   },
@@ -41178,10 +41176,13 @@
       "actual_stake": 0,
       "auto_promote": false,
       "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
-      "exclusions": {},
+      "exclusions": {
+        "exact_identity_unavailable": 26,
+        "not_new_fresh_prematch": 1
+      },
       "forecast_fixtures": 216,
       "forecast_keepers": 442,
-      "generated_at": "2026-12-22T17:54:31.257739+00:00",
+      "generated_at": "2026-12-29T17:55:33.933965+00:00",
       "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
       "name": "Keeper Watch v1",
       "new_forecasts": 0,
@@ -42926,10 +42927,12 @@
         }
       },
       "fixtures": 0,
-      "generated_at": "2026-12-22T17:54:31.369646+00:00",
+      "generated_at": "2026-12-29T17:55:34.077574+00:00",
       "holds": {},
       "paired_settled_fixtures": 0,
-      "scan_exclusions": {},
+      "scan_exclusions": {
+        "ineligible_contract_or_input": 26
+      },
       "start_at": "2026-11-17T18:55:00+00:00",
       "status": "AWAITING_FIRST_VERIFIED_BOARD"
     },
@@ -42938,31 +42941,31 @@
     "model_samples": 38426,
     "market_status": "OVER_ONLY_GOALKEEPER_SAVE_PRICES_RETURNED",
     "over_lines": 10,
-    "capture_status": "PARTIAL_CAPTURE_FAILURE",
-    "capture_checked_at": "2026-12-22T17:54:28Z",
-    "prospective_generated_at": "2026-12-22T17:54:30Z",
-    "capture_events_selected": 0,
-    "capture_events_with_lines": 0,
-    "capture_three_way_events": 0,
-    "capture_rows_observed": 0,
+    "capture_status": "CAPTURED",
+    "capture_checked_at": "2026-12-29T17:54:53Z",
+    "prospective_generated_at": "2026-12-29T17:55:32Z",
+    "capture_events_selected": 3,
+    "capture_events_with_lines": 3,
+    "capture_three_way_events": 3,
+    "capture_rows_observed": 26,
     "prospective_status": "SIGNALS_COLLECTING",
-    "priced_lines": 0,
+    "priced_lines": 27,
     "eligible_lines": 0,
     "provisional_lines": 0,
     "candidate_board_preserved": false,
     "blocker_counts": {},
-    "signals": 159,
-    "pending": 0,
-    "settled": 153,
-    "roi": 0.225897,
+    "signals": 161,
+    "pending": 1,
+    "settled": 154,
+    "roi": 0.232092,
     "clv": 0.043516,
     "clv_matched": 56,
-    "true_close_coverage": 0.366013,
+    "true_close_coverage": 0.363636,
     "promotion_gate": "BLOCKED",
     "sellable": false
   },
   "automation_budget": {
-    "generated_at": "2026-12-22T18:04:40Z",
+    "generated_at": "2026-12-29T18:58:06Z",
     "workflow_directory": ".effective-default-branch/.github/workflows",
     "status": "PASS",
     "errors": [],
@@ -43005,9 +43008,9 @@
         "requests_per_day": 7500,
         "source": "Football feed daily request ceiling used by this review",
         "note": "At most three event-list pages and 48 line-up reads per tick, gated by the 75-minute fixture window.",
-        "max_requests_in_one_hour": 306,
-        "max_requests_in_one_day": 7344,
-        "max_requests_per_week": 51408,
+        "max_requests_in_one_hour": 311,
+        "max_requests_in_one_day": 7349,
+        "max_requests_per_week": 51443,
         "status": "PASS"
       },
       "referee_booking_reads": {
@@ -43039,8 +43042,8 @@
         "source": "football_atlas_weekly.py: account quota check; 5 leagues, at most 200 fixtures each, 3 attempts per endpoint",
         "note": "Conservative request envelope, not a purchased quota or a target. Cached and already published fixtures skip history requests.",
         "max_requests_in_one_hour": 3018,
-        "max_requests_in_one_day": 3018,
-        "max_requests_per_week": 3018,
+        "max_requests_in_one_day": 3021,
+        "max_requests_per_week": 3039,
         "status": "PASS"
       },
       "odds_api_io": {
@@ -43050,9 +43053,9 @@
         "bookmaker_scope": "recreational only",
         "effective_from": "2026-07-26",
         "source": "https://docs.odds-api.io/changelog#free-tier-changes",
-        "max_requests_in_one_hour": 73,
-        "max_requests_in_one_day": 331,
-        "max_requests_per_week": 2277,
+        "max_requests_in_one_hour": 78,
+        "max_requests_in_one_day": 346,
+        "max_requests_per_week": 2382,
         "status": "PASS"
       },
       "api_football": {
@@ -43289,15 +43292,15 @@
         "models": [
           "tennis_2027_research"
         ],
-        "season_gate": "always; started by the 15-minute tennis clock, captures once per 08:15, 14:15 and 20:15 UK slot (cron is a spare); ATP and Challenger singles only; research tier of the shared meter, after GK saves and scorer reservations",
+        "season_gate": "always; started by the 15-minute tennis clock, captures once per 08:15, 14:15 and 20:15 UK slot (cron is a spare); ATP and Challenger singles, WTA and WTA 125 in their own file; research tier of the shared meter, after GK saves and scorer reservations",
         "database_mode": "shared provider allowance ledger; price files go to the private archive",
         "runs_per_week_max": 21,
         "provider_requests_per_week_max": {
           "moviodds": 21,
-          "odds_api_io": 231
+          "odds_api_io": 336
         },
         "db_reads_per_week_max": null,
-        "db_writes_per_week_max": 252
+        "db_writes_per_week_max": 357
       },
       {
         "file": "live-data-to-golden.yml",
@@ -43402,6 +43405,21 @@
         "db_writes_per_week_max": 0
       },
       {
+        "file": "odds-drop-lab.yml",
+        "models": [
+          "odds_drop_lab"
+        ],
+        "season_gate": "always; once a day after the finished betting day has had its last archive save. Paper research only.",
+        "database_mode": "private encrypted object snapshots read, one small private record object written, no database API calls",
+        "runs_per_week_max": 7,
+        "provider_requests_per_week_max": {
+          "oddspapi": 21,
+          "feed_lineups": 35
+        },
+        "db_reads_per_week_max": 0,
+        "db_writes_per_week_max": 0
+      },
+      {
         "file": "sharp-feed-health.yml",
         "models": [
           "sharp_feed_health"
@@ -43451,7 +43469,7 @@
         "goalscorer-prematch-refresh.yml",
         "tennis-softbook-capture.yml"
       ],
-      "registered_writes_per_week_max": 28308,
+      "registered_writes_per_week_max": 28413,
       "note": "Counts are bounded workflow operations, not affected-row counts. Pinnacle history remains append-only."
     },
     "local_windows_tasks": [

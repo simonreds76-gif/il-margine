@@ -1,6 +1,6 @@
 # Weekly Research Lane Report
 
-- Generated: 2026-12-22T18:12:08Z
+- Generated: 2026-12-29T19:07:18Z
 - Overall read: observe live sample
 
 ## Football Counts vNext
@@ -19,7 +19,7 @@
 - API-Football count archive: 0 fixtures; latest -; last run 15/30 requests.
 - Cross-provider agreement: 0/0 API fixtures matched; status no_overlap.
 - Team Fouls: F1 COUNT_GATE_FAIL_MARKET_BLOCKED; F2 COUNT_GATE_FAIL_EXTERNAL_GATES_BLOCKED; M2 WAIT_OR_FAIL; market prices BLOCKED; signals disabled.
-- Goalkeeper Saves v1: count PASS on 42,958 observations; discovery OVER_ONLY_GOALKEEPER_SAVE_PRICES_RETURNED (10 probe Over lines); latest capture PARTIAL_CAPTURE_FAILURE (0 events selected / 0 rows / 0 with 1X2); prospective SIGNALS_COLLECTING with 0 priced lines, 0 eligible, 0 predicted-XI research rows, 159 signals and 153 settled; blockers {}; ROI +22.6%, CLV +4.4% n=56; promotion BLOCKED.
+- Goalkeeper Saves v1: count PASS on 42,958 observations; discovery OVER_ONLY_GOALKEEPER_SAVE_PRICES_RETURNED (10 probe Over lines); latest capture CAPTURED (3 events selected / 26 rows / 3 with 1X2); prospective SIGNALS_COLLECTING with 27 priced lines, 0 eligible, 0 predicted-XI research rows, 161 signals and 154 settled; blockers {}; ROI +23.2%, CLV +4.4% n=56; promotion BLOCKED.
 Calibrated Shots [ZERO-STAKE, retained prospective cohorts]: hypothetical ROI +8.3%, settled 46, pending 27 | COLLECTING | 282 paired fixtures | version paired-market-offset-20261113-input-v6
 Opponent Shots [SHADOW]: forward 76W/85L, ROI -11.7%, pending 38 | COLLECTING_FIXED_POLICY | scan 2026-12-07T19:56:58Z
 Opponent Shots + frozen strength [RESEARCH]: historical replay ROI unknown, n=? | prospective capture UNKNOWN | review weekly; historical bets are not forward evidence.
@@ -75,9 +75,9 @@ GK half adjustment · AWAITING_FIRST_VERIFIED_BOARD · 0/0 paired fixtures settl
 ## Automation Budget
 
 - Registry status: PASS; every scheduled GitHub workflow must be registered.
-- Odds-API.io worst registered hour: 73 / 100 requests.
+- Odds-API.io worst registered hour: 78 / 100 requests.
 - Weekly reads with a fixed ceiling: 594. Additional variable reads: tennis-sharp-feed.yml, moviodds-live-windows.yml, goalscorer-prematch-refresh.yml, tennis-softbook-capture.yml.
-- Registered database write ceiling: 28308 per week.
+- Registered database write ceiling: 28413 per week.
 
 ## Tennis ML Gap-Guard Quiet Audit
 
@@ -101,7 +101,7 @@ GK half adjustment · AWAITING_FIRST_VERIFIED_BOARD · 0/0 paired fixtures settl
 
 ## Tennis Props v3 Prospective Evidence
 
-- Snapshot: 2026-12-21T22:57:53Z
+- Snapshot: 2026-12-29T10:20:16Z
 - ATP aces gate: PASS on Clay, Hard
 - Holdout MAE improvement: +3.33%
 - Prospective sample: 50 settled, 0 pending, 49 events
@@ -120,7 +120,7 @@ GK half adjustment · AWAITING_FIRST_VERIFIED_BOARD · 0/0 paired fixtures settl
 ## Tennis Aces/DF Prospective Decision
 
 Tennis Aces/DF Weekly Decision Report
-Generated UTC: 2026-12-21T23:24:27Z
+Generated UTC: 2026-12-29T10:30:38Z
 Status: COLLECTING_EVIDENCE (never auto-promoted)
 
 Sample: 282/316 settled; 3 pending (3 due, 0 future, 0 unknown); 31 void
@@ -174,7 +174,7 @@ Indoor Scout | indoor Masters, including qualifying | PAPER ONLY
 0 pending (0 overdue), 0 void, 0 quarantined. 66 captured fixtures; Brier 0.2448, log loss 0.6861. Core Strict gates; optional overlays not simulated. 1u paper, zero real stake. Capture BLOCKED at 2026-12-20T10:44:42.940947+00:00. registered implementation changed; review required
 Indoor Scout ATP250/500 | qualifying included | PAPER ONLY
 0W/0L | +0.00u on 0u | ROI awaits settled selections
-0 pending (0 overdue), 0 void, 0 quarantined. 12 captured fixtures; Brier 0.2340, log loss 0.6585 vs market 0.2484/0.6975. Core Strict gates; optional overlays not simulated. 1u paper, zero real stake. Capture WAITING_FOR_FRESH_FORECAST at 2026-12-21T23:12:30.458652+00:00. No verified post-registration component packet within two hours
+0 pending (0 overdue), 0 void, 0 quarantined. 12 captured fixtures; Brier 0.2340, log loss 0.6585 vs market 0.2484/0.6975. Core Strict gates; optional overlays not simulated. 1u paper, zero real stake. Capture WAITING_FOR_FRESH_FORECAST at 2026-12-28T22:43:15.329422+00:00. No verified post-registration component packet within two hours
 
 ELO REBUILD | retired 6 November; no new captures. Evidence retained; 8 existing fixtures pending exact settlement. Live unchanged.
 PUBLISHED ELO | separate comparison paused with shared collector; dependency review still required.
@@ -203,7 +203,7 @@ Before adjustment · 3W/2L, 5u settled, -0.527u, ROI -10.54%, 4 no-bets. Match B
 With opponent adjustment · 3W/1L, 4u settled, +0.116u, ROI +2.90%, 5 no-bets. Match Brier 0.0785, log loss 0.2979, model favourites expected 76.1%, won 88.9% (9 matches). Service log loss 0.6275, Brier 0.2185, bias -3.21 pp.
 Pinnacle no-vig · match Brier 0.0999, log loss 0.3694.
 
-Outdoor hard Masters handicaps · 0 priced, 0 completed, 0 pending, 0 void. Latest forecast contains no outdoor hard Masters singles.
+Outdoor hard Masters handicaps · 0 priced, 0 completed, 0 pending, 0 void. Capture needs review: no issued snapshot in 24 hours.
 Current handicap pricing · 0W/0L/0 pushes, 0u settled, +0.00u, ROI pending. 0 pending bets, 0 no-bets. Calibration awaiting non-push results.
 Neutral serving centre · 0W/0L/0 pushes, 0u settled, +0.00u, ROI pending. 0 pending bets, 0 no-bets. Calibration awaiting non-push results.
 Winner-anchored venue control · 0W/0L/0 pushes, 0u settled, +0.00u, ROI pending. 0 pending bets, 0 no-bets. Calibration awaiting non-push results.
@@ -214,7 +214,8 @@ Total games Current: 1W/3L/0P; -2.15u/4u; -53.75% ROI; 0 pending (0 overdue), 2 
 Total games Frozen T1: 3W/10L/0P; -7.52u/13u; -57.85% ROI; 0 pending (0 overdue), 3 excluded, 0 quarantined. Brier 0.2670, log loss 0.7278.
 Handicaps Current: 11W/10L/0P; +4.86u/21u; +23.14% ROI; 0 pending (0 overdue), 0 excluded, 0 quarantined. Brier 0.2487, log loss 0.6905.
 Handicaps Frozen T1: 10W/7L/0P; +3.86u/17u; +22.71% ROI; 0 pending (0 overdue), 3 excluded, 0 quarantined. Brier 0.2628, log loss 0.7191.
-Capture INPUT_REFRESH_REQUIRED; 1u paper, zero real stake. Reviews at 50/100 settled fixtures. ML unchanged; raw/C0 controls in Monitor.
+Capture BLOCKED; 1u paper, zero real stake. Reviews at 50/100 settled fixtures. ML unchanged; raw/C0 controls in Monitor.
+Operational review required: operational_code_changed: scripts/tennis_tournament_category.py. Last validated results retained.
 
 ATP J1 score correction | frozen forward comparison | zero real stake, no alerts
 Started 2026-11-10; 7 fixtures / 14 contracts; 7 settled fixtures.
@@ -265,7 +266,7 @@ DF control | 0W/0L, 0 pushes, 0 void, 0 pending, 0 passes | +0.00u / 0u, ROI —
 Astra Volume PAPER ONLY: 2W/2L, ROI +18.40%, 0 pending (0 overdue). Paired fixtures settled 58; review at 50 and 100. Capture WAITING_FOR_FRESH_ELIGIBLE_FORECAST at 2026-12-20T10:46:13.050842+00:00. No verified closing-price coverage.
 Hardcourt Scout | Challenger outdoor hard | PAPER ONLY
 4W / 5L | ROI +14.56% | +1.31u on 9u
-0 pending (0 overdue), 1 void, 0 quarantined. 1u hypothetical stakes; zero real stake. Review at 50 and 100 settled selections. Capture BLOCKED at 2026-12-20T11:07:01.378869+00:00. Input revision refreshed-context-20261024; current cohort only. Current input revision: refreshed-context-20261024. Prior original: 0W/1L, -1.00u on 1u, kept separately. frozen model code or environment changed: scripts/oncourt-compute-fair-odds.py, scripts/tennis_hardcourt_scout.py, scripts/tennis_pricing_context.py Report 2026-12-21T23:00:18.893852+00:00. Historical +22.65% replay excluded; closing prices unverified.
+0 pending (0 overdue), 1 void, 0 quarantined. 1u hypothetical stakes; zero real stake. Review at 50 and 100 settled selections. Capture AWAITING_FRESH_FORECAST at 2026-12-29T10:21:00.200122+00:00. Input revision refreshed-context-20261024; current cohort only. Current input revision: refreshed-context-20261024. Prior original: 0W/1L, -1.00u on 1u, kept separately. No fresh post-registration component packet; next normal forecast required. Report 2026-12-29T10:21:00.200122+00:00. Historical +22.65% replay excluded; closing prices unverified.
 Fable correction alongside Scout | same forward cohort | PAPER ONLY
 Scout baseline: 4W/4L, +2.31u/8u, ROI +28.88%; 0 pending, 0 void, 0 quarantined. Brier 0.2418; log loss 0.6777; predicted 51.0% / observed 53.6%.
 Fable frozen: 3W/4L, -0.67u/7u, ROI -9.64%; 0 pending, 0 void, 0 quarantined. Brier 0.2581; log loss 0.7284; predicted 50.2% / observed 53.6%.
