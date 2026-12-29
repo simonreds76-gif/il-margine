@@ -262,6 +262,17 @@ def publish(checkout, version, status, save):
     save()
 
 
+def update_checkout(checkout, sleep=time.sleep):
+    """Bring the publication copy up to date. A pull that is only slow gets a second try; any other error stops."""
+    for last in (False, True):
+        try:
+            return run(['git', 'pull', '--ff-only', 'origin', BRANCH], checkout, timeout=300)
+        except subprocess.TimeoutExpired:
+            if last:
+                raise
+            sleep(20)
+
+
 def refresh(config, dry_run=False):
     state = Path(config['stateDirectory'])
     checkout = Path(config['checkout'])
@@ -281,7 +292,7 @@ def refresh(config, dry_run=False):
             run(['git', 'sparse-checkout', 'set', 'scripts', 'src/data', 'src/components/return-atlas', 'public/return-atlas'], checkout, timeout=600)
         if run(['git', 'status', '--porcelain', '--untracked-files=no'], checkout).strip():
             raise RuntimeError('Isolated publication checkout has uncommitted changes; preserving it for review')
-        run(['git', 'pull', '--ff-only', 'origin', BRANCH], checkout, timeout=180)
+        update_checkout(checkout)
         run(['git', 'sparse-checkout', 'add', 'public/tennis-matchup', 'config'], checkout)
         as_of = date.today().isoformat()
         current_year = date.today().year
