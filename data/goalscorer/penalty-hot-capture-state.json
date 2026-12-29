@@ -452,8 +452,8 @@
     "15735216157255276497": "2026-12-28",
     "1538640240193079167": "2026-12-28"
   },
-  "updated_at": "2026-12-28T22:54:40.839702+00:00",
-  "checked_this_run": 1,
+  "updated_at": "2026-12-29T00:39:05.062208+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20128,6 +20128,84 @@
       "verified_at": "2026-12-28T21:06:42.334420+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "6243784166924892929": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "6243784166924892929",
+        "home": {
+          "id": 306,
+          "name": "Hull City"
+        },
+        "away": {
+          "id": 357,
+          "name": "Leeds United"
+        },
+        "status": {
+          "utcTime": "2026-12-29T19:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-29",
+      "report_key": "6243784166924892929",
+      "state": "pending",
+      "first_seen": "2026-12-29T00:39:05.062208+00:00",
+      "pending_since": "2026-12-29T00:39:05.062208+00:00"
+    },
+    "15076272884798759125": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "15076272884798759125",
+        "home": {
+          "id": 367,
+          "name": "Tottenham Hotspur"
+        },
+        "away": {
+          "id": 331,
+          "name": "Brighton & Hove Albion"
+        },
+        "status": {
+          "utcTime": "2026-12-29T19:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-29",
+      "report_key": "15076272884798759125",
+      "state": "pending",
+      "first_seen": "2026-12-29T00:39:05.062208+00:00",
+      "pending_since": "2026-12-29T00:39:05.062208+00:00"
+    },
+    "13585963151782109871": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "13585963151782109871",
+        "home": {
+          "id": 368,
+          "name": "Everton"
+        },
+        "away": {
+          "id": 382,
+          "name": "Manchester City"
+        },
+        "status": {
+          "utcTime": "2026-12-29T20:15Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-29",
+      "report_key": "13585963151782109871",
+      "state": "pending",
+      "first_seen": "2026-12-29T00:39:05.062208+00:00",
+      "pending_since": "2026-12-29T00:39:05.062208+00:00"
     }
   },
   "schema_version": 2,
@@ -21116,7 +21194,7 @@
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-28T20:25:04.647821+00:00",
+      "checked_at": "2026-12-29T00:39:05.062208+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21142,17 +21220,28 @@
     },
     "20261228": {
       "ok": true,
-      "checked_at": "2026-12-28T22:54:40.839702+00:00",
+      "checked_at": "2026-12-29T00:39:05.062208+00:00",
       "expected": 0,
       "match_ids": [],
+      "missing_known_ids": []
+    },
+    "20261229": {
+      "ok": true,
+      "checked_at": "2026-12-29T00:39:05.062208+00:00",
+      "expected": 3,
+      "match_ids": [
+        "13585963151782109871",
+        "15076272884798759125",
+        "6243784166924892929"
+      ],
       "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 453,
+    "expected": 456,
     "linked_duplicate_ids": 3,
     "verified": 451,
-    "pending": 2,
+    "pending": 5,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
