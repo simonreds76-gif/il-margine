@@ -1,19 +1,19 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 0,
+    "history_rows_added": 31,
     "saved_ladders": {
-      "events_with_saved_ladder": 3,
+      "events_with_saved_ladder": 0,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 37
+    "shown_not_counted": 31
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 0,
+      "events_with_observed_save_markets": 3,
       "events_with_save_markets": 3,
-      "named_player_lines": 37,
+      "named_player_lines": 31,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
@@ -80,10 +80,10 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 42,
+      "current_quotes": 44,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 2,
+      "price_or_status_changes": 6,
       "rules": "unverified"
     },
     "matched": 3,
@@ -94,17 +94,21 @@
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221542": "2026-12-29T16:34:44Z",
-    "72221546": "2026-12-29T16:34:44Z",
-    "72221554": "2026-12-29T16:34:44Z"
+    "72221542": "2026-12-29T17:54:53Z",
+    "72221546": "2026-12-29T17:54:53Z",
+    "72221554": "2026-12-29T17:54:53Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 3,
   "events_supported": 3,
   "events_with_lines": 3,
-  "generated_at": "2026-12-29T16:34:44Z",
+  "generated_at": "2026-12-29T17:54:53Z",
   "keeper_display_coverage": {
-    "fixtures": {},
+    "fixtures": {
+      "72221542": "public_card_unavailable",
+      "72221546": "public_card_unavailable",
+      "72221554": "public_card_unavailable"
+    },
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -131,7 +135,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 238,
+  "market_inventory_rows_added": 241,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -161,6 +165,7 @@
     "ML HT",
     "Odd/Even",
     "Player Fouls",
+    "Player Headed Shots on Target",
     "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
     "Player Saves",
@@ -188,54 +193,65 @@
   ],
   "moviodds_source": {
     "errors": [],
-    "excluded": {},
+    "excluded": {
+      "conflicting_quotes": 0
+    },
     "failing_since": null,
-    "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 0,
+    "goalkeeper_coverage_status": "COMPLETE",
+    "goalkeeper_display_only": 31,
     "goalkeeper_fixture_coverage": [
       {
         "away": "Leeds United",
         "event_id": "72221546",
         "home": "Hull City",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-29T17:54:52.7711912Z",
+        "quote_count": 5,
+        "source_event_id": "206330089",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Brighton & Hove Albion",
         "event_id": "72221554",
         "home": "Tottenham Hotspur",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-29T17:54:52.765237216Z",
+        "quote_count": 10,
+        "source_event_id": "206330092",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Manchester City",
         "event_id": "72221542",
         "home": "Everton FC",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-29T17:54:38.295073794Z",
+        "quote_count": 16,
+        "source_event_id": "206330099",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       }
     ],
-    "goalkeeper_match_checks": {},
+    "goalkeeper_match_checks": {
+      "invalid_contract": 1,
+      "ladder_with_invalid_rung": 5
+    },
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 0,
+    "market_count": 6,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 3,
+      "deferred_outside_window": 0,
       "errors": {},
-      "read": 0,
-      "requests": 1,
+      "read": 3,
+      "requests": 4,
       "wrong_fixture": 0
     },
-    "quote_count": 0,
-    "received_at": "2026-12-29T16:34:50.989394+00:00",
-    "requests": 2,
+    "quote_count": 226,
+    "received_at": "2026-12-29T17:55:05.006189+00:00",
+    "requests": 5,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "NO_VERIFIED_MARKETS"
+    "status": "OK"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
