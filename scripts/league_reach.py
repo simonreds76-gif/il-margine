@@ -29,6 +29,7 @@ FIELDS = {"total_shots": "shots", "shots_on_target": "shots on target", "fouls":
           "total_tackle": "tackles", "saves": "saves", "yellow_card": "cards"}
 SEASONS = (("2026/27", "2026-08-15", "2026-12-28"), ("2025/26", "2025-08-15", "2026-05-20"), ("2024/25", "2024-08-15", "2025-05-20"))
 MATCHES = 3
+WHOLE_MATCH = ("(result)", "(fulltime)")   # the provider uses the first for shots and fouls, the second for scorers
 
 
 def spread(rows, n=MATCHES):
@@ -54,7 +55,7 @@ def played(rows, tournament, word):
 def kinds(look):
     """Player markets with a real price before kick-off: [players, hours before kick-off of the first price]."""
     return {k.split(" (")[0]: [m["players"], m["first_active_hours_before"]] for k, m in look.items()
-            if m["first_active_hours_before"] is not None and "(fulltime)" in k}
+            if m["first_active_hours_before"] is not None and k.endswith(WHOLE_MATCH)}
 
 
 def past_odds(client, catalogue, book, matches, temp):

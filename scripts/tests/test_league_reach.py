@@ -42,8 +42,10 @@ class Odds(unittest.TestCase):
         self.assertEqual(reach.played([dict(rows[0], statusId=1)], 18, "championship"), [])
 
     def test_kinds_only_count_with_a_price_before_kickoff(self):
-        look = {"players-shots (fulltime)": {"players": 20, "first_active_hours_before": 30.5}, "players-tackles (fulltime)": {"players": 3, "first_active_hours_before": None}}
-        self.assertEqual(reach.kinds(look), {"players-shots": [20, 30.5]})
+        # The provider's own words: the whole match is "result" for shots and fouls, and "fulltime" for goalscorers.
+        look = {"players-shots (result)": {"players": 20, "first_active_hours_before": 30.5}, "players-tackles (result)": {"players": 3, "first_active_hours_before": None},
+                "players-shots (p1)": {"players": 9, "first_active_hours_before": 9.0}, "players-anytimegoalscorer (fulltime)": {"players": 50, "first_active_hours_before": 72.5}}
+        self.assertEqual(reach.kinds(look), {"players-shots": [20, 30.5], "players-anytimegoalscorer": [50, 72.5]})
 
 
 class Grosvenor(unittest.TestCase):
