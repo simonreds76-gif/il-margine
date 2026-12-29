@@ -1,6 +1,6 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 16,
+    "history_rows_added": 37,
     "saved_ladders": {
       "events_with_saved_ladder": 3,
       "ladders_dropped": 0,
@@ -18,10 +18,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 0,
+      "events_with_save_markets": 3,
       "named_player_lines": 0,
-      "status": "NO_SAVE_MARKETS",
-      "unnamed_or_team_lines": 0
+      "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
+      "unnamed_or_team_lines": 25
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -67,65 +67,48 @@
       "unnamed_or_team_lines": 0
     }
   },
-  "capture_errors": [
-    "catalog:england-premier-league:HTTPError"
-  ],
-  "capture_mode": "close",
+  "capture_errors": [],
+  "capture_mode": "publication",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 0,
+      "attempted": 9,
       "legacy_fallbacks": 0,
-      "matched": 0
+      "matched": 9
     },
     "deferred": [],
-    "errors": [
-      "catalog:england-premier-league:HTTPError"
-    ],
+    "errors": [],
     "headed_goal_research": {
-      "current_quotes": 25,
+      "current_quotes": 42,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 0,
+      "price_or_status_changes": 8,
       "rules": "unverified"
     },
-    "matched": 0,
-    "missing": [
-      {
-        "id": "72221542",
-        "reason": "no_exact_fixture"
-      },
-      {
-        "id": "72221546",
-        "reason": "no_exact_fixture"
-      },
-      {
-        "id": "72221554",
-        "reason": "no_exact_fixture"
-      }
-    ],
-    "requests": 1,
-    "rows": 0
+    "matched": 3,
+    "missing": [],
+    "requests": 4,
+    "rows": 270
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221542": "2026-12-28T21:54:18Z",
-    "72221546": "2026-12-28T21:54:18Z",
-    "72221554": "2026-12-28T21:54:18Z"
+    "72221542": "2026-12-29T09:59:09Z",
+    "72221546": "2026-12-29T09:59:09Z",
+    "72221554": "2026-12-29T09:59:09Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 3,
   "events_supported": 3,
-  "events_with_lines": 0,
-  "generated_at": "2026-12-28T21:54:18Z",
+  "events_with_lines": 3,
+  "generated_at": "2026-12-29T09:59:09Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-28T19:13:20Z",
+  "last_publication_at": "2026-12-29T09:59:09Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -133,7 +116,7 @@
     },
     "epl": {
       "selected": 3,
-      "with_prices": 0
+      "with_prices": 3
     },
     "la-liga": {
       "selected": 0,
@@ -148,8 +131,9 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 208,
+  "market_inventory_rows_added": 238,
   "market_names_observed": [
+    "Anytime Assist",
     "Anytime Goalscorer",
     "Bookings Totals",
     "Bookings Totals Away",
@@ -169,6 +153,8 @@
     "European Handicap",
     "First Goalscorer",
     "First Team To Score",
+    "Goalkeeper Saves Away",
+    "Goalkeeper Saves Home",
     "Half Time / Full Time",
     "ML",
     "ML 2H",
@@ -208,14 +194,6 @@
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
-        "away": "Manchester City",
-        "event_id": "72221542",
-        "home": "Everton FC",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
         "away": "Leeds United",
         "event_id": "72221546",
         "home": "Hull City",
@@ -227,6 +205,14 @@
         "away": "Brighton & Hove Albion",
         "event_id": "72221554",
         "home": "Tottenham Hotspur",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Manchester City",
+        "event_id": "72221542",
+        "home": "Everton FC",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -244,7 +230,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-28T21:54:23.805562+00:00",
+    "received_at": "2026-12-29T09:59:15.969453+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -255,16 +241,9 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 0,
-  "rows_observed": 0,
+  "rows_added": 25,
+  "rows_observed": 25,
   "selected_events": [
-    {
-      "away": "Manchester City",
-      "competition": "England - Premier League",
-      "home": "Everton FC",
-      "id": 72221542,
-      "kickoff_at": "2026-12-29T20:15:00Z"
-    },
     {
       "away": "Leeds United",
       "competition": "England - Premier League",
@@ -278,8 +257,15 @@
       "home": "Tottenham Hotspur",
       "id": 72221554,
       "kickoff_at": "2026-12-29T19:30:00Z"
+    },
+    {
+      "away": "Manchester City",
+      "competition": "England - Premier League",
+      "home": "Everton FC",
+      "id": 72221542,
+      "kickoff_at": "2026-12-29T20:15:00Z"
     }
   ],
-  "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 0
+  "status": "CAPTURED",
+  "three_way_events": 3
 }

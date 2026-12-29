@@ -1,5 +1,1487 @@
 {
-  "captured_at": "2026-12-28T21:54:18Z",
-  "contracts": [],
+  "captured_at": "2026-12-29T09:59:09Z",
+  "contracts": [
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.13
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735093494",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735093494,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473152838,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1130,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2735093494,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "1/8",
+              "oddsAmerican": "-770",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.38
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735093500",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735093500,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473152850,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1380,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2735093500,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "4/11",
+              "oddsAmerican": "-265",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.95
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735093507",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735093507,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473152864,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1950,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2735093507,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "19/20",
+              "oddsAmerican": "-106",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.88
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735113857",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735113857,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473111476,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2880,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2735113857,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "15/8",
+              "oddsAmerican": "188",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 2.1
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735113863",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735113863,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473111488,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2100,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2735113863,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "110",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.42
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735121942",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735121942,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473108581,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1420,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2735121942,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "21/50",
+              "oddsAmerican": "-240",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 3.45
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735121962",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735121962,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Leeds United (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473108621,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3450,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2735121962,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "49/20",
+              "oddsAmerican": "245",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221546",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 4.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072677",
+        "source_offer_id": "2735177143",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072677.json",
+        "updatedAt": "2026-12-28T21:12:55Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735177143,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Hull City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072677,
+          "outcomes": [
+            {
+              "id": 4473318285,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4400,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2735177143,
+              "changedDate": "2026-12-28T21:12:55Z",
+              "oddsFractional": "17/5",
+              "oddsAmerican": "340",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 2.55
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735087888",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:52Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735087888,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473158901,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2550,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2735087888,
+              "changedDate": "2026-12-29T07:15:52Z",
+              "oddsFractional": "31/20",
+              "oddsAmerican": "155",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.17
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735087906",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:53Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735087906,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473158937,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1170,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2735087906,
+              "changedDate": "2026-12-29T07:15:53Z",
+              "oddsFractional": "1/6",
+              "oddsAmerican": "-590",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 2.15
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735087907",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:53Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735087907,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473158939,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2150,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2735087907,
+              "changedDate": "2026-12-29T07:15:53Z",
+              "oddsFractional": "23/20",
+              "oddsAmerican": "115",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 5.2
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735087908",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:53Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735087908,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473158941,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 5200,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2735087908,
+              "changedDate": "2026-12-29T07:15:53Z",
+              "oddsFractional": "21/5",
+              "oddsAmerican": "420",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.24
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735133724",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:53Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735133724,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473125770,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1240,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2735133724,
+              "changedDate": "2026-12-29T07:15:53Z",
+              "oddsFractional": "6/25",
+              "oddsAmerican": "-420",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.52
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735133750",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:52Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735133750,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473125822,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1520,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2735133750,
+              "changedDate": "2026-12-29T07:15:52Z",
+              "oddsFractional": "13/25",
+              "oddsAmerican": "-195",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.7
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735139595",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:52Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735139595,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473155884,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1700,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2735139595,
+              "changedDate": "2026-12-29T07:15:52Z",
+              "oddsFractional": "7/10",
+              "oddsAmerican": "-143",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 3.3
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735139606",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:53Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735139606,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Tottenham (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473155906,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3300,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2735139606,
+              "changedDate": "2026-12-29T07:15:53Z",
+              "oddsFractional": "23/10",
+              "oddsAmerican": "230",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221554",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 4.1
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072683",
+        "source_offer_id": "2735139609",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072683.json",
+        "updatedAt": "2026-12-29T07:15:52Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735139609,
+          "closed": "2026-12-29T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Brighton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072683,
+          "outcomes": [
+            {
+              "id": 4473155912,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4100,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2735139609,
+              "changedDate": "2026-12-29T07:15:52Z",
+              "oddsFractional": "3/1",
+              "oddsAmerican": "310",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.32
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735125143",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T09:13:31Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735125143,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473150524,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1320,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2735125143,
+              "changedDate": "2026-12-29T09:13:31Z",
+              "oddsFractional": "8/25",
+              "oddsAmerican": "-315",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.74
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735127773",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T09:13:31Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735127773,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473138999,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1740,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2735127773,
+              "changedDate": "2026-12-29T09:13:31Z",
+              "oddsFractional": "8/11",
+              "oddsAmerican": "-136",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.48
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735127789",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T02:51:27Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735127789,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473139031,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2480,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2735127789,
+              "changedDate": "2026-12-29T02:51:27Z",
+              "oddsFractional": "29/20",
+              "oddsAmerican": "148",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.43
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735127813",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T09:10:00Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735127813,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473139080,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1430,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2735127813,
+              "changedDate": "2026-12-29T09:10:00Z",
+              "oddsFractional": "21/50",
+              "oddsAmerican": "-235",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 3.7
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735136636",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T02:51:27Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735136636,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473123881,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3700,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2735136636,
+              "changedDate": "2026-12-29T02:51:27Z",
+              "oddsFractional": "27/10",
+              "oddsAmerican": "270",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 2.17
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735136658",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T09:13:31Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735136658,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473123926,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2170,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2735136658,
+              "changedDate": "2026-12-29T09:13:31Z",
+              "oddsFractional": "23/20",
+              "oddsAmerican": "117",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 3.6
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735136659",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T09:13:31Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735136659,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Manchester City (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4473123928,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3600,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2735136659,
+              "changedDate": "2026-12-29T09:13:31Z",
+              "oddsFractional": "13/5",
+              "oddsAmerican": "260",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221542",
+      "home": "Everton FC",
+      "away": "Manchester City",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 6.5,
+            "over": 5.5
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072778",
+        "source_offer_id": "2735453365",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072778.json",
+        "updatedAt": "2026-12-29T09:10:07Z",
+        "captured_at": "2026-12-29T09:59:09+00:00",
+        "raw_offer": {
+          "id": 2735453365,
+          "closed": "2026-12-29T20:15:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Everton (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072778,
+          "outcomes": [
+            {
+              "id": 4474292816,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 5500,
+              "line": 6500,
+              "type": "OT_OVER",
+              "betOfferId": 2735453365,
+              "changedDate": "2026-12-29T09:10:07Z",
+              "oddsFractional": "9/2",
+              "oddsAmerican": "450",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED"
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    }
+  ],
   "reason": "Home/away contracts are mapped to the unique expected/confirmed goalkeeper on the same fixture and side by the shadow scorer. Combined contracts remain excluded."
 }

@@ -1,11 +1,11 @@
 {
-  "observed_at": "2026-12-28T19:12:46.019320+00:00",
-  "window_start": "2026-12-07T00:00:00+00:00",
+  "observed_at": "2026-12-29T09:58:31.746377+00:00",
+  "window_start": "2026-12-08T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "150950e993f6d6ad2c0999fabaecc3fc05827a20dca7b64f5d52ea85e12bdf51",
+      "sha256": "7b348c7815c83dcf47b5236e0a7d0a283dcaa19b18dda12b4255ac4d61887576",
       "days": {
         "20261212": {
           "observed_at": "2026-12-14T09:57:15.736410+00:00",
@@ -395,7 +395,7 @@
           ]
         },
         "20261227": {
-          "observed_at": "2026-12-28T19:12:46.019320+00:00",
+          "observed_at": "2026-12-29T09:58:31.746377+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261227&limit=1000",
           "sha256": "f8bca5c647aed1b5239ca848e3627882aee15326000a2ce2bf520a12faf8d4d6",
           "complete_day": true,
@@ -438,6 +438,14 @@
               "away_id": "359"
             }
           ]
+        },
+        "20261229": {
+          "observed_at": "2026-12-29T09:58:31.746377+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261229&limit=1000",
+          "sha256": "cfdcb86848d7fbf70ece2c3b34cb6aa4f5bddeaa414694fbb21961f9970f5b0e",
+          "complete_day": false,
+          "empty_calendar_day": false,
+          "completed": []
         }
       },
       "completed": [
@@ -1646,41 +1654,8 @@
     "serie-a": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard",
-      "sha256": "0564d1fea4030af7f0825fa65f34572505819043beb1f75069372e024c5d7d9a",
+      "sha256": "d660932b7fbe7a87c140cbed5f9d3e681b22cccf011aa12e370ab65f55b99c49",
       "days": {
-        "20261207": {
-          "observed_at": "2026-12-09T09:55:19.288346+00:00",
-          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207&limit=1000",
-          "sha256": "f2d3649025d3de4808977fb4d07544ec19f7e836f5c2d4572eebc9bcd54c81cb",
-          "complete_day": true,
-          "empty_calendar_day": false,
-          "completed": [
-            {
-              "date": "2026-12-07",
-              "league": "serie-a",
-              "event_id": "401875011",
-              "kickoff": "2026-12-07T17:30:00+00:00",
-              "home_team": "Venezia",
-              "home_goals": 2,
-              "home_id": "17530",
-              "away_team": "Sassuolo",
-              "away_goals": 1,
-              "away_id": "3997"
-            },
-            {
-              "date": "2026-12-07",
-              "league": "serie-a",
-              "event_id": "401875107",
-              "kickoff": "2026-12-07T19:45:00+00:00",
-              "home_team": "Fiorentina",
-              "home_goals": 3,
-              "home_id": "109",
-              "away_team": "Cagliari",
-              "away_goals": 1,
-              "away_id": "2925"
-            }
-          ]
-        },
         "20261211": {
           "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261211&limit=1000",
@@ -3071,29 +3046,8 @@
     "la-liga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard",
-      "sha256": "058f037411ddd3db42dd85f30cbee4b76f23ae4c7c2f3c2ff4efa45408671412",
+      "sha256": "8199f5cea86500694093bca91fd18d82107c6a66e161588ec6801a3af985cf6c",
       "days": {
-        "20261207": {
-          "observed_at": "2026-12-09T09:55:19.288346+00:00",
-          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=1000",
-          "sha256": "7f183aae49426a7be1b8b8669987c221a2e74c1dddece45d8262c824c577f878",
-          "complete_day": true,
-          "empty_calendar_day": false,
-          "completed": [
-            {
-              "date": "2026-12-07",
-              "league": "la-liga",
-              "event_id": "401882778",
-              "kickoff": "2026-12-07T20:00:00+00:00",
-              "home_team": "Sevilla",
-              "home_goals": 6,
-              "home_id": "243",
-              "away_team": "M\u00e1laga",
-              "away_goals": 1,
-              "away_id": "99"
-            }
-          ]
-        },
         "20261209": {
           "observed_at": "2026-12-11T01:37:34.697797+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=1000",
@@ -5564,7 +5518,7 @@
     "ligue-1": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
-      "sha256": "bf4b34a567e30428fc27ff6520f21ef80924803912f1e6bea2ee43978bf10a8c",
+      "sha256": "fb159d7192df5f7565a99174910b9bdff1362e3e9ec246c82ba5dadf380a8e59",
       "days": {
         "20261211": {
           "observed_at": "2026-12-13T22:26:20.219352+00:00",
