@@ -38,7 +38,7 @@ function Landed({ row }: { row: Row }) {
 
 function Hits({ row }: { row: Row }) {
   if (!row.landed) return null;
-  return <span className={`block text-xs ${row.rare ? "text-amber-200" : "text-slate-400"}`}>{row.landed[0]} of last {row.landed[1]} starts{row.rare && ", rare"}</span>;
+  return <span className={`block text-xs ${row.rare || row.seldom ? "text-amber-200" : "text-slate-400"}`}>{row.landed[0]} of last {row.landed[1]} starts{row.whole && `, ${row.whole[0]} of ${row.whole[1]} in all`}{row.seldom ? ", never a tip" : row.rare && ", rare"}</span>;
 }
 
 function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
@@ -130,7 +130,12 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
         <p className="max-w-3xl leading-relaxed text-amber-200">Tackles did well in tests only with Bet365&apos;s substitute rule. On the player alone they about broke even (+1% on 508 bets).</p>
       )}
       {row.role && <p className="max-w-3xl leading-relaxed text-slate-300">{positionLine(row.role)}</p>}
-      {row.rare && row.landed && (
+      {row.seldom && row.whole && (
+        <p className="max-w-3xl leading-relaxed text-amber-200">
+          Never a tip: he beat this line in only {row.whole[0]} of all his {row.whole[1]} starts, under 10%, so it stays a C whatever the value.
+        </p>
+      )}
+      {row.rare && !row.seldom && row.landed && (
         <p className="max-w-3xl leading-relaxed text-amber-200">
           Rare: he beat this line in only {row.landed[0]} of his last {row.landed[1]} starts, so it is never better than a B.
         </p>
@@ -311,7 +316,7 @@ export default function Board({ snapshot, saves, badges, bases, post }: {
       <section aria-label="How grades did in tests" className="mt-6 rounded-xl border border-slate-700 p-4 text-sm">
         <h2 className="font-semibold">What the grades mean</h2>
         <p className="mt-1 max-w-3xl leading-relaxed text-slate-300">
-          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B. Before the teams are out, no player under 75% likely to start is an A. Shots and shots on target of the same player are one tip: the one with less value drops to a C.
+          Size of the edge at the odds shown. Results are past test bets at Grosvenor&apos;s first odds, January to October 2026. The grade limits were set after seeing them, so today&apos;s signals still have to prove it. A player who beat the line in 4 of his last 20 starts or fewer is marked rare and is never better than a B. One who beat it in fewer than 10% of all his starts, 30 or more on record, stays a C and is never a tip. Before the teams are out, no player under 75% likely to start is an A. Shots and shots on target of the same player are one tip: the one with less value drops to a C.
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-3">
           {(["A", "B", "C"] as const).map((g) => {
