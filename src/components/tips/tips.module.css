@@ -136,6 +136,7 @@ a.row:focus-visible { outline: 2px solid #8ce5bd; outline-offset: -3px; }
 
 /* How to read a tip */
 .guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 34px; margin-top: 18px; padding: 24px 26px; border: 1px solid #2b3c46; border-radius: 18px; background: #121c24; }
+.guide .full { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #2b3c46; scroll-margin-top: 90px; }
 .guide h3 { margin: 0; font-size: 17px; font-weight: 680; color: #f1f5f9; }
 .guide p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.65; color: #b4c4cf; }
 

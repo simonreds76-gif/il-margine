@@ -256,7 +256,7 @@ export default function PlayerProps({
 
       <section id="picks" className={styles.section} aria-labelledby="picks-title">
         <h2 id="picks-title">Open tips</h2>
-        <p>Odds as they were when we posted the tip. 1u is your normal stake.</p>
+        <p>Odds as they were when we posted the tip. 1u is your normal stake. If a player does not start, the tip is void: <a href="#not-starting" className={styles.link}>what to do with your bet</a>.</p>
         {loading ? <p className={styles.empty} role="status">Loading the tips.</p>
           : filteredPending.length > 0 ? <OpenMatchTips bets={filteredPending} />
           : <p className={styles.empty}><strong>No open tips{activeLeague === "all" ? "" : ` for ${activeName}`} right now</strong>New ones appear here as soon as we post them.</p>}
@@ -280,6 +280,7 @@ export default function PlayerProps({
           <div><h3>The line</h3><p>A player prop is a bet on one player’s numbers in a match. Over 1.5 shots needs two or more. Over 3.5 saves needs four or more. Shots and shots on target are different bets.</p></div>
           <div><h3>The odds</h3><p>The price matters as much as the player. If your bookmaker now offers less than we posted, the same bet is worth less, and it can stop being worth it at all.</p></div>
           <div><h3>The record</h3><p>ROI is profit divided by the units staked. Look at the number of bets first: 20 good results can be luck, 500 tell you much more.</p></div>
+          <div id="not-starting" className={styles.full}><h3>If the player does not start</h3><p>We count the tip as void: no win and no loss, even if he comes on later. Many bookmakers refund the bet too, but not all of them do, so read the rule before you bet. If yours lets the bet stand, check the line-ups, usually out 60 to 75 minutes before kick-off, and cash out before the match starts if you can.</p></div>
         </div>
       </section>
 
