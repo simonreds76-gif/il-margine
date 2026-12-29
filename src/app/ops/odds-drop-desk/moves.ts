@@ -412,6 +412,67 @@ export function reversedIn(m: Move, points: Tick[] | undefined, window = 600000,
   return hit ? Math.round((hit.t - at) / 1000) : null;
 }
 
+// Seconds since the same book last had these odds or lower, when that was
+// within ten minutes of the drop. The feed jumping up and back again, which
+// reads as a big drop but is not one. Null for a real step down.
+export function flickerOf(m: Move, points: Tick[] | undefined, window = 600000) {
+  const price = Number(m.new);
+  if (m.kind !== "price" || !(Number(m.drop) > 0) || !(price > 1)) return null;
+  const at = Math.round(m.received * 1000);
+  const had = (points ?? []).findLast((p) => p.t < at && p.t >= at - window && p.price <= price + 0.0005);
+  return had ? Math.round((at - had.t) / 1000) : null;
+}
+
+// What happened after a move, by the books' own change times, which the desk
+// shows everywhere: each book's odds then and at the latest scan, and every
+// odds move of the match since. One scan can bring moves from both sides of
+// the signal, so the order is never taken from when we recorded them.
+export type AfterBook = {
+  book: string;
+  then: number | null;
+  now: number;
+  low: number;
+  high: number;
+  moves: number;
+};
+export function afterSignal(signal: Move, series: { book: string; points: Tick[] }[], moves: Move[]) {
+  if (signal.kind !== "price") return null;
+  const at = Math.round(signal.received * 1000);
+  const id = selection(signal);
+  const list = moves
+    .filter((m) => m.kind === "price" && m.quoted > signal.quoted)
+    .sort((a, b) => b.quoted - a.quoted || b.received - a.received);
+  const own = list.filter((m) => selection(m) === id);
+  const books = series.flatMap(({ book, points }): AfterBook[] => {
+    const last = points.at(-1);
+    if (!last) return [];
+    const since = own.filter((m) => m.book === book);
+    // A change from before the signal that only a later scan brought in.
+    const late = moves
+      .filter((m) => m.book === book && selection(m) === id && m.kind === "price")
+      .filter((m) => m.quoted <= signal.quoted && m.received > signal.received)
+      .sort((a, b) => b.quoted - a.quoted)[0];
+    const then =
+      book === signal.book
+        ? Number(signal.new)
+        : since.length
+          ? Number(since.at(-1)!.old)
+          : late
+            ? Number(late.new)
+            : standing(points, at);
+    const from = late ? Math.round(late.received * 1000) : at;
+    const seen = [
+      ...(then == null ? [] : [then]),
+      ...since.map((m) => Number(m.new)),
+      ...points.filter((p) => p.t > from).map((p) => p.price),
+      last.price,
+    ];
+    return [{ book, then, now: last.price, low: Math.min(...seen), high: Math.max(...seen), moves: since.length }];
+  });
+  const until = Math.max(at, ...series.map((x) => x.points.at(-1)?.t ?? 0));
+  return { at, until, books, own: own.length, other: list.length - own.length, list };
+}
+
 // How far below the lowest of the other books the new odds were at that
 // moment, in %. Needs two or more other books with a record then. Null when
 // the move is in line with the market.

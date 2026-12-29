@@ -7,6 +7,7 @@ import {
   chartPoints,
   context,
   fixture,
+  flickerOf,
   nowOf,
   outOfLine,
   reversedIn,
@@ -99,6 +100,8 @@ export type DeskRow = Base &
     tag?: "low" | "pullback";
     // Seconds until the same book put the odds back.
     undone?: number;
+    // Seconds since the same book last had these odds: a jump in its feed.
+    flicker?: number;
     // % below the lowest of the other books at that moment.
     below?: number;
     // The odds at this book now, against the move.
@@ -338,6 +341,7 @@ export function buildRow(m: Move, index: Index, now: number): Omit<DeskRow, "spa
   const state = nowOf(m, points);
   const kind = context(m, points)?.kind;
   const undone = reversedIn(m, points);
+  const flicker = flickerOf(m, points);
   const below =
     m.kind === "price" && Number(m.drop) > 0
       ? outOfLine(
@@ -369,6 +373,7 @@ export function buildRow(m: Move, index: Index, now: number): Omit<DeskRow, "spa
     quoted: m.quoted,
     ...((kind === "low" || kind === "pullback") && { tag: kind }),
     ...(undone != null && { undone }),
+    ...(flicker != null && { flicker }),
     ...(below != null && { below }),
     ...(state && { now: { price: state.price, state: state.state } }),
     ...(day != null && { day: (day < 0 ? "−" : "+") + Math.abs(day).toFixed(1) + "%" }),
