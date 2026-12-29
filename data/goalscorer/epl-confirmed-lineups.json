@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Jordan Pickford",
         "Jake O'Brien",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-29T20:15:00+00:00",
       "home_team": "Everton",
       "away_team": "Manchester City",
-      "observed_at": "2026-12-29T19:26:29.945091+00:00",
-      "changed_at": "2026-12-29T19:26:29.945091+00:00",
+      "observed_at": "2026-12-29T19:56:15.234934+00:00",
+      "changed_at": "2026-12-29T19:56:15.234934+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-5cbbe471ad9aa4fbf7b717d3",
+        "kickoff_utc": "2026-12-29T20:15:00+00:00",
+        "lineup_fingerprint": "bf1d8c48940ac762112b",
+        "home": "4-2-3-1",
+        "away": "4-3-3"
+      }
     },
     {
       "lineup_type": "standard",
