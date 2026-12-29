@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { gradeOf, ladderOf, positionLine, readSnapshot, rowsFor } from "./picks.ts";
+import { gradeOf, ladderOf, positionLine, readSnapshot, rowsFor, shownNames } from "./picks.ts";
 
 const read = "2026-12-26T10:00:00Z";
 const pick = (id, chance, odds, extra = {}) => {
@@ -111,4 +111,10 @@ test("tonight's position comes with his own record there", () => {
   assert.equal(positionLine({ name: "striker", moved: false, last: [], over: 0 }), "Position tonight: striker. No starts there in our team sheets yet.");
   const s = readSnapshot(JSON.stringify({ ...snapshot, picks: [pick("a", 0.5, { Bet365: 2.6 }, { role })] }));
   assert.deepEqual(rowsFor(s, all)[0].role, role);
+});
+
+test("a price checked by hand says when it was checked", () => {
+  const [row] = rowsFor({ ...snapshot, picks: [pick("x", 0.5, { Bet365: 2.6, Coral: 2.6 })] }, all);
+  row.odds[0].checked = true;
+  assert.equal(shownNames(row, () => "16:46"), "Bet365 (checked 16:46), Coral");
 });
