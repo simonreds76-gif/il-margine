@@ -1,6 +1,6 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 11,
+    "history_rows_added": 0,
     "saved_ladders": {
       "events_with_saved_ladder": 3,
       "ladders_dropped": 0,
@@ -21,7 +21,7 @@
       "events_with_save_markets": 3,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 25
+      "unnamed_or_team_lines": 26
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -83,26 +83,26 @@
       "current_quotes": 42,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 10,
+      "price_or_status_changes": 5,
       "rules": "unverified"
     },
     "matched": 3,
     "missing": [],
     "requests": 4,
-    "rows": 271
+    "rows": 270
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221542": "2026-12-29T13:54:10Z",
-    "72221546": "2026-12-29T13:54:10Z",
-    "72221554": "2026-12-29T13:54:10Z"
+    "72221542": "2026-12-29T15:54:34Z",
+    "72221546": "2026-12-29T15:54:34Z",
+    "72221554": "2026-12-29T15:54:34Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 3,
   "events_supported": 3,
   "events_with_lines": 3,
-  "generated_at": "2026-12-29T13:54:10Z",
+  "generated_at": "2026-12-29T15:54:34Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -230,7 +230,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-29T13:54:15.270857+00:00",
+    "received_at": "2026-12-29T15:54:39.612500+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -241,8 +241,8 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 25,
-  "rows_observed": 25,
+  "rows_added": 26,
+  "rows_observed": 26,
   "selected_events": [
     {
       "away": "Leeds United",

@@ -5,11 +5,11 @@
     "blocked_lines": 0,
     "blocker_counts": {},
     "candidate_board_preserved": false,
-    "eligible_lines": 0,
-    "priced_lines": 26,
+    "eligible_lines": 1,
+    "priced_lines": 27,
     "provisional_lines": 0,
     "signals_added": 0,
-    "value_ladder_lines": 3
+    "value_ladder_lines": 2
   },
   "evidence": {
     "clv": 0.043516,
@@ -206,20 +206,20 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "eece65c84e267ff4299f87039f8761f19f0e19a519bf0f6366cec65ddd293ecd",
-      "dac6838d201af5f7aba317dc6d6eac5bc237fa5daacca2db8f346a45cc88ec06",
-      "8a2f45af5fdf7fb51e87baa87cd8a22202f90e622aa4ececa6a4d936bc260607"
+      "b9eb084cc2ba011359299abb1829cec04df64abec9637a2bc0229a8bd9e38b37",
+      "0622bcad75e96fcda6040632102f9979cb9448ed552340d3a408d0883954d580",
+      "906eb9a748f668eb05d1b8669266ecef98d086eb8386ab58957572f5ad37ccaf"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-29T13:54:18.160914+00:00",
+    "checked_at": "2026-12-29T15:54:41.416078+00:00",
     "counts": {
       "not_fresh_prematch": 1,
-      "offers_saved": 25
+      "offers_saved": 26
     },
     "saved": 3,
     "status": "CAPTURED"
   },
-  "generated_at": "2026-12-29T13:54:16Z",
+  "generated_at": "2026-12-29T15:54:40Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -257,11 +257,11 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-29T13:54:18.401595+00:00",
+    "generated_at": "2026-12-29T15:54:41.555823+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 25
+      "ineligible_contract_or_input": 26
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -271,12 +271,12 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 25,
+      "exact_identity_unavailable": 26,
       "not_new_fresh_prematch": 1
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-29T13:54:18.218366+00:00",
+    "generated_at": "2026-12-29T15:54:41.463254+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
