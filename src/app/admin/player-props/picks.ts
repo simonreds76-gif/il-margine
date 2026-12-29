@@ -17,9 +17,7 @@ export type Pick = {
   landed?: [number, number] | null;
   /** The same over all his starts on record, every competition: [times, starts]. Missing before 30 December 2026. */
   whole?: [number, number] | null;
-  /** Under 10% of 30 or more starts: always a C, never a tip. Set by panel.py. */
-  seldom?: boolean;
-  /** 4 of his last 20 or fewer: never better than a B. Set by panel.py. */
+  /** 4 of his last 20 or fewer, or under 10% of 30 or more starts in all: never better than a B. Set by panel.py. */
   rare?: boolean;
   /** Under 75% to start and the teams are not out: no better than a B until they are. Set by panel.py. */
   doubt?: boolean;
@@ -108,7 +106,7 @@ export function rowsFor(s: Snapshot, f: Filters): Row[] {
       const o = p.odds.find((x) => x.book === f.book && !x.old);
       const ev = o ? o.odds * p.chance - 1 : -1;
       if (!o || ev < 0.05 - 1e-9) continue;
-      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: p.seldom ? "C" : gradeOf(ev, o.odds, p.rare || p.doubt), second: false, also: undefined };
+      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev, o.odds, p.rare || p.doubt), second: false, also: undefined };
     }
     all.push(row);
   }
