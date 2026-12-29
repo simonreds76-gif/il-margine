@@ -11,6 +11,31 @@ refresh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(refresh)
 
 
+class SiteUpdateTests(unittest.TestCase):
+    """The pull that starts the daily refresh. One slow connection must not end the run."""
+    late = refresh.subprocess.TimeoutExpired(['git', 'pull'], 300)
+
+    def test_a_slow_pull_is_tried_once_more_with_more_time(self):
+        with patch.object(refresh, 'run', side_effect=[self.late, '']) as run:
+            refresh.update_checkout(Path('checkout'), sleep=Mock())
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.args[0], ['git', 'pull', '--ff-only', 'origin', refresh.BRANCH])
+            self.assertEqual(call.kwargs['timeout'], 300)
+
+    def test_a_second_slow_pull_still_stops_the_run(self):
+        with patch.object(refresh, 'run', side_effect=[self.late, self.late]) as run:
+            with self.assertRaises(refresh.subprocess.TimeoutExpired):
+                refresh.update_checkout(Path('checkout'), sleep=Mock())
+        self.assertEqual(run.call_count, 2)
+
+    def test_any_other_git_error_stops_at_once(self):
+        with patch.object(refresh, 'run', side_effect=RuntimeError('git failed (1): not possible to fast-forward')) as run:
+            with self.assertRaises(RuntimeError):
+                refresh.update_checkout(Path('checkout'), sleep=Mock())
+        self.assertEqual(run.call_count, 1)
+
+
 class PublicationAccessTests(unittest.TestCase):
     def test_missing_auth_is_specific_and_noninteractive(self):
         result = Mock(returncode=1, stderr='No existing credentials found', stdout='')
