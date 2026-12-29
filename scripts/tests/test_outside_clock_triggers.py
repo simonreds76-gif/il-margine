@@ -178,12 +178,16 @@ class OutsideClock(unittest.TestCase):
         self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
         self.assertEqual([f"T{h:02d}:{m}:00Z" for h in range(24) for m in ("00", "15", "30", "45")
                           if f"'T{h:02d}:{m}:00Z'" in condition], ["T06:30:00Z"])
-        first, second = [step["run"] for step in jobs["record"]["steps"][-2:]]
+        first, second, monthly = [step["run"] for step in jobs["record"]["steps"][-3:]]
         order = [first.index(x) for x in ("run.py forecast", "save forecasts", "run.py settle", "save results")]
         self.assertEqual(order, sorted(order))
         # The second book comes after the first is saved, and saves its own results before the weekly summary.
         order = [second.index(x) for x in ("run.py second", "git -C archive-copy push", "run.py weekly")]
         self.assertEqual(order, sorted(order))
+        # The monthly test comes last, cannot fail the job and cannot hold it for long.
+        last = jobs["record"]["steps"][-1]
+        self.assertTrue(last["continue-on-error"] and last["timeout-minutes"] < jobs["record"]["timeout-minutes"])
+        self.assertLess(monthly.index("takers.py"), monthly.index("push --quiet"))
 
     def test_props_paper_reads_follow_every_tick_and_save_to_the_archive_only(self):
         on, jobs = load("props-paper-reads.yml")
