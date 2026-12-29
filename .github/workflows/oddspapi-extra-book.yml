@@ -5,7 +5,8 @@ run-name: OddsPapi extra bookmaker (${{ inputs.book }}, ${{ inputs.set }}, ${{ i
 # every 10 minutes and starts itself again until nothing is left. Private archive, prices/oddspapi-extra/<bookmaker>.
 # "auto" is the check, then the full run if the check found prices, then the next bookmaker in the list.
 # Set "main" is shots, fouls, tackles and saves; "more" is scorer, cards and assists; "topup" is all of them for matches
-# from 22 December on (six metered calls a day for the match lists).
+# from 22 December on (six metered calls a day for the match lists); "leagues" is all of them for this season's
+# Championship, Brazil Serie A, Eredivisie, Serie B and LaLiga 2 (five metered calls a day). Start it again to top it up.
 # Shares its queue with the other OddsPapi pulls, so two never call at once. Logs show counts only.
 on:
   workflow_dispatch:
@@ -25,7 +26,7 @@ on:
         required: true
         default: main
         type: choice
-        options: [main, more, topup]
+        options: [main, more, topup, leagues]
 permissions:
   contents: read
   actions: write
