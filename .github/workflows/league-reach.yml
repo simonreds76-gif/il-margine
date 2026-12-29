@@ -1,0 +1,66 @@
+name: League reach check
+run-name: League reach check
+# Started by hand, once: can we have player bets in the Championship, Serie B, LaLiga 2, 2. Bundesliga, Eredivisie and
+# Brazil? Reads a few past odds, open odds and player stats per league and prints counts. Saves and changes nothing.
+# Shares its queue with the other OddsPapi pulls, so two never call at once. Delete it when the answer is in.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/league-reach.yml
+      - scripts/league_reach.py
+      - scripts/tests/test_league_reach.py
+  workflow_dispatch:
+    inputs:
+      books:
+        description: OddsPapi bookmakers on the plan, with commas
+        required: true
+        default: bet365
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: oddspapi-backfill${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.number) || '' }}
+  cancel-in-progress: false
+jobs:
+  look:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            .github/workflows
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - run: python -m unittest scripts/tests/test_league_reach.py
+      - name: Open the private archive
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          persist-credentials: false
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /models/history/collect.py
+            /models/props5-paper/feed.py
+            /prices/oddspapi-props/lists/markets-10.json.gz
+      - name: Look
+        if: github.event_name != 'pull_request'
+        env:
+          BOOKS: ${{ inputs.books }}
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+        run: python scripts/league_reach.py archive-copy
