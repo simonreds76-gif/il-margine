@@ -1879,7 +1879,7 @@
         "Bruno Fernandes",
         "Youri Tielemans",
         "Bryan Mbeumo",
-        "Kobbie Mainoo",
+        "Matheus Cunha",
         "Joshua Zirkzee",
         "Marcus Rashford"
       ],
@@ -1977,14 +1977,14 @@
           "lineup_player_key": "b9141832af024c48817e388a"
         },
         {
-          "name": "Kobbie Mainoo",
+          "name": "Matheus Cunha",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ae7bef10afe124c3b0cc58b1"
+          "lineup_player_key": "9ca3b26f152adfde651b0e98"
         },
         {
           "name": "Joshua Zirkzee",
@@ -2125,8 +2125,8 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "home_team": "Manchester United",
       "away_team": "Sunderland",
-      "observed_at": "2026-12-28T20:25:29.492898+00:00",
-      "changed_at": "2026-12-28T20:25:29.492898+00:00",
+      "observed_at": "2026-12-29T03:42:30.067007+00:00",
+      "changed_at": "2026-12-29T03:42:30.067007+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -2138,7 +2138,7 @@
         "Lukáš Horníček",
         "Lewis Hall",
         "Dan Burn",
-        "Fabian Schär",
+        "Malick Thiaw",
         "Amar Dedić",
         "Lewis Miley",
         "Nico González",
@@ -2191,14 +2191,14 @@
           "lineup_player_key": "71a65d6ce35efafb74bc324e"
         },
         {
-          "name": "Fabian Schär",
+          "name": "Malick Thiaw",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fc5559b2bb0ced5c17ac692f"
+          "lineup_player_key": "d4b21cf221ef207f96e911be"
         },
         {
           "name": "Amar Dedić",
@@ -2389,10 +2389,28 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "home_team": "Newcastle United",
       "away_team": "Nottingham Forest",
-      "observed_at": "2026-12-28T20:25:29.492898+00:00",
-      "changed_at": "2026-12-28T20:25:29.492898+00:00",
+      "observed_at": "2026-12-29T03:42:30.067007+00:00",
+      "changed_at": "2026-12-29T03:42:30.067007+00:00",
       "home_formation": "",
       "away_formation": ""
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-07e26e075b416f221cd8d43a",
+      "match_date": "2027-01-01",
+      "kickoff_utc": "2027-01-01T20:00:00+00:00",
+      "home_team": "Leeds United",
+      "away_team": "Everton",
+      "observed_at": "2026-12-29T03:42:30.067007+00:00",
+      "changed_at": "2026-12-29T03:42:30.067007+00:00"
     }
   ]
 }
