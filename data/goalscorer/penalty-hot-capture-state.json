@@ -451,10 +451,11 @@
     "6444103350072157334": "2026-12-29",
     "15735216157255276497": "2026-12-29",
     "1538640240193079167": "2026-12-29",
-    "15076272884798759125": "2026-12-29"
+    "15076272884798759125": "2026-12-29",
+    "13585963151782109871": "2026-12-29"
   },
-  "updated_at": "2026-12-29T21:55:57.499724+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-29T22:24:53.553733+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20221,15 +20222,24 @@
         "status": {
           "utcTime": "2026-12-29T20:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-29",
       "report_key": "13585963151782109871",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-29T00:39:05.062208+00:00",
-      "pending_since": "2026-12-29T00:39:05.062208+00:00"
+      "pending_since": "2026-12-29T00:39:05.062208+00:00",
+      "last_attempt": "2026-12-29T22:24:53.553733+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-29T22:24:53.553733+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -21218,7 +21228,7 @@
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-29T18:17:17.509477+00:00",
+      "checked_at": "2026-12-29T22:24:53.553733+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21244,14 +21254,14 @@
     },
     "20261228": {
       "ok": true,
-      "checked_at": "2026-12-29T21:55:57.499724+00:00",
+      "checked_at": "2026-12-29T22:24:53.553733+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-29T21:55:57.499724+00:00",
+      "checked_at": "2026-12-29T22:24:53.553733+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21264,8 +21274,8 @@
   "coverage": {
     "expected": 456,
     "linked_duplicate_ids": 3,
-    "verified": 452,
-    "pending": 4,
+    "verified": 453,
+    "pending": 3,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
