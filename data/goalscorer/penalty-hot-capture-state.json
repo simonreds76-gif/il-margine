@@ -449,11 +449,11 @@
     "13939685571928387112": "2026-12-28",
     "3875629654611883741": "2026-12-28",
     "6444103350072157334": "2026-12-29",
-    "15735216157255276497": "2026-12-28",
+    "15735216157255276497": "2026-12-29",
     "1538640240193079167": "2026-12-28"
   },
-  "updated_at": "2026-12-29T19:26:06.830637+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-29T20:10:55.456434+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20084,14 +20084,14 @@
       "state": "verified",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-28T19:56:44.765313+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-29T20:10:55.456434+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-28T19:56:44.765313+00:00",
+      "verified_at": "2026-12-29T20:10:55.456434+00:00",
       "penalty_count": 0
     },
     "1538640240193079167": {
@@ -20144,7 +20144,7 @@
         },
         "status": {
           "utcTime": "2026-12-29T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20170,7 +20170,7 @@
         },
         "status": {
           "utcTime": "2026-12-29T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -21180,7 +21180,7 @@
     },
     "20261224": {
       "ok": true,
-      "checked_at": "2026-12-29T16:24:51.770481+00:00",
+      "checked_at": "2026-12-29T20:10:55.456434+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21220,14 +21220,14 @@
     },
     "20261228": {
       "ok": true,
-      "checked_at": "2026-12-29T19:26:06.830637+00:00",
+      "checked_at": "2026-12-29T20:10:55.456434+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-29T19:26:06.830637+00:00",
+      "checked_at": "2026-12-29T20:10:55.456434+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
