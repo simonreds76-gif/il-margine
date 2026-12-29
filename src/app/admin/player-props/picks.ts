@@ -1,6 +1,7 @@
 /** The private picks file, and the small sums the panel does with it. No server code here: the board and its test both use it. */
 export type Grade = "A" | "B" | "C";
-export type Odds = { book: string; odds: number; read: string; old: boolean };
+/** checked: read by hand on Oddschecker or the bookmaker's own page, at the time in read. */
+export type Odds = { book: string; odds: number; read: string; old: boolean; checked?: boolean };
 export type Match = {
   id: string; kickoff: string; league: string; home: string; away: string;
   teams: "official" | "expected" | "none"; seen?: string | null; priced: string[];
@@ -79,6 +80,13 @@ function oneTip(rows: Row[]): Row[] {
   const lower = new Set([...pairs.values()].filter((g) => g.length === 2).map(([a, b]) => (a.shownEv >= b.shownEv ? b : a).id));
   return rows.map((r) => (lower.has(r.id) ? { ...r, shownGrade: "C", second: true } : r));
 }
+
+/** The bookmakers of the shown odds, each with the time when its odds were checked by hand. */
+export const shownNames = (r: Row, clock: (iso: string) => string) =>
+  r.shownBooks.map((book) => {
+    const o = r.odds.find((x) => x.book === book && x.checked);
+    return o ? `${book} (checked ${clock(o.read)})` : book;
+  }).join(", ");
 
 export type Filters = { grade: "AB" | "A" | "all"; match: string; market: string; book: string; search: string };
 export type Row = Pick & { shownOdds: number; shownBooks: string[]; shownEv: number; shownGrade: Grade };

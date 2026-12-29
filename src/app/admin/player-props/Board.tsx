@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 
-import { ladderOf, MARKETS, positionLine, rowsFor, type Filters, type Grade, type Match, type Row, type SavesRecord, type Snapshot } from "./picks";
+import { ladderOf, MARKETS, positionLine, rowsFor, shownNames, type Filters, type Grade, type Match, type Row, type SavesRecord, type Snapshot } from "./picks";
 import PostTip from "./PostTip";
 import { postedTip, selectionFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
@@ -49,7 +49,7 @@ function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
     <span className="flex flex-wrap gap-x-3 gap-y-0.5">
       {rest.map((o) => (
         <span key={o.book} className={`whitespace-nowrap ${o.old ? "text-slate-500" : "text-slate-300"}`}>
-          <span className="tabular-nums">{o.odds.toFixed(2)}</span> <span className="text-slate-400">{o.book}{o.old ? ` (${clock(o.read)})` : ""}</span>
+          <span className="tabular-nums">{o.odds.toFixed(2)}</span> <span className="text-slate-400">{o.book}{o.old ? ` (${clock(o.read)})` : o.checked ? ` (checked ${clock(o.read)})` : ""}</span>
         </span>
       ))}
       {others.length > rest.length && <span className="whitespace-nowrap text-slate-400">and {others.length - rest.length} more</span>}
@@ -257,7 +257,7 @@ export default function Board({ snapshot, saves, badges, bases, post }: {
                           <span className="mt-0.5 block text-xs text-slate-400">{day(m.kickoff)} {clock(m.kickoff)}, {m.home} v {m.away}</span>
                         </th>
                         <td className="whitespace-nowrap px-3 py-2.5">{r.line + 0.5}+ {MARKETS[r.market].toLowerCase()}{r.boost && <span className="block text-xs text-amber-200">Bench Boost only</span>}<Landed row={r} /></td>
-                        <td className="px-3 py-2.5 text-right"><strong className="text-base tabular-nums text-white">{r.shownOdds.toFixed(2)}</strong><span className="block text-xs text-slate-400">{r.shownBooks.join(", ")}</span></td>
+                        <td className="px-3 py-2.5 text-right"><strong className="text-base tabular-nums text-white">{r.shownOdds.toFixed(2)}</strong><span className="block text-xs text-slate-400">{shownNames(r, clock)}</span></td>
                         <td className="px-3 py-2.5 text-right tabular-nums">{r.fair.toFixed(2)}</td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-300">{signed(100 * r.shownEv, 1)}</td>
                         <td className="px-3 py-2.5 text-right tabular-nums">{starts(r, m)}</td>
@@ -297,7 +297,7 @@ export default function Board({ snapshot, saves, badges, bases, post }: {
                     <div><dt className="text-xs text-slate-400">EV</dt><dd className="font-semibold text-emerald-300">{signed(100 * r.shownEv)}</dd></div>
                     <div><dt className="text-xs text-slate-400">Starts</dt><dd>{starts(r, m)}</dd></div>
                   </dl>
-                  <p className="mt-2 text-xs text-slate-300">{r.shownBooks.join(", ")}</p>
+                  <p className="mt-2 text-xs text-slate-300">{shownNames(r, clock)}</p>
                   <div className="mt-1 text-xs"><OtherOdds row={r} /></div>
                   {post && <div className="mt-3 space-y-3">{postButton(r)}{postForm(r)}</div>}
                   <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center text-sm text-emerald-200">All lines and why</summary><div className="pt-2"><Reasons row={r} match={m} snapshot={snapshot} /></div></details>
