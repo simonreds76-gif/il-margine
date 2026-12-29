@@ -1,13 +1,13 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-29T18:17:35Z",
+  "generated_at": "2026-12-29T18:53:16Z",
   "source_status": {
-    "compared_at": "2026-12-29T18:17:08Z",
-    "hot_live_updated_at": "2026-12-29T18:17:23Z",
-    "expected_refresh_updated_at": "2026-12-29T18:17:08Z",
-    "settlement_updated_at": "2026-12-29T17:25:01.462768+00:00",
-    "scheduler_heartbeat_at": "2026-12-29T18:17:23Z",
-    "snapshot_generated_at": "2026-12-29T18:17:35Z",
+    "compared_at": "2026-12-29T18:52:54Z",
+    "hot_live_updated_at": "2026-12-29T18:53:08Z",
+    "expected_refresh_updated_at": "2026-12-29T18:52:54Z",
+    "settlement_updated_at": "2026-12-29T18:53:02.192577+00:00",
+    "scheduler_heartbeat_at": "2026-12-29T18:53:08Z",
+    "snapshot_generated_at": "2026-12-29T18:53:16Z",
     "live_status_state": "skipped",
     "live_status_message": "Goalscorer live poll skipped: no leagues due in current cadence window."
   },
@@ -18,7 +18,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-29T18:17:08Z",
+      "updated_at": "2026-12-29T18:52:54Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -49,7 +49,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-29T18:17:08Z",
+      "updated_at": "2026-12-29T18:52:54Z",
       "live_rows": 806,
       "public_now": 0,
       "shadow_now": 91,
@@ -80,7 +80,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-29T18:17:08Z",
+      "updated_at": "2026-12-29T18:52:54Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -111,7 +111,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-29T18:17:08Z",
+      "updated_at": "2026-12-29T18:52:54Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -142,7 +142,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-29T18:17:08Z",
+      "updated_at": "2026-12-29T18:52:54Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -2932,9 +2932,9 @@
       },
       "home": {
         "team": "Hull City",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 8,
+        "matched_players": 6,
         "keeper": {
           "key": "Konstantinos Tzolakis-GK-None",
           "name": "Konstantinos Tzolakis",
@@ -2950,20 +2950,6 @@
           "penalty_meta": null
         },
         "attackers": [
-          {
-            "key": "Mohamed Ali Cho-FW-None",
-            "name": "Mohamed Ali Cho",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 4.9,
-            "fair": 10.5503,
-            "ev_pct": -53.556000000000004,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Ilyas Ansah-FW-None",
             "name": "Ilyas Ansah",
@@ -2981,15 +2967,46 @@
         ],
         "midfielders": [
           {
-            "key": "Sorba Thomas-MID-None",
-            "name": "Sorba Thomas",
+            "key": "Matt Crooks-MID-None",
+            "name": "Matt Crooks",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 5.0,
-            "fair": 57.4913,
-            "ev_pct": -91.303,
+            "odds": 6.25,
+            "fair": 12.4229,
+            "ev_pct": -49.6896,
             "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": {
+              "compact": "Primary pen | 74% share | lambda 0.061",
+              "detail": "pen duty Primary | share 74.0% | base 0.0% | prior 74.0% | w 6.0 | lambda_pen 0.061 | lambda_open 0.023"
+            }
+          },
+          {
+            "key": "Joe Gelhardt-MID-None",
+            "name": "Joe Gelhardt",
+            "position": "MID",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Regan Slater-MID-None",
+            "name": "Regan Slater",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 13.0,
+            "fair": 36.5191,
+            "ev_pct": -64.4022,
+            "expected_minutes": 86.2,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3009,40 +3026,26 @@
             "penalty_meta": null
           },
           {
-            "key": "Matt Crooks-MID-None",
-            "name": "Matt Crooks",
+            "key": "Sorba Thomas-MID-None",
+            "name": "Sorba Thomas",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 6.25,
-            "fair": 12.4229,
-            "ev_pct": -49.6896,
+            "odds": 5.0,
+            "fair": 57.4913,
+            "ev_pct": -91.303,
             "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
-            "penalty_meta": {
-              "compact": "Primary pen | 74% share | lambda 0.061",
-              "detail": "pen duty Primary | share 74.0% | base 0.0% | prior 74.0% | w 6.0 | lambda_pen 0.061 | lambda_open 0.023"
-            }
-          },
-          {
-            "key": "Regan Slater-MID-None",
-            "name": "Regan Slater",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 13.0,
-            "fair": 36.5191,
-            "ev_pct": -64.4022,
-            "expected_minutes": 86.2,
-            "action": "monitor",
-            "action_label": "monitor",
             "penalty_meta": null
-          },
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
           {
-            "key": "Jens Hjertø-Dahl-MID-None",
-            "name": "Jens Hjertø-Dahl",
-            "position": "MID",
+            "key": "Paddy McNair-DEF-None",
+            "name": "Paddy McNair",
+            "position": "DEF",
             "note": "No price matched",
             "has_price": false,
             "odds": null,
@@ -3052,10 +3055,7 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
+          },
           {
             "key": "Semi Ajayi-DEF-None",
             "name": "Semi Ajayi",
@@ -3085,15 +3085,15 @@
             "penalty_meta": null
           },
           {
-            "key": "Nobel Mendy-DEF-None",
-            "name": "Nobel Mendy",
+            "key": "Ryan Giles-DEF-None",
+            "name": "Ryan Giles",
             "position": "DEF",
-            "note": null,
-            "has_price": true,
-            "odds": 11.0,
-            "fair": 9.082,
-            "ev_pct": 21.1192,
-            "expected_minutes": 78.0,
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3103,7 +3103,7 @@
       },
       "away": {
         "team": "Leeds United",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 9,
         "keeper": {
@@ -3197,15 +3197,15 @@
             "penalty_meta": null
           },
           {
-            "key": "Harry Wilson-MID-None",
-            "name": "Harry Wilson",
+            "key": "Sean Longstaff-MID-None",
+            "name": "Sean Longstaff",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 3.3,
-            "fair": 17.3665,
-            "ev_pct": -80.9979,
-            "expected_minutes": 78.0,
+            "odds": 5.2,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3214,8 +3214,8 @@
         "wide_players": [],
         "centre_backs": [
           {
-            "key": "Melvin Bard-DEF-None",
-            "name": "Melvin Bard",
+            "key": "Joe Rodon-DEF-None",
+            "name": "Joe Rodon",
             "position": "DEF",
             "note": "No price matched",
             "has_price": false,
@@ -3223,20 +3223,6 @@
             "fair": null,
             "ev_pct": null,
             "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Tarik Muharemović-DEF-None",
-            "name": "Tarik Muharemović",
-            "position": "DEF",
-            "note": null,
-            "has_price": true,
-            "odds": 10.0,
-            "fair": 17.5869,
-            "ev_pct": -43.1395,
-            "expected_minutes": 90.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3251,6 +3237,20 @@
             "fair": 23.0841,
             "ev_pct": -56.6802,
             "expected_minutes": 86.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Tarik Muharemović-DEF-None",
+            "name": "Tarik Muharemović",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 10.0,
+            "fair": 17.5869,
+            "ev_pct": -43.1395,
+            "expected_minutes": 90.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3303,9 +3303,9 @@
       },
       "home": {
         "team": "Tottenham Hotspur",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 9,
+        "matched_players": 7,
         "keeper": {
           "key": "Antonín Kinský-GK-None",
           "name": "Antonín Kinský",
@@ -3322,6 +3322,20 @@
         },
         "attackers": [
           {
+            "key": "Omar Marmoush-FW-None",
+            "name": "Omar Marmoush",
+            "position": "FW",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
             "key": "Mathys Tel-FW-None",
             "name": "Mathys Tel",
             "position": "FW",
@@ -3334,40 +3348,9 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          },
-          {
-            "key": "Dominic Solanke-FW-None",
-            "name": "Dominic Solanke",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 3.0,
-            "fair": 3.2945,
-            "ev_pct": -8.9393,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": {
-              "compact": "Primary pen | 68% share | lambda 0.015",
-              "detail": "pen duty Primary | share 67.8% | base 10.5% | prior 74.0% | w 6.0 | src recent+long | sample 0.7 | career 4/7 | lambda_pen 0.015 | lambda_open 0.347"
-            }
           }
         ],
         "midfielders": [
-          {
-            "key": "Sandro Tonali-MID-None",
-            "name": "Sandro Tonali",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 7.5,
-            "fair": 16.0171,
-            "ev_pct": -53.175200000000004,
-            "expected_minutes": 87.2,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Mateus Fernandes-MID-None",
             "name": "Mateus Fernandes",
@@ -3383,40 +3366,9 @@
             "penalty_meta": null
           },
           {
-            "key": "James Maddison-MID-None",
-            "name": "James Maddison",
+            "key": "Conor Gallagher-MID-None",
+            "name": "Conor Gallagher",
             "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 4.1,
-            "fair": 16.0919,
-            "ev_pct": -74.5214,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Mohammed Kudus-MID-None",
-            "name": "Mohammed Kudus",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 4.3,
-            "fair": 7.6627,
-            "ev_pct": -43.884,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
-          {
-            "key": "Andy Robertson-DEF-None",
-            "name": "Andy Robertson",
-            "position": "DEF",
             "note": "No price matched",
             "has_price": false,
             "odds": null,
@@ -3428,15 +3380,46 @@
             "penalty_meta": null
           },
           {
-            "key": "Micky van de Ven-DEF-None",
-            "name": "Micky van de Ven",
+            "key": "Lucas Bergvall-MID-None",
+            "name": "Lucas Bergvall",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 5.8,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Archie Gray-MID-None",
+            "name": "Archie Gray",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 8.5,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
+          {
+            "key": "Pedro Porro-DEF-None",
+            "name": "Pedro Porro",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 9.5,
-            "fair": 14.0755,
-            "ev_pct": -32.5067,
-            "expected_minutes": 82.6,
+            "odds": 7.5,
+            "fair": 10.0024,
+            "ev_pct": -25.018,
+            "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3456,15 +3439,29 @@
             "penalty_meta": null
           },
           {
-            "key": "Pedro Porro-DEF-None",
-            "name": "Pedro Porro",
+            "key": "Micky van de Ven-DEF-None",
+            "name": "Micky van de Ven",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 7.5,
-            "fair": 10.0024,
-            "ev_pct": -25.018,
-            "expected_minutes": 78.0,
+            "odds": 9.5,
+            "fair": 14.0755,
+            "ev_pct": -32.5067,
+            "expected_minutes": 82.6,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Andy Robertson-DEF-None",
+            "name": "Andy Robertson",
+            "position": "DEF",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3474,7 +3471,7 @@
       },
       "away": {
         "team": "Brighton & Hove Albion",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 9,
         "keeper": {
@@ -3492,20 +3489,6 @@
           "penalty_meta": null
         },
         "attackers": [
-          {
-            "key": "Georginio Rutter-FW-None",
-            "name": "Georginio Rutter",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 3.0,
-            "fair": 16.0013,
-            "ev_pct": -81.2515,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Charalampos Kostoulas-FW-None",
             "name": "Charalampos Kostoulas",
@@ -3554,20 +3537,6 @@
             "penalty_meta": null
           },
           {
-            "key": "Ibrahim Osman-MID-None",
-            "name": "Ibrahim Osman",
-            "position": "MID",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
             "key": "Diego Gómez-MID-None",
             "name": "Diego Gómez",
             "position": "MID",
@@ -3577,6 +3546,20 @@
             "fair": 4.5084,
             "ev_pct": -17.9302,
             "expected_minutes": 80.2,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Jack Hinshelwood-MID-None",
+            "name": "Jack Hinshelwood",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 4.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -3627,15 +3610,29 @@
             "penalty_meta": null
           },
           {
-            "key": "Costinha-DEF-None",
-            "name": "Costinha",
+            "key": "Jaouen Hadjam-DEF-None",
+            "name": "Jaouen Hadjam",
+            "position": "DEF",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Maxim De Cuyper-DEF-None",
+            "name": "Maxim De Cuyper",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 10.0,
-            "fair": 96.1244,
-            "ev_pct": -89.5968,
-            "expected_minutes": 78.0,
+            "odds": 4.8,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4045,7 +4042,7 @@
       },
       "home": {
         "team": "Hull City",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 7,
         "keeper": {
@@ -4064,20 +4061,6 @@
         },
         "attackers": [
           {
-            "key": "Mohamed Ali Cho-FW-None",
-            "name": "Mohamed Ali Cho",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 4.6,
-            "fair": 10.5503,
-            "ev_pct": -56.3995,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
             "key": "Ilyas Ansah-FW-None",
             "name": "Ilyas Ansah",
             "position": "FW",
@@ -4094,15 +4077,46 @@
         ],
         "midfielders": [
           {
-            "key": "Sorba Thomas-MID-None",
-            "name": "Sorba Thomas",
+            "key": "Matt Crooks-MID-None",
+            "name": "Matt Crooks",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 6.0,
-            "fair": 57.4913,
-            "ev_pct": -89.5636,
+            "odds": 8.5,
+            "fair": 12.4229,
+            "ev_pct": -31.577899999999996,
             "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": {
+              "compact": "Primary pen | 74% share | lambda 0.061",
+              "detail": "pen duty Primary | share 74.0% | base 0.0% | prior 74.0% | w 6.0 | lambda_pen 0.061 | lambda_open 0.023"
+            }
+          },
+          {
+            "key": "Joe Gelhardt-MID-None",
+            "name": "Joe Gelhardt",
+            "position": "MID",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Regan Slater-MID-None",
+            "name": "Regan Slater",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 11.0,
+            "fair": 36.5191,
+            "ev_pct": -69.8788,
+            "expected_minutes": 86.2,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4122,40 +4136,26 @@
             "penalty_meta": null
           },
           {
-            "key": "Matt Crooks-MID-None",
-            "name": "Matt Crooks",
+            "key": "Sorba Thomas-MID-None",
+            "name": "Sorba Thomas",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 8.5,
-            "fair": 12.4229,
-            "ev_pct": -31.577899999999996,
+            "odds": 6.0,
+            "fair": 57.4913,
+            "ev_pct": -89.5636,
             "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
-            "penalty_meta": {
-              "compact": "Primary pen | 74% share | lambda 0.061",
-              "detail": "pen duty Primary | share 74.0% | base 0.0% | prior 74.0% | w 6.0 | lambda_pen 0.061 | lambda_open 0.023"
-            }
-          },
-          {
-            "key": "Regan Slater-MID-None",
-            "name": "Regan Slater",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 11.0,
-            "fair": 36.5191,
-            "ev_pct": -69.8788,
-            "expected_minutes": 86.2,
-            "action": "monitor",
-            "action_label": "monitor",
             "penalty_meta": null
-          },
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
           {
-            "key": "Jens Hjertø-Dahl-MID-None",
-            "name": "Jens Hjertø-Dahl",
-            "position": "MID",
+            "key": "Paddy McNair-DEF-None",
+            "name": "Paddy McNair",
+            "position": "DEF",
             "note": "No price matched",
             "has_price": false,
             "odds": null,
@@ -4165,10 +4165,7 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
+          },
           {
             "key": "Semi Ajayi-DEF-None",
             "name": "Semi Ajayi",
@@ -4198,15 +4195,15 @@
             "penalty_meta": null
           },
           {
-            "key": "Nobel Mendy-DEF-None",
-            "name": "Nobel Mendy",
+            "key": "Ryan Giles-DEF-None",
+            "name": "Ryan Giles",
             "position": "DEF",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
+            "note": null,
+            "has_price": true,
+            "odds": 13.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4216,7 +4213,7 @@
       },
       "away": {
         "team": "Leeds United",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 9,
         "keeper": {
@@ -4310,15 +4307,15 @@
             "penalty_meta": null
           },
           {
-            "key": "Harry Wilson-MID-None",
-            "name": "Harry Wilson",
+            "key": "Sean Longstaff-MID-None",
+            "name": "Sean Longstaff",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 4.0,
-            "fair": 17.3665,
-            "ev_pct": -76.9672,
-            "expected_minutes": 78.0,
+            "odds": 4.75,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4327,8 +4324,8 @@
         "wide_players": [],
         "centre_backs": [
           {
-            "key": "Melvin Bard-DEF-None",
-            "name": "Melvin Bard",
+            "key": "Joe Rodon-DEF-None",
+            "name": "Joe Rodon",
             "position": "DEF",
             "note": "No price matched",
             "has_price": false,
@@ -4336,20 +4333,6 @@
             "fair": null,
             "ev_pct": null,
             "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Tarik Muharemović-DEF-None",
-            "name": "Tarik Muharemović",
-            "position": "DEF",
-            "note": null,
-            "has_price": true,
-            "odds": 13.0,
-            "fair": 17.5869,
-            "ev_pct": -26.081300000000002,
-            "expected_minutes": 90.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4364,6 +4347,20 @@
             "fair": 23.0841,
             "ev_pct": -35.0203,
             "expected_minutes": 86.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Tarik Muharemović-DEF-None",
+            "name": "Tarik Muharemović",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 13.0,
+            "fair": 17.5869,
+            "ev_pct": -26.081300000000002,
+            "expected_minutes": 90.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4416,9 +4413,9 @@
       },
       "home": {
         "team": "Tottenham Hotspur",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 9,
+        "matched_players": 7,
         "keeper": {
           "key": "Antonín Kinský-GK-None",
           "name": "Antonín Kinský",
@@ -4435,6 +4432,20 @@
         },
         "attackers": [
           {
+            "key": "Omar Marmoush-FW-None",
+            "name": "Omar Marmoush",
+            "position": "FW",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
             "key": "Mathys Tel-FW-None",
             "name": "Mathys Tel",
             "position": "FW",
@@ -4447,40 +4458,9 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          },
-          {
-            "key": "Dominic Solanke-FW-None",
-            "name": "Dominic Solanke",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 3.3,
-            "fair": 3.2945,
-            "ev_pct": 0.1668,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": {
-              "compact": "Primary pen | 68% share | lambda 0.015",
-              "detail": "pen duty Primary | share 67.8% | base 10.5% | prior 74.0% | w 6.0 | src recent+long | sample 0.7 | career 4/7 | lambda_pen 0.015 | lambda_open 0.347"
-            }
           }
         ],
         "midfielders": [
-          {
-            "key": "Sandro Tonali-MID-None",
-            "name": "Sandro Tonali",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 11.0,
-            "fair": 16.0171,
-            "ev_pct": -31.323600000000003,
-            "expected_minutes": 87.2,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Mateus Fernandes-MID-None",
             "name": "Mateus Fernandes",
@@ -4496,40 +4476,9 @@
             "penalty_meta": null
           },
           {
-            "key": "James Maddison-MID-None",
-            "name": "James Maddison",
+            "key": "Conor Gallagher-MID-None",
+            "name": "Conor Gallagher",
             "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 3.6,
-            "fair": 16.0919,
-            "ev_pct": -77.6285,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Mohammed Kudus-MID-None",
-            "name": "Mohammed Kudus",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 4.75,
-            "fair": 7.6627,
-            "ev_pct": -38.0114,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
-          {
-            "key": "Andy Robertson-DEF-None",
-            "name": "Andy Robertson",
-            "position": "DEF",
             "note": "No price matched",
             "has_price": false,
             "odds": null,
@@ -4541,15 +4490,46 @@
             "penalty_meta": null
           },
           {
-            "key": "Micky van de Ven-DEF-None",
-            "name": "Micky van de Ven",
+            "key": "Lucas Bergvall-MID-None",
+            "name": "Lucas Bergvall",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 6.5,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Archie Gray-MID-None",
+            "name": "Archie Gray",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 12.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
+          {
+            "key": "Pedro Porro-DEF-None",
+            "name": "Pedro Porro",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 17.0,
-            "fair": 14.0755,
-            "ev_pct": 20.7775,
-            "expected_minutes": 82.6,
+            "odds": 12.0,
+            "fair": 10.0024,
+            "ev_pct": 19.9712,
+            "expected_minutes": 78.0,
             "action": "shadow_track",
             "action_label": "shadow",
             "penalty_meta": null
@@ -4569,17 +4549,31 @@
             "penalty_meta": null
           },
           {
-            "key": "Pedro Porro-DEF-None",
-            "name": "Pedro Porro",
+            "key": "Micky van de Ven-DEF-None",
+            "name": "Micky van de Ven",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 12.0,
-            "fair": 10.0024,
-            "ev_pct": 19.9712,
-            "expected_minutes": 78.0,
+            "odds": 17.0,
+            "fair": 14.0755,
+            "ev_pct": 20.7775,
+            "expected_minutes": 82.6,
             "action": "shadow_track",
             "action_label": "shadow",
+            "penalty_meta": null
+          },
+          {
+            "key": "Andy Robertson-DEF-None",
+            "name": "Andy Robertson",
+            "position": "DEF",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
             "penalty_meta": null
           }
         ],
@@ -4587,9 +4581,9 @@
       },
       "away": {
         "team": "Brighton & Hove Albion",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 8,
+        "matched_players": 9,
         "keeper": {
           "key": "Bart Verbruggen-GK-None",
           "name": "Bart Verbruggen",
@@ -4605,20 +4599,6 @@
           "penalty_meta": null
         },
         "attackers": [
-          {
-            "key": "Georginio Rutter-FW-None",
-            "name": "Georginio Rutter",
-            "position": "FW",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Charalampos Kostoulas-FW-None",
             "name": "Charalampos Kostoulas",
@@ -4667,20 +4647,6 @@
             "penalty_meta": null
           },
           {
-            "key": "Ibrahim Osman-MID-None",
-            "name": "Ibrahim Osman",
-            "position": "MID",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
             "key": "Diego Gómez-MID-None",
             "name": "Diego Gómez",
             "position": "MID",
@@ -4690,6 +4656,20 @@
             "fair": 4.5084,
             "ev_pct": -6.8396,
             "expected_minutes": 80.2,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Jack Hinshelwood-MID-None",
+            "name": "Jack Hinshelwood",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 3.9,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -4740,15 +4720,29 @@
             "penalty_meta": null
           },
           {
-            "key": "Costinha-DEF-None",
-            "name": "Costinha",
+            "key": "Jaouen Hadjam-DEF-None",
+            "name": "Jaouen Hadjam",
+            "position": "DEF",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Maxim De Cuyper-DEF-None",
+            "name": "Maxim De Cuyper",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 13.0,
-            "fair": 96.1244,
-            "ev_pct": -86.47590000000001,
-            "expected_minutes": 78.0,
+            "odds": 5.25,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5158,9 +5152,9 @@
       },
       "home": {
         "team": "Hull City",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 8,
+        "matched_players": 7,
         "keeper": {
           "key": "Konstantinos Tzolakis-GK-None",
           "name": "Konstantinos Tzolakis",
@@ -5176,20 +5170,6 @@
           "penalty_meta": null
         },
         "attackers": [
-          {
-            "key": "Mohamed Ali Cho-FW-None",
-            "name": "Mohamed Ali Cho",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 4.0,
-            "fair": 10.5503,
-            "ev_pct": -62.0865,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Ilyas Ansah-FW-None",
             "name": "Ilyas Ansah",
@@ -5207,15 +5187,46 @@
         ],
         "midfielders": [
           {
-            "key": "Sorba Thomas-MID-None",
-            "name": "Sorba Thomas",
+            "key": "Matt Crooks-MID-None",
+            "name": "Matt Crooks",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 4.75,
-            "fair": 57.4913,
-            "ev_pct": -91.7379,
+            "odds": 6.5,
+            "fair": 12.4229,
+            "ev_pct": -47.6772,
             "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": {
+              "compact": "Primary pen | 74% share | lambda 0.061",
+              "detail": "pen duty Primary | share 74.0% | base 0.0% | prior 74.0% | w 6.0 | lambda_pen 0.061 | lambda_open 0.023"
+            }
+          },
+          {
+            "key": "Joe Gelhardt-MID-None",
+            "name": "Joe Gelhardt",
+            "position": "MID",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Regan Slater-MID-None",
+            "name": "Regan Slater",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 10.0,
+            "fair": 36.5191,
+            "ev_pct": -72.61710000000001,
+            "expected_minutes": 86.2,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5235,40 +5246,26 @@
             "penalty_meta": null
           },
           {
-            "key": "Matt Crooks-MID-None",
-            "name": "Matt Crooks",
+            "key": "Sorba Thomas-MID-None",
+            "name": "Sorba Thomas",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 6.5,
-            "fair": 12.4229,
-            "ev_pct": -47.6772,
+            "odds": 4.75,
+            "fair": 57.4913,
+            "ev_pct": -91.7379,
             "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
-            "penalty_meta": {
-              "compact": "Primary pen | 74% share | lambda 0.061",
-              "detail": "pen duty Primary | share 74.0% | base 0.0% | prior 74.0% | w 6.0 | lambda_pen 0.061 | lambda_open 0.023"
-            }
-          },
-          {
-            "key": "Regan Slater-MID-None",
-            "name": "Regan Slater",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 10.0,
-            "fair": 36.5191,
-            "ev_pct": -72.61710000000001,
-            "expected_minutes": 86.2,
-            "action": "monitor",
-            "action_label": "monitor",
             "penalty_meta": null
-          },
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
           {
-            "key": "Jens Hjertø-Dahl-MID-None",
-            "name": "Jens Hjertø-Dahl",
-            "position": "MID",
+            "key": "Paddy McNair-DEF-None",
+            "name": "Paddy McNair",
+            "position": "DEF",
             "note": "No price matched",
             "has_price": false,
             "odds": null,
@@ -5278,10 +5275,7 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
+          },
           {
             "key": "Semi Ajayi-DEF-None",
             "name": "Semi Ajayi",
@@ -5311,15 +5305,15 @@
             "penalty_meta": null
           },
           {
-            "key": "Nobel Mendy-DEF-None",
-            "name": "Nobel Mendy",
+            "key": "Ryan Giles-DEF-None",
+            "name": "Ryan Giles",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 11.0,
-            "fair": 9.082,
-            "ev_pct": 21.1192,
-            "expected_minutes": 78.0,
+            "odds": 26.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5329,9 +5323,9 @@
       },
       "away": {
         "team": "Leeds United",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 9,
+        "matched_players": 10,
         "keeper": {
           "key": "James Trafford-GK-None",
           "name": "James Trafford",
@@ -5423,15 +5417,15 @@
             "penalty_meta": null
           },
           {
-            "key": "Harry Wilson-MID-None",
-            "name": "Harry Wilson",
+            "key": "Sean Longstaff-MID-None",
+            "name": "Sean Longstaff",
             "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 3.5,
-            "fair": 17.3665,
-            "ev_pct": -79.8463,
-            "expected_minutes": 78.0,
+            "odds": 4.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5440,29 +5434,15 @@
         "wide_players": [],
         "centre_backs": [
           {
-            "key": "Melvin Bard-DEF-None",
-            "name": "Melvin Bard",
-            "position": "DEF",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Tarik Muharemović-DEF-None",
-            "name": "Tarik Muharemović",
+            "key": "Joe Rodon-DEF-None",
+            "name": "Joe Rodon",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 14.0,
-            "fair": 17.5869,
-            "ev_pct": -20.3952,
-            "expected_minutes": 90.0,
+            "odds": 12.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5477,6 +5457,20 @@
             "fair": 23.0841,
             "ev_pct": -22.0243,
             "expected_minutes": 86.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Tarik Muharemović-DEF-None",
+            "name": "Tarik Muharemović",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 14.0,
+            "fair": 17.5869,
+            "ev_pct": -20.3952,
+            "expected_minutes": 90.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5529,9 +5523,9 @@
       },
       "home": {
         "team": "Tottenham Hotspur",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 9,
+        "matched_players": 6,
         "keeper": {
           "key": "Antonín Kinský-GK-None",
           "name": "Antonín Kinský",
@@ -5548,6 +5542,20 @@
         },
         "attackers": [
           {
+            "key": "Omar Marmoush-FW-None",
+            "name": "Omar Marmoush",
+            "position": "FW",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
             "key": "Mathys Tel-FW-None",
             "name": "Mathys Tel",
             "position": "FW",
@@ -5560,40 +5568,9 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          },
-          {
-            "key": "Dominic Solanke-FW-None",
-            "name": "Dominic Solanke",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 3.8,
-            "fair": 3.2945,
-            "ev_pct": 15.343599999999999,
-            "expected_minutes": 78.0,
-            "action": "shadow_track",
-            "action_label": "shadow",
-            "penalty_meta": {
-              "compact": "Primary pen | 68% share | lambda 0.015",
-              "detail": "pen duty Primary | share 67.8% | base 10.5% | prior 74.0% | w 6.0 | src recent+long | sample 0.7 | career 4/7 | lambda_pen 0.015 | lambda_open 0.347"
-            }
           }
         ],
         "midfielders": [
-          {
-            "key": "Sandro Tonali-MID-None",
-            "name": "Sandro Tonali",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 12.0,
-            "fair": 16.0171,
-            "ev_pct": -25.0803,
-            "expected_minutes": 87.2,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Mateus Fernandes-MID-None",
             "name": "Mateus Fernandes",
@@ -5609,40 +5586,9 @@
             "penalty_meta": null
           },
           {
-            "key": "James Maddison-MID-None",
-            "name": "James Maddison",
+            "key": "Conor Gallagher-MID-None",
+            "name": "Conor Gallagher",
             "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 3.0,
-            "fair": 16.0919,
-            "ev_pct": -81.3571,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Mohammed Kudus-MID-None",
-            "name": "Mohammed Kudus",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 5.0,
-            "fair": 7.6627,
-            "ev_pct": -34.7489,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
-          {
-            "key": "Andy Robertson-DEF-None",
-            "name": "Andy Robertson",
-            "position": "DEF",
             "note": "No price matched",
             "has_price": false,
             "odds": null,
@@ -5654,15 +5600,46 @@
             "penalty_meta": null
           },
           {
-            "key": "Micky van de Ven-DEF-None",
-            "name": "Micky van de Ven",
+            "key": "Lucas Bergvall-MID-None",
+            "name": "Lucas Bergvall",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 6.5,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Archie Gray-MID-None",
+            "name": "Archie Gray",
+            "position": "MID",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
+          {
+            "key": "Pedro Porro-DEF-None",
+            "name": "Pedro Porro",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 16.0,
-            "fair": 14.0755,
-            "ev_pct": 13.672899999999998,
-            "expected_minutes": 82.6,
+            "odds": 13.0,
+            "fair": 10.0024,
+            "ev_pct": 29.9688,
+            "expected_minutes": 78.0,
             "action": "shadow_track",
             "action_label": "shadow",
             "penalty_meta": null
@@ -5682,17 +5659,31 @@
             "penalty_meta": null
           },
           {
-            "key": "Pedro Porro-DEF-None",
-            "name": "Pedro Porro",
+            "key": "Micky van de Ven-DEF-None",
+            "name": "Micky van de Ven",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 13.0,
-            "fair": 10.0024,
-            "ev_pct": 29.9688,
-            "expected_minutes": 78.0,
+            "odds": 16.0,
+            "fair": 14.0755,
+            "ev_pct": 13.672899999999998,
+            "expected_minutes": 82.6,
             "action": "shadow_track",
             "action_label": "shadow",
+            "penalty_meta": null
+          },
+          {
+            "key": "Andy Robertson-DEF-None",
+            "name": "Andy Robertson",
+            "position": "DEF",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
             "penalty_meta": null
           }
         ],
@@ -5700,7 +5691,7 @@
       },
       "away": {
         "team": "Brighton & Hove Albion",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 8,
         "keeper": {
@@ -5718,20 +5709,6 @@
           "penalty_meta": null
         },
         "attackers": [
-          {
-            "key": "Georginio Rutter-FW-None",
-            "name": "Georginio Rutter",
-            "position": "FW",
-            "note": null,
-            "has_price": true,
-            "odds": 3.1,
-            "fair": 16.0013,
-            "ev_pct": -80.62660000000001,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Charalampos Kostoulas-FW-None",
             "name": "Charalampos Kostoulas",
@@ -5780,20 +5757,6 @@
             "penalty_meta": null
           },
           {
-            "key": "Ibrahim Osman-MID-None",
-            "name": "Ibrahim Osman",
-            "position": "MID",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
             "key": "Diego Gómez-MID-None",
             "name": "Diego Gómez",
             "position": "MID",
@@ -5803,6 +5766,20 @@
             "fair": 4.5084,
             "ev_pct": -11.2758,
             "expected_minutes": 80.2,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Jack Hinshelwood-MID-None",
+            "name": "Jack Hinshelwood",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 3.7,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -5853,15 +5830,29 @@
             "penalty_meta": null
           },
           {
-            "key": "Costinha-DEF-None",
-            "name": "Costinha",
+            "key": "Jaouen Hadjam-DEF-None",
+            "name": "Jaouen Hadjam",
+            "position": "DEF",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Maxim De Cuyper-DEF-None",
+            "name": "Maxim De Cuyper",
             "position": "DEF",
             "note": null,
             "has_price": true,
-            "odds": 15.0,
-            "fair": 96.1244,
-            "ev_pct": -84.3952,
-            "expected_minutes": 78.0,
+            "odds": 6.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
@@ -12761,7 +12752,7 @@
     }
   ],
   "penalty_watchlist": {
-    "generated_at": "2026-12-29T17:25:01.462768+00:00",
+    "generated_at": "2026-12-29T18:53:02.192577+00:00",
     "row_count": 5,
     "rows": [
       {
@@ -14704,12 +14695,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 29/12/2026, 18:17 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:15Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 29/12/2026, 18:17 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:36Z\n\nHistorical Rows          32,984\nOdds Rows                924\nMatched Rows             806\nMissing Player History   173\nMissing Team Mapping     0\nFallback Rows            2\nQualified Rows           117\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   496\nLow Confidence Rows      310\nPublic High Signals      0\nPublic Caveat Signals    105\nShadow Track Rows        91\nPenalty Transfer Rows    12\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 15\nFixtures Clean           0\nFixtures Degraded        16\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    462\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        249\n\nAverage EV               -0.5107\n\n\n=== La Liga | Updated 29/12/2026, 18:17 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:44Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 29/12/2026, 18:17 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T15:30:33Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 29/12/2026, 18:17 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:48Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
+    "raw_monitor_summary": "=== Serie A | Updated 29/12/2026, 18:52 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:15Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 29/12/2026, 18:52 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:36Z\n\nHistorical Rows          32,984\nOdds Rows                924\nMatched Rows             806\nMissing Player History   173\nMissing Team Mapping     0\nFallback Rows            2\nQualified Rows           117\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   496\nLow Confidence Rows      310\nPublic High Signals      0\nPublic Caveat Signals    105\nShadow Track Rows        91\nPenalty Transfer Rows    12\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 15\nFixtures Clean           0\nFixtures Degraded        16\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    462\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        249\n\nAverage EV               -0.5107\n\n\n=== La Liga | Updated 29/12/2026, 18:52 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:44Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 29/12/2026, 18:52 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T15:30:33Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 29/12/2026, 18:52 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-29T17:25:48Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2026-12-29T18:17:08Z",
+    "updated_at": "2026-12-29T18:52:54Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -14752,5 +14743,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "333bb611a75ff46b107fc853327b0809db76a32b0d2bf094820ba059a7a2a6b1"
+  "payload_hash": "f45ec31084bc72e05d3741cce82baa54910b649bc90fa93ce2f6e7e7930fe57d"
 }
