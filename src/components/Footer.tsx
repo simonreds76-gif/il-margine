@@ -70,10 +70,9 @@ export default function Footer({ className = "" }: FooterProps) {
               </a>
             </nav>
             <a href="https://www.google.com/preferences/favorites?q=ilmargine.bet" target="_blank" rel="noopener noreferrer" className={styles.favourite}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" width="19" height="19" aria-hidden="true" focusable="false">
-                <path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.3 6.1-.8L12 3.2Z" />
-              </svg>
-              <span>Add us to your Google favourites<span className="sr-only"> (opens in a new tab)</span></span>
+              {/* Google's own button picture, unchanged. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/google-add-to-favorites.png" alt="Add Il Margine to your favorites on Google (opens in a new tab)" width="182" height="44" loading="lazy" decoding="async" />
             </a>
           </div>
           <nav aria-label="Footer" className={styles.groups}>
