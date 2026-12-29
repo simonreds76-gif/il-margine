@@ -265,9 +265,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Konstantinos Tzolakis",
         "Paddy McNair",
@@ -523,15 +523,22 @@
       "kickoff_utc": "2026-12-29T19:30:00+00:00",
       "home_team": "Hull City",
       "away_team": "Leeds United",
-      "observed_at": "2026-12-29T18:19:41.361287+00:00",
-      "changed_at": "2026-12-29T18:19:41.361287+00:00",
+      "observed_at": "2026-12-29T18:39:10.018655+00:00",
+      "changed_at": "2026-12-29T18:39:10.018655+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-713f0cff7c53aec54099e791",
+        "kickoff_utc": "2026-12-29T19:30:00+00:00",
+        "lineup_fingerprint": "a445fa4082ac0d6b573a",
+        "home": "4-3-3",
+        "away": "3-4-2-1"
+      }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Antonín Kinský",
         "Pedro Porro",
@@ -787,10 +794,17 @@
       "kickoff_utc": "2026-12-29T19:30:00+00:00",
       "home_team": "Tottenham Hotspur",
       "away_team": "Brighton & Hove Albion",
-      "observed_at": "2026-12-29T18:19:41.361287+00:00",
-      "changed_at": "2026-12-29T18:19:41.361287+00:00",
+      "observed_at": "2026-12-29T18:39:10.018655+00:00",
+      "changed_at": "2026-12-29T18:39:10.018655+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-c66b0f092fe0e99276277e88",
+        "kickoff_utc": "2026-12-29T19:30:00+00:00",
+        "lineup_fingerprint": "71a9b7c9928977814717",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
