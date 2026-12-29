@@ -91,3 +91,17 @@ class TournamentLabels(unittest.TestCase):
             labels.publish(store)
         self.assertIn("::warning::", log.getvalue())
         self.assertEqual(store.put.call_args.args[1]["missing"], 1)
+
+    def test_a_short_storage_fault_is_tried_again_and_never_fails_the_job(self):
+        fault = pilot.TemporaryStorageError("Private storage HTTP 503")
+        for faults, tries, warned in ((1, 2, False), (3, 3, True)):
+            work, log = Mock(side_effect=[fault] * faults + [None]), io.StringIO()
+            with redirect_stdout(log):
+                labels.run(work, sleep=Mock())
+            self.assertEqual((work.call_count, "::warning::" in log.getvalue()), (tries, warned))
+
+    def test_any_other_fault_still_fails_the_job(self):
+        work = Mock(side_effect=RuntimeError("Private storage HTTP 403"))
+        with self.assertRaises(RuntimeError):
+            labels.run(work, sleep=Mock())
+        self.assertEqual(work.call_count, 1)

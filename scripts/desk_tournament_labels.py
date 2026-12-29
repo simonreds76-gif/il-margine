@@ -3,6 +3,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import re
+import time
 from zoneinfo import ZoneInfo
 
 import requests
@@ -229,7 +230,21 @@ def publish(store):
           f"{missing}/{total} current rows missing a city.")
 
 
+def run(work, sleep=time.sleep):
+    """The city names are made again at every scan, so a short storage fault is a warning, not a failed job."""
+    from tennis_sharp_feed import RETRYABLE_STORAGE
+
+    for wait in (5, 15, None):
+        try:
+            return work()
+        except RETRYABLE_STORAGE as exc:
+            if wait is None:
+                print(f"::warning::Desk tournament cities not saved ({type(exc).__name__}). The next scan makes them again.")
+            else:
+                sleep(wait)
+
+
 if __name__ == "__main__":
     from tennis_sharp_feed import Store
 
-    publish(Store())
+    run(lambda: publish(Store()))
