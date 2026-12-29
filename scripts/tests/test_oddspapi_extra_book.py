@@ -63,6 +63,12 @@ class ExtraBook(unittest.TestCase):
         if url.endswith("/account"):
             return Reply(200, {"subscriptions": [{"is_active": True, "sport_ids": [bf.FOOTBALL_SPORT], "request_limit": 5000, "request_count": 5000 - self.left}]})
         if url.endswith("/fixtures"):
+            if params["from"] == xb.SEASON:
+                if params["tournamentId"] not in (18, 53):
+                    return Reply(404, {})
+                n = params["tournamentId"]
+                return Reply(200, [{"statusId": 2, "tournamentId": n, "startTime": "2026-09-01T15:00:00Z", "fixtureId": f"new{n}"},
+                                   {"statusId": 1, "tournamentId": n, "startTime": "2026-12-30T15:00:00Z", "fixtureId": f"later{n}"}])
             self.assertEqual(params["from"], "2026-12-22T00:00:00Z")
             if params["tournamentId"] != bf.FOOTBALL_LEAGUES["premier-league"][0]:
                 return Reply(404, {})
@@ -137,6 +143,18 @@ class ExtraBook(unittest.TestCase):
         self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 6)
         self.assertIsNone(self.run_main("auto", what="topup"))
         self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 6)
+
+    def test_more_leagues_championship_first_in_their_own_folder(self):
+        self.assertIsNone(self.run_main("auto", what="leagues"))
+        root = self.out / "williamhill" / "leagues"
+        progress = json.loads((root / "progress.json").read_text())
+        done = {"listed": 1, "pulled": 1, "failed": 0, "pending": 0}
+        self.assertEqual(list(progress["batches"].items()), [("championship", done), ("serie-b", done)])
+        self.assertEqual(sorted(bf.read_gz(next(root.glob("raw/championship/*/new18.json.gz")))["bookmakers"]["williamhill"]["markets"]), ["1", "9"])
+        self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 5)
+        self.assertIsNone(self.run_main("auto", what="leagues"))
+        self.assertEqual(sum(a[0] == "fixtures" for a in self.asked), 5)
+        self.assertTrue(set(xb.OTHERS) <= set(xb.LABELS))
 
     def test_a_later_top_up_can_say_done_again(self):
         self.assertIsNone(self.run_main("auto", what="topup"))

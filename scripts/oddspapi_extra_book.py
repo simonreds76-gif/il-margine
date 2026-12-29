@@ -7,6 +7,8 @@ Mode auto: the check, then the full run if the check found prices.
 Set main: shots, fouls, tackles, saves (as the props backfill). Set more: scorer, cards and assists for the same
 matches, under <bookmaker>/more. Set topup: every player market above for matches from 22 December on, under
 <bookmaker>/topup; it reads six new match lists a day (metered) into topup-lists, and no more that day.
+Set leagues: the same markets for this season's matches of five more leagues, under <bookmaker>/leagues; it reads five
+match lists a day (metered) into league-lists, so starting it again later picks up only the new matches.
 Prints counts only, never the key, a name or a URL. Nothing is scored and no results are read.
 """
 import argparse
@@ -27,37 +29,53 @@ import oddspapi_props_backfill as pb
 BATCHES = pb.BATCHES
 MORE = {"anytimegoalscorer", "firstgoalscorer", "lastgoalscorer", "goals", "cards", "firstcard", "assists"}
 NEW, SINCE = "after-22-dec", "2026-12-22T00:00:00Z"
-LABELS = {**pb.LABELS, NEW: "Matches from 22 Dec"}
-TITLES = {"main": "", "more": " scorer, cards, assists", "topup": " top-up"}
+# Leagues with past player odds, checked on 29 December 2026, most useful first. 2. Bundesliga had none for shots or fouls.
+SEASON, OTHERS = "2026-08-01T00:00:00Z", {"championship": 18, "brazil-serie-a": 325, "eredivisie": 37, "serie-b": 53, "laliga-2": 54}
+LABELS = {**pb.LABELS, NEW: "Matches from 22 Dec", "championship": "Championship", "brazil-serie-a": "Brazil Serie A", "eredivisie": "Eredivisie",
+          "serie-b": "Serie B", "laliga-2": "LaLiga 2"}
+TITLES = {"main": "", "more": " scorer, cards, assists", "topup": " top-up", "leagues": " more leagues"}
 
 
 def scope_of(catalogue, what):
     """Market ids for a set. More: player markets for scorer, cards and assists, by exact type."""
     more = {str(r["marketId"]) for r in catalogue if r.get("playerProp") and r.get("marketId") is not None
             and str(r.get("marketType") or "").lower().split("-", 1)[-1] in MORE}
-    return {"main": pb.props_scope(catalogue), "more": more, "topup": pb.props_scope(catalogue) | more}[what]
+    return {"main": pb.props_scope(catalogue), "more": more, "topup": pb.props_scope(catalogue) | more,
+            "leagues": pb.props_scope(catalogue) | more}[what]
 
 
-def new_matches(client, out, today):
-    """Finished matches from 22 December on. One metered call per league a day; a 404 is an empty list."""
-    folder = Path(out) / "topup-lists"
-    todo = [(g, tid) for g, (tid, _) in bf.FOOTBALL_LEAGUES.items() if not (folder / f"{g}-{today}.json.gz").exists()]
+def match_lists(client, folder, leagues, since, today):
+    """{league: finished matches since then}. One metered call per league a day; a 404 is an empty list."""
+    todo = [(g, tid) for g, tid in leagues.items() if not (folder / f"{g}-{today}.json.gz").exists()]
     if todo:
         status, account = client.get("/account", bf.GAP_LIST)
         if status != 200 or pb.allowance(account) - len(todo) < bf.KEEP:
             raise bf.Stop("Too few metered calls left for the new match lists")
     for league, tid in todo:
-        status, body = client.get("/fixtures", bf.GAP_LIST, tournamentId=tid, statusId=2, **{"from": SINCE, "to": f"{today}T23:59:59Z"})
+        status, body = client.get("/fixtures", bf.GAP_LIST, tournamentId=tid, statusId=2, **{"from": since, "to": f"{today}T23:59:59Z"})
         if status not in (200, 404):
             raise bf.Stop(f"New match list not read ({status})")
         bf.write_gz(folder / f"{league}-{today}.json.gz", {"fetchedAt": bf.utc_now().isoformat(timespec="seconds"), "body": body or []})
-    rows = {}
-    for league, (tid, _) in bf.FOOTBALL_LEAGUES.items():
+    out = {}
+    for league, tid in leagues.items():
+        rows = {}
         for file in sorted(folder.glob(f"{league}-20*.json.gz")):
             for r in bf.as_rows(bf.read_gz(file)["body"]):
-                if r.get("statusId") == 2 and r.get("tournamentId") == tid and str(r.get("startTime") or "") >= SINCE:
+                if r.get("statusId") == 2 and r.get("tournamentId") == tid and str(r.get("startTime") or "") >= since:
                     rows[r["fixtureId"]] = {"league": league, **{k: r.get(k) or None for k in ("fixtureId", "startTime", "trueStartTime")}}
-    return {NEW: sorted(rows.values(), key=lambda r: (r["startTime"], r["fixtureId"]))}
+        out[league] = sorted(rows.values(), key=lambda r: (r["startTime"], r["fixtureId"]))
+    return out
+
+
+def new_matches(client, out, today):
+    """Finished matches from 22 December on, all leagues of the props backfill in one batch."""
+    lists = match_lists(client, Path(out) / "topup-lists", {g: tid for g, (tid, _) in bf.FOOTBALL_LEAGUES.items()}, SINCE, today)
+    return {NEW: sorted((r for rows in lists.values() for r in rows), key=lambda r: (r["startTime"], r["fixtureId"]))}
+
+
+def league_matches(client, out, today):
+    """This season's finished matches of the other leagues, one batch each."""
+    return {league: rows for league, rows in match_lists(client, Path(out) / "league-lists", OTHERS, SEASON, today).items() if rows}
 
 
 def tell(text):
@@ -218,7 +236,8 @@ def main(argv=None):
         catalogue = bf.as_rows(bf.read_gz(Path(args.props) / "lists" / "markets-10.json.gz")["body"])
         scope, cat = scope_of(catalogue, args.what), pb.outcome_index(catalogue)
         known = {str(r["marketId"]) for r in catalogue if r.get("marketId") is not None}
-        queue = new_matches(client, out, bf.utc_now().date()) if args.what == "topup" else listed(args.props)
+        fresh = {"topup": new_matches, "leagues": league_matches}.get(args.what)
+        queue = fresh(client, out, bf.utc_now().date()) if fresh else listed(args.props)
         passed = (root / "check.json").exists() and json.loads((root / "check.json").read_text())["with_player_prices"]
         if args.mode == "check" or (args.mode == "auto" and not passed):
             report = check(client, root, queue, book, scope, known, cat)
