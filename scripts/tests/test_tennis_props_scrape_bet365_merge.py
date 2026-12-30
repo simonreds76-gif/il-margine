@@ -53,40 +53,23 @@ class Observers(unittest.TestCase):
             setattr(mod, k, v)
         return mod
 
-    def run_obs(self, hosted, quotes, shared, defer=False):
-        calls = []
-        mods = {
-            "tennis_match_shape_quotes": self.fake("q", capture_quotes=quotes),
-            "tennis_match_shape_collect": self.fake("c", capture_shared=shared),
-            "sisal_capture_handoff": self.fake("s", run=lambda root, out: calls.append("sisal") or {"ok": 1}),
-            "tennis_breakpoint_evidence": self.fake("b", ingest=lambda *a: calls.append("bp")),
-        }
-        env = {"GITHUB_ACTIONS": "true"} if hosted else {}
-        with patch.dict(sys.modules, mods), patch.dict(os.environ, env, clear=False):
-            if not hosted:
-                os.environ.pop("GITHUB_ACTIONS", None)
-            m.run_capture_observers(args(defer), Path("raw.json.gz"), {}, [])
-        return calls
-
-    def test_hosted_uses_cloud_quotes(self):
-        seen = []
-        calls = self.run_obs(True, lambda root, receipt: seen.append("quotes") or {"ok": 1},
-                             lambda *a, **k: seen.append("local"))
-        self.assertEqual(seen, ["quotes"])
-        self.assertIn("sisal", calls)
-
-    def test_hosted_quotes_failure_fails_the_job(self):
-        def boom(root, receipt):
-            raise RuntimeError("quotes down")
-        with self.assertRaises(RuntimeError):
-            self.run_obs(True, boom, lambda *a, **k: None)
-
-    def test_pc_uses_local_capture_and_passes_defer(self):
-        seen = []
-        calls = self.run_obs(False, lambda *a: seen.append("quotes"),
-                             lambda root, receipt, prepare_inputs: seen.append(("local", prepare_inputs)), defer=True)
-        self.assertEqual(seen, [("local", False)])
-        self.assertNotIn("sisal", calls)
+    def test_old_quote_collectors_stay_off_and_the_running_ones_still_run(self):
+        """Match Shape stopped on 30 Dec 2026; Sisal still reads the fresh quotes."""
+        def stopped(*a, **k):
+            raise AssertionError("a stopped collector was called")
+        for hosted in (True, False):
+            calls = []
+            mods = {
+                "tennis_match_shape_quotes": self.fake("q", capture_quotes=stopped),
+                "tennis_match_shape_collect": self.fake("c", capture_shared=stopped),
+                "sisal_capture_handoff": self.fake("s", run=lambda root, out: calls.append("sisal") or {"ok": 1}),
+                "tennis_breakpoint_evidence": self.fake("b", ingest=lambda *a: calls.append("bp")),
+            }
+            with self.subTest(hosted=hosted), patch.dict(sys.modules, mods), patch.dict(os.environ, {"GITHUB_ACTIONS": "true"} if hosted else {}):
+                if not hosted:
+                    os.environ.pop("GITHUB_ACTIONS", None)
+                m.run_capture_observers(args(False), Path("raw.json.gz"), {}, [])
+                self.assertIn("sisal", calls)
 
 
 if __name__ == "__main__":

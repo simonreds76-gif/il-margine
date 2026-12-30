@@ -86,7 +86,7 @@ def resolve_path(root, rel):
 
 
 INPUTS: tuple[Input, ...] = (
-    Input('oncourt_exports', 'OnCourt exports (fixtures, results, stats)', ALL + ('Matchup', 'Props', 'Match Shape'),
+    Input('oncourt_exports', 'OnCourt exports (fixtures, results, stats)', ALL + ('Matchup', 'Props'),
           'OnCourt local database', 'oncourt-extract-all.py', DAILY, 30, 'json_time',
           'data/oncourt/extraction-status.json', 'completed_at', 'state', ('VERIFIED',)),
     Input('oncourt_import', 'OnCourt tables in Supabase', ALL + ('Matchup',),
@@ -180,10 +180,6 @@ INPUTS: tuple[Input, ...] = (
     Input('props_pipeline', 'Props daily run', ('Props', 'Aces/DF'),
           'Bet365 and other books', 'run-tennis-props-daily.py', 'Daily', 30, 'json_time',
           'data/tennis-props/pipeline-health.json', 'generated_at', 'state', ('HEALTHY', 'OK', 'CURRENT'), seasonal=True),
-    Input('match_shape_capture', 'Match Shape capture', ('Match Shape',),
-          'Grosvenor quotes + OnCourt', 'tennis_match_shape_collect.py', 'Daily', 30, 'json_time',
-          'data/tennis-ml-research/match-shape-v1/capture-status.json', 'checked_at', 'state',
-          ('CAPTURED', 'CURRENT', 'NO_FIXTURES'), seasonal=True),
     Input('fresh_elo', 'Fresh Elo ratings (research)', ('Research', '2027 rebuild'),
           'OnCourt + Sackmann', 'tennis_elo_fresh.py', 'Daily', 30, 'json_time',
           'data/tennis-elo-fresh/status.json', 'checked_at', 'state', ('CURRENT',),

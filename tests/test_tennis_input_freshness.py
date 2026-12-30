@@ -208,10 +208,6 @@ class LocalFreshness(unittest.TestCase):
         self.assertIn('No singles to price', r['detail'])
         self.assertNotIn('props_pipeline', report['stale'])
 
-    def test_a_blocked_match_shape_stays_loud_on_such_a_day(self):
-        write(self.root, 'data/tennis-ml-research/match-shape-v1/capture-status.json', {'state': 'BLOCKED', 'checked_at': iso(2)})
-        self.assertEqual(rows(self.no_singles())['match_shape_capture']['state'], 'FAILED')
-
     def test_an_old_or_unreadable_answer_does_not_pause(self):
         for change in ({'generated_at': iso(40)}, {'generated_at': 'x'}, {'state': 'IN_SEASON'}, {'generated_at': iso(201)}):
             self.assertEqual(rows(self.no_singles(**change))['props_pipeline']['state'], 'FAILED', change)

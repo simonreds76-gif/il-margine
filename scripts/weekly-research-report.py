@@ -1938,15 +1938,9 @@ def render_report(payload: dict[str, Any]) -> str:
             "",
         ]
     )
-    from ace_compass_reporting import weekly_text as ace_compass_text
-    lines.extend(["", ace_compass_text(payload.get("tennis_ace_compass") or {})])
     from sisal_5050_reporting import weekly_text as sisal_5050_text
     from tennis_elo_shadow import weekly_text as elo_rebuild_text
     from tennis_breakpoint_reporting import weekly_text as breakpoint_c_text
-    from tennis_indoor_paper import weekly_text as indoor_text
-    lines.extend(["", indoor_text(payload.get("tennis_indoor_paper") or {})])
-    from tennis_indoor_expansion import weekly_text as expansion_text
-    lines.append(expansion_text(payload.get("tennis_indoor_expansion") or {}))
     lines.extend(["", elo_rebuild_text(payload.get("tennis_elo_rebuild") or {})])
     lines.extend(["", sisal_5050_text(payload.get("tennis_sisal_5050") or {})])
     lines.extend(["", breakpoint_c_text(payload.get("tennis_breakpoint_c") or {})])
@@ -1955,8 +1949,6 @@ def render_report(payload: dict[str, Any]) -> str:
     from tennis_masters_handicap_reporting import weekly_text as masters_text
     lines.extend(["", masters_text(payload.get("tennis_masters_handicap") or {})])
 
-    from match_shape_reporting import weekly_text as match_shape_text
-    lines.extend(["", match_shape_text(payload.get("tennis_match_shape") or {})])
     from frozen_paper_common import weekly_text as frozen_paper_text
     lines.extend(["", frozen_paper_text(payload.get("shots_strength_comparison") or {})])
     if payload.get("challenger_qualifying_source_summary"):
@@ -1971,13 +1963,10 @@ def render_report(payload: dict[str, Any]) -> str:
         lines.append(most_aces_single_text(payload.get("tennis_most_aces_single") or {}))
     except Exception as exc:
         lines.append("Most Aces single-book section unavailable: "+type(exc).__name__)
-    from most_df_reporting import weekly_text as most_df_text
-    lines.extend(["", most_df_text(payload.get("tennis_most_df") or {})])
     lines.extend(["", rate_trend_text(payload)])
     from df_surface_reporting import weekly as df_surface_weekly
     lines.append(df_surface_weekly((payload.get("tennis_rate_trend") or {}).get("df_surface_forward")))
-    from tennis_hardcourt_scout import weekly_text as hardcourt_scout_text
-    lines.extend(["", full_refresh_text(payload), context_forward_text(payload), hardcourt_scout_text(payload.get("tennis_hardcourt_scout") or {})])
+    lines.extend(["", full_refresh_text(payload), context_forward_text(payload)])
     lines.extend(["", model_watchlist_text(payload)])
     return "\n".join(lines)
 
@@ -2001,40 +1990,17 @@ def telegram_text(payload: dict[str, Any]) -> str:
     automation = payload.get("automation_budget") or {}
     odds_budget = (automation.get("providers") or {}).get("odds_api_io") or {}
     tennis_lanes = tennis_model_evidence.get("lanes") or {}
-    gap_replacements = tennis_model_evidence.get("gap_replacements") or {}
-    gap_source_status = tennis_model_evidence.get("gap_source_status", "SOURCE_MISSING")
-    side_flip_by_surface = tennis_model_evidence.get("side_flip_by_surface") or {}
     tennis_evidence_source = payload.get("tennis_evidence_source") or {}
     tennis_lane_source = tennis_model_evidence.get("lane_source") or {}
 
     def action_lines() -> list[str]:
         actions: list[str] = []
         strict_lane = tennis_lanes.get("strict") or {}
-        volume_lane = tennis_lanes.get("volume_200") or {}
-        hard_flip = side_flip_by_surface.get("Hard") or side_flip_by_surface.get("hard") or {}
-        strict_gap = (gap_replacements.get("strict_gap_10_20_same_side") or {}).get("performance") or {}
-        volume_gap = (gap_replacements.get("volume200_gap_10_15_same_side") or {}).get("performance") or {}
-        if int(number(strict_lane.get("settled"))) >= 100 and number(strict_lane.get("roi_pct")) > 0:
+        if strict_lane.get("settled"):
             actions.append(
-                f"KEEP: Tennis Strict only as established ML lane ({pct(strict_lane.get('roi_pct'))}, "
+                f"BASELINE ONLY: Tennis Strict records silently until the January review ({pct(strict_lane.get('roi_pct'))}, "
                 f"n={int(number(strict_lane.get('settled')))})"
             )
-        if int(number(volume_lane.get("settled"))) >= 30 and number(volume_lane.get("roi_pct")) < 0:
-            actions.append(
-                f"PAUSE TIPS: Volume 200 remains shadow ({pct(volume_lane.get('roi_pct'))}, "
-                f"n={int(number(volume_lane.get('settled')))})"
-            )
-        if int(number(hard_flip.get("settled", hard_flip.get("bets")))) >= 100 and number(hard_flip.get("roi_pct")) <= 0:
-            actions.append("KEEP BLOCKED: broad Hard side flips are negative; scoped Strict rows only")
-        for label, cohort in (("Strict gap research (overlapping)", strict_gap), ("Volume gap research (overlapping)", volume_gap)):
-            settled = int(number(cohort.get("settled")))
-            roi_pct = number(cohort.get("roi_pct"))
-            clv_pct = number(cohort.get("avg_clv_pct"))
-            if settled >= 30 and roi_pct > 0:
-                actions.append(
-                    f"KEEP COLLECTING: {label} is positive but provisional "
-                    f"(ROI {pct(roi_pct)}, CLV {pct(clv_pct, 2)}, n={settled}/150)"
-                )
         props_settled = int(number(tennis_props_shadow.get("settled")))
         props_roi = number(tennis_props_shadow.get("roi_pct"))
         if props_settled >= 10 and props_roi > 0:
@@ -2048,48 +2014,6 @@ def telegram_text(payload: dict[str, Any]) -> str:
             actions.append("CHECK CAPTURE: GK capture explicitly failed; inspect its timestamp and error")
         return actions
 
-    def tennis_lane_line(label: str, key: str, status: str) -> str:
-        lane = tennis_lanes.get(key) or {}
-        clv = lane.get("clv") or {}
-        return (
-            f"{label} [{status}]: {lane.get('settled', 0)} settled | "
-            f"{number(lane.get('pnl_units')):+.2f}u | ROI {pct(lane.get('roi_pct'))} | "
-            f"CLV {pct(clv.get('avg_clv_pct'), 2)} n={clv.get('rows', 0)}"
-        )
-
-    def replacement_line(label: str, key: str) -> str:
-        if gap_source_status != "OK":
-            return f"{label} [0.5u provisional]: SOURCE_MISSING - local prospective evidence unavailable"
-        experiment = gap_replacements.get(key) or {}
-        performance = experiment.get("performance") or {}
-        return (
-            f"{label} [0.5u provisional]: {performance.get('settled', 0)}/150 settled | "
-            f"{number(performance.get('pnl_units')):+.2f}u | ROI {pct(performance.get('roi_pct'))} | "
-            f"CLV {pct(performance.get('avg_clv_pct'), 2)} n={performance.get('clv_rows', 0)} | "
-            f"{experiment.get('verdict', 'FORWARD_SAMPLE_BUILDING')}"
-        )
-
-    def hard_side_flip_line() -> str:
-        hard = side_flip_by_surface.get("Hard") or side_flip_by_surface.get("hard") or {}
-        if gap_source_status != "OK":
-            return "Hard side-flip evidence [BROAD DIAGNOSTIC]: SOURCE_MISSING"
-        return (
-            "Hard side-flip evidence [BROAD DIAGNOSTIC]: "
-            f"{hard.get('settled', hard.get('bets', 0))} settled | "
-            f"{number(hard.get('pnl_units')):+.2f}u | ROI {pct(hard.get('roi_pct'))} | "
-            f"CLV {pct(hard.get('avg_clv_pct'), 2)} n={hard.get('clv_rows', 0)} | "
-            "not one sellable lane; only scoped Hard/Masters/HIGH <=10pp rows enter Strict"
-        )
-
-    def challenger_line() -> str:
-        lane = tennis_lanes.get("challenger") or {}
-        clv = lane.get("clv") or {}
-        return (
-            "Challenger ML v2 [ZERO-STAKE SHADOW]: "
-            f"{lane.get('settled', 0)} settled | "
-            f"CLV {pct(clv.get('avg_clv_pct'), 2)} n={clv.get('rows', 0)} | "
-            "promotion requires n>=300, mean CLV>=+1.0%, and verified calibration"
-        )
     lines = [
         "Il Margine weekly model evidence",
         f"Generated: {payload['generated_at']}",
@@ -2136,7 +2060,7 @@ def tennis_weekly_scorecard(payload: dict[str, Any]) -> str:
     lanes = (payload.get("tennis_model_evidence") or {}).get("lanes") or {}
     lines.extend(["", "<b>Latest seven-day results</b>"])
     day = datetime.fromisoformat(payload["generated_at"]).date()
-    for key, label in (("strict", "ATP Strict"), ("challenger", "Challenger ML · paper")):
+    for key, label in (("strict", "ATP Strict · silent baseline"),):
         lane = lanes.get(key) or {}
         try:
             end = datetime.fromisoformat(lane["as_of_date"]).date()
@@ -2166,26 +2090,9 @@ def tennis_weekly_scorecard(payload: dict[str, Any]) -> str:
         return f"{label} · {int(row['settled'])} settled · {profit:+.2f}u · ROI {roi:+.1f}%"
 
     lines.extend(["", "<b>Cumulative model records</b>"])
-    for key, label in (("strict", "ATP Strict"), ("challenger", "Challenger ML · paper"),
-                       ("provisional_hard", "Provisional Hard"), ("provisional_expansion", "Provisional Expansion")):
-        lane = lanes.get(key) or {}
-        row = record(label, lane)
-        if key.startswith("provisional_") and lane.get("latest_signal_date"):
-            row += " · last included capture " + escape(str(lane["latest_signal_date"])[:10])
-        lines.append(row)
-    lines.append("Provisional returns use recorded odds and 0.5u per selection.")
+    lines.append(record("ATP Strict · silent baseline", lanes.get("strict") or {}))
     lines.extend(["", "<b>Paper trials</b>"])
-    compass = payload.get("tennis_ace_compass") or {}
-    lines.append(record("Ace Compass v1 · original", (compass.get("arms") or {}).get("candidate") or {}))
-    trial = (compass.get("dispersion") or {}).get("all") or {}
-    lines.append(record("Ace Compass v1 · same comparison", (trial.get("arms") or {}).get("candidate") or {}))
-    lines.append(record("Ace Compass v2 · corrected high lines", (trial.get("arms") or {}).get("adjusted") or {}))
-    if trial.get("settled_fixtures") is not None:
-        lines.append(f"Correction comparison covers {int(trial['settled_fixtures'])} completed matches.")
     lines.append(record("Aces and double faults baseline", payload.get("tennis_props_shadow_decision") or {}))
-    overdue = (lanes.get("provisional_hard") or {}).get("overdue")
-    if overdue:
-        lines.extend(["", f"Provisional Hard · {int(overdue)} overdue for settlement."])
     lines.extend(["", "Full comparisons and calibration are in Model Monitor."])
     return "\n".join(lines)
 
@@ -2199,36 +2106,20 @@ def tennis_telegram_text(payload: dict[str, Any]) -> str:
              f"Evidence: {source.get('status', 'UNAVAILABLE')} | {source.get('generated_at', 'unknown')}", '']
     from tennis_input_health import text as input_health_text
     lines.append(input_health_text(payload.get('tennis_input_health') or {}))
-    for key, label in [('strict', 'Strict'), ('challenger', 'Challenger ML v2')]:
+    for key, label in [('strict', 'Strict')]:
         lane = lanes.get(key) or {}
         clv = lane.get('clv') or {}
         lines.append(f"{label}: {lane.get('settled', 0)} settled | {pct(lane.get('roi_pct'))} ROI | "
                      f"{number(lane.get('pnl_units')):+.2f}u | {lane.get('pending', 0)} pending | CLV {pct(clv.get('avg_clv_pct'), 2)} n={clv.get('rows', 0)}")
-    for key, label in [('provisional_hard', 'Provisional Hard'), ('provisional_expansion', 'Provisional Expansion')]:
-        lane = lanes.get(key) or {}
-        if not lane or lane.get('roi_pct') is None:
-            lines.append(f"{label}: alert-lane record unavailable; broader research groups not substituted")
-        else:
-            lines.append(f"{label} [separate lane, overlaps removed]: {lane.get('wins', 0)}W/{lane.get('losses', 0)}L | "
-                         f"{lane.get('void', 0)} void | ROI {pct(lane.get('roi_pct'))} | "
-                         f"{number(lane.get('pnl_units')):+.2f}u on {number(lane.get('staked_units')):.2f}u | "
-                         f"{lane.get('pending', 0)} pending ({lane.get('overdue', 0)} overdue)")
-    lines.append('Provisional records use saved model selections and first recorded prices; Telegram delivery is not independently verified.')
-    lines.append('Provisional lanes remain 0.5u; Challenger remains zero-stake research. No automatic promotion.')
+    lines.append('Strict records silently as the baseline for the January review; it sends no alerts.')
     v4 = payload.get('tennis_props_v4') or {}
     lines.append(f"Aces v4 [{v4.get('status', 'UNAVAILABLE')}]: " + v4_cohort_text(v4))
     shadow = payload.get('tennis_props_shadow_decision') or {}
     lines.append(f"Current aces/DF baseline: {shadow.get('settled', 0)} settled | ROI {pct(shadow.get('roi_pct'))} | "
                  f"{number(shadow.get('pnl_units')):+.2f}u | research only")
-    from ace_compass_reporting import weekly_text as ace_compass_text
-    lines.append(ace_compass_text(payload.get("tennis_ace_compass") or {}))
     from sisal_5050_reporting import weekly_text as sisal_5050_text
     from tennis_elo_shadow import weekly_text as elo_rebuild_text
     from tennis_breakpoint_reporting import weekly_text as breakpoint_c_text
-    from tennis_indoor_paper import weekly_text as indoor_text
-    lines.append(indoor_text(payload.get("tennis_indoor_paper") or {}))
-    from tennis_indoor_expansion import weekly_text as expansion_text
-    lines.append(expansion_text(payload.get("tennis_indoor_expansion") or {}))
     lines.append(elo_rebuild_text(payload.get("tennis_elo_rebuild") or {}))
     lines.append(sisal_5050_text(payload.get("tennis_sisal_5050") or {}))
     lines.append(breakpoint_c_text(payload.get("tennis_breakpoint_c") or {}))
@@ -2237,8 +2128,6 @@ def tennis_telegram_text(payload: dict[str, Any]) -> str:
     from tennis_masters_handicap_reporting import weekly_text as masters_text
     lines.extend(["", masters_text(payload.get("tennis_masters_handicap") or {})])
 
-    from match_shape_reporting import weekly_text as match_shape_text
-    lines.append(match_shape_text(payload.get("tennis_match_shape") or {}))
     from frozen_paper_common import weekly_text as frozen_paper_text
     lines.append(frozen_paper_text(payload.get("shots_strength_comparison") or {}))
     if payload.get("challenger_qualifying_source_summary"):
@@ -2253,8 +2142,6 @@ def tennis_telegram_text(payload: dict[str, Any]) -> str:
         lines.append(most_aces_single_text(payload.get("tennis_most_aces_single") or {}))
     except Exception as exc:
         lines.append("Most Aces single-book section unavailable: "+type(exc).__name__)
-    from most_df_reporting import weekly_text as most_df_text
-    lines.append(most_df_text(payload.get("tennis_most_df") or {}))
     lines.append(rate_trend_text(payload))
     from df_surface_reporting import weekly as df_surface_weekly
     lines.append(df_surface_weekly((payload.get("tennis_rate_trend") or {}).get("df_surface_forward")))
@@ -2269,8 +2156,6 @@ def tennis_telegram_text(payload: dict[str, Any]) -> str:
             lines.append(f"Most Aces {label} paper: {summary.get('eligible_settled', 0)} eligible settled | "
                          f"ROI {pct(summary.get('roi_pct'))} | {number(summary.get('pnl_units')):+.2f}u | "
                          "1u paper per eligible selection; no real stake")
-    from tennis_hardcourt_scout import weekly_text as hardcourt_scout_text
-    lines.append(hardcourt_scout_text(payload.get("tennis_hardcourt_scout") or {}))
     lines.append(context_forward_text(payload))
     health = shadow.get('feed') or {}
     if health and health.get('state') not in ('CURRENT', 'HEALTHY', 'OK'):

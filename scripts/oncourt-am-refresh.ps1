@@ -21,16 +21,6 @@ $manualRequest = if ($OnDemand) { Get-TennisPriorityRequest $root } else { $null
 if ($OnDemand -and $null -eq $manualRequest) { throw "No valid on-demand request; refusing an untracked run." }
 Write-TennisManualProgress $root $manualRequest "waiting_for_lock" "Waiting for another data update to finish before reading OnCourt. Your refresh will start automatically."
 
-if ([string]::IsNullOrWhiteSpace($env:STRICT_POLICY_VOLUME_MODE)) { $env:STRICT_POLICY_VOLUME_MODE = "volume_200" }
-$volumeMode = "$env:STRICT_POLICY_VOLUME_MODE".ToLower()
-if ([string]::IsNullOrWhiteSpace($volumeMode)) { $volumeMode = "off" }
-if ([string]::IsNullOrWhiteSpace($env:STRICT_SPREAD_V1_SHADOW_ENABLED)) { $env:STRICT_SPREAD_V1_SHADOW_ENABLED = "1" }
-if ([string]::IsNullOrWhiteSpace($env:CHALLENGER_ML_ENABLE)) { $env:CHALLENGER_ML_ENABLE = "1" }
-if ([string]::IsNullOrWhiteSpace($env:STRICT_SPREAD_V1_CLAY_FAV_ENABLED)) { $env:STRICT_SPREAD_V1_CLAY_FAV_ENABLED = "0" }
-if ([string]::IsNullOrWhiteSpace($env:STRICT_CLAY_BO3_ENABLED)) { $env:STRICT_CLAY_BO3_ENABLED = "1" }
-if ([string]::IsNullOrWhiteSpace($env:STRICT_GRASS_BO3_ENABLED)) { $env:STRICT_GRASS_BO3_ENABLED = "1" }
-if ([string]::IsNullOrWhiteSpace($env:STRICT_CPI_SPEED_SHADOW_ENABLED)) { $env:STRICT_CPI_SPEED_SHADOW_ENABLED = "0" }
-if ([string]::IsNullOrWhiteSpace($env:CLAY_BO3_ML_ENABLE)) { $env:CLAY_BO3_ML_ENABLE = "0" }
 if ([string]::IsNullOrWhiteSpace($env:STRICT_POLICY_HARD_CALIBRATION_MODE)) { $env:STRICT_POLICY_HARD_CALIBRATION_MODE = "off" }
 if ([string]::IsNullOrWhiteSpace($env:STRICT_HARD_CALIBRATION_LIVE)) { $env:STRICT_HARD_CALIBRATION_LIVE = "0" }
 if ([string]::IsNullOrWhiteSpace($env:STRICT_HARD_CALIBRATION_PROFILES)) { $env:STRICT_HARD_CALIBRATION_PROFILES = "strict" }
@@ -39,7 +29,6 @@ $env:SPREAD_V1_ENABLE_CLAY = "0"
 $dailyOddsTimeoutSeconds = 1500
 $supabaseSyncTimeoutSeconds = 600
 $strictReportTimeoutSeconds = 600
-$shadowLaneTimeoutSeconds = 300
 if (-not [string]::IsNullOrWhiteSpace($env:TENNIS_DAILY_ODDS_TOTAL_TIMEOUT_SECONDS)) {
     $parsedDailyOddsTimeout = 0
     if ([int]::TryParse($env:TENNIS_DAILY_ODDS_TOTAL_TIMEOUT_SECONDS, [ref]$parsedDailyOddsTimeout) -and $parsedDailyOddsTimeout -gt 0) {
@@ -52,27 +41,6 @@ if (-not [string]::IsNullOrWhiteSpace($env:TENNIS_SUPABASE_SYNC_TIMEOUT_SECONDS)
         $supabaseSyncTimeoutSeconds = $parsedSupabaseSyncTimeout
     }
 }
-function Test-EnvFlag([string]$value) {
-    if ([string]::IsNullOrWhiteSpace($value)) { return $false }
-    return @("1", "true", "yes", "on") -contains $value.Trim().ToLower()
-}
-
-$spreadV1ShadowEnabled = Test-EnvFlag $env:STRICT_SPREAD_V1_SHADOW_ENABLED
-$challengerMlEnabled = Test-EnvFlag $env:CHALLENGER_ML_ENABLE
-$clayFavEnabled = Test-EnvFlag $env:STRICT_SPREAD_V1_CLAY_FAV_ENABLED
-$clayBo3Enabled = Test-EnvFlag $env:STRICT_CLAY_BO3_ENABLED
-$grassBo3Enabled = Test-EnvFlag $env:STRICT_GRASS_BO3_ENABLED
-$cpiSpeedShadowEnabled = Test-EnvFlag $env:STRICT_CPI_SPEED_SHADOW_ENABLED
-
-function Get-VolumeShadowConfig([string]$mode) {
-    switch ($mode) {
-        "volume_200" { return @{ Tag = "volume200"; Label = "ATP ML Research"; Profile = "volume_200" } }
-        "volume_275" { return @{ Tag = "volume275"; Label = "Volume 275"; Profile = "volume_275" } }
-        default { return $null }
-    }
-}
-
-$volumeCfg = Get-VolumeShadowConfig $volumeMode
 
 function Log($msg) {
     $line = "$(Get-Date -Format 'HH:mm:ss') $msg"
@@ -310,36 +278,8 @@ try {
         exit 1
     }
 
-    if ($null -ne $volumeCfg) {
-        Log "=== Step 5/8: $($volumeCfg.Label) shadow (signal-profile=$($volumeCfg.Profile)) ==="
-        & python scripts\strict-policy-report.py --append --signal-profile $volumeCfg.Profile --output "data\backtest\strict-signals-$($volumeCfg.Tag)-live.csv" --internal-output "data\backtest\strict-signals-$($volumeCfg.Tag)-internal-live.csv" 2>&1 | ForEach-Object { Log $_ }
-        if ($LASTEXITCODE -ne 0) {
-            Log "WARNING: $($volumeCfg.Profile) shadow append failed (exit $LASTEXITCODE), continuing..."
-        }
-    } else {
-        Log "=== Step 5/8: Volume shadow skipped (STRICT_POLICY_VOLUME_MODE=$volumeMode) ==="
-    }
-
-    Log "=== Step 6/8: Research shadow lanes ==="
-    if ($spreadV1ShadowEnabled) {
-        $prevSpreadV1CorrectionOnly = $env:SPREAD_V1_ENABLE_CORRECTION_ONLY
-        $env:SPREAD_V1_ENABLE_CORRECTION_ONLY = "1"
-        try {
-            & python scripts\strict-policy-report.py --append --signal-profile spread_v1_shadow --output "data\backtest\strict-signals-spreadv1-live.csv" 2>&1 | ForEach-Object { Log $_ }
-            if ($LASTEXITCODE -ne 0) {
-                Log "WARNING: spread_v1_shadow append failed (exit $LASTEXITCODE), continuing..."
-            }
-        }
-        finally {
-            if ($null -eq $prevSpreadV1CorrectionOnly) {
-                Remove-Item Env:\SPREAD_V1_ENABLE_CORRECTION_ONLY -ErrorAction SilentlyContinue
-            } else {
-                $env:SPREAD_V1_ENABLE_CORRECTION_ONLY = $prevSpreadV1CorrectionOnly
-            }
-        }
-    } else {
-        Log "Spread v1 shadow skipped (STRICT_SPREAD_V1_SHADOW_ENABLED=0)."
-    }
+    # The other old lanes stopped on 30 Dec 2026 (Simone, after Fable's model review). Open bets still settle at night.
+    Log "=== Step 6/8: Grand Slam handicap record ==="
     Log "Grand Slam BO5 handicap evidence (raw probabilities, zero stake)."
     & python scripts\compute-handicap-values.py --bo5-only --allow-bo5 --disable-calibration 2>&1 | ForEach-Object { Log $_ }
     if ($LASTEXITCODE -eq 0) {
@@ -357,88 +297,6 @@ try {
         }
     } else {
         Log "WARNING: BO5 handicap calculation failed (exit $LASTEXITCODE), continuing..."
-    }
-    Log "Clay calibrated legacy lane removed after failed ROI audit."
-    if ($challengerMlEnabled) {
-        Log "Challenger ML v2 prospective evidence (10-15% edge, HIGH coverage, zero stake)."
-        & python scripts\strict-policy-report.py --append --signal-profile challenger_ml_shadow --output "data\backtest\strict-signals-challenger-ml-v2-live.csv" 2>&1 | ForEach-Object { Log $_ }
-        if ($LASTEXITCODE -ne 0) {
-            Log "WARNING: challenger_ml_shadow append failed (exit $LASTEXITCODE), continuing..."
-        }
-    } else {
-        Log "Challenger ML shadow skipped (CHALLENGER_ML_ENABLE=0)."
-    }
-    if ($clayFavEnabled) {
-        Log "Spread v1 clay-favourite shadow (calibration-gated)."
-        & python scripts\strict-policy-report.py --append --signal-profile spread_v1_clay_fav --output "data\backtest\strict-signals-clay-fav-live.csv" 2>&1 | ForEach-Object { Log $_ }
-        if ($LASTEXITCODE -ne 0) {
-            Log "WARNING: spread_v1_clay_fav append failed (exit $LASTEXITCODE), continuing..."
-        }
-    } else {
-        Log "Spread v1 clay-favourite shadow skipped (STRICT_SPREAD_V1_CLAY_FAV_ENABLED=0)."
-    }
-    # Run grass before clay so a clay shadow stall cannot leave the active grass board stale.
-    if ($grassBo3Enabled) {
-        Log "Grass bo3 internal shadow (ATP grass warm-up ML 10-30%, favourite agreement)."
-        $prevInternalResearchLanes = $env:INTERNAL_RESEARCH_LANES
-        $env:INTERNAL_RESEARCH_LANES = "1"
-        try {
-            $grassExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\strict-policy-report.py", "--append", "--signal-profile", "grass_bo3", "--output", "data\backtest\strict-signals-grass_bo3-live.csv") -Label "grass_bo3 append" -TimeoutSeconds $shadowLaneTimeoutSeconds
-            if ($grassExit -ne 0) {
-                Log "WARNING: grass_bo3 append failed (exit $grassExit), continuing..."
-            }
-        }
-        finally {
-            if ($null -eq $prevInternalResearchLanes) {
-                Remove-Item Env:\INTERNAL_RESEARCH_LANES -ErrorAction SilentlyContinue
-            } else {
-                $env:INTERNAL_RESEARCH_LANES = $prevInternalResearchLanes
-            }
-        }
-    } else {
-        Log "Grass bo3 shadow skipped (STRICT_GRASS_BO3_ENABLED=0)."
-    }
-
-    if ($clayBo3Enabled) {
-        Log "Clay bo3 internal shadow (ML 5-13%, dog HC 6-25%)."
-        $prevInternalResearchLanes = $env:INTERNAL_RESEARCH_LANES
-        $env:INTERNAL_RESEARCH_LANES = "1"
-        try {
-            $clayExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\strict-policy-report.py", "--append", "--signal-profile", "clay_bo3", "--output", "data\backtest\strict-signals-clay_bo3-live.csv") -Label "clay_bo3 append" -TimeoutSeconds $shadowLaneTimeoutSeconds
-            if ($clayExit -ne 0) {
-                Log "WARNING: clay_bo3 append failed (exit $clayExit), continuing..."
-            }
-        }
-        finally {
-            if ($null -eq $prevInternalResearchLanes) {
-                Remove-Item Env:\INTERNAL_RESEARCH_LANES -ErrorAction SilentlyContinue
-            } else {
-                $env:INTERNAL_RESEARCH_LANES = $prevInternalResearchLanes
-            }
-        }
-    } else {
-        Log "Clay bo3 shadow skipped (STRICT_CLAY_BO3_ENABLED=0)."
-    }
-
-    if ($cpiSpeedShadowEnabled) {
-        Log "CPI speed-regime internal shadow (ATP ML, passed CPI gates, 10-30% edge)."
-        $prevInternalResearchLanes = $env:INTERNAL_RESEARCH_LANES
-        $env:INTERNAL_RESEARCH_LANES = "1"
-        try {
-            $cpiExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\strict-policy-report.py", "--append", "--signal-profile", "cpi_speed_shadow", "--output", "data\backtest\strict-signals-cpi_speed-live.csv") -Label "cpi_speed_shadow append" -TimeoutSeconds $shadowLaneTimeoutSeconds
-            if ($cpiExit -ne 0) {
-                Log "WARNING: cpi_speed_shadow append failed (exit $cpiExit), continuing..."
-            }
-        }
-        finally {
-            if ($null -eq $prevInternalResearchLanes) {
-                Remove-Item Env:\INTERNAL_RESEARCH_LANES -ErrorAction SilentlyContinue
-            } else {
-                $env:INTERNAL_RESEARCH_LANES = $prevInternalResearchLanes
-            }
-        }
-    } else {
-        Log "CPI speed-regime shadow skipped (STRICT_CPI_SPEED_SHADOW_ENABLED=0)."
     }
 
     $signalGeneratedAt = [datetime]::UtcNow.ToString("o")
@@ -463,8 +321,6 @@ try {
 
     Log "=== Step 7/8: Settlement/performance skipped in AM task ==="
     Log "Nightly tennis settlement/performance is handled by oncourt-daily.ps1 at 22:30 to keep AM refresh fast."
-
-    Log "=== Post-step: spread_v1 refresh skipped in AM task (nightly/weekly only) ==="
 
     $matchReceiptPath = Join-Path $dataDir "backtest\tennis-manual-match-alerts.json"
     $propsReceiptPath = Join-Path $dataDir "backtest\tennis-manual-props-alerts.json"
@@ -642,12 +498,6 @@ try {
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
     # Capture the frozen paper comparison after alerts. The on-demand path has
     # already returned above; no new schedule or live prediction is introduced.
-    $compassCaptureExit = 0
-    if (-not $propsOffSeason) {
-        $compassCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_ace_compass.py", "--comparison", (Join-Path $root "data\tennis-props\comparison-$refreshDate.csv")) -Label "Ace Compass native-fixture paper capture" -TimeoutSeconds 240
-        if ($compassCaptureExit -ne 0) { Set-RunStatusFailure "AceCompassCaptureFailed" "Frozen Ace Compass paper capture needs attention; live pricing is unchanged." }
-    }
-
     $settlementEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-settle-model-evidence.py") -Label "saved model evidence settlement" -TimeoutSeconds 600
     if ($settlementEvidenceExit -ne 0) { Set-RunStatusFailure "TennisEvidenceSettlementFailed" "Saved tennis model evidence did not settle successfully." }
 

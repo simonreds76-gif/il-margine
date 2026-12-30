@@ -225,7 +225,6 @@ def refresh_current_most_aces(as_of: str, *, register: bool = True) -> bool:
 def refresh_current_paper_lanes(as_of: str) -> bool:
     """Refresh existing observers from the same boards/prices before Admin returns."""
     commands = [
-        ('tennis_ace_compass.py', ['--comparison', str(PROPS_DIR / f'comparison-{as_of}.csv')], 240),
         ('tennis_sisal_5050.py', ['--quotes', str(PROPS_DIR / 'inbox' / f'bet365-lines-{as_of}.csv')], 180),
         ('tennis_v4_current_capture.py', ['--comparison', str(PROPS_DIR / f'comparison-v3-aces-{as_of}.csv')], 90),
     ]
@@ -343,11 +342,6 @@ def run_shadow_tracking(as_of: str) -> None:
         fatal=False,
     )
     run(
-        [sys.executable, str(ROOT / "scripts/tennis_ace_compass.py"),
-         "--comparison", str(PROPS_DIR / f"comparison-{as_of}.csv")],
-        "Capture and settle Ace Compass paper research", fatal=False, timeout_seconds=240,
-    )
-    run(
         [sys.executable, str(ROOT / "scripts/tennis_sisal_5050.py"),
          "--quotes", str(PROPS_DIR / "inbox" / f"bet365-lines-{as_of}.csv")],
         "Capture and settle Sisal 50/50 paper evidence (no alerts)", fatal=False, timeout_seconds=240,
@@ -356,11 +350,7 @@ def run_shadow_tracking(as_of: str) -> None:
     run([sys.executable, str(ROOT / 'scripts/tennis_v4_current_capture.py'),
          '--comparison', str(PROPS_DIR / f'comparison-v3-aces-{as_of}.csv')],
         'Capture current v4 evidence before historical reports', fatal=False, timeout_seconds=90)
-    run([sys.executable, str(ROOT / 'scripts/tennis_most_df.py'), '--capture-only'],
-        'Refresh current Most DF report before historical settlement', fatal=False, timeout_seconds=90)
     run_most_aces_shadow(as_of)
-    run([sys.executable, str(ROOT / 'scripts/tennis_most_df.py')],
-        'Capture and settle Most DF paper observations (no alerts)', fatal=False, timeout_seconds=60)
     v3_comparison = PROPS_DIR / f"comparison-v3-aces-{as_of}.csv"
     venue_comparison = PROPS_DIR / f"comparison-venue-ace-v1-{as_of}.csv"
     comparison = PROPS_DIR / f"comparison-{as_of}.csv"
@@ -533,10 +523,8 @@ def run_monitor_only(as_of: str, *, selections_only: bool = False) -> int:
                 mark_pipeline_blocked(as_of, market_file, step)
                 return code
         step = "pipeline_health"
-        df_exit = run([sys.executable, str(ROOT / 'scripts/tennis_most_df.py'), '--capture-only'],
-            'Record current Most DF paper comparison (no historical wait or alerts)', fatal=False, timeout_seconds=90)
         paper_ready = refresh_current_paper_lanes(as_of)
-        if not derived_ready or df_exit or not paper_ready:
+        if not derived_ready or not paper_ready:
             mark_pipeline_blocked(as_of, market_file, 'current_model_refresh_incomplete')
             return 1
         code = write_pipeline_health(as_of, market_file, strict=True)

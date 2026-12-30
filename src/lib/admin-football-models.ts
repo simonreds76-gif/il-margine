@@ -1,5 +1,9 @@
 /** Paper models taken off the admin monitor. A replaced model comes off the page; its saved record stays in the repository. */
-export const retiredModelIds = ["team_shots_v4", "team_shots_opponent", "corners_v3", "tennis_astrissimo"];
+export const retiredModelIds = ["team_shots_v4", "team_shots_opponent", "corners_v3", "tennis_astrissimo",
+  // Stopped by Simone on 30 December 2026, after Fable's review of every tennis model.
+  "volume_200", "challenger", "spread_v1", "provisional_hard", "provisional_expansion", "grass_bo3", "clay_bo3", "tennis_hardcourt_scout", "scout-baseline", "scout-fable",
+  "tennis_indoor_paper", "tennis_indoor_expansion", "most-df", "first-return"];
+const retiredPrefixes = ["ace-compass-"];
 
 export const footballPaperModels = [
   {
@@ -38,5 +42,5 @@ export function lineRoleSplit(prospective: unknown): [string, string] | null {
 }
 
 export function withoutRetired<T extends { id: string }>(rows: T[]): T[] {
-  return rows.filter(row => !retiredModelIds.includes(row.id));
+  return rows.filter(row => !retiredModelIds.includes(row.id) && !retiredPrefixes.some(prefix => row.id.startsWith(prefix)));
 }
