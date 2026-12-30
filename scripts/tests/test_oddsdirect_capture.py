@@ -90,6 +90,25 @@ class Slots(unittest.TestCase):
         self.assertIsNone(capture.slot_due(KICKOFF, done + [taken(at(12, 7, 39), "morning")], at(12, 11, 40)))
         self.assertIsNone(capture.slot_due(KICKOFF, [], at(12, 13, 35)))      # inside 90 minutes the morning save is no longer owed
 
+    def test_the_five_leagues_get_three_more_reads_each_just_before_a_scan(self):
+        late = datetime(2026, 12, 12, 20, tzinfo=timezone.utc)
+        due = lambda moment, *done, kickoff=late: capture.slot_due(kickoff, [taken(when, slot) for when, slot in done], moment, extra=True)
+        opened, morning = (at(11, 17, 9), "open"), (at(12, 7, 39), "morning")
+        self.assertIsNone(due(at(11, 21, 9), opened))
+        self.assertEqual(due(at(11, 21, 24), opened), "evening")
+        self.assertIsNone(due(at(11, 21, 39), opened, (at(11, 21, 24), "evening")))
+        self.assertIsNone(due(at(11, 22, 9), opened))                             # no scan is left to use it
+        self.assertIsNone(due(at(12, 11, 24), morning))
+        self.assertEqual(due(at(12, 11, 39), morning), "midday")
+        self.assertIsNone(due(at(12, 11, 54), morning, (at(12, 11, 39), "midday")))
+        self.assertEqual(due(at(12, 15, 39), morning, (at(12, 11, 39), "midday")), "afternoon")
+        self.assertIsNone(due(at(12, 18, 31), morning))                           # the 90 minutes before kick-off
+        self.assertEqual(due(at(12, 18, 54), morning), "lineups")
+        self.assertIsNone(due(at(12, 11, 39), (at(12, 9, 54), "morning")))        # read under two hours ago
+        self.assertEqual(due(at(12, 11, 39)), "morning")                          # the owed read comes first
+        self.assertIsNone(due(at(12, 11, 39), morning, kickoff=datetime(2026, 12, 12, 13, tzinfo=timezone.utc)))
+        self.assertIsNone(capture.slot_due(late, [taken(*morning)], at(12, 11, 39)))   # other competitions keep three reads
+
     def test_one_save_after_line_ups_and_no_closing_save(self):
         done = [taken(at(12, 7, 39), "morning")]
         self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 13, 54)), "lineups")
@@ -167,10 +186,14 @@ class Run(unittest.TestCase):
                 for slot, number in report["slots"].items():
                     saved[slot] = saved.get(slot, 0) + number
             self.assertEqual(saved, {"open": 25, "morning": 25})                # every match, the evening before and by 08:10 on the day
-            for hour, minute, owed in ((11, 24, 4), (12, 54, 3), (13, 54, 12), (16, 24, 4), (18, 54, 2)):
-                self.assertEqual(run(ScorerFeed(left=0, fixtures=fixtures), out, at(12, hour, minute))["slots"], {"lineups": owed})
+            # Midday and afternoon reads of what is still 90 minutes away; every line-ups read is there as before.
+            for hour, minute, owed in ((11, 24, {"lineups": 4}), (11, 39, {"midday": 21}), (12, 54, {"lineups": 3}), (13, 54, {"lineups": 12}),
+                                       (15, 39, {"afternoon": 6}), (16, 24, {"lineups": 4}), (18, 54, {"lineups": 2})):
+                self.assertEqual(run(ScorerFeed(left=0, fixtures=fixtures), out, at(12, hour, minute), max_requests=60)["slots"], owed)
             state = json.loads((Path(out) / "state" / "fixtures.json").read_text())
-            self.assertTrue(all([item["slot"] for item in fixture["captures"]] == ["open", "morning", "lineups"] for fixture in state["fixtures"].values()))
+            slots = [[item["slot"] for item in fixture["captures"]] for fixture in state["fixtures"].values()]
+            self.assertEqual({tuple(item) for item in slots}, {("open", "morning", "lineups"), ("open", "morning", "midday", "lineups"),
+                                                               ("open", "morning", "midday", "afternoon", "lineups")})
 
     def test_a_refusal_is_remembered_until_the_time_the_provider_names(self):
         with tempfile.TemporaryDirectory() as out:
@@ -231,6 +254,20 @@ class Run(unittest.TestCase):
             self.assertEqual((report["saved"], report["stopped"]), (1, "budget kept for the last two days"))        # 8 spent, two for the lists: 85% of 13 is 11
             report = run(Feed(fixtures=fixtures), out, at(11, 19, 39), daily_budget=10, monthly_budget=30)
             self.assertEqual((report["saved"], report["slots"]), (4, {"open": 4}))      # the evening save uses what was kept
+
+    def test_the_added_reads_stop_early_enough_for_the_line_ups_read(self):
+        with tempfile.TemporaryDirectory() as out:
+            fixtures = [{"fixture_id": 700 + n, "name": f"H{n} v A{n}", "kickoff": "2026-12-12T17:30:00Z", "status": "scheduled"} for n in range(10)]
+            ask = lambda *when, budget: run(ScorerFeed(left=0, fixtures=fixtures), out, at(12, *when), daily_budget=budget, max_requests=60)
+            spent = lambda: json.loads((Path(out) / "state" / "usage.json").read_text())["days"]["2026-12-12"]
+            ask(7, 24, budget=100)                                                  # the lists only
+            self.assertEqual(ask(7, 39, budget=100)["slots"], {"morning": 10})
+            budget = spent() + 10                                                   # little is left of the day
+            midday = ask(11, 39, budget=budget)
+            self.assertLess(midday["slots"].get("midday", 0), 10)
+            self.assertLessEqual(spent(), 0.85 * budget + 2)                        # a read is two requests here
+            self.assertEqual(midday["stopped"], "finished")                         # the run itself goes on
+            self.assertEqual(ask(11, 39, budget=1000)["slots"].get("midday", 0) + midday["slots"].get("midday", 0), 10)
 
     def test_a_competition_that_is_not_listed_is_looked_for_again_a_day_later_not_every_run(self):
         class Bare(Feed):
