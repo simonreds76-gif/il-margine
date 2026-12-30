@@ -246,10 +246,10 @@ Invoke-HistoryStep scripts\tennis_breakpoint_results.py 2>&1 | ForEach-Object { 
 Invoke-HistoryStep scripts\tennis_breakpoint_forward.py --settle-only 2>&1 | ForEach-Object { Log $_ }
 if ($LASTEXITCODE -ne 0) { Log "WARNING: break-point result evidence needs review; no signals changed" }
 
-# Hard Masters handicaps and opponent-return settle here. The other paper studies stopped on 30 Dec 2026.
-Log "=== Paper studies settlement: Hard Masters handicaps, opponent-return ==="
+# Hard Masters handicaps settle here. The other paper studies stopped on 30 Dec 2026.
+Log "=== Paper studies settlement: Hard Masters handicaps ==="
 Invoke-HistoryStep scripts\tennis-evidence-snapshot.py --refresh-report handicap-studies 2>&1 | ForEach-Object { Log $_ }
-if ($LASTEXITCODE -ne 0) { Log "WARNING: handicap studies settlement failed; saved evidence retained" }
+if ($LASTEXITCODE -ne 0) { Log "WARNING: handicap study settlement failed; saved evidence retained" }
 
 Log "  Nightly tennis settlement finished at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 Log "============================================"

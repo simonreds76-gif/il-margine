@@ -790,7 +790,7 @@ def upload_snapshot(snapshot_key: str, payload: dict[str, Any], *, deadline: flo
 
 
 def refresh_saved_report(lane: str) -> None:
-    """Settle the two studies that still run. Never part of snapshot transport."""
+    """Settle the Hard Masters handicap study. Never part of snapshot transport."""
     if lane != 'handicap-studies':
         raise ValueError('unknown paper report')
     started = time.monotonic()
@@ -799,11 +799,6 @@ def refresh_saved_report(lane: str) -> None:
         masters_paper(ROOT, capture_prices=False)
     except Exception as exc:
         print("Hard Masters paper check unavailable:", type(exc).__name__)
-    try:
-        from tennis_opponent_return_settlement_review import settle_and_review
-        settle_and_review(ROOT)
-    except Exception as exc:
-        print("Opponent-return paper settlement unavailable:", type(exc).__name__)
     print(f"Paper report refreshed: {lane} ({time.monotonic()-started:.1f}s)", flush=True)
 
 

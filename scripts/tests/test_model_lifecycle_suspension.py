@@ -39,12 +39,5 @@ class SuspensionTests(unittest.TestCase):
                 register.assert_not_called()
                 settle.assert_called_once()
 
-    def test_daily_ordinary_ace_board_continues_without_most_aces_builds(self):
-        daily = load('run-tennis-props-daily')
-        with patch.object(daily, 'run') as run:
-            daily.refresh_derived_ace_boards('2026-10-12')
-            self.assertEqual(run.call_count, 1)
-            self.assertIn('tennis-props-v3-live.py', run.call_args.args[0][1])
-
 if __name__ == '__main__':
     unittest.main()

@@ -7,7 +7,6 @@ import { redirect } from "next/navigation";
 import LineupPaperPanel from "./LineupPaperPanel";
 import TennisInputFreshnessPanel from "@/components/model-monitor/TennisInputFreshnessPanel";
 import BreakPointPaperPanel from "@/components/model-monitor/BreakPointPaperPanel";
-import Sisal5050Panel from "@/components/model-monitor/Sisal5050Panel";
 import ModelProfitChart from "@/components/model-monitor/ModelProfitChart";
 import type { ProfitHistory } from "@/lib/model-profit-history";
 import { isAdminSession } from "@/lib/admin-auth";
@@ -86,24 +85,21 @@ function ModelCard({r, now, history}: {r: ModelRow; now: number; history?: Profi
     {r.id.startsWith("provisional")?<p className="mt-4 text-xs text-slate-400">Summary available. Individual provisional selections are not included in the hosted snapshot yet.</p>:<a className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-200" href={r.link || (recordLinks[r.id] ? `/admin/models/signals?${recordLinks[r.id]}` : `#model-${r.id}`)}>{r.id.startsWith("props-") ? "Open combined props record →" : r.link || recordLinks[r.id] ? "Open selections & results →" : "Paper record shown above"}</a>}<p className={`mt-2 text-xs ${age === "Recent" ? "text-slate-400" : "text-amber-200"}`}>{age} report · {date(r.date)} UK</p>
   </article>;
 }
-export default async function AdminModels({ searchParams }: { searchParams: Promise<{ sisalPage?: string }> }) {
+export default async function AdminModels() {
   if (!await isAdminSession()) redirect("/admin");
   const data = await readAdminModels();
-  const params = await searchParams;
   const families = monitorFamilies(data.rows);
   const card = (r: ModelRow) => <ModelCard key={r.id} r={r} now={data.checkedAt} history={data.histories[r.id]} />;
   const panels: Record<string, React.ReactNode> = {
     "tennis-2027": <Suspense fallback={<p>Loading the 2027 tennis models…</p>}><Tennis2027Panel /></Suspense>,
     keepers: <GoalkeeperBookComparison models={data.goalkeeperRoi} />,
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
-    sisal: data.sisal5050 ? <Sisal5050Panel value={data.sisal5050} page={Number(params.sisalPage) || 1} /> : <p>Awaiting a Sisal report.</p>,
     "lineup-paper": <Suspense fallback={<p>Loading the private lineup comparison…</p>}><LineupPaperPanel /></Suspense>,
     "air-control": <Suspense fallback={<p>Loading the Air Control paper record…</p>}><AirControlPaperPanel /></Suspense>,
   };
   return <main className="min-h-screen bg-[#0f1117] px-4 py-8 text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Il Margine · Private</p><h1 className="mt-2 text-3xl font-bold">Model monitor</h1><p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">Every running model and active paper comparison in one place. Retired and paused experiments are not listed. Results stay separate; nothing here promotes a model or changes stakes.</p></div><nav aria-label="Monitor actions" className="flex flex-wrap gap-2"><a href="/admin/models/price-moves" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Tennis price moves</a><a href="/admin" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Back to Admin</a><a href="/admin/penalties" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Penalty reviews</a><a href="/admin/models" className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200 hover:bg-emerald-400/20">Refresh records</a></nav></header>
     <a href="/admin/models/signals" className="my-6 inline-flex min-h-12 items-center rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-5 py-3 font-semibold text-emerald-200">Browse signals &amp; results →</a>
-    <nav aria-label="Tennis forecasts" className="mb-6 grid gap-3 sm:grid-cols-2"><a href="/admin/models/signals?model=props&view=props-board" className="min-w-0 rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-4"><strong className="text-cyan-100">Aces forecasts</strong><span className="mt-1 block text-sm text-slate-300">Expected aces per player and match total &rarr;</span></a><a href="/admin/models/signals?model=mostaces&view=most-aces-current" className="min-w-0 rounded-xl border border-slate-600 p-4"><strong>Most Aces 1X2</strong><span className="mt-1 block text-sm text-slate-300">Three fair odds, bookmaker prices and paper research &rarr;</span></a></nav>
     <MonitorFragment />
     <TennisInputFreshnessPanel report={data.inputFreshness} />
     {!data.activeAvailable && <p className="mb-4 text-sm text-amber-200">The expanded running-model snapshot is unavailable. The latest available records are shown below.</p>}
@@ -119,7 +115,6 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
           const cards = family.rows.filter(r => !r.id.startsWith("props-"));
           const attention = family.rows.filter(r => (r.overdue ?? 0) > 0).length;
           return <details key={family.id} id={`family-${family.id}`} data-model-family={family.id}
-            open={family.id === "sisal" && Boolean(params.sisalPage) || undefined}
             className="group/family scroll-mt-24 rounded-xl border border-slate-700/80 bg-slate-900/40">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 hover:bg-slate-800/60 focus-visible:outline focus-visible:outline-emerald-300 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 font-semibold">{family.label}</span>

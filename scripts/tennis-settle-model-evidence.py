@@ -136,11 +136,6 @@ def run(code_root, data_root, source, recheck=False):
             masters_paper(data_root, capture_prices=False)
         except Exception as exc:
             print("Hard Masters paper check unavailable:", type(exc).__name__)
-        try:
-            from tennis_opponent_return_settlement_review import settle_and_review
-            settle_and_review(data_root)
-        except Exception as exc:
-            print("Opponent-return settlement review unavailable:", type(exc).__name__)
     from player_name_matching import fold_name_text
     import re
     norm=lambda name: re.sub(r'[^a-z0-9]+',' ',fold_name_text(name).lower()).strip()

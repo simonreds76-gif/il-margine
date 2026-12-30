@@ -11,7 +11,6 @@ const catalogue = [
   ["most-aces", "Tennis", "Most Aces 1X2"],
   ["most-df", "Tennis", "Most Double Faults 1X2"],
   ["breaks", "Tennis", "Break-point chances"],
-  ["sisal", "Tennis", "Sisal 50/50"],
   ["player-props", "Football", "Player props"],
   ["shots", "Football", "Team shots"],
   ["lineup-paper", "Football", "Football lineup paper comparison"],
@@ -25,7 +24,7 @@ const catalogue = [
 ] as const;
 
 type FamilyId = typeof catalogue[number][0];
-const dedicatedPanels: FamilyId[] = ["tennis-2027", "breaks", "sisal", "lineup-paper", "air-control"];
+const dedicatedPanels: FamilyId[] = ["tennis-2027", "breaks", "lineup-paper", "air-control"];
 
 function familyFor(row: ModelRow): FamilyId {
   const id = row.id;

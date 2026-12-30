@@ -110,23 +110,13 @@ class CloudSyncTests(unittest.TestCase):
 
 class RefreshFlowTests(unittest.TestCase):
     def test_base_recovery_failure_stops_every_model_consumer(self):
-        with patch.object(DAILY,'mark_pipeline_blocked'),patch.object(DAILY,'ensure_props_board',side_effect=ValueError('stale')),patch.object(DAILY,'refresh_current_most_aces') as derived,patch.object(DAILY,'run_comparison') as compare:
+        with patch.object(DAILY,'mark_pipeline_blocked'),patch.object(DAILY,'ensure_props_board',side_effect=ValueError('stale')),patch.object(DAILY,'run_comparison') as compare:
             with self.assertRaises(ValueError):DAILY.run_monitor_only('2026-11-01',selections_only=True)
-            derived.assert_not_called();compare.assert_not_called()
-    def test_fast_refresh_builds_before_comparison_then_all_paper_lanes(self):
+            compare.assert_not_called()
+    def test_fast_refresh_builds_the_board_before_the_comparison(self):
         calls=[]
-        with patch.object(DAILY,'mark_pipeline_blocked'),patch.object(DAILY,'ensure_props_board',side_effect=lambda *a,**k:calls.append('base')),patch.object(DAILY,'refresh_current_most_aces',side_effect=lambda *a,**k:calls.append('derived') or True),patch.object(DAILY,'select_market_file',return_value=Path('prices.csv')),patch.object(DAILY,'run_comparison',side_effect=lambda *a,**k:calls.append('comparison') or True),patch.object(DAILY,'refresh_current_paper_lanes',side_effect=lambda *a,**k:calls.append('paper') or True),patch.object(DAILY,'run',return_value=0),patch.object(DAILY,'write_pipeline_health',return_value=0):
+        with patch.object(DAILY,'mark_pipeline_blocked'),patch.object(DAILY,'ensure_props_board',side_effect=lambda *a,**k:calls.append('base')),patch.object(DAILY,'select_market_file',return_value=Path('prices.csv')),patch.object(DAILY,'run_comparison',side_effect=lambda *a,**k:calls.append('comparison') or True),patch.object(DAILY,'service_break_rows',return_value=Path('breaks.csv')),patch.object(DAILY,'run',return_value=0),patch.object(DAILY,'write_pipeline_health',return_value=0):
             self.assertEqual(DAILY.run_monitor_only('2026-11-01',selections_only=True),0)
-        self.assertEqual(calls,['base','derived','comparison','paper'])
-    def test_paper_lanes_are_independent_and_failure_visible(self):
-        calls=[]
-        def run(cmd,*a,**kw):
-            calls.append(Path(cmd[1]).name);return 1 if 'sisal' in cmd[1] else 0
-        with tempfile.TemporaryDirectory() as tmp,patch.object(DAILY,'ROOT',Path(tmp)),patch.object(DAILY,'run',side_effect=run):
-            self.assertFalse(DAILY.refresh_current_paper_lanes('2026-11-01'))
-            health=json.loads((Path(tmp)/'data/tennis-input-health/paper-refresh-status.json').read_text())
-            self.assertEqual(health['state'],'FAILED');self.assertEqual(calls,['tennis_sisal_5050.py','tennis_v4_current_capture.py'])
-            self.assertFalse(any('telegram' in c or 'digest' in c for c in calls))
-
+        self.assertEqual(calls,['base','comparison'])
 if __name__=='__main__':unittest.main()
 

@@ -20,14 +20,11 @@ import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tennis_props_empty_scope import publish_empty_board, verified_empty
-from model_lifecycle import most_aces_suspended
-from tennis_pairing_consistency import ensure_props_board, verify_derived_board
+from tennis_pairing_consistency import ensure_props_board
 
 
 ROOT = Path(__file__).resolve().parent.parent
 PROPS_DIR = ROOT / "data" / "tennis-props"
-MOST_ACES_DIRECT_BOARD = PROPS_DIR / "shadow" / "most-aces-direct-1x2-board.csv"
-VENUE_ACE_V1_BOARD = PROPS_DIR / "shadow" / "venue-ace-factor-v1-projection-board.csv"
 
 
 def load_env() -> None:
@@ -82,10 +79,6 @@ def betsbk_lines_file(as_of: str) -> Path:
 
 def combined_lines_file(as_of: str) -> Path:
     return PROPS_DIR / "inbox" / f"tennis-props-lines-{as_of}.csv"
-
-
-def most_aces_lines_file(as_of: str) -> Path:
-    return PROPS_DIR / "inbox" / f"bet365-most-aces-1x2-{as_of}.csv"
 
 
 def has_market_rows(path: Path) -> bool:
@@ -159,116 +152,8 @@ def select_market_file(as_of: str, lookback_days: int = 3) -> Path | None:
     return None
 
 
-def select_most_aces_file(as_of: str, lookback_days: int = 3) -> Path | None:
-    # Automated Grosvenor uses the cloud job's existing compatibility filename.
-    # Prefer today's complete capture to an older connected-browser import.
-    automated = PROPS_DIR / "inbox" / f"betmgm-most-aces-1x2-{as_of}.csv"
-    if has_market_rows(automated):
-        return automated
-    exact = most_aces_lines_file(as_of)
-    if has_market_rows(exact):
-        return exact
-    target = date.fromisoformat(as_of)
-    for offset in range(1, max(0, lookback_days) + 1):
-        candidate = most_aces_lines_file((target - timedelta(days=offset)).isoformat())
-        if has_market_rows(candidate) and any(day >= as_of for day in market_event_dates(candidate)):
-            return candidate
-    return None
-
-
-def refresh_derived_ace_boards(as_of: str) -> None:
-    """Full and Admin refreshes share the same current-board validation."""
-    if not refresh_current_most_aces(as_of, register=False):
-        raise RuntimeError('Current derived tennis projections are incomplete')
-
-
-def refresh_current_most_aces(as_of: str, *, register: bool = True) -> bool:
-    """Bounded current boards, without historical settlement/reporting."""
-    from tennis_pairing_consistency import clear_empty_derived_scope
-    empty_scope = clear_empty_derived_scope(ROOT)
-    complete = True
-    builders = [('tennis-props-v3-live.py', [], 'aces-v3-projection-board.csv')]
-    if not most_aces_suspended():
-        builders += [('build-tennis-most-aces-board.py', [], 'most-aces-1x2-board.csv'),
-                     ('tennis-most-aces-direct-live.py', ['--as-of', as_of], 'most-aces-direct-1x2-board.csv')]
-    for script, arguments, output in ([] if empty_scope else builders):
-        started = datetime.now(timezone.utc).timestamp()
-        code = run([sys.executable, str(ROOT / 'scripts' / script), *arguments], script, fatal=False, timeout_seconds=180)
-        target = PROPS_DIR / 'shadow' / output
-        if not code and target.exists():
-            try:
-                verify_derived_board(ROOT, output)
-            except (ValueError, KeyError) as exc:
-                print('WARNING: ' + str(exc))
-                code = 1
-        if code or not target.exists() or target.stat().st_mtime < started:
-            if script == 'tennis-most-aces-direct-live.py':
-                # Direct is an independent experiment, never the alert authority.
-                # Clear its current board so stale rows cannot be registered.
-                target.write_text('', encoding='utf-8')
-                print('WARNING: Direct research refresh failed; Count paper comparison continues.')
-                # Direct's own report and runtime warning retain the blocker.
-                # It cannot invalidate an independently verified Count board.
-                continue
-            (PROPS_DIR / 'shadow/most-aces-current.json').write_text(json.dumps({
-                'generated_at': datetime.now(timezone.utc).isoformat(), 'status': 'REFRESH_FAILED',
-                'failed_step': script, 'matches': [], 'records': [],
-                'note': 'Most Aces refresh failed. Earlier boards are not fresh signals.'}), encoding='utf-8')
-            return False
-    if not register or most_aces_suspended():
-        return complete
-    code = run([sys.executable, str(ROOT / 'scripts/tennis_most_aces_current.py'), '--as-of', as_of],
-        'Compare current Most Aces 1X2 prices and register paper observations', fatal=False, timeout_seconds=90)
-    return complete and code == 0
-
-
-def refresh_current_paper_lanes(as_of: str) -> bool:
-    """Refresh existing observers from the same boards/prices before Admin returns."""
-    commands = [
-        ('tennis_sisal_5050.py', ['--quotes', str(PROPS_DIR / 'inbox' / f'bet365-lines-{as_of}.csv')], 180),
-        ('tennis_v4_current_capture.py', ['--comparison', str(PROPS_DIR / f'comparison-v3-aces-{as_of}.csv')], 90),
-    ]
-    failures = []
-    for script, arguments, timeout in commands:
-        code = run([sys.executable, str(ROOT / 'scripts' / script), *arguments],
-                   'Refresh existing paper lane: ' + script, fatal=False, timeout_seconds=timeout)
-        if code:
-            failures.append({'script': script, 'exit': code})
-    from tennis_pairing_consistency import atomic
-    atomic(ROOT / 'data/tennis-input-health/paper-refresh-status.json', {
-        'checked_at': datetime.now(timezone.utc).isoformat(), 'as_of': as_of,
-        'state': 'FAILED' if failures else 'CURRENT', 'failures': failures,
-        'models_changed': False, 'alerts_sent': 0})
-    return not failures
-
-
-def run_most_aces_shadow(as_of: str, capture: Path | None = None) -> None:
-    forecast_cmd = [
-        sys.executable,
-        str(ROOT / "scripts" / "tennis-most-aces-forecast.py"),
-    ]
-    if has_market_rows(MOST_ACES_DIRECT_BOARD):
-        forecast_cmd.extend(["--additional-board", str(MOST_ACES_DIRECT_BOARD)])
-    run(
-        forecast_cmd,
-        "Register and score A0 plus Direct Most Aces 1X2 forecasts",
-        fatal=False,
-        timeout_seconds=240,
-    )
-    cmd = [sys.executable, str(ROOT / "scripts" / "tennis-most-aces-shadow.py")]
-    if has_market_rows(MOST_ACES_DIRECT_BOARD):
-        cmd.extend(["--additional-board", str(MOST_ACES_DIRECT_BOARD)])
-    selected = capture or select_most_aces_file(as_of)
-    if selected and has_market_rows(selected):
-        cmd.extend(["--capture", str(selected)])
-    run(cmd, "Update Most Aces 1X2 paper evidence", fatal=False)
-    run([sys.executable, str(ROOT / 'scripts/tennis_most_aces_current.py'), '--as-of', as_of],
-        'Refresh current Most Aces comparison', fatal=False, timeout_seconds=90)
-
-
 def run_comparison(
-    as_of: str, market_file: Path, *, include_challengers: bool = True,
-    timeout_seconds: int | None = None,
+    as_of: str, market_file: Path, *, timeout_seconds: int | None = None,
 ) -> bool:
     comparison = PROPS_DIR / f"comparison-{as_of}.csv"
     mark_pipeline_blocked(as_of, market_file, "canonical_comparison", running=True)
@@ -298,38 +183,22 @@ def run_comparison(
     if (PROPS_DIR / "shadow/df-surface-forward-v1/registration.json").is_file():
         from df_surface_reporting import observe
         observe(ROOT, lines=market_file, comparison=comparison)
-    if not include_challengers:
-        return True
-    v3_board = PROPS_DIR / "shadow" / "aces-v3-projection-board.csv"
-    v3_comparison = PROPS_DIR / f"comparison-v3-aces-{as_of}.csv"
-    if v3_comparison.exists():
-        v3_comparison.unlink()
-    if has_market_rows(v3_board):
-        try:
-            verify_derived_board(ROOT, v3_board.name)
-        except (ValueError, KeyError) as exc:
-            print('WARNING: ' + str(exc))
-            return False
-        code = run(
-            [
-                sys.executable,
-                str(ROOT / "scripts" / "tennis-props-compare-bet365.py"),
-                "--date", as_of,
-                "--lines", str(market_file),
-                "--board", str(v3_board),
-                "--out", str(PROPS_DIR / f"comparison-v3-aces-{as_of}.csv"),
-                "--unmatched-out", str(PROPS_DIR / f"comparison-v3-aces-{as_of}-unmatched.csv"),
-                "--market-filter", "aces,ace,player_aces,match_aces",
-            ],
-            "Compare v3 ATP ace shadow projections with Bet365",
-            fatal=False,
-            timeout_seconds=60,
-        )
-        if code or not v3_comparison.exists():
-            return False
-    else:
-        v3_comparison.write_text("date,player,opponent,market\n", encoding="utf-8")
     return True
+
+
+def service_break_rows(comparison: Path) -> Path:
+    """Only service breaks still enter the old paper ledger. Aces and double faults stopped on 30 Dec 2026."""
+    target = PROPS_DIR / "shadow" / "service-breaks-comparison.csv"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with comparison.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = list(reader.fieldnames or [])
+        rows = [row for row in reader if row.get("market") in {"player_breaks", "match_breaks"}]
+    with target.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    return target
 
 
 def run_shadow_tracking(as_of: str) -> None:
@@ -341,18 +210,6 @@ def run_shadow_tracking(as_of: str) -> None:
         "Consolidate append-only Bet365 price history",
         fatal=False,
     )
-    run(
-        [sys.executable, str(ROOT / "scripts/tennis_sisal_5050.py"),
-         "--quotes", str(PROPS_DIR / "inbox" / f"bet365-lines-{as_of}.csv")],
-        "Capture and settle Sisal 50/50 paper evidence (no alerts)", fatal=False, timeout_seconds=240,
-    )
-    # Current captures must survive slow historical report/settlement scans.
-    run([sys.executable, str(ROOT / 'scripts/tennis_v4_current_capture.py'),
-         '--comparison', str(PROPS_DIR / f'comparison-v3-aces-{as_of}.csv')],
-        'Capture current v4 evidence before historical reports', fatal=False, timeout_seconds=90)
-    run_most_aces_shadow(as_of)
-    v3_comparison = PROPS_DIR / f"comparison-v3-aces-{as_of}.csv"
-    venue_comparison = PROPS_DIR / f"comparison-venue-ace-v1-{as_of}.csv"
     comparison = PROPS_DIR / f"comparison-{as_of}.csv"
     run(
         [sys.executable, str(ROOT / "scripts/tennis-props-rate-trend-prospective.py"),
@@ -379,10 +236,10 @@ def run_shadow_tracking(as_of: str) -> None:
                 "--date",
                 as_of,
                 "--comparison",
-                str(comparison),
+                str(service_break_rows(comparison)),
                 "--allow-medium",
             ],
-            "Append tennis props shadow signals",
+            "Append service-break paper signals",
             fatal=True,
         )
     else:
@@ -410,19 +267,6 @@ def run_shadow_tracking(as_of: str) -> None:
         ],
         "Refresh tennis derivative evidence gates",
         fatal=False,
-    )
-    # The v4 challenger can consume its full timeout. Keep it behind the core
-    # append/settle/report path so optional research cannot suppress alerts.
-    v4_cmd = [
-        sys.executable,
-        str(ROOT / "scripts" / "tennis-props-aces-over-v4.py"),
-    ]
-    run(
-        v4_cmd,
-        "Register and score ATP ace-over v4 challenger",
-        fatal=False,
-        timeout_seconds=180,
-        minimum_start_seconds=120,
     )
 
 
@@ -496,21 +340,17 @@ def run_monitor_only(as_of: str, *, selections_only: bool = False) -> int:
     try:
         step = 'current_pairing_projection_check'
         ensure_props_board(ROOT, as_of, runner=run)
-        derived_ready = refresh_current_most_aces(as_of)
         if verified_empty(ROOT, as_of, require_board=True):
-            if not derived_ready:
-                mark_pipeline_blocked(as_of, None, "current_model_refresh_incomplete")
-                return 1
             return finish_empty_scope(as_of, selections_only=selections_only)
         market_file = select_market_file(as_of)
         if market_file is None:
             mark_pipeline_blocked(as_of, None, "market_prices_missing")
             return 1
         step = "canonical_comparison"
-        if not run_comparison(as_of, market_file, include_challengers=True, timeout_seconds=25):
+        if not run_comparison(as_of, market_file, timeout_seconds=25):
             return comparison_failure(as_of, market_file)
         commands = (
-            ("shadow_registration", "tennis-props-shadow-tracker.py", ["--date", as_of, "--comparison", str(PROPS_DIR / f"comparison-{as_of}.csv"), "--allow-medium"], 15),
+            ("shadow_registration", "tennis-props-shadow-tracker.py", ["--date", as_of, "--comparison", str(service_break_rows(PROPS_DIR / f"comparison-{as_of}.csv")), "--allow-medium"], 15),
             ("shadow_settlement", "tennis-props-settle-shadow.py", [], 90),
             ("model_report", "tennis-props-model-report.py", [], 25),
         )
@@ -523,10 +363,6 @@ def run_monitor_only(as_of: str, *, selections_only: bool = False) -> int:
                 mark_pipeline_blocked(as_of, market_file, step)
                 return code
         step = "pipeline_health"
-        paper_ready = refresh_current_paper_lanes(as_of)
-        if not derived_ready or not paper_ready:
-            mark_pipeline_blocked(as_of, market_file, 'current_model_refresh_incomplete')
-            return 1
         code = write_pipeline_health(as_of, market_file, strict=True)
         if code != 0:
             try:
@@ -568,9 +404,6 @@ def capture_market_prices(args: argparse.Namespace) -> int:
     if args.skip_odds:
         print("\nMarket capture skipped by --skip-odds.")
         return 0
-    run([sys.executable, str(ROOT / "scripts/tennis_sisal_5050.py"), "--prepare-event"],
-        "Freeze completed tournament evidence before Sisal quotes (paper only)",
-        fatal=False, timeout_seconds=120)
     source_exits: list[int] = []
     # Independent feeds must run even when the Odds-API credential is absent.
     source_exits.append(
@@ -656,8 +489,6 @@ def run_comparison_only(
     if market_file is None:
         print(f"WARNING: no hosted/local Bet365 capture contains {as_of} events.")
         return write_pipeline_health(as_of, None)
-    if not skip_derived_boards:
-        refresh_derived_ace_boards(as_of)
     print(f"Using hosted/local Bet365 capture: {market_file}")
     if not run_comparison(as_of, market_file):
         return comparison_failure(as_of, market_file)
@@ -813,7 +644,6 @@ def main() -> int:
             mark_pipeline_blocked(args.as_of, None, "nightly_empty_scope_changed")
             return 1
         ensure_props_board(ROOT, args.as_of, runner=run, days_ahead=args.days_ahead)
-        refresh_derived_ace_boards(args.as_of)
         if (bound_market_file(args.capture_receipt, args.as_of, args.days_ahead) is not None
                 or not verified_empty(ROOT, args.as_of, require_board=True, days_ahead=args.days_ahead)):
             mark_pipeline_blocked(args.as_of, None, "nightly_empty_scope_changed")
@@ -849,7 +679,6 @@ def main() -> int:
         fatal=False,
         timeout_seconds=120,
     )
-    refresh_derived_ace_boards(args.as_of)
 
     if not args.skip_hosted_sync:
         sync_hosted_captures(args.as_of, args.hosted_lookback_days)

@@ -278,26 +278,7 @@ try {
         exit 1
     }
 
-    # The other old lanes stopped on 30 Dec 2026 (Simone, after Fable's model review). Open bets still settle at night.
-    Log "=== Step 6/8: Grand Slam handicap record ==="
-    Log "Grand Slam BO5 handicap evidence (raw probabilities, zero stake)."
-    & python scripts\compute-handicap-values.py --bo5-only --allow-bo5 --disable-calibration 2>&1 | ForEach-Object { Log $_ }
-    if ($LASTEXITCODE -eq 0) {
-        $prevInternalResearch = $env:INTERNAL_RESEARCH_LANES
-        $env:INTERNAL_RESEARCH_LANES = "1"
-        try {
-            & python scripts\strict-policy-report.py --append --signal-profile slam_bo5 2>&1 | ForEach-Object { Log $_ }
-            if ($LASTEXITCODE -ne 0) {
-                Log "WARNING: slam_bo5 evidence append failed (exit $LASTEXITCODE), continuing..."
-            }
-        }
-        finally {
-            if ($null -eq $prevInternalResearch) { Remove-Item Env:\INTERNAL_RESEARCH_LANES -ErrorAction SilentlyContinue }
-            else { $env:INTERNAL_RESEARCH_LANES = $prevInternalResearch }
-        }
-    } else {
-        Log "WARNING: BO5 handicap calculation failed (exit $LASTEXITCODE), continuing..."
-    }
+    # The old lanes stopped on 30 Dec 2026 (Simone, after Fable's model review). Open bets still settle at night.
 
     $signalGeneratedAt = [datetime]::UtcNow.ToString("o")
     $signalReadyPath = Join-Path $root "data\backtest\tennis-signal-generation-status.json"
@@ -336,7 +317,7 @@ try {
     $propsSeason = Get-TennisPropsSeason $root $refreshDate 3
     $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
     if ($propsOffSeason) {
-        Log "Tennis props: off-season: nothing to refresh. Props board and v4 paper alerts left unchanged."
+        Log "Tennis props: off-season: nothing to refresh. Props board left unchanged."
         $tennisPropsCaptureExit = 0
         $hostedCaptureExit = 0
         $tennisPropsBoardExit = 0
@@ -399,10 +380,6 @@ try {
         # Forecast capture and registrations above are unchanged. Historical
         # settlement, CLV audits and public Atlas publication stay scheduled.
         $propsRefreshFailed = $tennisPropsCaptureExit -ne 0 -or $tennisPropsBoardExit -ne 0 -or $tennisPropsCompareExit -ne 0
-        $paperSignalsExit = 0
-        if (-not $NoTelegram -and -not $propsRefreshFailed -and -not $propsOffSeason) {
-            $paperSignalsExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--paper-signals-only", "--refresh-started-at", $refreshStartedAt) -Label "v4 new paper selections" -TimeoutSeconds 90
-        }
         # Upload the evidence and its health flags even when an independent
         # delivery check failed. Failures still prevent a successful receipt.
         Write-TennisManualProgress $root $manualRequest "uploading" "Updating the private Monitor with current evidence and health checks."
@@ -415,7 +392,6 @@ try {
             throw "Manual match prices refreshed, but the props refresh needs attention; old props are not reported as fresh."
         }
         if ($digestExit -ne 0 -or $propsDigestExit -ne 0) { throw "New-selection Telegram check failed." }
-        if ($paperSignalsExit -ne 0) { throw "v4 new-selection check failed." }
         $receipts = @()
         if (-not $NoTelegram) {
             $receiptPaths = @($matchReceiptPath)
@@ -504,17 +480,6 @@ try {
     Exit-TaskLock $lockHandle
     $lockHandle = $null
 
-    # v4 evidence must refresh before its selection checks. The daily summary message stopped on 30 Dec 2026.
-    Log "=== Post-step: v4 paper reporting after settlement ==="
-    $lockHandle = Enter-TennisPriorityLock -RootPath $root
-    if ($propsOffSeason) {
-        $paperSignalsExit = 0
-    } elseif (-not $NoTelegram) {
-        $paperSignalsExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--paper-signals-only", "--refresh-started-at", $refreshStartedAt) -Label "v4 fresh paper selections" -TimeoutSeconds 90
-        if ($paperSignalsExit -ne 0) { Log "WARNING: v4 paper reporting failed; existing relay dedup permits a safe retry." }
-    }
-
-    Exit-TaskLock $lockHandle
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
     Log "=== Step 8d/8: Append Pinnacle history capture (daily) ==="
     & python scripts\pinnacle-capture-history.py --capture-mode daily 2>&1 | ForEach-Object { Log $_ }

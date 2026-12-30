@@ -73,24 +73,4 @@ class DirectHistoryTests(unittest.TestCase):
             self.assertEqual(added[0]['_target'],'no')
             self.assertEqual(added[0]['_surface'],'Hard')
 
-    def test_direct_failure_does_not_suppress_count_registration(self):
-        script=Path(__file__).resolve().parents[1]/'run-tennis-props-daily.py'
-        spec=importlib.util.spec_from_file_location('direct_isolation_test',script)
-        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-        calls=[]
-        with tempfile.TemporaryDirectory() as directory:
-            props=Path(directory);(props/'shadow').mkdir()
-            def run(cmd,*args,**kwargs):
-                name=Path(cmd[1]).name;calls.append(name)
-                files={'tennis-props-v3-live.py':'aces-v3-projection-board.csv','build-tennis-most-aces-board.py':'most-aces-1x2-board.csv'}
-                if name in files:
-                    import os, time
-                    target=props/'shadow'/files[name];target.write_text('fresh')
-                    os.utime(target,(time.time()+1,time.time()+1))
-                return 2 if name=='tennis-most-aces-direct-live.py' else 0
-            with patch.object(m,'PROPS_DIR',props),patch.object(m,'run',side_effect=run),patch.object(m,'most_aces_suspended',return_value=False):
-                m.refresh_current_most_aces('2026-10-29')
-            self.assertEqual(calls[-1],'tennis_most_aces_current.py')
-            self.assertEqual((props/'shadow/most-aces-direct-1x2-board.csv').read_text(),'')
-
 if __name__=='__main__':unittest.main()

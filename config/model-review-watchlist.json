@@ -18,6 +18,8 @@
     },
     {
       "id": "tennis_aces_df",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_props_shadow_decision",
       "scope": "Aces and double faults"
     },
@@ -36,6 +38,8 @@
     },
     {
       "id": "tennis_props",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_props_v3",
       "scope": "Props v3/v4, venue ace and most-aces experiments",
       "paired_comparisons": [
@@ -121,6 +125,8 @@
     },
     {
       "id": "sisal_5050",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_sisal_5050",
       "scope": "Fixed 50/50 model and margin-free Sisal ATP aces O/U, paper only; no betting alerts. First valid pre-match pair, one contract per player/fixture. Full ROI plus paired calibration and count bias; BO3/BO5 separate. Review at 50/100 independent fixtures and season end. No automatic promotion."
     },
@@ -161,7 +167,7 @@
         300,
         600
       ],
-      "decision": "20 integrity, 100 descriptive, 300 with 12 editions formal review, 600 second review. No automatic promotion. Native outcomes are not bookmaker grading."
+      "decision": "Fable's review of 30 Dec 2026, approved by Simone: keep saving forecasts and prices, send no selections, one look at 150 bets. If it cannot reach 150 bets in 2027, stop it at the June 2027 review. Registered milestones stay: 20 integrity, 100 descriptive, 300 with 12 editions formal review, 600 second review. No automatic promotion. Native outcomes are not bookmaker grading."
     },
     {
       "id": "match_shape",

@@ -25,11 +25,12 @@ test("GK Saves Fable sits beside GK Saves v1 under Goalkeeper saves", () => {
 
 test("the older tennis models stopped on 30 Dec 2026 are off the page; the silent baseline and running studies stay", () => {
   const stopped = ["volume_200", "challenger", "spread_v1", "provisional_hard", "provisional_expansion", "grass_bo3", "clay_bo3", "tennis_hardcourt_scout", "scout-baseline", "scout-fable",
-    "tennis_indoor_paper", "tennis_indoor_expansion", "most-df", "ace-compass-candidate", "ace-compass-dispersion-all-control", "first-return", "tennis_astrissimo"];
-  const kept = ["strict", "slam-bo5", "props", "challenger-qual-outdoor-issued", "masters-handicap-current", "most-aces-single-count"];
+    "tennis_indoor_paper", "tennis_indoor_expansion", "most-df", "ace-compass-candidate", "ace-compass-dispersion-all-control", "first-return", "tennis_astrissimo",
+    "slam-bo5", "props", "aces-v3", "aces-v4", "venue-aces", "most-aces-single-count", "most-aces-reference-direct-fixed", "most-aces-v3_aces_gaussian_copula_nb2_evidence_tiers_v3", "atp-opponent-return-after"];
+  const kept = ["strict", "astra", "trend-aces-candidate", "challenger-qual-outdoor-issued", "masters-handicap-current"];
   assert.deepEqual(withoutRetired([...stopped, ...kept].map(id => row(id))).map(r => r.id), kept);
   const shape = monitorFamilies(kept.map(id => row(id, "Tennis match markets"))).find(f => f.id === "shape");
-  assert.deepEqual(shape.rows.map(r => r.id), ["slam-bo5", "masters-handicap-current"]);
+  assert.deepEqual(shape.rows.map(r => r.id), ["masters-handicap-current"]);
 });
 
 test("the signals desk opens the GK Saves Fable record from the goalkeeper files", () => {

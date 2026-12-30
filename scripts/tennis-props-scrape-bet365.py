@@ -876,15 +876,6 @@ def run_capture_observers(args, raw_out, direct_receipt, out):
                     summarize_bp(bp_out, ROOT / BP_EVIDENCE)
         except Exception as exc:
             print(f"WARNING: break-point evidence capture needs review: {type(exc).__name__}")
-    # The installed Sisal comparison must see fresh quotes even if a later
-    # projection build times out. --defer-model-refresh (PC daily runner) leaves it
-    # to the later forecast and report stages; hosted runs never pass it.
-    if not args.defer_model_refresh:
-        from sisal_capture_handoff import run as handoff_sisal
-        print('Sisal paper handoff: '+json.dumps(handoff_sisal(ROOT, out)))
-    else:
-        print('Paper input preparation deferred to existing forecast/report stages; fresh prices saved.')
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Bet365 tennis props/side-market lines from odds-api.io")

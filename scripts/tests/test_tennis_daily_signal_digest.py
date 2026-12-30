@@ -4,7 +4,6 @@ import importlib.util
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -23,144 +22,11 @@ class TennisDailySignalDigestTests(unittest.TestCase):
         guard.start()
         self.addCleanup(guard.stop)
 
-    def test_props_quote_is_rechecked_when_sending(self):
-        now = datetime(2026, 10, 7, 12, tzinfo=UTC)
-        row = {"capture_ts": "2026-10-07T06:00:00Z", "match_start_utc": "2026-10-07T17:00:00Z"}
-        self.assertTrue(MODULE.fresh_prematch_prop(row, now))
-        for change in (
-            {"capture_ts": "2026-10-07T05:59:59Z"},
-            {"capture_ts": "2026-10-07T12:00:01Z"},
-            {"capture_ts": ""}, {"capture_ts": "2026-10-07T10:00:00"},
-            {"match_start_utc": "2026-10-07T12:00:00Z"},
-            {"match_start_utc": ""}, {"match_start_utc": "2026-10-07T17:00:00"},
-            {"settlement_status": "settled"}, {"settlement_status": "void"},
-        ):
-            with self.subTest(change=change):
-                self.assertFalse(MODULE.fresh_prematch_prop({**row, **change}, now))
-
-    def test_stale_bettable_and_shadow_rows_never_reach_digest(self):
-        row = {"date": "2026-10-07", "player": "A", "opponent": "B", "market": "aces",
-               "line": "4.5", "over_odds": "2.1", "capture_ts": "2026-10-07T05:00:00Z",
-               "match_start_utc": "2026-10-07T17:00:00Z", "recommended_side": "OVER",
-               "shadow_side": "OVER"}
-        with patch.object(MODULE, "read_csv", return_value=[dict(row, bettable="true"), dict(row, trackable_shadow="true")]):
-            self.assertEqual(MODULE.props_signals("2026-10-07", now=datetime(2026, 10, 7, 12, tzinfo=UTC)), [])
-
     def test_special_letters_do_not_resend_existing_alerts(self):
         original = '2026-09-13|tomas machac|łukasz kubot|łukasz kubot|ml'
         plain = '2026-09-13|lukasz kubot|tomas machac|lukasz kubot|ml'
         self.assertEqual(MODULE.comparison_id(original), MODULE.comparison_id(plain))
         self.assertNotEqual(MODULE.comparison_id(original), MODULE.comparison_id(plain.replace('|ml', '|aces|4.5|OVER')))
-
-    def test_over_only_trackable_prop_is_rendered_as_shadow_watchlist(self) -> None:
-        original_read_csv = MODULE.read_csv
-        MODULE.read_csv = lambda _path: [
-            {
-                "date": "2026-07-29",
-                "player": "Aleksandar Vukic",
-                "opponent": "Lorenzo Musetti",
-                "market": "aces",
-                "line": "9.5",
-                "over_odds": "3.40",
-                "fair_over_odds": "2.515",
-                "value_over_pct": "35.17",
-                "trackable_shadow": "true",
-                "shadow_side": "OVER",
-                "bettable": "false",
-                "recommended_side": "",
-                "match_start_utc": "2026-07-29T17:00:00Z",
-                "capture_ts": "2026-07-29T11:00:00Z",
-            }
-        ]
-        try:
-            signals = MODULE.props_signals("2026-07-29", now=datetime(2026, 7, 29, 12, tzinfo=UTC))
-        finally:
-            MODULE.read_csv = original_read_csv
-
-        self.assertEqual(len(signals), 1)
-        self.assertEqual(signals[0].section, "BET365 PROPS WATCHLIST")
-        self.assertEqual(signals[0].labels, ["ACES/DF WATCH"])
-        self.assertIn("Vukic aces Over 9.5 @ 3.4", signals[0].selection)
-        self.assertIn("fair 2.515", signals[0].selection)
-        self.assertTrue(signals[0].selection.endswith("shadow evidence only"))
-
-    def test_service_break_market_has_its_own_research_label(self) -> None:
-        original_read_csv = MODULE.read_csv
-        MODULE.read_csv = lambda _path: [
-            {
-                "date": "2026-08-11",
-                "player": "Nishesh Basavareddy",
-                "opponent": "Learner Tien",
-                "market": "match_breaks",
-                "line": "6.5",
-                "over_odds": "1.90",
-                "fair_over_odds": "2.43",
-                "value_over_pct": "-21.95",
-                "trackable_shadow": "true",
-                "shadow_side": "OVER",
-                "bettable": "false",
-                "recommended_side": "",
-                "match_start_utc": "2026-08-11T17:00:00Z",
-                "capture_ts": "2026-08-11T11:00:00Z",
-            }
-        ]
-        try:
-            signals = MODULE.props_signals("2026-08-11", now=datetime(2026, 8, 11, 12, tzinfo=UTC))
-        finally:
-            MODULE.read_csv = original_read_csv
-
-        self.assertEqual(len(signals), 1)
-        self.assertEqual(signals[0].section, "BET365 BREAKS WATCHLIST")
-        self.assertEqual(signals[0].labels, ["BREAKS WATCH"])
-        self.assertIn("Match service breaks Over 6.5 @ 1.9", signals[0].selection)
-        self.assertTrue(signals[0].selection.endswith("shadow evidence only"))
-
-    def test_props_watchlist_excludes_other_event_dates(self) -> None:
-        original_read_csv = MODULE.read_csv
-        MODULE.read_csv = lambda _path: [
-            {
-                "date": "2026-07-30",
-                "player": "Alejandro Tabilo",
-                "opponent": "Terence Atmane",
-                "market": "aces",
-                "line": "9.5",
-                "over_odds": "3.50",
-                "trackable_shadow": "true",
-                "shadow_side": "OVER",
-            }
-        ]
-        try:
-            signals = MODULE.props_signals("2026-07-29")
-        finally:
-            MODULE.read_csv = original_read_csv
-
-        self.assertEqual(signals, [])
-
-    def test_break_watchlist_identity_survives_line_and_side_repricing(self) -> None:
-        original_read_csv = MODULE.read_csv
-        base = {
-            "date": "2026-09-03",
-            "player": "Madison Keys",
-            "opponent": "Anna Bondar",
-            "market": "player_breaks",
-            "fair_over_odds": "1.8",
-            "fair_under_odds": "2.2",
-            "trackable_shadow": "true",
-            "bettable": "false",
-            "match_start_utc": "2026-09-03T17:00:00Z",
-            "capture_ts": "2026-09-03T11:00:00Z",
-        }
-        MODULE.read_csv = lambda _path: [
-            {**base, "line": "3.5", "over_odds": "1.9", "shadow_side": "OVER"},
-            {**base, "line": "4.5", "under_odds": "2.0", "shadow_side": "UNDER"},
-        ]
-        try:
-            signals = MODULE.props_signals("2026-09-03", now=datetime(2026, 9, 3, 12, tzinfo=UTC))
-        finally:
-            MODULE.read_csv = original_read_csv
-
-        self.assertEqual(len(signals), 2)
-        self.assertEqual(signals[0].key, signals[1].key)
 
     def test_render_stays_within_telegram_limit(self) -> None:
         signals = [

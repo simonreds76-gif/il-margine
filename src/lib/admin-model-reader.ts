@@ -1,7 +1,7 @@
 import "server-only";
 import { isAdminSession } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { propsBreakdowns, footballModel } from "@/lib/monitor-breakdowns";
+import { footballModel } from "@/lib/monitor-breakdowns";
 import { readTeamShotsLiveFile } from "@/lib/team-shots-live-files";
 import { goalkeeperBookRoi, type GoalkeeperComparison } from "@/lib/goalkeeper-book-roi";
 import { parseMonitorCsv } from "@/lib/monitor-csv";
@@ -23,7 +23,7 @@ export async function readAdminModels() {
   };
   const [freshness, tennis, football, gkLedger, gkReport, countsRaw, v1Quotes, fableQuotes, ...paper] = await Promise.all([
     read("tennis_input_freshness_v1", "payload"),
-    read("tennis_evidence_v1", 'generated_at:payload->>generated_at,sections:payload->sections,props_ledger:payload->admin_files->>"props-record",histories:payload->admin_profit_histories,active:payload->admin_active_models'),
+    read("tennis_evidence_v1", 'generated_at:payload->>generated_at,sections:payload->sections,histories:payload->admin_profit_histories,active:payload->admin_active_models'),
     read("corners_state", 'generated_at:payload->>generated_at,report:payload->files->"data/football-form/weekly-research-report.json"'),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv").catch(() => null),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-report.json").catch(() => null),
@@ -80,12 +80,6 @@ export async function readAdminModels() {
     const file = await getSupabaseAdmin().storage.from("statshub-daily-private").download("football-evidence-v1/player-picks-v1/record.json");
     if (file.data) for (const m of playerModels(readPlayerRecord(await file.data.text()))) { rows.push(m.row); histories[m.row.id] = m.history; }
   } catch { playerProblem = true; }
-  const props = rows.find(r => r.id === "props");
-  if (props) {
-    histories.props = reconciledHistory(tennis?.props_ledger, "props-record", props);
-    const breakdown = propsBreakdowns(tennis?.props_ledger, props);
-    rows.push(...breakdown.rows); Object.assign(histories, breakdown.histories);
-  }
   const active = obj(tennis?.active);
   for (const raw of Array.isArray(active.rows) ? active.rows : []) {
     const r = obj(raw);
@@ -104,7 +98,7 @@ export async function readAdminModels() {
     if(typeof source.settled_fixtures === "number")r.fixtures=source.settled_fixtures;
     if(typeof obj(source.capture).checked_at === "string")r.capture_at=String(obj(source.capture).checked_at);
   }
-  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(playerProblem?["Player props"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c,
+  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(playerProblem?["Player props"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), breakpointC: obj(tennis?.sections).tennis_breakpoint_c,
     sources: [{name: "Tennis snapshot", date: tennis?.generated_at, available: !!tennis?.sections},
       {name: "Football capture", date: counts.generated_at, available: !!countsRaw},
       {name: "Weekly football review", date: obj(report).generated_at, available: !!report}], checkedAt: Date.now() };

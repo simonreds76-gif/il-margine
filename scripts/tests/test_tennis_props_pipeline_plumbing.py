@@ -510,13 +510,6 @@ class DailyMarketSelectionTests(unittest.TestCase):
         self.assertIn('"--days-ahead"', board_call)
         self.assertIn("str(args.days_ahead)", board_call)
 
-    def test_core_props_tracking_precedes_slow_ace_v4_research(self) -> None:
-        daily_script = (SCRIPTS / "run-tennis-props-daily.py").read_text(encoding="utf-8")
-        self.assertLess(
-            daily_script.index("Append tennis props shadow signals"),
-            daily_script.index("Register and score ATP ace-over v4 challenger"),
-        )
-
     def test_am_timeout_kills_complete_process_tree(self) -> None:
         am_script = (SCRIPTS / "oncourt-am-refresh.ps1").read_text(encoding="utf-8")
         self.assertIn('Start-Process -FilePath "taskkill.exe"', am_script)

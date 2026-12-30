@@ -123,16 +123,4 @@ class IsolationTests(unittest.TestCase):
         saved=json.loads(current.read_text());self.assertEqual(saved['matches'],[good]);self.assertEqual(saved['records'],[{'losses':22}]);self.assertEqual(saved['generated_at'],'old')
         self.assertEqual(historical.read_text(),'historical unchanged\n')
 
-    def test_stale_count_and_direct_candidates_cannot_reach_digest(self):
-        self.receipt();folder=self.root/'data/tennis-props/shadow';folder.mkdir(parents=True)
-        (folder/'most-aces-current.json').write_text('{}')
-        spec=importlib.util.spec_from_file_location('isolation_digest',SCRIPTS/'tennis-daily-signal-digest.py')
-        digest=importlib.util.module_from_spec(spec);sys.modules[spec.name]=digest;spec.loader.exec_module(digest)
-        import tennis_most_aces_current as current
-        # Exercise the final operational guard even if an upstream caller hands
-        # it stale eligible rows from either model.
-        rows=[dict(tour='WTA',player1='Jodie Anna Burrage',player2='Player Two',model=m) for m in ('count','direct')]
-        with patch.object(digest,'ROOT',self.root),patch.object(digest,'PROPS',self.root/'data/tennis-props'),patch.object(current,'alert_rows',return_value=rows):
-            self.assertEqual(digest.most_aces_signals('2026-11-04'),[])
-
 if __name__=='__main__':unittest.main()

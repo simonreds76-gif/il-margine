@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import csv
 import hashlib
 import json
 import os
@@ -27,7 +26,6 @@ from player_name_matching import fold_name_text
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKTEST = ROOT / "data" / "backtest"
-PROPS = ROOT / "data" / "tennis-props"
 DEFAULT_REPORT = BACKTEST / "tennis-daily-signal-digest.txt"
 DEFAULT_STATE = BACKTEST / "tennis-daily-signal-digest-state.json"
 DEFAULT_READY_STATE = BACKTEST / "tennis-signal-generation-status.json"
@@ -56,196 +54,16 @@ class Signal:
     captured_at: str = ""
 
 
-def read_csv(path: Path) -> list[dict[str, str]]:
-    if not path.exists():
-        return []
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
-
-
-def parse_float(value: object) -> float | None:
-    try:
-        return float(str(value).strip())
-    except (TypeError, ValueError):
-        return None
-
-
-def is_pending(row: dict[str, str]) -> bool:
-    return (row.get("settlement_status") or "pending").strip().lower() in {"", "pending", "open"}
-
-
-def fmt_odds(value: float | None) -> str:
-    if value is None:
-        return "-"
-    return f"{value:.3f}".rstrip("0").rstrip(".")
-
-
 def norm(value: object) -> str:
     return " ".join(str(value or "").strip().lower().split())
 
 
-def row_event_date(row: dict[str, str]) -> str:
-    """Return only a confirmed event date, never a generation-date fallback."""
-    status = (row.get("schedule_status") or "").strip().lower()
-    scheduled = (row.get("scheduled_date") or row.get("match_date") or "").strip()
-    if scheduled:
-        return scheduled
-    if status in {"tbd", "unknown", "unconfirmed"}:
-        return ""
-    # Backward compatibility for rows written before schedule metadata existed.
-    return (row.get("date") or "").strip()
-
-
-def fresh_prematch_prop(row: dict[str, str], now: datetime) -> bool:
-    """Recheck saved quotes at send time; a morning comparison can be replayed later."""
-    try:
-        capture = datetime.fromisoformat(str(row.get("capture_ts", "")).replace("Z", "+00:00"))
-        start = datetime.fromisoformat(str(row.get("match_start_utc", "")).replace("Z", "+00:00"))
-    except (TypeError, ValueError):
-        return False
-    if not capture.tzinfo or not start.tzinfo:
-        return False
-    return is_pending(row) and capture <= now < start and now - capture <= timedelta(hours=6)
-
-
-def props_signals(target_date: str, comparison_date: str | None = None, *, now: datetime | None = None) -> list[Signal]:
-    from tennis_props_identity_health import fixture_blocked, load_quarantine
-    quarantine = load_quarantine(ROOT)
-    from tennis_paper_prices import best_prop_rows, TOTALS
-    now = now or datetime.now(UTC)
-    path = PROPS / f"comparison-{comparison_date or target_date}.csv"
-    signals: list[Signal] = []
-    for row in best_prop_rows(read_csv(path), now):
-        if fixture_blocked(row, quarantine):
-            continue
-        event_date = row_event_date(row)
-        if event_date != target_date:
-            continue
-        if not fresh_prematch_prop(row, now):
-            continue
-        is_bettable = (row.get("bettable") or "").strip().lower() in {"1", "true", "yes"}
-        is_shadow = (row.get("trackable_shadow") or "").strip().lower() in {"1", "true", "yes"}
-        if not is_bettable and not is_shadow:
-            continue
-        side_field = "recommended_side" if is_bettable else "shadow_side"
-        side = (row.get(side_field) or "").strip().upper()
-        if side not in {"OVER", "UNDER"}:
-            continue
-        player = (row.get("player") or "").strip()
-        opponent = (row.get("opponent") or "").strip()
-        market = (row.get("market") or "").strip().lower()
-        line = parse_float(row.get("line"))
-        odds = parse_float(row.get("over_odds" if side == "OVER" else "under_odds"))
-        fair = parse_float(row.get("fair_over_odds" if side == "OVER" else "fair_under_odds"))
-        edge = parse_float(row.get("value_over_pct" if side == "OVER" else "value_under_pct"))
-        if not player or not opponent or line is None or odds is None:
-            continue
-        if market.startswith("match_"):
-            subject = "Match"
-        else:
-            subject = player
-        is_service_break_market = "break" in market and "tiebreak" not in market and "tie_break" not in market
-        if is_service_break_market:
-            market_label = "service breaks"
-        elif "ace" in market:
-            market_label = "aces"
-        else:
-            market_label = "double faults"
-        selection = f"{subject} {market_label} {side.title()} {line:g} @ {fmt_odds(odds)}"
-        if fair is not None:
-            selection += f" | fair {fmt_odds(fair)}"
-        if edge is not None:
-            selection += f" | edge {edge:+.1f}%"
-        if is_shadow and not is_bettable:
-            selection += " | shadow evidence only"
-        bookmaker = (row.get("bookmaker") or "Bet365").strip()
-        source_name = bookmaker.upper()
-        pair = tuple(sorted((norm(player), norm(opponent))))
-        if is_service_break_market:
-            section = f"{source_name} BREAKS" if is_bettable else f"{source_name} BREAKS WATCHLIST"
-            labels = ["BREAKS"] if is_bettable else ["BREAKS WATCH"]
-        else:
-            section = f"{source_name} PROPS" if is_bettable else f"{source_name} PROPS WATCHLIST"
-            labels = ["ACES/DF"] if is_bettable else ["ACES/DF WATCH"]
-        if market in TOTALS:
-            section = f"{source_name} MATCH TOTALS · PAPER ONLY"
-            labels = ['ACES/DF TOTALS PAPER']
-            selection += ' | paper only; zero real stake'
-        signal_key = (
-            (event_date, *pair, norm(subject), market)
-            if is_service_break_market
-            else (event_date, *pair, norm(subject), market, f"{line:g}", side)
-        )
-        signals.append(
-            Signal(
-                section=section,
-                priority=40 if is_bettable else 45,
-                labels=labels,
-                match=f"{player} vs {opponent}",
-                selection=selection,
-                edge_pct=edge,
-                performance_source=dict(row),
-                scheduled_start_utc=(row.get("match_start_utc") or "").strip(),
-                captured_at=(row.get("capture_ts") or row.get("captured_at") or "").strip(),
-                time_utc=(row.get("match_start_utc") or "").strip(),
-                key=signal_key,
-            )
-        )
-    return signals
-
-
-def most_aces_signals(target_date: str, *, now: datetime | None = None) -> list[Signal]:
-    from tennis_props_identity_health import fixture_blocked, load_quarantine
-    quarantine = load_quarantine(ROOT)
-    from tennis_most_aces_current import alert_rows, COUNT_MODEL
-    now=now or datetime.now(UTC)
-    try:
-        report=json.loads((PROPS/'shadow/most-aces-current.json').read_text(encoding='utf-8'))
-    except (OSError,ValueError):
-        return []
-    output=[]
-    for row in alert_rows(report,now):
-        if fixture_blocked(row, quarantine):continue
-        if row['date'] != target_date:continue
-        side=row['recommended_side']; outcome={'P1':'player1','P2':'player2','DRAW':'draw'}[side]
-        selected='Tie' if side=='DRAW' else row[outcome]
-        pair=tuple(sorted((norm(row['player1']),norm(row['player2']))))
-        source=dict(row,market='most_aces',model_id=COUNT_MODEL)
-        compared=' | compared: '+', '.join(f"{q['bookmaker']} {q['odds']}" for q in row.get('compared_prices',[])) if row.get('compared_prices') else ''
-        output.append(Signal(section='MOST ACES 1X2 · PAPER ONLY',priority=46,labels=['MOST ACES PAPER'],
-            match=f"{row['player1']} vs {row['player2']}",
-            selection=f"{selected} most aces @ {row['selected_odds']} {row['bookmaker']} | fair {row[f'fair_{outcome}']} | estimated EV {row[f'value_{outcome}_pct']}% | zero real stake{compared}",
-            edge_pct=float(row[f'value_{outcome}_pct']),
-            key=(row['date'],*pair,norm(selected),'most_aces_1x2',norm(row['tournament'])),
-            scheduled_start_utc=row['match_start_utc'],captured_at=row['price_captured_at'],
-            performance_source=source))
-    return output
-
-
-
 def collect_signals(target_date: str, comparison_date: str | None = None) -> tuple[list[Signal], list[str]]:
-    merged: dict[tuple[str, ...], Signal] = {}
-    lane_counts: dict[str, int] = {}
-    # The old match odds and handicap lanes send nothing since 30 Dec 2026 (Simone, after Fable's model review).
-    # Strict still records, silently, as the baseline for the January review.
-    props = props_signals(target_date, comparison_date) if comparison_date else props_signals(target_date)
-    lane_counts["ACES/DF"] = len(props)
-    for signal in props:
-        merged.setdefault(comparison_key(signal), signal)
-    most_aces=most_aces_signals(target_date)
-    lane_counts['MOST ACES PAPER']=len(most_aces)
-    for signal in most_aces:
-        merged.setdefault(comparison_key(signal),signal)
+    """Nothing to send since 30 Dec 2026: every model that fed this message stopped (Simone, after Fable's review).
 
-    signals = sorted(
-        merged.values(),
-        key=lambda signal: (
-            signal.priority,
-            -(signal.edge_pct if signal.edge_pct is not None else -999.0),
-            signal.match,
-        ),
-    )
-    return signals, [] if lane_counts["ACES/DF"] else ["ACES/DF"]
+    Strict and service breaks still record, silently. The delivery below stays for a later model.
+    """
+    return [], []
 
 
 def collect_upcoming_signals(target_date: str, days_ahead: int = 3, *, now: datetime | None = None) -> tuple[list[Signal], list[str]]:
@@ -285,8 +103,7 @@ def retained_signal_ids(state, target_date, signals):
 def scope_digest(signals, empty_lanes, props_pending=False):
     if not props_pending:
         return signals, empty_lanes
-    return ([signal for signal in signals if signal.priority < 40],
-            [lane for lane in empty_lanes if lane != "ACES/DF"])
+    return [signal for signal in signals if signal.priority < 40], []
 
 
 def render_messages(
@@ -459,12 +276,7 @@ def digest_main() -> int:
     parser.add_argument("--require-ready", action="store_true")
     parser.add_argument("--props-pending", action="store_true", help="Scope the early alert to match markets while props refresh separately.")
     parser.add_argument("--print-only", action="store_true")
-    parser.add_argument("--most-aces-only", action="store_true", help="Check only the existing Count Most Aces paper lane, using the shared delivery deduplication.")
-    parser.add_argument("--count-markets-only", action="store_true", help="Check only Most Aces and match-total ace/DF paper selections with the shared delivery deduplication.")
     parser.add_argument("--force", action="store_true")
-    parser.add_argument("--paper-signals", action="store_true", help="Include fresh qualifying v4 paper selections, deduplicated across days.")
-    parser.add_argument("--paper-signals-only", action="store_true", help="Check only fresh v4 paper selections without replaying the normal digest.")
-    parser.add_argument("--refresh-started-at", help="Original refresh timestamp; allows deferring v4 safely if this run crossed UK midnight.")
     parser.add_argument(
         "--new-only",
         action="store_true",
@@ -477,22 +289,6 @@ def digest_main() -> int:
     except ValueError as exc:
         raise SystemExit(f"Invalid --date: {args.date}") from exc
 
-    if args.paper_signals or args.paper_signals_only:
-        from tennis_props_v4_alerts import selection_alerts
-        try:
-            selection_alerts(
-                ROOT, args.date,
-                lambda messages: dispatch(messages, repository=args.repository, workflow=args.workflow, ref=args.ref),
-                print_only=args.print_only,
-                refresh_started_at=args.refresh_started_at,
-            )
-        except (OSError, ValueError, RuntimeError) as exc:
-            if args.paper_signals_only:
-                raise
-            print(f"WARNING: v4 paper selection alerts failed; continuing the normal digest: {exc}", file=sys.stderr)
-        if args.paper_signals_only:
-            return 0
-
     if args.require_ready and not signal_generation_is_ready(Path(args.ready_state), args.date):
         print(f"Telegram digest skipped: signal generation is not ready for {args.date}.")
         return 0
@@ -502,12 +298,6 @@ def digest_main() -> int:
     signals, price_check = preflight(signals, ROOT, args.date)
     if price_check['held']:
         print(f"Bookmaker preflight: {price_check['held']} props alerts held; see tennis-bookmaker-preflight.json")
-    if args.most_aces_only:
-        signals = [s for s in signals if 'MOST ACES PAPER' in s.labels]
-        empty_lanes = []
-    if args.count_markets_only:
-        signals = [s for s in signals if any(label in s.labels for label in ('MOST ACES PAPER','ACES/DF TOTALS PAPER'))]
-        empty_lanes = []
     attach_performance(signals, ROOT)
     signals, empty_lanes = scope_digest(signals, empty_lanes, args.props_pending)
     messages = render_messages(args.date, signals, empty_lanes, props_pending=args.props_pending, days_ahead=args.days_ahead)
