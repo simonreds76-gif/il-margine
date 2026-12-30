@@ -455,8 +455,8 @@
     "15076272884798759125": "2026-12-29",
     "13585963151782109871": "2026-12-29"
   },
-  "updated_at": "2026-12-30T20:11:11.542560+00:00",
-  "checked_this_run": 1,
+  "updated_at": "2026-12-30T20:54:21.166176+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20390,7 +20390,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T20:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20416,7 +20416,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T20:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -21407,7 +21407,7 @@
     },
     "20261225": {
       "ok": true,
-      "checked_at": "2026-12-30T17:40:14.960030+00:00",
+      "checked_at": "2026-12-30T20:54:21.166176+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21447,7 +21447,7 @@
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T20:11:11.542560+00:00",
+      "checked_at": "2026-12-30T20:54:21.166176+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21458,7 +21458,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T20:11:11.542560+00:00",
+      "checked_at": "2026-12-30T20:54:21.166176+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
