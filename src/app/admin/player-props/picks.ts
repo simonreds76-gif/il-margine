@@ -31,7 +31,11 @@ export type Pick = {
 /** One offered line of a player with a signal: our chance, the best odds and the value, good or bad. */
 export type Rung = { market: Pick["market"]; line: number; chance: number; fair: number; best: number; books: string[]; ev: number };
 export type Tested = Record<Grade, { bets: number; roi: number; low: number; high: number }>;
+/** With official teams only fresh odds count. These would be an A or a B on older ones: to check by hand, in no record. */
+export type Tired = { match: string; player: string; market: Pick["market"]; line: number; odds: number; book: string; read: string; take: number; ev: number };
 export type Snapshot = {
+  /** Missing in files saved before 31 December 2026. */
+  tired?: Tired[];
   version: 1; at: string; made: string | null; tested: Tested;
   reads: Record<string, string>; matches: Match[]; picks: Pick[];
   /** By "match|player". Missing in files saved before 25 December 2026, 13:00. */
@@ -106,7 +110,7 @@ export function rowsFor(s: Snapshot, f: Filters): Row[] {
       const o = p.odds.find((x) => x.book === f.book && !x.old);
       const ev = o ? o.odds * p.chance - 1 : -1;
       if (!o || ev < 0.05 - 1e-9) continue;
-      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev, o.odds, p.rare || p.doubt), second: false, also: undefined };
+      row = { ...row, shownOdds: o.odds, shownBooks: [o.book], shownEv: ev, shownGrade: gradeOf(ev, o.odds, p.rare || p.doubt || p.market === "tackles"), second: false, also: undefined };
     }
     all.push(row);
   }
