@@ -206,24 +206,24 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "7da6e99a2ce6c43710acc7205efc8b11f1f71452def004de81de70735def7296",
-      "a6d4d725b73d390923ce23f46987826f7a4c8ba9ec98e3601b60c3bd77233e93",
-      "9ee9e4bc9ef2e55e269db3488dfe8e7baad84aed516909d6e9f4e0d1dc912717",
-      "0aa26913916a8f81597b5abda53ee36661d3c18a4e05698aa57a8e8f394da310",
-      "cb9d3765014f3b42851dd2da29a4d840b3512b55f341ed48f8c8c5fca407da29",
-      "701920dbef0761a453e23cde4bf9eb4602e58c316a886fde13875a8845daa077",
-      "f5a5eb16c41ea847efd38cf5cb2201bd37322d773909cbcb0955501c9011e10b"
+      "f1d088d6576c025567a8b506398380ccaeb6e164192fbcea99e885f2705b68db",
+      "5295ae1195200a99892efc9c013589805f839b7df91d11ad029d19da850a492c",
+      "9f7eee1a2b75a31cb3f6099d11377d63653c827c24698b3eb132d549ffd4a964",
+      "83f16f7db8d96e7a2179cd4ef07eede4aeb0b6d100c8973c5b2e335bbba19d47",
+      "bd18e056c8811e7b67b3623d8b08bbf3065ee9630dbf8b532e5fd53b671bd974",
+      "d66426030aaab9debad40a2b10ffab3b1a2d83bfba5892318d1cfc644b87c0dd",
+      "a2f03a4ae93c9a6535edc594fc0055adf30e5fa6133ddeb1f17cb2bda4f528e7"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-30T09:59:21.161937+00:00",
+    "checked_at": "2026-12-30T11:54:21.212575+00:00",
     "counts": {
-      "already_saved": 7,
-      "not_fresh_prematch": 1
+      "not_fresh_prematch": 1,
+      "offers_saved": 64
     },
-    "saved": 0,
-    "status": "NO_NEW_ELIGIBLE_INPUTS"
+    "saved": 7,
+    "status": "CAPTURED"
   },
-  "generated_at": "2026-12-30T09:59:19Z",
+  "generated_at": "2026-12-30T11:54:20Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -261,7 +261,7 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-30T09:59:21.389500+00:00",
+    "generated_at": "2026-12-30T11:54:21.394068+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
@@ -280,7 +280,7 @@
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-30T09:59:21.196878+00:00",
+    "generated_at": "2026-12-30T11:54:21.265120+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
