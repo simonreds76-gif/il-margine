@@ -246,13 +246,10 @@ Invoke-HistoryStep scripts\tennis_breakpoint_results.py 2>&1 | ForEach-Object { 
 Invoke-HistoryStep scripts\tennis_breakpoint_forward.py --settle-only 2>&1 | ForEach-Object { Log $_ }
 if ($LASTEXITCODE -ne 0) { Log "WARNING: break-point result evidence needs review; no signals changed" }
 
-# Keep historical paper calculations out of the 120-second Monitor transport.
-# Existing nightly work; yield the shared lock between reports for Admin refreshes.
-foreach ($paperReport in @("indoor", "match-shape", "first-return")) {
-    Log "=== Paper report settlement: $paperReport ==="
-    Invoke-HistoryStep scripts\tennis-evidence-snapshot.py --refresh-report $paperReport 2>&1 | ForEach-Object { Log $_ }
-    if ($LASTEXITCODE -ne 0) { Log "WARNING: $paperReport report refresh failed; saved evidence retained" }
-}
+# Hard Masters handicaps and opponent-return settle here. The other paper studies stopped on 30 Dec 2026.
+Log "=== Paper studies settlement: Hard Masters handicaps, opponent-return ==="
+Invoke-HistoryStep scripts\tennis-evidence-snapshot.py --refresh-report handicap-studies 2>&1 | ForEach-Object { Log $_ }
+if ($LASTEXITCODE -ne 0) { Log "WARNING: handicap studies settlement failed; saved evidence retained" }
 
 Log "  Nightly tennis settlement finished at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 Log "============================================"

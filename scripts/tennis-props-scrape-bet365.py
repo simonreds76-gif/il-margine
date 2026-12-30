@@ -876,19 +876,6 @@ def run_capture_observers(args, raw_out, direct_receipt, out):
                     summarize_bp(bp_out, ROOT / BP_EVIDENCE)
         except Exception as exc:
             print(f"WARNING: break-point evidence capture needs review: {type(exc).__name__}")
-    if not args.dry_run:
-        try:
-            if os.environ.get('GITHUB_ACTIONS') == 'true':
-                from tennis_match_shape_quotes import capture_quotes
-                health = capture_quotes(ROOT, direct_receipt or {})
-                print('Match Shape cloud quotes: ' + json.dumps(health, sort_keys=True))
-            else:
-                from tennis_match_shape_collect import capture_shared as refresh_match_shape
-                refresh_match_shape(ROOT, receipt=direct_receipt or {}, prepare_inputs=not args.defer_model_refresh)
-        except Exception as exc:
-            print(f"WARNING: Match Shape capture failed: {type(exc).__name__}; missing_module={getattr(exc, 'name', None)}")
-            if os.environ.get('GITHUB_ACTIONS') == 'true':
-                raise
     # The installed Sisal comparison must see fresh quotes even if a later
     # projection build times out. --defer-model-refresh (PC daily runner) leaves it
     # to the later forecast and report stages; hosted runs never pass it.

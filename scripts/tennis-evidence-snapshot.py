@@ -55,8 +55,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from admin_monitor_bundle import build_admin_bundle
 
 from tennis_monitor_integrity import build_integrity
-from tennis_match_shape_integrity import report_with_health
-from frozen_paper_common import read_report as frozen_paper_report
 
 from tennis_provisional_performance import provisional_summary
 
@@ -490,8 +488,6 @@ def build_snapshot() -> dict[str, Any]:
         "tennis_breakpoint_quote_evidence": module.load_json(ROOT / "data/tennis-break-points/evidence-v1/report.json"),
         "tennis_breakpoint_c": module.load_json(ROOT / "data/tennis-break-points/forward-c-v1/report.json"),
 
-        "tennis_match_shape": {**report_with_health(ROOT), "exploratory": frozen_paper_report(ROOT, "data/tennis-ml-research/match-shape-v1/j1-exploratory-v1")},
-
         "tennis_rate_trend": module.rate_trend_summary(),
 
         "tennis_full_refresh": module.full_refresh_summary(),
@@ -794,30 +790,20 @@ def upload_snapshot(snapshot_key: str, payload: dict[str, Any], *, deadline: flo
 
 
 def refresh_saved_report(lane: str) -> None:
-    """Existing history work; never run as part of snapshot transport."""
-    if lane == 'indoor':
-        from tennis_indoor_expansion import refresh as refresh_expansion
-        refresh_expansion(ROOT)
-        from tennis_indoor_paper import refresh
-    elif lane == 'match-shape':
-        from tennis_match_shape_collect import refresh_saved as refresh
-    elif lane == 'first-return':
-        from tennis_first_return_paper import summarize as refresh
-    else:
+    """Settle the two studies that still run. Never part of snapshot transport."""
+    if lane != 'handicap-studies':
         raise ValueError('unknown paper report')
-    if lane == 'first-return':
-        try:
-            from tennis_masters_handicap_paper import automatic as masters_paper
-            masters_paper(ROOT, capture_prices=False)
-        except Exception as exc:
-            print("Hard Masters paper check unavailable:", type(exc).__name__)
-        try:
-            from tennis_opponent_return_settlement_review import settle_and_review
-            settle_and_review(ROOT)
-        except Exception as exc:
-            print("Opponent-return paper settlement unavailable:", type(exc).__name__)
     started = time.monotonic()
-    refresh(ROOT)
+    try:
+        from tennis_masters_handicap_paper import automatic as masters_paper
+        masters_paper(ROOT, capture_prices=False)
+    except Exception as exc:
+        print("Hard Masters paper check unavailable:", type(exc).__name__)
+    try:
+        from tennis_opponent_return_settlement_review import settle_and_review
+        settle_and_review(ROOT)
+    except Exception as exc:
+        print("Opponent-return paper settlement unavailable:", type(exc).__name__)
     print(f"Paper report refreshed: {lane} ({time.monotonic()-started:.1f}s)", flush=True)
 
 
@@ -846,7 +832,7 @@ def main() -> int:
     parser.add_argument('--output', default=str(DEFAULT_OUTPUT))
     parser.add_argument('--snapshot-key', default=DEFAULT_SNAPSHOT_KEY)
     parser.add_argument('--supabase', action='store_true')
-    parser.add_argument('--refresh-report', choices=('indoor', 'match-shape', 'first-return'))
+    parser.add_argument('--refresh-report', choices=('handicap-studies',))
     args = parser.parse_args()
     if args.refresh_report:
         if args.supabase:

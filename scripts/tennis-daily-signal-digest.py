@@ -31,7 +31,6 @@ PROPS = ROOT / "data" / "tennis-props"
 DEFAULT_REPORT = BACKTEST / "tennis-daily-signal-digest.txt"
 DEFAULT_STATE = BACKTEST / "tennis-daily-signal-digest-state.json"
 DEFAULT_READY_STATE = BACKTEST / "tennis-signal-generation-status.json"
-DEFAULT_GAP_LIVE = BACKTEST / "tennis-model-market-gap-live.csv"
 DEFAULT_REPOSITORY = "simonreds76-gif/il-margine"
 DEFAULT_WORKFLOW = "tennis-daily-signal-digest.yml"
 DEFAULT_REF = "golden-with-speed-insights"
@@ -39,24 +38,6 @@ TELEGRAM_LIMIT = 3900
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tennis_alert_performance import attach_performance, retain_dispatch
-
-
-@dataclass(frozen=True)
-class Lane:
-    label: str
-    path: Path
-    section: str
-    priority: int
-
-
-LANES = (
-    Lane("STRICT", BACKTEST / "strict-signals-live.csv", "CORE", 0),
-    Lane("VOL200", BACKTEST / "strict-signals-volume200-live.csv", "TRACKED EXPANSION", 10),
-    Lane("SPREAD V1", BACKTEST / "strict-signals-spreadv1-live.csv", "SHADOW / RESEARCH", 20),
-    Lane("GRASS BO3", BACKTEST / "strict-signals-grass_bo3-live.csv", "SHADOW / RESEARCH", 30),
-    Lane("CLAY BO3", BACKTEST / "strict-signals-clay_bo3-live.csv", "SHADOW / RESEARCH", 31),
-    Lane("CPI SPEED", BACKTEST / "strict-signals-cpi_speed-live.csv", "SHADOW / RESEARCH", 32),
-)
 
 
 @dataclass
@@ -99,12 +80,6 @@ def fmt_odds(value: float | None) -> str:
     return f"{value:.3f}".rstrip("0").rstrip(".")
 
 
-def fmt_stake(value: float | None) -> str:
-    if value is None:
-        return "-"
-    return f"{value:.2f}".rstrip("0").rstrip(".") + "u"
-
-
 def norm(value: object) -> str:
     return " ".join(str(value or "").strip().lower().split())
 
@@ -120,135 +95,6 @@ def row_event_date(row: dict[str, str]) -> str:
     # Backward compatibility for rows written before schedule metadata existed.
     return (row.get("date") or "").strip()
 
-
-def row_to_signal(row: dict[str, str], lane: Lane, target_date: str) -> Signal | None:
-    event_date = row_event_date(row)
-    if event_date != target_date or not is_pending(row):
-        return None
-    player1 = (row.get("player1") or "").strip()
-    player2 = (row.get("player2") or "").strip()
-    side = (row.get("side") or "").strip().upper()
-    if not player1 or not player2 or not side.startswith(("P1", "P2")):
-        return None
-    selected = player1 if side.startswith("P1") else player2
-    market = (row.get("bet_type") or "match").strip().lower()
-    edge = parse_float(row.get("value_pct"))
-    stake = parse_float(row.get("stake_units"))
-    time_utc = (row.get("time_utc") or "").strip()
-
-    if market == "spread":
-        line = parse_float(row.get("spread_line"))
-        odds = parse_float(row.get("spread_odds"))
-        if line is None or odds is None:
-            return None
-        selection = f"{selected} {line:+g} games @ {fmt_odds(odds)}"
-        key_market = f"spread:{line:+g}"
-    else:
-        odds_field = "pin_odds1" if side.startswith("P1") else "pin_odds2"
-        fair_field = "our_odds1" if side.startswith("P1") else "our_odds2"
-        odds = parse_float(row.get(odds_field))
-        fair = parse_float(row.get(fair_field))
-        if odds is None:
-            return None
-        selection = f"{selected} ML @ {fmt_odds(odds)}"
-        if fair is not None:
-            selection += f" | fair {fmt_odds(fair)}"
-        key_market = "ml"
-    if edge is not None:
-        selection += f" | edge {edge:+.1f}%"
-    if stake is not None:
-        selection += f" | {fmt_stake(stake)}"
-
-    pair = tuple(sorted((norm(player1), norm(player2))))
-    key = (event_date, *pair, norm(selected), key_market)
-    return Signal(
-        section=lane.section,
-        priority=lane.priority,
-        labels=[lane.label],
-        match=f"{player1} vs {player2}",
-        selection=selection,
-        edge_pct=edge,
-        scheduled_start_utc=(row.get("scheduled_start_utc") or "").strip(),
-        time_utc=time_utc,
-        key=key,
-    )
-
-
-def gap_replacement_signal(row: dict[str, str], target_date: str) -> Signal | None:
-    event_date = row_event_date(row)
-    if event_date != target_date or not is_pending(row):
-        return None
-    if (row.get("bet_type") or "match").strip().lower() == "spread":
-        return None
-
-    cohorts = [item for item in (row.get("replacement_cohorts") or "").split("|") if item]
-    forward_flag = (row.get("replacement_forward_eligible") or "1").strip().lower()
-    gap = parse_float(row.get("model_market_gap_pp"))
-    policy_profiles = {
-        item for item in (row.get("policy_profiles") or "").split("|") if item
-    }
-    side_flip = (row.get("side_flip") or "").strip().lower() in {"1", "true", "yes"}
-    short_favorite = (row.get("short_favorite_guard") or "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-    }
-    hard_side_flip_candidate = (
-        side_flip
-        and (row.get("surface") or "").strip().lower() == "hard"
-        and gap is not None
-        and gap <= 10.0
-        and bool(policy_profiles & {"strict", "volume_200"})
-        and (row.get("data_coverage_tag") or "").strip().upper() == "HIGH"
-        and not short_favorite
-    )
-    registered_gap_candidate = bool(cohorts) and forward_flag in {"1", "true", "yes"}
-    if not registered_gap_candidate and not hard_side_flip_candidate:
-        return None
-
-    player1 = (row.get("player1") or "").strip()
-    player2 = (row.get("player2") or "").strip()
-    selected = (row.get("selected_player") or "").strip()
-    selected_side = (row.get("selected_side") or row.get("side") or "").strip().upper()
-    odds = parse_float(row.get("selected_odds"))
-    if not player1 or not player2 or not selected or selected_side not in {"P1", "P2"} or odds is None:
-        return None
-
-    fair = parse_float(row.get("fair_odds1" if selected_side == "P1" else "fair_odds2"))
-    edge = parse_float(row.get("value_pct"))
-    quality = (row.get("diagnostic_quality") or "UNKNOWN").strip().upper()
-    labels: list[str] = []
-    if "strict_gap_10_20_same_side" in cohorts:
-        labels.append("STRICT GAP")
-    if "volume200_gap_10_15_same_side" in cohorts:
-        labels.append("VOL200 GAP")
-    if hard_side_flip_candidate:
-        labels.append("HARD FLIP")
-    if not labels:
-        labels.append("ML GAP")
-
-    selection = f"{selected} ML @ {fmt_odds(odds)}"
-    if fair is not None:
-        selection += f" | fair {fmt_odds(fair)}"
-    if edge is not None:
-        selection += f" | edge {edge:+.1f}%"
-    if gap is not None:
-        selection += f" | gap {gap:.1f}pp"
-    if hard_side_flip_candidate:
-        selection += " | model/market side flip"
-    selection += f" | quality {quality} | 0.5u"
-    pair = tuple(sorted((norm(player1), norm(player2))))
-    return Signal(
-        section="PROVISIONAL HARD ML" if hard_side_flip_candidate else "PROVISIONAL ML EXPANSION",
-        priority=14 if hard_side_flip_candidate else 15,
-        labels=labels,
-        match=f"{player1} vs {player2}",
-        selection=selection,
-        edge_pct=edge,
-        time_utc=(row.get("time_utc") or "").strip(),
-        key=(event_date, *pair, norm(selected), "ml"),
-        performance_source=dict(row),
-    )
 
 def fresh_prematch_prop(row: dict[str, str], now: datetime) -> bool:
     """Recheck saved quotes at send time; a morning comparison can be replayed later."""
@@ -377,67 +223,11 @@ def most_aces_signals(target_date: str, *, now: datetime | None = None) -> list[
 
 
 
-def most_df_signals(target_date: str, *, now: datetime | None = None) -> list[Signal]:
-    from tennis_props_identity_health import fixture_blocked, load_quarantine
-    quarantine = load_quarantine(ROOT)
-    from tennis_most_df_delivery import alert_rows
-    output=[]
-    for row in alert_rows(ROOT, now=now):
-        if fixture_blocked(row, quarantine):continue
-        if row['date'] != target_date: continue
-        s=row['selection']; side=s['outcome']
-        selected=row['names'][0] if side==0 else row['names'][1] if side==2 else 'Tie'
-        output.append(Signal(section='MOST DOUBLE FAULTS 1X2 · PAPER ONLY', priority=47,
-            labels=['MOST DF PAPER'], match=' vs '.join(row['names']),
-            selection=f"{selected} most double faults @ {fmt_odds(s['odds'])} {s['bookmaker']} | fair {fmt_odds(s['fair_odds'])} | estimated EV {s['ev_pct']:+.1f}% | 1u paper, zero real stake",
-            edge_pct=s['ev_pct'], key=(row['date'],row['fixture'],'most_df_1x2'),
-            scheduled_start_utc=row['start'],captured_at=s['captured_at'],
-            performance_source={**s['source'], 'market':'most_df','model_id':'most-df-independent-nb-v1',
-                'recommended_side':('P1','DRAW','P2')[side], 'player1':row['names'][0], 'player2':row['names'][1],
-                'selected_odds':s['odds'], 'bookmaker':s['bookmaker']}))
-    return output
-
-
 def collect_signals(target_date: str, comparison_date: str | None = None) -> tuple[list[Signal], list[str]]:
     merged: dict[tuple[str, ...], Signal] = {}
     lane_counts: dict[str, int] = {}
-    for lane in LANES:
-        count = 0
-        for row in read_csv(lane.path):
-            signal = row_to_signal(row, lane, target_date)
-            if signal is None:
-                continue
-            count += 1
-            existing = merged.get(comparison_key(signal))
-            if existing is None:
-                merged[comparison_key(signal)] = signal
-            else:
-                if lane.label not in existing.labels:
-                    existing.labels.append(lane.label)
-                if signal.priority < existing.priority:
-                    signal.labels = existing.labels
-                    merged[comparison_key(signal)] = signal
-        lane_counts[lane.label] = count
-
-    gap_count = 0
-    for row in read_csv(DEFAULT_GAP_LIVE):
-        signal = gap_replacement_signal(row, target_date)
-        if signal is None:
-            continue
-        gap_count += 1
-        existing = merged.get(comparison_key(signal))
-        if existing is None:
-            merged[comparison_key(signal)] = signal
-        else:
-            for label in signal.labels:
-                if label == "HARD FLIP" and existing.section == "CORE":
-                    label = "APPROVED MASTERS FLIP"
-                    if "approved Hard/Masters side-flip" not in existing.selection:
-                        existing.selection += " | approved Hard/Masters side-flip"
-                if label not in existing.labels:
-                    existing.labels.append(label)
-    lane_counts["GUARD EXPANSION"] = gap_count
-
+    # The old match odds and handicap lanes send nothing since 30 Dec 2026 (Simone, after Fable's model review).
+    # Strict still records, silently, as the baseline for the January review.
     props = props_signals(target_date, comparison_date) if comparison_date else props_signals(target_date)
     lane_counts["ACES/DF"] = len(props)
     for signal in props:
@@ -447,9 +237,6 @@ def collect_signals(target_date: str, comparison_date: str | None = None) -> tup
     for signal in most_aces:
         merged.setdefault(comparison_key(signal),signal)
 
-    for signal in most_df_signals(target_date):
-        merged.setdefault(comparison_key(signal), signal)
-
     signals = sorted(
         merged.values(),
         key=lambda signal: (
@@ -458,12 +245,7 @@ def collect_signals(target_date: str, comparison_date: str | None = None) -> tup
             signal.match,
         ),
     )
-    empty = [lane.label for lane in LANES if lane_counts.get(lane.label, 0) == 0]
-    if lane_counts.get("ACES/DF", 0) == 0:
-        empty.append("ACES/DF")
-    if lane_counts.get("GUARD EXPANSION", 0) == 0:
-        empty.append("GUARD EXPANSION")
-    return signals, empty
+    return signals, [] if lane_counts["ACES/DF"] else ["ACES/DF"]
 
 
 def collect_upcoming_signals(target_date: str, days_ahead: int = 3, *, now: datetime | None = None) -> tuple[list[Signal], list[str]]:
@@ -545,11 +327,7 @@ def render_messages(
         blocks.append("\nNo qualifying signals in this fixture window." if days_ahead else "\nNo qualifying signals today.")
     if empty_lanes:
         blocks.append("\nNo signals: " + ", ".join(empty_lanes))
-    blocks.append(
-        "\nStatus guide: CORE and TRACKED EXPANSION are betting lanes at the stake shown. "
-        "APPROVED MASTERS FLIP is a scoped Strict bet. PROVISIONAL selections are 0.5u "
-        "forward trials. SHADOW/RESEARCH and WATCHLIST rows are evidence only, not bets."
-    )
+    blocks.append("\nStatus guide: paper records, evidence only, not bets.")
 
     messages: list[str] = []
     current = header
@@ -681,7 +459,6 @@ def digest_main() -> int:
     parser.add_argument("--require-ready", action="store_true")
     parser.add_argument("--props-pending", action="store_true", help="Scope the early alert to match markets while props refresh separately.")
     parser.add_argument("--print-only", action="store_true")
-    parser.add_argument("--most-df-only", action="store_true", help="Only fresh Most DF paper selections; shared durable deduplication.")
     parser.add_argument("--most-aces-only", action="store_true", help="Check only the existing Count Most Aces paper lane, using the shared delivery deduplication.")
     parser.add_argument("--count-markets-only", action="store_true", help="Check only Most Aces and match-total ace/DF paper selections with the shared delivery deduplication.")
     parser.add_argument("--force", action="store_true")
@@ -728,11 +505,8 @@ def digest_main() -> int:
     if args.most_aces_only:
         signals = [s for s in signals if 'MOST ACES PAPER' in s.labels]
         empty_lanes = []
-    if args.most_df_only:
-        signals = [s for s in signals if 'MOST DF PAPER' in s.labels]
-        empty_lanes = []
     if args.count_markets_only:
-        signals = [s for s in signals if any(label in s.labels for label in ('MOST ACES PAPER','MOST DF PAPER','ACES/DF TOTALS PAPER'))]
+        signals = [s for s in signals if any(label in s.labels for label in ('MOST ACES PAPER','ACES/DF TOTALS PAPER'))]
         empty_lanes = []
     attach_performance(signals, ROOT)
     signals, empty_lanes = scope_digest(signals, empty_lanes, args.props_pending)

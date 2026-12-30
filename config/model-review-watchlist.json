@@ -11,6 +11,8 @@
     },
     {
       "id": "tennis_gaps",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_ml_gap_guard",
       "scope": "Strict and Volume gap experiments"
     },
@@ -112,6 +114,8 @@
     },
     {
       "id": "ace_compass",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_ace_compass",
       "scope": "Frozen opponent-only ATP/Challenger aces, first pre-match quotes, 1u paper stakes. Paired research reference and unique player-match count bias by tour/phase. Historical 19 bets excluded. Review at 50 and 100 independent settled fixtures; no automatic promotion."
     },
@@ -142,6 +146,8 @@
     },
     {
       "id": "tennis_indoor_paper",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_indoor_paper",
       "scope": "Indoor Scout; Masters ML including qualifying; core Strict gates, optional overlays excluded; 1u paper, zero real stake; paired Brier/log loss and ROI; review at 50/100 independent settled fixtures; no automatic promotion"
     },
@@ -159,11 +165,15 @@
     },
     {
       "id": "match_shape",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_match_shape",
       "scope": "Frozen ATP BO3 total-games/handicap comparison; current pricing, raw C, C0 and T1. Same fresh contracts. All surfaces/qualifying. 1u paper, zero real stake, no alerts. Check ROI, W/L/push/exclusions/pending/overdue, paired calibration and length bias. Review 50/100 independent settled fixtures; no automatic promotion."
     },
     {
       "id": "tennis_indoor_expansion",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_indoor_expansion",
       "scope": "Indoor Scout ATP250/500 including qualifying. Prospective only from 11 November 2026; Masters and replay separate. Same fixed gates; 1u paper, zero real stake. Paired Brier/log loss vs margin-adjusted market, W/L, stake, P/L, ROI, pending/overdue, category/qualifying mix, capture health and 50/100 settled-fixture manual reviews; no alerts or automatic promotion."
     }
@@ -261,16 +271,19 @@
     },
     {
       "id": "hardcourt_scout",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_hardcourt_scout",
       "scope": "Frozen Challenger outdoor Hard baseline plus Fable correction in the same first-capture packets/report. Both 1u paper, zero real stake. Same locked prices/exact outcomes. Paired Brier/log loss and probability bins, separate ROI/W-L/stakes/pending/void/overdue. New comparison starts at registration; no historical enrolment. Missing history falls back to baseline; source/code failures unavailable. Review at 50/100 paired fixtures alongside existing Scout milestones. No new tracker/schedule/alerts; no auto-promotion.",
       "comparison_report": "tennis_hardcourt_scout.fable_comparison"
     },
     {
       "id": "match_shape_j1_exploratory_v1",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "label": "ATP J1 score correction",
       "family": "match_shape",
       "report_key": "tennis_match_shape.exploratory",
-      "status": "FORWARD_PAPER_ONLY",
       "actual_stake": 0,
       "automatic_promotion": false,
       "alerts": false,

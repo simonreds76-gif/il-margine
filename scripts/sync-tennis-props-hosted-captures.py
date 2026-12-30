@@ -238,10 +238,8 @@ def synchronize(
             if added:
                 copied.append(relative)
 
-    shape_sync = sync_match_shape_quotes(remote_ref, target_date, lookback_days)
     return {
         "bookmaker_checks": bookmaker_sync,
-        "match_shape": shape_sync,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "as_of": as_of,
         "remote_ref": remote_ref,

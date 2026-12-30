@@ -121,11 +121,11 @@ class RefreshFlowTests(unittest.TestCase):
     def test_paper_lanes_are_independent_and_failure_visible(self):
         calls=[]
         def run(cmd,*a,**kw):
-            calls.append(Path(cmd[1]).name);return 1 if 'compass' in cmd[1] else 0
+            calls.append(Path(cmd[1]).name);return 1 if 'sisal' in cmd[1] else 0
         with tempfile.TemporaryDirectory() as tmp,patch.object(DAILY,'ROOT',Path(tmp)),patch.object(DAILY,'run',side_effect=run):
             self.assertFalse(DAILY.refresh_current_paper_lanes('2026-11-01'))
             health=json.loads((Path(tmp)/'data/tennis-input-health/paper-refresh-status.json').read_text())
-            self.assertEqual(health['state'],'FAILED');self.assertEqual(len(calls),3)
+            self.assertEqual(health['state'],'FAILED');self.assertEqual(calls,['tennis_sisal_5050.py','tennis_v4_current_capture.py'])
             self.assertFalse(any('telegram' in c or 'digest' in c for c in calls))
 
 if __name__=='__main__':unittest.main()

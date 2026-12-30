@@ -197,9 +197,9 @@ class WeeklyResearchReportTests(unittest.TestCase):
 
     def test_telegram_report_contains_only_active_tennis_and_keeps_football(self):
         message = REPORT["telegram_text"](REPORT["build_payload"]())
-        for label in ("Strict:", "Provisional Hard:", "Provisional Expansion:", "GK Saves v1:", "Shots Fable 5.2 [PAPER]:", "Corners Fable 5.2 [PAPER]:"):
+        for label in ("Strict:", "GK Saves v1:", "Shots Fable 5.2 [PAPER]:", "Corners Fable 5.2 [PAPER]:"):
             self.assertIn(label, message)
-        for retired in ("Volume 200 [", "Spread v1 [", "Inactive tennis research", "Venue ace v1", "Tennis props v3", "historical replay ROI"):
+        for retired in ("Volume 200", "Provisional Hard", "Provisional Expansion", "Challenger ML v2", "Ace Compass", "Indoor Scout", "Match Shape", "Most DF", "Spread v1 [", "Inactive tennis research", "Venue ace v1", "Tennis props v3", "historical replay ROI"):
             self.assertNotIn(retired, message)
 
 
@@ -208,7 +208,6 @@ class WeeklyResearchReportTests(unittest.TestCase):
         payload["shots_fable"] = {"prospective": {"signals": 4, "settled": 3, "pending": 1, "pnl_units": 1.25, "roi": 0.416667}}
         payload["corners_fable"] = {"prospective": {"signals": 2, "settled": 0, "pending": 2, "pnl_units": 0, "roi": None}}
         payload["goalscorer_v2"]["ledger"].update({"settled": 40, "roi_pct": -12.0})
-        payload["tennis_match_shape"] = {}  # the tennis section is not under test here
         message = REPORT["telegram_text"](payload)
         self.assertIn("Shots Fable 5.2 [PAPER]: 4 signals | 3 settled | +1.25u | ROI +41.7%", message)
         self.assertIn("Corners Fable 5.2 [PAPER]: 2 signals | 0 settled | +0.00u | ROI -", message)
@@ -230,7 +229,7 @@ class WeeklyResearchReportTests(unittest.TestCase):
         payload = REPORT["build_payload"]()
         payload["tennis_context_forward"] = {"candidate": {"pending": 0}, "capture": {"status": "CONNECTED"}}
         message = REPORT["tennis_telegram_text"](payload)
-        for label in ("Strict:", "Provisional Hard:", "Provisional Expansion:", "Challenger ML v2:", "Aces v4", "Astra Volume PAPER ONLY"):
+        for label in ("Strict:", "it sends no alerts", "Aces v4", "Astra Volume PAPER ONLY"):
             self.assertIn(label, message)
         for retired in ("legacy archive", "Spread v1", "Venue ace", "Volume 200", "Full refresh", "Most Aces Direct:"):
             self.assertNotIn(retired, message)
@@ -249,29 +248,9 @@ class WeeklyResearchReportTests(unittest.TestCase):
 
     def test_action_board_keeps_small_positive_cohorts_in_research(self) -> None:
         payload = REPORT["build_payload"]()
-        evidence = payload["tennis_model_evidence"]
-        evidence["gap_source_status"] = "OK"
-        evidence["gap_replacements"]["strict_gap_10_20_same_side"]["performance"] = {
-            "settled": 38,
-            "roi_pct": 13.1,
-            "avg_clv_pct": 0.86,
-        }
         payload["tennis_props_shadow_decision"].update({"settled": 14, "roi_pct": 30.5})
         message = REPORT["telegram_text"](payload)
-        self.assertIn("KEEP COLLECTING: Strict gap research (overlapping) is positive but provisional", message)
         self.assertIn("WATCH ONLY: Aces/DF remains provisional; review all evidence gates", message)
-
-    def test_missing_local_gap_evidence_is_not_rendered_as_zero_results(self) -> None:
-        payload = REPORT["build_payload"]()
-        payload["tennis_model_evidence"] = {
-            "lanes": payload["tennis_model_evidence"]["lanes"],
-            "gap_source_status": "SOURCE_MISSING",
-            "gap_replacements": {},
-            "side_flip_by_surface": {},
-        }
-        message = REPORT["tennis_telegram_text"](payload)
-        self.assertIn("alert-lane record unavailable", message)
-        self.assertNotIn("0/150 settled", message)
 
     def test_fresh_local_snapshot_replaces_stale_hosted_tennis_lanes(self) -> None:
         build_payload = REPORT["build_payload"]
@@ -474,8 +453,7 @@ class WeeklyResearchReportTests(unittest.TestCase):
         scorecard = REPORT["tennis_weekly_scorecard"]
         source = {"generated_at": "2026-11-29T10:00:00Z", "tennis_evidence_source": {"status": "FRESH"},
                   "tennis_model_evidence": {"lanes": {
-                      "strict": {"as_of_date": "2026-10-18"},
-                      "challenger": {"as_of_date": "2026-11-27", "generated_at": "issue", "evidence_period": "clean",
+                      "strict": {"as_of_date": "2026-11-27", "generated_at": "issue", "evidence_period": "clean",
                                      "settled": 155, "roi_pct": -14.3, "pnl_units": -21.62}}}}
         row = dict(generated_utc="issue", as_of_date="2026-11-27", scope="window", window_days="7",
                    eval_period="clean", league_scope="combined", policy_mode="base", bet_type="",
@@ -486,7 +464,7 @@ class WeeklyResearchReportTests(unittest.TestCase):
             text = scorecard(source)
         self.assertEqual(REPORT["telegram_chunks"](text), [text])
         self.assertIn("2W/6L", text)
-        self.assertIn("latest record ends 18 Oct 2026", text)
+        self.assertNotIn("Challenger ML", text)
         self.assertIn("155 settled", text)
         self.assertEqual(weekly_format(text), {"parse_mode": "HTML"})
         self.assertEqual(weekly_format("Regular odds alert"), {})

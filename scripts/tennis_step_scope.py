@@ -95,6 +95,18 @@ RETIRED_STEPS = {
     # source split its list over 32 pages. Our own fresh ratings (tennis_elo_fresh.py) cover the research.
     ('tennis_elo_source.py', 'Published Elo research inputs'): '2026-12-23',
     ('tennis_elo_source.py', 'Elo source interruption status'): '2026-12-23',
+    # Old models stopped by Simone after Fable's model review.
+    ('strict-policy-report.py', 'grass_bo3 append'): '2026-12-30',
+    ('strict-policy-report.py', 'clay_bo3 append'): '2026-12-30',
+    ('strict-policy-report.py', 'cpi_speed_shadow append'): '2026-12-30',
+    ('tennis_ace_compass.py', 'Ace Compass native-fixture paper capture'): '2026-12-30',
+    ('tennis_ace_compass.py', 'Capture and settle Ace Compass paper research'): '2026-12-30',
+    ('tennis_ace_compass.py', 'Refresh existing paper lane: tennis_ace_compass.py'): '2026-12-30',
+    ('tennis_most_df.py', 'Refresh current Most DF report before historical settlement'): '2026-12-30',
+    ('tennis_most_df.py', 'Capture and settle Most DF paper observations (no alerts)'): '2026-12-30',
+    ('tennis_most_df.py', 'Record current Most DF paper comparison (no historical wait or alerts)'): '2026-12-30',
+    ('tennis-model-market-gap-audit.py', '4b/6 Extreme model/market gap audit (research only)'): '2026-12-30',
+    ('tennis-daily-signal-digest.py', 'v4 daily evidence summary'): '2026-12-30',
 }
 
 # Props steps that the off-season gate skips. Between seasons they cannot run, so an old failure cannot clear itself.
@@ -110,9 +122,7 @@ PROPS_SEASON_STEPS = {
     ('tennis_props_empty_scope.py', 'tennis props projection board'),
     ('tennis-daily-signal-digest.py', 'daily tennis Telegram props delta'),
     ('tennis-daily-signal-digest.py', 'nightly v4 paper selection alerts'),
-    ('tennis-daily-signal-digest.py', 'v4 daily evidence summary'),
     ('tennis-daily-signal-digest.py', 'v4 fresh paper selections'),
-    ('tennis_ace_compass.py', 'Ace Compass native-fixture paper capture'),
 }
 SEASON_STATUS = Path('data/tennis-props/season-status.json')     # written by tennis_props_calendar.py on every run
 SEASON_MAX_HOURS = 36                                            # the gate runs twice a day

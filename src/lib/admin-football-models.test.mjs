@@ -23,6 +23,15 @@ test("GK Saves Fable sits beside GK Saves v1 under Goalkeeper saves", () => {
   assert.deepEqual(ids.shots, ["team_shots_fable"]);
 });
 
+test("the older tennis models stopped on 30 Dec 2026 are off the page; the silent baseline and running studies stay", () => {
+  const stopped = ["volume_200", "challenger", "spread_v1", "provisional_hard", "provisional_expansion", "grass_bo3", "clay_bo3", "tennis_hardcourt_scout", "scout-baseline", "scout-fable",
+    "tennis_indoor_paper", "tennis_indoor_expansion", "most-df", "ace-compass-candidate", "ace-compass-dispersion-all-control", "first-return", "tennis_astrissimo"];
+  const kept = ["strict", "slam-bo5", "props", "challenger-qual-outdoor-issued", "masters-handicap-current", "most-aces-single-count"];
+  assert.deepEqual(withoutRetired([...stopped, ...kept].map(id => row(id))).map(r => r.id), kept);
+  const shape = monitorFamilies(kept.map(id => row(id, "Tennis match markets"))).find(f => f.id === "shape");
+  assert.deepEqual(shape.rows.map(r => r.id), ["slam-bo5", "masters-handicap-current"]);
+});
+
 test("the signals desk opens the GK Saves Fable record from the goalkeeper files", () => {
   const model = monitorModels.find(m => m.id === "saves-fable");
   assert.equal(model.name, "GK Saves Fable 5.2");

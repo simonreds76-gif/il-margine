@@ -25,7 +25,7 @@ const catalogue = [
 ] as const;
 
 type FamilyId = typeof catalogue[number][0];
-const dedicatedPanels: FamilyId[] = ["tennis-2027", "shape", "breaks", "sisal", "lineup-paper", "air-control"];
+const dedicatedPanels: FamilyId[] = ["tennis-2027", "breaks", "sisal", "lineup-paper", "air-control"];
 
 function familyFor(row: ModelRow): FamilyId {
   const id = row.id;
@@ -34,7 +34,7 @@ function familyFor(row: ModelRow): FamilyId {
   if (id === "most-df") return "most-df";
   if (id === "challenger" || id.startsWith("challenger-") || id === "tennis_hardcourt_scout" || id.startsWith("scout-")) return "challenger";
   if (id.startsWith("tennis_indoor_")) return "indoor";
-  if (id === "spread_v1" || id === "slam-bo5") return "shape";
+  if (id === "spread_v1" || id === "slam-bo5" || id.startsWith("masters-handicap-")) return "shape";
   if (id === "props" || /^(props-|aces-v|trend-|venue-aces)/.test(id)) return "props";
   if (/^(gk($|[-_])|keeper-)/.test(id)) return "keepers";
   if (id.startsWith("player_")) return "player-props";

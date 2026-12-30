@@ -61,7 +61,7 @@ export async function readAdminModels() {
     gk.note=`Canonical scheduled goalkeeper record. ${quoteReviews>0?`${quoteReviews} captured quotes held for review. `:''}Disputed quotes, duplicates and voids excluded from settled betting profit.`;
   }
   const histories: Record<string, ProfitHistory> = {};
-  for (const r of rows.filter(r=>["strict","volume_200","challenger","spread_v1","provisional_hard","provisional_expansion","astra"].includes(r.id))) {
+  for (const r of rows.filter(r=>["strict","astra"].includes(r.id))) {
     histories[r.id]=compactHistory(obj(tennis?.histories)[r.id],r);
   }
   if (gk) histories.gk = reconciledHistory(gkLedger, "gk", gk);
@@ -86,13 +86,10 @@ export async function readAdminModels() {
     const breakdown = propsBreakdowns(tennis?.props_ledger, props);
     rows.push(...breakdown.rows); Object.assign(histories, breakdown.histories);
   }
-  for (const r of rows.filter(r => ["tennis_hardcourt_scout", "tennis_indoor_paper", "tennis_indoor_expansion"].includes(r.id))) {
-    histories[r.id] = reconciledHistory(obj(obj(tennis?.sections)[r.id]).selections, r.id, r);
-  }
   const active = obj(tennis?.active);
   for (const raw of Array.isArray(active.rows) ? active.rows : []) {
     const r = obj(raw);
-    if (typeof r.id !== "string" || typeof r.name !== "string" || rows.some(x=>x.id===r.id)) continue;
+    if (typeof r.id !== "string" || !withoutRetired([{ id: r.id }]).length || typeof r.name !== "string" || rows.some(x=>x.id===r.id)) continue;
     const normalized = {...r, group: typeof r.group === "string" ? r.group : "Tennis research"} as unknown as import("./admin-model-summary").ModelRow;
     rows.push(normalized);
     const h = obj(r.history);
@@ -107,7 +104,7 @@ export async function readAdminModels() {
     if(typeof source.settled_fixtures === "number")r.fixtures=source.settled_fixtures;
     if(typeof obj(source.capture).checked_at === "string")r.capture_at=String(obj(source.capture).checked_at);
   }
-  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(playerProblem?["Player props"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
+  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(playerProblem?["Player props"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c,
     sources: [{name: "Tennis snapshot", date: tennis?.generated_at, available: !!tennis?.sections},
       {name: "Football capture", date: counts.generated_at, available: !!countsRaw},
       {name: "Weekly football review", date: obj(report).generated_at, available: !!report}], checkedAt: Date.now() };
