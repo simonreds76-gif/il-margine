@@ -198,6 +198,50 @@ class Tracker(unittest.TestCase):
         self.assertEqual((split["main"]["settled"], round(split["main"]["pnl_units"], 2)), (2, 1.6))    # an untagged older bet was a main line
         self.assertEqual((split["other"]["settled"], split["other"]["pending"], split["other"]["pnl_units"]), (1, 1, -1.0))
 
+    def read(self, minutes_ago, line=12.5, over=1.9, under=1.9, team="Home Town FC", book="Bet365", source="feed"):
+        when = NOW - timedelta(minutes=minutes_ago)
+        both = pair(team, line, over, under, book)
+        return [dict(row, captured_at_dt=when, captured_at=when.strftime("%Y-%m-%dT%H:%M:%SZ"), source=source) for row in both.values()]
+
+    def test_odds_count_for_six_hours_and_not_a_minute_more(self):
+        real = T.json.loads(T.CONFIG.read_text("utf-8"))
+        self.assertEqual(real["max_price_age_hours"], 6)
+        fresh, rejected = T.OPP.fresh_prices(self.read(359) + self.read(361, 13.5), real, NOW)
+        self.assertEqual({row["line"] for row in fresh}, {"12.5"})
+        self.assertEqual(rejected["stale_price"], 2)
+
+    def test_a_line_the_bookmaker_has_since_moved_or_taken_down_is_not_a_bet(self):
+        old, new = self.read(300, 12.5), self.read(20, 13.5)
+        kept = T.still_offered(old + new + self.read(300, 12.5, team="Away United") + self.read(300, 12.5, book="Kambi") + self.read(300, 11.5, source="second feed"))
+        self.assertEqual(sorted((row["bookmaker"], row["team"], row["line"]) for row in kept if row["side"] == "over"),
+                         [("Bet365", "Away United", "12.5"), ("Bet365", "Home Town FC", "11.5"), ("Bet365", "Home Town FC", "13.5"), ("Kambi", "Home Town FC", "12.5")])
+
+    def test_each_selection_says_which_read_it_came_from_and_if_it_was_the_first(self):
+        def tags(held, now=NOW):
+            rows, _ = T.score_pairs([dict(over=held[-2], under=held[-1])], {"epl": league()}, GOALS, CONFIG)
+            return {(row["read_slot"], row["first_look"]) for row in T.tag_reads(rows, [dict(over=held[-2], under=held[-1])], held, now, dict(CONFIG, max_kickoff_hours=24, max_price_age_hours=6))}
+        self.assertEqual(tags(self.read(20)), {("morning", "yes")})
+        self.assertEqual(tags(self.read(200) + self.read(20)), {("morning", "no")})
+        self.assertEqual(tags(self.read(200, team="Away United") + self.read(20)), {("morning", "yes")})      # another team's read
+        self.assertEqual(tags(self.read(200, book="Ladbrokes") + self.read(20)), {("morning", "yes")})        # another bookmaker's read
+        self.assertEqual(tags(self.read(35 * 60) + self.read(20)), {("morning", "yes")})                      # 40 hours before kick-off: no scan could use it
+        self.assertEqual(tags(self.read(24 * 60) + self.read(20)), {("morning", "no")})                       # 29 hours: one could
+        self.assertEqual(tags(self.read(16 * 60)), {("day before", "yes")})
+        self.assertEqual(tags(self.read(12 * 60 + 30)), {("late evening", "yes")})
+        self.assertEqual(tags(self.read(-4 * 60), NOW + timedelta(hours=4)), {("line-ups", "yes")})
+        split = T.summary([{"result": "won", "pnl_units": "0.9"}, {"result": "won", "pnl_units": "0.8", "first_look": "yes"}, {"result": "lost", "pnl_units": "-1", "first_look": "no"}])["reads"]
+        self.assertEqual((split["first"]["pnl_units"], split["later"]["pnl_units"]), (0.8, -1.0))             # an older, untagged one is in neither
+
+    def test_later_reads_alone_stop_when_two_hundred_of_them_lose_for_sure(self):
+        good = self.bets([1, 1, 0] * 80)
+        bad = [dict(row, pick_id="z" + row["pick_id"], first_look="no") for row in self.bets([1, 0, 0] * 67)]
+        self.assertTrue(T.telegram_gate(good + bad[:199])["later_reads"])
+        self.assertFalse(T.telegram_gate(good + bad[:200])["later_reads"])
+        rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
+        gate = dict(settled=104, units=4.68, roi=4.5, later_reads=False)
+        self.assertEqual(T.messages([dict(rows[0], first_look="no")], gate), [])
+        self.assertEqual(len(T.messages([dict(rows[0], first_look="yes"), dict(rows[1], first_look="no")], gate)), 1)
+
     def test_waiting_alerts_are_kept_outside_the_repository(self):
         self.assertNotIn(str(T.ROOT), str(T.NEW_SIGNALS))
 
@@ -206,11 +250,13 @@ class Tracker(unittest.TestCase):
         row = dict(next(r for r in rows if r["side"] == "over"), model_fair_odds=1.978871, book_odds="1.9", edge=0.137)
         gate = dict(settled=104, units=4.68, roi=4.5)
         text, = T.messages([row], gate)
-        self.assertTrue(text.startswith("PAPER TEST, team shots. Not a tip."))
+        self.assertTrue(text.startswith("PAPER TEST, team shots. Not a tip. Odds can be up to 6 hours old: check them first."))
         for part in ("Home Town FC Over 12.5 team shots", "12 Dec 15:00", "1.90 Bet365 (read 12 Dec ", "fair 1.98, edge +14%", "Take 2.08 or more",
-                     "half the edge", "0.25u at most", "104 settled, +4.7u, ROI +4.5%"):
+                     "half the edge", "0.25u at most", "no other line or bookmaker", "104 settled, +4.7u, ROI +4.5%"):
             self.assertIn(part, text)
         self.assertNotIn("UTC", text)
+        self.assertNotIn("h ago", T.messages([row], gate, NOW)[0])
+        self.assertIn(", 4 h ago)", T.messages([row], gate, NOW + timedelta(hours=4))[0])
         many = T.messages([row] * 40, gate)
         self.assertGreater(len(many), 1)
         self.assertTrue(all(len(m) <= 3500 for m in many))
