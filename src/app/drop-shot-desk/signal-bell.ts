@@ -8,13 +8,17 @@ export type Signal = { key: string; tour: string; player: string; points: number
 const points = (m: Move) => (m.old > 0 && m.new > 0 ? 100 * (1 / m.new - 1 / m.old) : 0);
 const odds = (n: number) => n.toFixed(3).replace(/0$/, "");
 
+// ITF markets are thin and move all day: there the bell needs the same max bet as a Telegram alert.
+const ITF_LIMIT = 500;
+const heard = (m: Move) => !m.tour.startsWith("ITF") || (m.detectionLimit?.currency === "USD" && m.detectionLimit.amount >= ITF_LIMIT);
+
 /**
- * Every move above the threshold, whatever its start time, limit or Telegram status.
+ * Every move above the threshold, whatever its start time or Telegram status, and on ATP and WTA whatever its limit.
  * Kept free of runtime imports so the browser bundle and the tests share it.
  */
 export function bigMoves(rows: Move[]): Signal[] {
   return rows
-    .filter(m => points(m) > SIGNAL_POINTS + 1e-9)
+    .filter(m => points(m) > SIGNAL_POINTS + 1e-9 && heard(m))
     .map(m => {
       const p = points(m);
       return {

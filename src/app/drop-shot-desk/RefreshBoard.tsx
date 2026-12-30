@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SCAN_VALIDITY_MINUTES, SCAN_VALIDITY_MS } from "./desk";
+import type { Circuit } from "./types";
 import styles from "./board.module.css";
 
 const minute = 60_000;
@@ -12,7 +13,7 @@ export const DESK_REFRESH_STATE_EVENT = "desk:refresh-state";
 export const DESK_SCAN_EVENT = "desk:available-scan";
 
 export function RefreshBoard({ seen, loadedAt, tour, liveDay, isToday, failed, jumpHref }: {
-  tour: "ATP" | "WTA";
+  tour: Circuit;
   seen: number | null;
   loadedAt: number;
   liveDay?: string;

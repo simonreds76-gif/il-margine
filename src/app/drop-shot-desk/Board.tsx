@@ -18,9 +18,11 @@ import {
   tally, timeToStart, units, observedStamp, utcClock, utcDate, utcStamp,
 } from "./desk";
 import type { DeskFixture, DeskMove, DropOrder } from "./desk";
+import type { Circuit } from "./types";
 
 const ATP_LEVELS = ["All levels", "ATP", "Challenger"];
 const WTA_LEVELS = ["All levels", "WTA", "WTA 125"];
+const ITF_LEVELS = ["All levels", "ITF Men", "ITF Women"];
 const DRAWS = ["All rounds", "Main draw", "Qualifying"];
 type Scope = "upcoming" | "all";
 /** Upcoming matches can be ranked by the move, its detection or the scheduled start. */
@@ -154,7 +156,7 @@ function DropRow({ move: r, selected, archive, at, stale, venue, onChoose }: {
 export default function Board({ moves, fixtures, archive, circuit = "ATP", initialBatchId, day, now, scanSeen, today, playingDay, venues = NO_VENUES, afterDrops, children }: {
   afterDrops?: ReactNode;
   children?: ReactNode;
-  circuit?: "ATP" | "WTA";
+  circuit?: Circuit;
   moves: DeskMove[];
   fixtures: DeskFixture[];
   archive: boolean;
@@ -186,7 +188,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const [scopeDay, setScopeDay] = useState(day);
   const [clock, setClock] = useState<number | null>(now ?? null);
   if (scopeDay !== day) { setScopeDay(day); setScope(defaultScope); }
-  const levels = circuit === "WTA" ? WTA_LEVELS : ATP_LEVELS;
+  const levels = circuit === "WTA" ? WTA_LEVELS : circuit === "ITF" ? ITF_LEVELS : ATP_LEVELS;
   const [tour, setTour] = useState(levels[0]);
   const [market,setMarket] = useState("all");
   const [draw, setDraw] = useState(DRAWS[0]);

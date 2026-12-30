@@ -13,9 +13,11 @@ import { RefreshBoard } from "./RefreshBoard";
 import { SignalBell } from "./SignalBell";
 import { tournamentDay, tournamentHost, tournamentKey } from "./tournament-labels";
 import type { VenueMap } from "./DeskParts";
-import { readArchive, readDay } from "./reader";
+import { hostCountry } from "./host-country";
+import { readArchive, readDay, readTourCountries } from "./reader";
 import styles from "./board.module.css";
 import { TourSwitch } from "./TourSwitch";
+import { circuitOf, type Circuit } from "./types";
 import { boardUrl, playingDayUrl } from "./board-url";
 import { PaperReturns } from "./PaperReturns";
 import { countryForTournament } from "@/lib/tennis-tournament-country.mjs";
@@ -36,13 +38,15 @@ function shiftDay(day:string,by:number) {
   return new Date(Date.parse(day+"T00:00:00Z")+by*86400000).toISOString().slice(0,10);
 }
 /** Resolved on the server, so the registry never ships to the browser; the board receives a plain map. */
-function venuesFor(rows: Parameters<typeof tournamentHost>[0][]) {
+async function venuesFor(rows: Parameters<typeof tournamentHost>[0][]) {
+  const saved = rows.length ? await readTourCountries() : null;
   const out: VenueMap = {}, tried = new Set<string>();
   for (const r of rows) {
     const key = tournamentKey(r);
     if (tried.has(key)) continue;
     tried.add(key);
-    const venue = countryForTournament(tournamentHost(r), r.tour, tournamentDay(r.start));
+    const venue = countryForTournament(tournamentHost(r), r.tour, tournamentDay(r.start))
+      ?? hostCountry(saved, tournamentHost(r), r.tour, tournamentDay(r.start));
     if (venue) out[key] = venue;
   }
   return out;
@@ -57,7 +61,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
     Number.isFinite(Date.parse(requested+"T00:00:00Z")) && shiftDay(requested,0)===requested ? requested : undefined;
   const playingDay=view==="tomorrow" ? tomorrow : calendar && calendar>today ? calendar : undefined;
   const day=playingDay ?? validDay(requested,today);
-  const circuit=one(params.tour)?.toLowerCase()==="wta" ? "WTA" : "ATP";
+  const circuit=circuitOf(one(params.tour));
   const batchParam=one(params.batch);
   const batch=batchParam&&/^[A-Za-z0-9_-]{1,64}$/.test(batchParam)?batchParam:undefined;
   const historyDay=!archive && day<today ? day : undefined;
@@ -67,14 +71,14 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
   if (!archive && !batch && !playingDay && (historyRequested ? !historyDay : params.day !== undefined)) {
     redirect(boardUrl(circuit, undefined, one(params.record)));
   }
-  const dailyUrl=(tour: "ATP"|"WTA", date?:string)=>date && date>today
+  const dailyUrl=(tour: Circuit, date?:string)=>date && date>today
     ? playingDayUrl(tour,date===tomorrow ? undefined : date) : boardUrl(tour,date && date<today ? date : undefined);
   const yesterday=shiftDay(today,-1);
   const dateText=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(day+"T00:00:00Z"));
-  const standfirstText = <>Follow big odds moves before the first serve. We check {circuit==="ATP"?"ATP, Challenger and Davis Cup":"WTA Tour and WTA 125"} odds about every 15 minutes. Follow moves on match winners, total games and games handicaps.{circuit==="ATP" && " Davis Cup also includes country tie winners."} Each chart shows how the odds and the reported market limit changed before play.</>;
+  const standfirstText = <>Follow big odds moves before the first serve. We check {circuit==="ATP"?"ATP, Challenger, United Cup and Davis Cup":circuit==="ITF"?"ITF men’s and women’s":"WTA Tour, WTA 125 and United Cup"} odds about every 15 minutes. Follow moves on match winners, total games and games handicaps.{circuit==="ATP" && " Davis Cup also includes country tie winners."} Each chart shows how the odds and the reported market limit changed before play.</>;
   const live=!archive && !batch && (day===today || !!playingDay);
   const showCoverage=live;
-  const coverageTask = showCoverage ? readCoverage(circuit).then(initial => (
+  const coverageTask = showCoverage ? (circuit==="ITF" ? Promise.resolve(null) : readCoverage(circuit)).then(initial => (
     <TournamentCoverage key={`coverage-${circuit}-${playingDay ?? "daily"}`} tour={circuit} initial={initial} playingDay={playingDay ?? today}/>
   )) : null;
   let content;
@@ -100,8 +104,8 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
   let loadedAt = Date.now();
   let loadFailed = false;
   try{
-    if(archive && circuit==="WTA"){
-      content=<p className={styles.empty}>The historical replay covers ATP and Challenger matches. <Link href={dailyUrl("WTA")}>See WTA daily moves</Link></p>;
+    if(archive && circuit!=="ATP"){
+      content=<p className={styles.empty}>The historical replay covers ATP and Challenger matches. <Link href={dailyUrl(circuit)}>See {circuit} daily moves</Link></p>;
     } else if(archive){
       const {moves,summary:s}=await readArchive();
       const lastDetection = moves.reduce((latest, move) => Math.max(latest, Date.parse(move.after) || 0), 0);
@@ -116,7 +120,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
           </p>
           <p className={styles.fine}>The old rule tracked match winners whose margin-adjusted probability rose by at least 3 percentage points in the final two hours. Each settled selection uses 1u at the odds recorded when the move was detected. The daily paper record starts separately.</p>
         </section>
-        <Board moves={fullBoard ? moves : moves.map(publicMove)} fixtures={[]} archive venues={venuesFor(moves)}/></>;
+        <Board moves={fullBoard ? moves : moves.map(publicMove)} fixtures={[]} archive venues={await venuesFor(moves)}/></>;
     } else {
       // Stamped after the read so the first paint never treats a record as open later than the server saw it.
       // Future views select the fixture's start date from observations already made.
@@ -138,7 +142,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
       const paperRecord = playingDay ? null : <PaperReturns day={day} circuit={circuit}/>;
       content=<>
         {day !== today && paperRecord}
-        <Board key={circuit+(playingDay ?? "")} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={playingDay ? today : day} playingDay={playingDay} now={now} scanSeen={scanTime} today={day===today || !!playingDay} venues={venuesFor([...data.moves,...data.fixtures])}
+        <Board key={circuit+(playingDay ?? "")} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={playingDay ? today : day} playingDay={playingDay} now={now} scanSeen={scanTime} today={day===today || !!playingDay} venues={await venuesFor([...data.moves,...data.fixtures])}
           afterDrops={day===today || playingDay ? <>{await coverageTask}{paperRecord}</> : undefined}>
           {deskGuide(activityFold)}
         </Board>

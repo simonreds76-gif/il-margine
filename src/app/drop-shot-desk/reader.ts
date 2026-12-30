@@ -1,5 +1,6 @@
 import "server-only";
 import { deskTournament, type TournamentLabels } from "./tournament-labels";
+import type { HostTournaments } from "./host-country";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { SCAN_VALIDITY_MS, markQualifyingMatches, sameMoveEvent, verifiedPreMatchReference } from "./desk";
 import { inCircuit, type Circuit, type Move, type Fixture, type Quote, type Limit, type LimitRun } from "./types";
@@ -36,6 +37,14 @@ async function readTournamentLabels(): Promise<TournamentLabels | null> {
   } catch {
     return null;
   }
+}
+
+/** Host countries from our own daily export. The board is complete without them, so a failed read is only a missing flag. */
+export async function readTourCountries(): Promise<HostTournaments | null> {
+  try {
+    const { data, error } = await storage().download("presentation/oncourt-tours/recent.json");
+    return !error && data ? JSON.parse(await data.text()) as HostTournaments : null;
+  } catch { return null; }
 }
 
 async function files(prefix: string) {

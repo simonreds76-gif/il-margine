@@ -51,6 +51,7 @@
 .tourNote{font-size:.75rem;color:inherit}
 .tourBadge{display:grid;place-items:center;width:54px;height:24px;flex:none;border-radius:4px;background:#f2f6f7}
 .tourBadge img{width:46px;height:19px;object-fit:contain}
+.tourBadge[data-tour="ITF"]{background:#dff3e6;color:#0c5a34;font-size:.8125rem;font-weight:800;letter-spacing:.04em}
 .tourBadge[data-tour="ATP"]{background:#e0efff}
 .tourBadge[data-tour="ATP"] img{filter:brightness(0) saturate(100%) invert(24%) sepia(95%) saturate(2100%) hue-rotate(202deg) brightness(88%)}
 .tourBadge[data-tour="WTA"]{background:#f2e7ff}
