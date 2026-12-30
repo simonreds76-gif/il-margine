@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import ModelProfitChart from "@/components/model-monitor/ModelProfitChart";
-import { CARDS, FOULS_WON, PLAYER_MARKETS, playerHistory, sums, type LoggedPick, type PaperTest, type PlayerRecord, type Sums } from "@/lib/player-props-record";
+import { APART, CARDS, inMarket, FOULS_WON, PLAYER_MARKETS, playerHistory, sums, type LoggedPick, type PaperTest, type PlayerRecord, type Sums } from "@/lib/player-props-record";
 
 const signed = (n: number, digits: number, suffix: string) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}${suffix}`;
 const tone = (n: number | null) => (!n ? "text-slate-200" : n > 0 ? "text-emerald-300" : "text-rose-300");
@@ -42,19 +42,19 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
   const markets = cards ? CARDS : trial ? FOULS_WON : PLAYER_MARKETS;
   const [stage, setStage] = useState<LoggedPick["stage"]>(cards ? "expected" : "official");
   const [grade, setGrade] = useState<"AB" | "A" | "B" | "C" | "all">(trial ? "all" : "AB");
-  const [market, setMarket] = useState("all");
+  const [market, setMarket] = useState(trial ? "all" : "main");
   const [split, setSplit] = useState<Split>(trial ? "grade" : "market");
   const [shown, setShown] = useState(30);
-  const picks = useMemo(() => record.picks.filter((p) => p.stage === stage && (market === "all" || p.market === market) &&
+  const picks = useMemo(() => record.picks.filter((p) => p.stage === stage && inMarket(p, market) &&
     (grade === "all" || (grade === "AB" ? p.grade !== "C" : p.grade === grade))), [record, stage, grade, market]);
   const groups = useMemo(() => {
     const m = new Map<string, LoggedPick[]>();
-    if (split === "market" && market === "all") for (const label of Object.values(markets)) m.set(label, []);
+    if (split === "market" && (market === "all" || market === "main")) for (const [key, label] of Object.entries(markets)) if (market === "all" || !APART.includes(key)) m.set(label, []);
     for (const p of picks) for (const key of splits[split](p)) m.set(key, [...(m.get(key) ?? []), p]);
     return [...m].sort(([a, x], [b, y]) => (split === "book" || split === "league" ? y.length - x.length : split === "grade" ? a.localeCompare(b) : 0));
   }, [picks, split, market, markets]);
   const total = sums(picks);
-  const name = cards ? "Cards test" : trial ? "Fouls won" : market === "all" ? "Player props" : `Player ${markets[market].toLowerCase()}`;
+  const name = cards ? "Cards test" : trial ? "Fouls won" : market === "all" || market === "main" ? "Player props" : market === "boost" ? "Bench Boost" : `Player ${markets[market].toLowerCase()}`;
   return (
     <>
       {cards && (
@@ -75,7 +75,7 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
           <option value="AB">Grades A and B</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option><option value="all">All grades</option>
         </select>}
         {!trial && <select aria-label="Market" className={control} value={market} onChange={(e) => setMarket(e.target.value)}>
-          <option value="all">All markets</option>
+          <option value="main">Main record</option><option value="boost">Bench Boost</option><option value="all">Everything together</option>
           {Object.entries(markets).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>}
         <select aria-label="Split by" className={control} value={split} onChange={(e) => setSplit(e.target.value as Split)}>
@@ -100,6 +100,7 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
             </table>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            {market === "main" && "Main record: shots, shots on target and fouls on his own count, the bets our past tests covered. Tackles and Bench Boost are apart. "}
             One unit on each signal, {trial && !cards ? "at Bet365's odds" : "at the best odds of every UK bookmaker we read"} when it was shown. A non-starter is void. The likely range appears after 30 matches.
             {split === "book" && " A signal with the same best odds at two bookmakers counts for both, so the rows add up to more than the total."}
             {total.held > 0 && ` ${total.held} held because the substitutions were unclear.`}

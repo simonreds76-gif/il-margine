@@ -127,7 +127,7 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
       </dl>
       <div><p className="mb-1 text-xs text-slate-400">Every other bookmaker</p><OtherOdds row={row} all /></div>
       {row.market === "tackles" && (
-        <p className="max-w-3xl leading-relaxed text-amber-200">Tackles did well in tests only with Bet365&apos;s substitute rule. On the player alone they about broke even (+1% on 508 bets).</p>
+        <p className="max-w-3xl leading-relaxed text-amber-200">Tackles did well in tests only with Bet365&apos;s substitute rule. On the player alone they about broke even (+1% on 508 bets), so they are never better than a B until 200 have settled.</p>
       )}
       {row.role && <p className="max-w-3xl leading-relaxed text-slate-300">{positionLine(row.role)}</p>}
       {row.rare && row.landed && (
@@ -148,7 +148,7 @@ function Reasons({ row, match, snapshot }: { row: Row; match: Match; snapshot: S
       )}
       {row.boost && (
         <p className="max-w-3xl leading-relaxed text-amber-200">
-          Only worth it at Grosvenor with Bench Boost, where his replacement&apos;s {what} count too. The chance shown includes the replacement.
+          Only worth it at Grosvenor with Bench Boost, where his replacement&apos;s {what} count too. The chance shown includes the replacement. These picks have their own results line, Bench Boost.
         </p>
       )}
     </div>
@@ -205,6 +205,17 @@ export default function Board({ snapshot, saves, badges, bases, post }: {
           <p className="mt-1 text-xs text-amber-200">No expected teams yet, so only players who started the last two matches: {waiting.map((m) => `${m.home} v ${m.away}`).join(", ")}.</p>
         )}
       </section>
+
+      {!!snapshot.tired?.length && (
+        <section aria-label="Odds too old" className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
+          <h2 className="font-semibold">Odds too old to count, check them by hand</h2>
+          <ul className="mt-1 space-y-1">
+            {snapshot.tired.map((t) => (
+              <li key={`${t.match}${t.player}${t.market}`}>{t.player}, {t.line + 0.5}+ {MARKETS[t.market].toLowerCase()}: was {t.odds.toFixed(2)} {t.book} at {clock(t.read)}, take {t.take.toFixed(2)} or more</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-label="Filters" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         <select aria-label="Grade" className={control} value={filters.grade} onChange={(e) => set({ grade: e.target.value as Filters["grade"] })}>

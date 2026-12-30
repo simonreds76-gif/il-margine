@@ -13,6 +13,12 @@ export const PLAYER_MARKETS: Record<string, string> = {
   shots: "Shots", shots_on_target: "Shots on target", fouls_committed: "Fouls", tackles: "Tackles",
 };
 
+/** Markets with no past odds, so never tested at the best odds. They are not in the main record (Fable, 30 December 2026). */
+export const APART = ["tackles"];
+/** "main": his own count in the tested markets. "boost": Bench Boost only. "all": everything. Else one market, his own count. */
+export const inMarket = (p: LoggedPick, market: string) =>
+  market === "all" || (market === "boost" ? p.boost : !p.boost && (market === "main" ? !APART.includes(p.market) : p.market === market));
+
 /** The private paper test of fouls won: Bet365 only, his substitute counts. It has its own file and never mixes with the signals. */
 export const FOULS_WON: Record<string, string> = { fouls_won: "Fouls won" };
 
@@ -84,8 +90,8 @@ const signed = (n: number, digits: number) => `${n > 0 ? "+" : ""}${n.toFixed(di
 
 /** One model card per market: the final signals of grades A and B, the ones that go to Telegram. */
 export function playerModels(record: PlayerRecord, now = Date.now()): { row: ModelRow; history: ProfitHistory }[] {
-  return Object.entries(PLAYER_MARKETS).map(([market, label]) => {
-    const all = record.picks.filter((p) => p.market === market && p.stage === "official" && p.grade !== "C");
+  return [...Object.entries(PLAYER_MARKETS), ["boost", "Bench Boost"]].map(([market, label]) => {
+    const all = record.picks.filter((p) => inMarket(p, market) && p.stage === "official" && p.grade !== "C");
     const s = sums(all);
     const part = (grade: "A" | "B") => {
       const g = sums(all.filter((p) => p.grade === grade));
@@ -95,8 +101,8 @@ export function playerModels(record: PlayerRecord, now = Date.now()): { row: Mod
     return {
       history: playerHistory(all),
       row: {
-        id: `player_${market}`, name: `Player ${label.toLowerCase()}`, group: "Football research", cohort: "Forward paper",
-        note: "Final signals of grades A and B, taken when teams are official, from 26 December 2026. One unit each at the best odds of every UK bookmaker we read. A non-starter is void. Zero real stake.",
+        id: `player_${market}`, name: market === "boost" ? "Player props, Bench Boost" : `Player ${label.toLowerCase()}`, group: "Football research", cohort: "Forward paper",
+        note: (market === "boost" ? "Only worth it with Grosvenor's Bench Boost, where his substitute counts too. " : "His own count only. ") + "Final signals of grades A and B, taken when teams are official, from 26 December 2026. One unit each at the best odds of every UK bookmaker we read. A non-starter is void. Zero real stake.",
         date: record.at, status: null, settled: s.settled, pending: s.waiting + s.held, wins: s.won, losses: s.settled - s.won,
         stake: s.settled, profit: s.units, roi: s.roi, overdue: late || null, lines: [part("A"), part("B")], link: "/admin/player-props?show=results",
       },
