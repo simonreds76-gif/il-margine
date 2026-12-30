@@ -458,12 +458,13 @@
     "13585963151782109871": "2026-12-30",
     "11007146573455688121": "2026-12-30",
     "3200218700253428799": "2026-12-30",
+    "10469213646701323323": "2026-12-30",
     "13022862380289952352": "2026-12-30",
     "867518034178929909": "2026-12-30",
     "2604738122617662945": "2026-12-30"
   },
-  "updated_at": "2026-12-30T23:34:26.246851+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-30T23:59:35.990448+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20382,12 +20383,12 @@
       },
       "date": "2026-12-30",
       "report_key": "10469213646701323323",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
       "pending_since": "2026-12-30T00:38:46.637370+00:00",
-      "last_attempt": "2026-12-30T22:40:00.538465+00:00",
-      "attempts": 2,
-      "proof_version": 4,
+      "last_attempt": "2026-12-30T23:59:35.990448+00:00",
+      "attempts": 3,
+      "proof_version": 5,
       "observed_penalties": [
         [
           "home",
@@ -20397,8 +20398,11 @@
           "missed"
         ]
       ],
-      "reason": "No verified penalty source for Sunderland at Manchester United",
-      "next_attempt": "2026-12-30T23:40:00.538465+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-30T23:59:35.990448+00:00",
+      "penalty_count": 1
     },
     "13022862380289952352": {
       "league": "epl",
@@ -21472,7 +21476,7 @@
     },
     "20261222": {
       "ok": true,
-      "checked_at": "2026-12-30T22:10:34.824553+00:00",
+      "checked_at": "2026-12-30T23:59:35.990448+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21533,7 +21537,7 @@
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T23:34:26.246851+00:00",
+      "checked_at": "2026-12-30T23:59:35.990448+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21544,7 +21548,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T23:34:26.246851+00:00",
+      "checked_at": "2026-12-30T23:59:35.990448+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
@@ -21561,8 +21565,8 @@
   "coverage": {
     "expected": 463,
     "linked_duplicate_ids": 3,
-    "verified": 461,
-    "pending": 2,
+    "verified": 462,
+    "pending": 1,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
