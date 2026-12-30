@@ -405,12 +405,29 @@ def season_state(root, now):
     """Props season gate (main tour). None when it cannot be read: then nothing is paused."""
     try:
         from tennis_props_calendar import props_season
-        return props_season(root, now.date()).get('state')
+        state = props_season(root, now.date()).get('state')
     except Exception:
         return None
+    return 'NO_FIXTURES' if state == 'IN_SEASON' and no_singles_today(root, now) else state
+
+
+def no_singles_today(root, now):
+    """The daily job verified that no singles are on sale yet, so the props step had nothing to run."""
+    answer = read_json(root / 'data/tennis-props/season-status.json') or {}
+    try:
+        age = now - parse_time(answer.get('generated_at'))
+        return answer.get('state') == 'NO_FIXTURES' and timedelta(0) <= age <= timedelta(hours=36)
+    except (TypeError, ValueError, AttributeError):
+        return False
 
 
 def pause_off_season(inputs, season):
+    if season == 'NO_FIXTURES':                             # only the props step waits for matches on sale
+        for r in inputs:
+            if r['id'] in {'props_history', 'props_pipeline'} and r['state'] in PROBLEMS:
+                r['detail'] = f"No singles to price yet (last state {r['state']}). " + r['detail']
+                r['state'] = 'PAUSED'
+        return inputs
     if season != 'OFF_SEASON':
         return inputs
     seasonal = {i.id for i in INPUTS if i.seasonal}

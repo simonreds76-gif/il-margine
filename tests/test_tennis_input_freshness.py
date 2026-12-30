@@ -195,6 +195,27 @@ class LocalFreshness(unittest.TestCase):
         with patch.object(f, 'season_state', return_value='OFF_SEASON'):
             self.assertEqual(rows(f.evaluate_local(self.root, NOW))['oncourt_exports']['state'], 'STALE')
 
+    def no_singles(self, **change):
+        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
+        write(self.root, 'data/tennis-props/season-status.json', {'state': 'NO_FIXTURES', 'as_of': NOW.date().isoformat(), 'generated_at': iso(1), **change})
+        with patch('tennis_props_calendar.props_season', return_value={'state': 'IN_SEASON'}):
+            return f.evaluate_local(self.root, NOW)
+
+    def test_a_verified_day_with_no_singles_pauses_the_props_rows(self):
+        report = self.no_singles()                          # 30 Dec 2026: the calendar says season, but no match is on sale yet
+        r = rows(report)['props_pipeline']
+        self.assertEqual((r['state'], report['props_season']), ('PAUSED', 'NO_FIXTURES'))
+        self.assertIn('No singles to price', r['detail'])
+        self.assertNotIn('props_pipeline', report['stale'])
+
+    def test_a_blocked_match_shape_stays_loud_on_such_a_day(self):
+        write(self.root, 'data/tennis-ml-research/match-shape-v1/capture-status.json', {'state': 'BLOCKED', 'checked_at': iso(2)})
+        self.assertEqual(rows(self.no_singles())['match_shape_capture']['state'], 'FAILED')
+
+    def test_an_old_or_unreadable_answer_does_not_pause(self):
+        for change in ({'generated_at': iso(40)}, {'generated_at': 'x'}, {'state': 'IN_SEASON'}, {'generated_at': iso(201)}):
+            self.assertEqual(rows(self.no_singles(**change))['props_pipeline']['state'], 'FAILED', change)
+
     def test_unknown_season_does_not_pause(self):
         write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(1)})
         with patch.object(f, 'season_state', return_value=None):
