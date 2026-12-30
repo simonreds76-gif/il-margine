@@ -18,7 +18,7 @@ on:
       daily_budget:
         description: Most requests all of today's runs together may spend
         type: string
-        default: '220'
+        default: '260'
       monthly_budget:
         description: Most requests this month (never above 4000)
         type: string
@@ -63,7 +63,7 @@ jobs:
         env:
           ODDSDIRECT_API_KEY: ${{ secrets.ODDSDIRECT_API_KEY }}
           MAX_REQUESTS: ${{ inputs.max_requests || '40' }}
-          DAILY_BUDGET: ${{ inputs.daily_budget || '220' }}
+          DAILY_BUDGET: ${{ inputs.daily_budget || '260' }}
           MONTHLY_BUDGET: ${{ inputs.monthly_budget || '4000' }}
         run: |
           python scripts/oddsdirect_capture.py --out archive-copy/prices/oddsdirect-bet365 \

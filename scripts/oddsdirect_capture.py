@@ -6,6 +6,11 @@ two days: the evening before when corners and team shots go up (17:00 to 22:00 U
 match from 07:30 UTC (the prices to bet from), and after line-ups (75 to 30 minutes before kick-off). Closing
 prices are not collected: nothing is read in the last half hour.
 
+Matches of the five leagues the team shots model covers get up to three more reads (Simone, 30 Dec 2026), each timed
+just before a model scan: late the evening before (from 21:15 UTC), midday (from 11:30) and afternoon (from 15:30)
+of the match day. Never within two hours of the last read, never inside 90 minutes of kick-off, and they stop
+at 85% of the day's or month's budget so the three reads above always go through.
+
 The provider's history is closed on the trial, so the history is built here by reading. Requests are counted in
 a small ledger: a cap per run, per day and per month. The provider's own allowance count is written down on
 every answer for information only (it has read 0 while requests were still answered) and holds nothing back.
@@ -45,7 +50,9 @@ BOARD_LEAGUES = ("epl", "la-liga", "serie-a", "bundesliga", "ligue-1")     # the
 SCORER_KEY, SCORER_MARKET = "player_goals", "anytime goalscorer"
 SCORERS_AHEAD, SCORERS_EVERY = timedelta(days=4), timedelta(hours=6)
 URGENT = ("morning", "lineups")
-ORDER = ("morning", "lineups", "open", "scorers", "early")
+EXTRA = ("midday", "afternoon", "evening")
+EXTRA_SHARE, EXTRA_GAP = 0.85, timedelta(hours=2)
+ORDER = ("morning", "lineups", *EXTRA, "open", "scorers", "early")
 HELD_BACK = ("early", "scorers")       # these wait when the budget kept for the last two days is reached
 DAYS_AHEAD = 7
 CLOSED = timedelta(minutes=30)         # the last half hour before kick-off: nothing is asked for and nothing is kept
@@ -202,12 +209,13 @@ def sides(fixture):
     return "", ""
 
 
-def slot_due(kickoff, captures, now, scorers_missing=False):
+def slot_due(kickoff, captures, now, scorers_missing=False, extra=False):
     """Which save this match is owed now, or None: early (one a day), then open, morning and lineups.
 
     `scorers_missing`: a board match with no scorer prices on file. Where no other save is owed it is read again
-    ("scorers") once it is four days ahead or nearer, six hours or more after its last read."""
-    slot = _slot_due(kickoff, captures, now)
+    ("scorers") once it is four days ahead or nearer, six hours or more after its last read.
+    `extra`: a match of the five leagues, which also gets the evening, midday and afternoon reads."""
+    slot = _slot_due(kickoff, captures, now) or (_extra_due(kickoff, captures, now) if extra else None)
     if slot or not scorers_missing or not timedelta(minutes=90) < kickoff - now <= SCORERS_AHEAD:
         return slot
     last = max((parse(item["at"]) for item in captures if parse(item["at"])), default=None)
@@ -233,6 +241,23 @@ def _slot_due(kickoff, captures, now):
     if now.hour >= 6 and not any(str(item["at"])[:10] == now.strftime("%Y-%m-%d") for item in captures):
         return "early"
     return None
+
+
+def _extra_due(kickoff, captures, now):
+    """The added reads: from the time a slot opens until the next one does, once each."""
+    match_day = kickoff.replace(hour=0, minute=0, second=0, microsecond=0)
+    if match_day - timedelta(hours=2, minutes=45) <= now < match_day - timedelta(hours=2):
+        slot = "evening"
+    elif match_day + timedelta(hours=11, minutes=30) <= now < match_day + timedelta(hours=15, minutes=30):
+        slot = "midday"
+    elif now >= match_day + timedelta(hours=15, minutes=30):
+        slot = "afternoon"
+    else:
+        return None
+    last = max((parse(item["at"]) for item in captures if parse(item["at"])), default=None)
+    if now >= kickoff - timedelta(minutes=90) or slot in {item["slot"] for item in captures} or (last and now - last < EXTRA_GAP):
+        return None
+    return slot
 
 
 def read_json(path, default):
@@ -274,7 +299,7 @@ def scorer_rows(rows):
     return found
 
 
-def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000, *, widen=False):
+def run(get, out, clock, max_requests=40, daily_budget=260, monthly_budget=4000, *, widen=False):
     now = clock()
     state_path, ledger_path, counts_path = out / "state" / "fixtures.json", out / "state" / "usage.json", out / "state" / "counts.json"
     scorers_path = out / "state" / "scorers.json"
@@ -426,7 +451,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000,
             if (name not in COMPETITIONS and league_path(name) != "championship") != secondary:
                 continue
             slot = slot_due(parse(fixture["kickoff"]), fixture["captures"], now,
-                            scorers_missing=board_league(fixture.get("competition")) and identity not in scorers)
+                            scorers_missing=board_league(fixture.get("competition")) and identity not in scorers,
+                            extra=board_league(fixture.get("competition")))
             if widen and not fixture["captures"] and not slot and "early" in slots and (
                     timedelta(minutes=90) < parse(fixture["kickoff"]) - now <= timedelta(days=DAYS_AHEAD)):
                 slot = "early"
@@ -442,6 +468,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000,
             if clock() >= closes:             # the queue was built when the run began; the clock is read again here
                 continue
             day_spent, month_spent = spent_day + report["requests"], spent_month + report["requests"]
+            if slot in EXTRA and (day_spent >= EXTRA_SHARE * daily_budget or month_spent >= EXTRA_SHARE * monthly_budget):
+                continue
             if slot in HELD_BACK and day_spent < daily_budget and month_spent < monthly_budget and (
                     day_spent >= EARLY_DAY_SHARE * daily_budget or month_spent >= EARLY_MONTH_SHARE * monthly_budget):
                 raise Stop("budget kept for the last two days")
@@ -483,7 +511,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000,
             raise Stop("waiting after a refusal")
         save_due(URGENT)
         refresh_lists()
-        save_due(tuple(slot for slot in ORDER if slot not in URGENT))
+        save_due(EXTRA)                   # ahead of the daily saves, which end the run when their share is spent
+        save_due(tuple(slot for slot in ORDER if slot not in URGENT + EXTRA))
         if widen:
             discover()
     except Stop as reason:
@@ -544,7 +573,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-requests", type=int, default=40)
-    parser.add_argument("--daily-budget", type=int, default=220)
+    parser.add_argument("--daily-budget", type=int, default=260)
     parser.add_argument("--monthly-budget", type=int, default=4000)
     parser.add_argument("--restart-report", action="store_true", help="Read saved files only. No API calls.")
     args = parser.parse_args()
