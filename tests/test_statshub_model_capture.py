@@ -17,7 +17,7 @@ class Api:
     """Stands in for StatsHub: one EPL Saturday match with props on two pages, one Friday match with none yet."""
 
     def __init__(self, props=None, referee=True, refuse=None):
-        self.calls, self.refuse, self.referee = [], refuse, referee
+        self.calls, self.refuse, self.referee, self.reads_as = [], refuse, referee, {}
         self.props = props if props is not None else {"fulham-v-brentford.0eqvpgz": 45, "x-v-y.1": 0}
 
     def read(self, name, args):
@@ -35,6 +35,12 @@ class Api:
                                        "- Thu 08:00 Early v Gone (id early-v-gone.2)"}
         if name == "getMatchOdds":
             return {"markets": [{"matchId": m, "line": 4.5} for m in args["matchIds"]]}
+        if name == "getPlayerStatsWithOdds":
+            if args["matchId"] == "x-v-y.1":
+                return {"teamName": args["teamId"], "players": [], "message": "No players/odds returned"}
+            team = self.reads_as.get(args["teamId"], args["teamId"])
+            return {"teamName": team, "players": [dict(id="p1", name=f"{team} One", prices={"Bet365": 3.4, "Sky Bet": 4.0}),
+                                                  dict(id="p2", name=f"{team} Two", prices={})]}
         if name == "getMatchDetails":
             return {"data": {"referees": {"id": "r1", "name": "Ref One"} if self.referee else {}}}
         if name == "getPropScreener":
@@ -83,6 +89,40 @@ class Capture(unittest.TestCase):
         files, _, receipt = C.capture(api, {}, NOW)
         self.assertEqual(names(api, "getMatchOdds"), [{"matchIds": ["x-v-y.1", "fulham-v-brentford.0eqvpgz"]}])
         self.assertIn("cards/2026-12-10-0900.json.gz", files)
+
+    def test_card_odds_of_every_bookmaker_for_both_teams_inside_48_hours(self):
+        soon = NOW + timedelta(hours=8)                          # Saturday 15:00 is now 46 hours away
+        api = Api()
+        files, state, receipt = C.capture(api, {}, soon)
+        saved = files["card-odds/2026-12-10-1700.json.gz"]["matches"]
+        self.assertEqual([(m["id"], [p["name"] for p in m["players"]]) for m in saved], [("fulham-v-brentford.0eqvpgz", ["Fulham One", "Brentford One"])])
+        self.assertEqual(saved[0]["players"][0]["prices"], {"Bet365": 3.4, "Sky Bet": 4.0})
+        self.assertEqual((receipt["cardOdds"], receipt["cardOddsStopped"], state["day"]["reads"]), (1, "finished", receipt["reads"]))
+        self.assertEqual([a["matchId"] for a in names(api, "getPlayerStatsWithOdds")], ["x-v-y.1"] * 2 + ["fulham-v-brentford.0eqvpgz"] * 2)
+        early = Api()
+        files, _, _ = C.capture(early, {}, NOW)                  # Saturday is 54 hours away, Friday has no odds yet
+        self.assertFalse([f for f in files if f.startswith("card-odds/")])
+        self.assertEqual({a["matchId"] for a in names(early, "getPlayerStatsWithOdds")}, {"x-v-y.1"})
+
+    def test_card_odds_of_a_club_read_as_another_one_are_left_out(self):
+        api = Api()
+        api.reads_as = {"Brentford": "Brentford B"}
+        files, _, _ = C.capture(api, {}, NOW + timedelta(hours=8))
+        self.assertEqual([p["name"] for p in files["card-odds/2026-12-10-1700.json.gz"]["matches"][0]["players"]], ["Fulham One"])
+
+    def test_card_odds_stop_in_time_and_never_stop_the_lab(self):
+        day = {"day": {"date": "2026-12-10", "reads": C.CARD_CAP - 3}}
+        api = Api()
+        _, state, receipt = C.capture(api, day, NOW)
+        self.assertEqual((names(api, "getPlayerStatsWithOdds"), receipt["cardOddsStopped"], receipt["stopped"]), ([], "share used", "finished"))
+        full = {"day": {"date": "2026-12-10", "reads": 0, "cardNames": [str(i) for i in range(C.CARD_NAMES - 2)]}}
+        api = Api()
+        C.capture(api, full, NOW)
+        self.assertEqual(names(api, "getPlayerStatsWithOdds"), [])
+        _, state, receipt = C.capture(Api(refuse="getPlayerStatsWithOdds"), {}, NOW)
+        self.assertTrue(receipt["cardOddsStopped"].startswith("StatsHub refused"))
+        self.assertIsNone(C.report_for_lab(receipt, state)["providerStop"])
+        self.assertIn("referees.json", C.capture(Api(refuse="getPlayerStatsWithOdds"), {}, NOW)[0])
 
     def test_the_referee_is_read_once_inside_48_hours_and_only_saved_when_named(self):
         api = Api(referee=False)
