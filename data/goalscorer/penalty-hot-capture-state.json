@@ -446,25 +446,26 @@
     "3639353787033079499": "2026-12-30",
     "16066613365097517549": "2026-12-30",
     "10694655475173299925": "2026-12-30",
-    "13939685571928387112": "2026-12-29",
+    "13939685571928387112": "2026-12-30",
     "3875629654611883741": "2026-12-29",
     "6444103350072157334": "2026-12-30",
     "15735216157255276497": "2026-12-30",
-    "1538640240193079167": "2026-12-29",
+    "1538640240193079167": "2026-12-30",
     "6243784166924892929": "2026-12-30",
-    "15076272884798759125": "2026-12-29",
-    "13585963151782109871": "2026-12-29"
+    "15076272884798759125": "2026-12-30",
+    "13585963151782109871": "2026-12-29",
+    "13022862380289952352": "2026-12-30"
   },
-  "updated_at": "2026-12-30T21:25:06.151805+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-30T21:55:31.684613+00:00",
+  "checked_this_run": 6,
   "errors": [
     {
-      "match_id": "10469213646701323323",
-      "reason": "No verified penalty source for Sunderland at Manchester United"
+      "match_id": "11007146573455688121",
+      "reason": "unresolved_player_timeline"
     },
     {
-      "match_id": "3200218700253428799",
-      "reason": "No verified penalty source for Arsenal at Fulham"
+      "match_id": "3744322588854515884",
+      "reason": "No verified penalty source for Brentford at Coventry City"
     }
   ],
   "fixtures": {
@@ -19991,14 +19992,14 @@
       "state": "verified",
       "first_seen": "2026-12-26T02:37:45.850830+00:00",
       "pending_since": "2026-12-26T02:37:45.850830+00:00",
-      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-30T21:55:31.684613+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-29T21:25:07.122686+00:00",
+      "verified_at": "2026-12-30T21:55:31.684613+00:00",
       "penalty_count": 0
     },
     "3875629654611883741": {
@@ -20131,13 +20132,13 @@
       "state": "verified",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-30T21:55:31.684613+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-29T21:25:07.122686+00:00",
+      "verified_at": "2026-12-30T21:55:31.684613+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -20209,13 +20210,13 @@
       "state": "verified",
       "first_seen": "2026-12-29T00:39:05.062208+00:00",
       "pending_since": "2026-12-29T00:39:05.062208+00:00",
-      "last_attempt": "2026-12-29T21:25:07.122686+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-30T21:55:31.684613+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-29T21:25:07.122686+00:00",
+      "verified_at": "2026-12-30T21:55:31.684613+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -20270,7 +20271,7 @@
         "status": {
           "utcTime": "2026-12-30T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -20278,7 +20279,21 @@
       "report_key": "3744322588854515884",
       "state": "pending",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
-      "pending_since": "2026-12-30T00:38:46.637370+00:00"
+      "pending_since": "2026-12-30T00:38:46.637370+00:00",
+      "last_attempt": "2026-12-30T21:55:31.684613+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "igor thiago",
+          45,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "No verified penalty source for Brentford at Coventry City",
+      "next_attempt": "2026-12-30T22:55:31.684613+00:00"
     },
     "11007146573455688121": {
       "league": "epl",
@@ -20296,7 +20311,7 @@
         "status": {
           "utcTime": "2026-12-30T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -20304,7 +20319,28 @@
       "report_key": "11007146573455688121",
       "state": "pending",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
-      "pending_since": "2026-12-30T00:38:46.637370+00:00"
+      "pending_since": "2026-12-30T00:38:46.637370+00:00",
+      "last_attempt": "2026-12-30T21:55:31.684613+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "justin kluivert",
+          90,
+          2,
+          "scored"
+        ]
+      ],
+      "penalty_source": "private_feed",
+      "evidence_case": {
+        "reason": "unresolved_player_timeline",
+        "first_observed": "2026-12-30T21:55:31.684613+00:00",
+        "attempts": 1,
+        "last_observed": "2026-12-30T21:55:31.684613+00:00"
+      },
+      "reason": "unresolved_player_timeline",
+      "next_attempt": "2026-12-30T22:55:31.684613+00:00"
     },
     "3200218700253428799": {
       "league": "epl",
@@ -20394,15 +20430,24 @@
         "status": {
           "utcTime": "2026-12-30T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-30",
       "report_key": "13022862380289952352",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
-      "pending_since": "2026-12-30T00:38:46.637370+00:00"
+      "pending_since": "2026-12-30T00:38:46.637370+00:00",
+      "last_attempt": "2026-12-30T21:55:31.684613+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-30T21:55:31.684613+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "867518034178929909": {
       "league": "epl",
@@ -21469,14 +21514,14 @@
     },
     "20261228": {
       "ok": true,
-      "checked_at": "2026-12-30T18:24:34.230888+00:00",
+      "checked_at": "2026-12-30T21:55:31.684613+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T21:25:06.151805+00:00",
+      "checked_at": "2026-12-30T21:55:31.684613+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21487,7 +21532,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T21:25:06.151805+00:00",
+      "checked_at": "2026-12-30T21:55:31.684613+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
@@ -21504,15 +21549,17 @@
   "coverage": {
     "expected": 463,
     "linked_duplicate_ids": 3,
-    "verified": 454,
-    "pending": 9,
+    "verified": 455,
+    "pending": 8,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
     "stalled": 2,
-    "evidence_review": 2,
+    "evidence_review": 3,
     "operational_stalled": 0,
-    "shared_evidence_errors": [],
+    "shared_evidence_errors": [
+      "unresolved_player_timeline"
+    ],
     "evidence_held_long": [
       "2026-12-13 Lorient vs Lille (unresolved_player_timeline)",
       "2026-12-20 Getafe vs Levante (unresolved_player_timeline)"
