@@ -793,13 +793,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Bernd Leno",
+        "Antonee Robinson",
+        "David Affengruber",
+        "Calvin Bassey",
+        "Kenny Tete",
+        "Sander Berge",
+        "Alex Iwobi",
+        "Kevin",
+        "Shea Charles",
+        "Macauley Zepa",
+        "Rodrigo Muniz"
+      ],
+      "away_players": [
+        "David Raya",
+        "Gabriel Magalhães",
+        "Ezri Konsa",
+        "Ben White",
+        "Piero Hincapié",
+        "Martin Ødegaard",
+        "Declan Rice",
+        "Noni Madueke",
+        "Bruno Guimarães",
+        "Kai Havertz",
+        "Viktor Gyökeres"
+      ],
+      "home_starters": [
+        {
+          "name": "Bernd Leno",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Antonee Robinson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1677c60415f964bb31d940ab"
+        },
+        {
+          "name": "David Affengruber",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c476203d1015f5d8e1023cb0"
+        },
+        {
+          "name": "Calvin Bassey",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1fb1a027150b793e3540c595"
+        },
+        {
+          "name": "Kenny Tete",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "031facf83aeb782c6f13aa43"
+        },
+        {
+          "name": "Sander Berge",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1b52b3120dc3ace195095841"
+        },
+        {
+          "name": "Alex Iwobi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1aa5bf20fa5b0918d95da432"
+        },
+        {
+          "name": "Kevin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0ad4aab6f27ea4fcd6748fab"
+        },
+        {
+          "name": "Shea Charles",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9ebba0234ac39892e66f687f"
+        },
+        {
+          "name": "Macauley Zepa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a759779a9c143e460cb27f8"
+        },
+        {
+          "name": "Rodrigo Muniz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "36ad8e7f08729ae9b485749e"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "David Raya",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Gabriel Magalhães",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7c8d1822402215d904903d48"
+        },
+        {
+          "name": "Ezri Konsa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ca622ace51214bf61ed38c3b"
+        },
+        {
+          "name": "Ben White",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ace5d5c7175fe7136291b87e"
+        },
+        {
+          "name": "Piero Hincapié",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a1b213dc96b31a04ea92b1e3"
+        },
+        {
+          "name": "Martin Ødegaard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2f38f0b2aa0485ef6954ebd5"
+        },
+        {
+          "name": "Declan Rice",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8a7fd492782a808245e4ef1f"
+        },
+        {
+          "name": "Noni Madueke",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d0683891da96678ab2b8caca"
+        },
+        {
+          "name": "Bruno Guimarães",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "04ed0b4153a2990d37347d17"
+        },
+        {
+          "name": "Kai Havertz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8c42cb9085c791790878947b"
+        },
+        {
+          "name": "Viktor Gyökeres",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9abed048e5dba757c0c5cd8b"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-990aa85621e3997e5da89ef3",
@@ -807,8 +1051,10 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "home_team": "Fulham",
       "away_team": "Arsenal",
-      "observed_at": "2026-12-27T00:41:18.832142+00:00",
-      "changed_at": "2026-12-27T00:41:18.832142+00:00"
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
@@ -832,13 +1078,13 @@
         "Josh Acheampong",
         "Pep Chavarría",
         "Levi Colwill",
-        "Marco Palestra",
+        "Malo Gusto",
         "Morgan Rogers",
         "Moisés Caicedo",
         "Danny Welbeck",
         "Pedro Neto",
-        "Roméo Lavia",
-        "Cole Palmer"
+        "Cole Palmer",
+        "Roméo Lavia"
       ],
       "home_starters": [
         {
@@ -992,14 +1238,14 @@
           "lineup_player_key": "27d63201ec1e7131a6a3c866"
         },
         {
-          "name": "Marco Palestra",
+          "name": "Malo Gusto",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3ea711e91871171bb5061bbc"
+          "lineup_player_key": "064e6fde24ba5635e1833a1b"
         },
         {
           "name": "Morgan Rogers",
@@ -1042,16 +1288,6 @@
           "lineup_player_key": "fa34cdcdcf7fae8bc0e736db"
         },
         {
-          "name": "Roméo Lavia",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ae3f916b45c806031c66db3c"
-        },
-        {
           "name": "Cole Palmer",
           "line_index": -1,
           "line_size": 0,
@@ -1060,6 +1296,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "2085085351e8846e9ad6b2fa"
+        },
+        {
+          "name": "Roméo Lavia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ae3f916b45c806031c66db3c"
         }
       ],
       "home_subs": [],
@@ -1069,8 +1315,8 @@
       "kickoff_utc": "2026-12-30T20:15:00+00:00",
       "home_team": "Ipswich Town",
       "away_team": "Chelsea",
-      "observed_at": "2026-12-28T20:25:29.492898+00:00",
-      "changed_at": "2026-12-28T20:25:29.492898+00:00",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1362,11 +1608,11 @@
         "Nikola Milenković",
         "Ola Aina",
         "Morgan Gibbs-White",
-        "Xaver Schlager",
         "Ryan Yates",
+        "Ibrahim Sangaré",
         "Dan Ndoye",
         "Liam Delap",
-        "Daniel Muñoz"
+        "Igor Jesus"
       ],
       "home_starters": [
         {
@@ -1540,16 +1786,6 @@
           "lineup_player_key": "34499f7cfe22f46a7cf25dd6"
         },
         {
-          "name": "Xaver Schlager",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "544b323395c28f457e392e66"
-        },
-        {
           "name": "Ryan Yates",
           "line_index": -1,
           "line_size": 0,
@@ -1558,6 +1794,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "0f636acda6761bc15d1d55ac"
+        },
+        {
+          "name": "Ibrahim Sangaré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f629b6e235d3a10f3b91fbfd"
         },
         {
           "name": "Dan Ndoye",
@@ -1580,14 +1826,14 @@
           "lineup_player_key": "5983270e3e495e6db6267212"
         },
         {
-          "name": "Daniel Muñoz",
+          "name": "Igor Jesus",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d94dc45af4e42d2b254135fd"
+          "lineup_player_key": "2fda19f868fbad4b22a08bfc"
         }
       ],
       "home_subs": [],
@@ -1597,8 +1843,8 @@
       "kickoff_utc": "2026-12-30T19:30:00+00:00",
       "home_team": "Newcastle United",
       "away_team": "Nottingham Forest",
-      "observed_at": "2026-12-29T17:25:27.989189+00:00",
-      "changed_at": "2026-12-29T17:25:27.989189+00:00",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1619,6 +1865,132 @@
       "away_team": "Everton",
       "observed_at": "2026-12-29T03:42:30.067007+00:00",
       "changed_at": "2026-12-29T03:42:30.067007+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-41feca3a1c2f96cb258efa96",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T15:00:00+00:00",
+      "home_team": "Arsenal",
+      "away_team": "Ipswich Town",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-8763a09bc93bb1a082c06333",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T17:30:00+00:00",
+      "home_team": "Bournemouth",
+      "away_team": "Aston Villa",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-0f02acdf87ad08538a7b4141",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T15:00:00+00:00",
+      "home_team": "Brentford",
+      "away_team": "Crystal Palace",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-8b3a005ee118e71f75c32d37",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T12:30:00+00:00",
+      "home_team": "Brighton & Hove Albion",
+      "away_team": "Manchester United",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-a1cd51fa6f29de58e80092ce",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T15:00:00+00:00",
+      "home_team": "Liverpool",
+      "away_team": "Coventry City",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-c6f4d123f980462196586c66",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T15:00:00+00:00",
+      "home_team": "Nottingham Forest",
+      "away_team": "Fulham",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-bc38847355d0e171e3ba1196",
+      "match_date": "2027-01-02",
+      "kickoff_utc": "2027-01-02T15:00:00+00:00",
+      "home_team": "Sunderland",
+      "away_team": "Hull City",
+      "observed_at": "2026-12-30T07:10:26.225919+00:00",
+      "changed_at": "2026-12-30T07:10:26.225919+00:00"
     }
   ]
 }
