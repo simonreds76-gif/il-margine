@@ -57,6 +57,47 @@ REPORT_PLAYER_IDS = {
     ('268', 'kevin diks'): '206863',  # Mönchengladbach
 }
 
+
+class SquadPlayerIds(dict):
+    """(report team, taker) -> player ID, read from that club's own squad list.
+
+    Exact name first, then the same words in another order, then one full name
+    inside the other. Two candidates or a single shared word give no ID, and the
+    existing name check decides. REPORT_PLAYER_IDS holds spellings this cannot join.
+    """
+    league = None
+
+    def __init__(self, known, plain, read=None):
+        super().__init__(known)
+        self.read, self.plain, self.squads = read, plain, {}
+
+    def squad(self, team_id):
+        if team_id not in self.squads:
+            try:
+                if self.read is None:
+                    from penalty_weekly import read_feed
+                    self.read = read_feed
+                roster = self.read(self.league, 'teams/'+team_id+'/roster', {})['athletes']
+                self.squads[team_id] = [(str(p['id']), self.plain(p['displayName'])) for p in roster]
+            except Exception as exc:
+                print('::warning::Squad list unavailable for report team '+team_id+' ('+type(exc).__name__+')')
+                self.squads[team_id] = []
+        return self.squads[team_id]
+
+    def get(self, key, default=None):
+        if key in self:
+            return self[key]
+        team_id, name = key
+        words = set(name.split())
+        for same in (lambda n: n == name, lambda n: set(n.split()) == words,
+                     lambda n: min(len(words), len(set(n.split()))) >= 2
+                     and (words < set(n.split()) or words > set(n.split()))):
+            found = {i for i, n in self.squad(team_id) if same(n)}
+            if found:
+                return found.pop() if len(found) == 1 else default
+        return default
+
+
 # These are disagreements in one completed fixture. Missing calendars, failed
 # reads, unrecognised schemas and publishing errors retain their own failure path.
 EVIDENCE_REASONS = {
@@ -234,7 +275,7 @@ def run(root, now=None, reports=None):
         raise RuntimeError('Unexpected external lookup in penalty evidence formatter')
     review._fetch_json = review._fetch_text = review._fetch_match_payload = offline
     review.PENALTY_PLAYER_IDENTITIES = {}
-    review.PENALTY_TEAM_PLAYER_IDENTITIES = REPORT_PLAYER_IDS
+    review.PENALTY_TEAM_PLAYER_IDENTITIES = SquadPlayerIds(REPORT_PLAYER_IDS, lambda name: review._event_name(name))
     by_id={v['league_id']:k for k,v in review.LEAGUE_CONFIGS.items()}
     for date in dates:
         try:
@@ -311,6 +352,7 @@ def run(root, now=None, reports=None):
                 day = {'leagues':[{'id':f['league_id'],'matches':[m]}]}
                 review._fetch_json = lambda url, params: day if url == review.MATCHES_URL else offline()
                 review._fetch_match_payload = lambda ident: payload if str(ident) == mid else offline()
+                review.PENALTY_TEAM_PLAYER_IDENTITIES.league = f['league']
                 fresh = review.build_live_review_rows(f['league'],[f['date'].replace('-','')],health)
                 if not health.get('complete') or health.get('matches_checked') != 1:
                     raise ValueError('incomplete_match_processing')
