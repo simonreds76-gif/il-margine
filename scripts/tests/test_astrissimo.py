@@ -1,5 +1,6 @@
-import sys,json,tempfile,unittest,runpy
+import sys,json,tempfile,unittest,runpy,importlib.util
 from pathlib import Path
+from unittest.mock import patch
 from datetime import datetime,timezone,timedelta
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import tennis_astrissimo as a
@@ -57,4 +58,23 @@ class Tests(unittest.TestCase):
         result=m['report'](records,{'0':{'status':'settled','actual':6},'1':{'status':'settled','actual':3}}, {}, {'id':'test','markets':['aces']},now)
         cohort=result['history_versions']['current']['aces']['candidate']
         self.assertEqual((cohort['wins'],cohort['losses'],cohort['stake_units'],cohort['pnl_units']),(1,1,2,.5))
+
+
+class NoTelegramTests(unittest.TestCase):
+    """Astrissimo keeps its paper record but sends nothing (Simone, 30 Dec 2026)."""
+    SCRIPTS=Path(__file__).resolve().parents[1]
+
+    def test_the_tennis_digest_never_calls_its_alerts(self):
+        spec=importlib.util.spec_from_file_location('digest_without_astrissimo',self.SCRIPTS/'tennis-daily-signal-digest.py')
+        m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
+        with tempfile.TemporaryDirectory() as d, patch.object(a,'alerts',side_effect=AssertionError('must stay silent')) as alerts, \
+             patch.object(sys,'argv',['digest','--state',str(Path(d)/'s.json'),'--report',str(Path(d)/'r.txt')]), \
+             patch.object(m,'collect_upcoming_signals',return_value=([],[])),patch.object(m,'attach_performance'),patch.object(m,'dispatch') as send:
+            self.assertEqual(m.main(),0)
+        alerts.assert_not_called();send.assert_not_called()
+
+    def test_no_job_asks_for_the_message(self):
+        for path in [*self.SCRIPTS.glob('*.ps1'),self.SCRIPTS/'tennis-daily-signal-digest.py']:
+            self.assertFalse('astrissimo-only' in path.read_text(encoding='utf-8-sig',errors='replace'),path.name)
+
 if __name__=='__main__':unittest.main()
