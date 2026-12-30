@@ -207,7 +207,7 @@ class Tracker(unittest.TestCase):
         gate = dict(settled=104, units=4.68, roi=4.5)
         text, = T.messages([row], gate)
         self.assertTrue(text.startswith("PAPER TEST, team shots. Not a tip."))
-        for part in ("Home Town FC Over 12.5 team shots", "12 Dec 15:00", "1.90 Bet365 (read ", "fair 1.98, edge +14%", "Take 2.08 or more",
+        for part in ("Home Town FC Over 12.5 team shots", "12 Dec 15:00", "1.90 Bet365 (read 12 Dec ", "fair 1.98, edge +14%", "Take 2.08 or more",
                      "half the edge", "0.25u at most", "104 settled, +4.7u, ROI +4.5%"):
             self.assertIn(part, text)
         self.assertNotIn("UTC", text)
@@ -224,9 +224,13 @@ class Tracker(unittest.TestCase):
         old = datetime(2026, 12, 7, 15, tzinfo=timezone.utc)
         on = lambda rows: (T.telegram_gate(rows)["on"], T.telegram_gate(rows)["final"])
         self.assertEqual(on([]), (False, False))
-        self.assertEqual(on(self.bets([1, 1, 0], old)), (True, False))
-        self.assertEqual(on(self.bets([1, 0], old)), (False, False))                                   # level is not profit
-        self.assertEqual(on(self.bets([1, 0, 0], old) + self.bets([1, 1, 1])), (True, False))          # back by itself
+        self.assertEqual(on(self.bets([1, 1], old)), (False, False))                                   # +2 is not enough to start
+        self.assertEqual(on(self.bets([1, 1, 1, 0, 0], old)), (True, False))                           # started at +3, still above zero
+        self.assertEqual(on(self.bets([1, 1, 1, 0, 0, 0], old)), (False, False))                       # level is not profit
+        self.assertEqual(on(self.bets([1, 1, 1, 0, 0, 0, 1, 1], old)), (False, False))                 # +2 again: still paused
+        self.assertEqual(on(self.bets([1, 1, 1, 0, 0, 0, 1, 1], old) + self.bets([1])), (True, False))
+        same = [dict(row, kickoff_utc="2026-12-08T15:00:00Z") for row in self.bets([1, 1, 1, 0, 0, 0, 1, 1, 1], old)]
+        self.assertEqual(on(same), (True, False))                                                      # one kick-off time is one step
         waiting = dict(self.bets([1])[0], result="pending", pnl_units="")
         self.assertEqual(T.telegram_gate(self.bets([1], old) + [waiting])["settled"], 1)
 
@@ -245,8 +249,8 @@ class Tracker(unittest.TestCase):
 
     def test_a_stop_and_a_return_are_told_once(self):
         on, paused, off = (dict(on=o, final=f, why="x", units=1.0, settled=3) for o, f in ((True, False), (False, False), (False, True)))
-        self.assertIsNone(T.change_text(None, on)); self.assertIsNone(T.change_text(on, on)); self.assertIsNone(T.change_text(paused, off))
-        self.assertIn("paused", T.change_text(on, paused)); self.assertIn("switched off", T.change_text(on, off)); self.assertIn("back on Telegram", T.change_text(paused, on))
+        self.assertIsNone(T.change_text(None, on)); self.assertIsNone(T.change_text(on, on)); self.assertIsNone(T.change_text(off, off))
+        self.assertIn("paused", T.change_text(on, paused)); self.assertIn("switched off", T.change_text(on, off)); self.assertIn("switched off", T.change_text(paused, off)); self.assertIn("back on Telegram", T.change_text(paused, on))
 
     def test_nothing_is_ever_sent_twice(self):
         import json, tempfile
@@ -257,6 +261,10 @@ class Tracker(unittest.TestCase):
             with mock.patch.object(T, "telegram", sent.append):
                 T.notify(); T.notify()
             self.assertEqual(sent, ["a", "b"])
+            T.NEW_SIGNALS.write_text(json.dumps({"texts": ["a", "b"]}))
+            with mock.patch.object(T, "telegram", side_effect=[OSError("x"), None]), mock.patch("builtins.print") as said:
+                T.notify()                                                                             # one lost message is told and does not stop the next
+            self.assertIn("::warning::", said.call_args_list[0].args[0]); self.assertIn("1 message(s) sent, 1 not confirmed", said.call_args_list[-1].args[0])
 
 
 if __name__ == "__main__":

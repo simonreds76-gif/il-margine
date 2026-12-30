@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import itertools
 import json
 import math
 import os
@@ -45,7 +46,7 @@ LINE_NAMES = FORM / "shots-fable-line-names.json"
 # This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
 NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "shots-fable-new-signals.json"
 HISTORY = ROOT / "data/goalscorer/pitchapi"
-GATE_START = datetime(2026, 12, 30, tzinfo=timezone.utc)
+GATE_START, BACK_AT = datetime(2026, 12, 30, tzinfo=timezone.utc), 3.0
 MATCH_ODDS, MATCH_GOALS = FORM / "football-1x2-odds-history.csv", FORM / "football-goals-odds-history.csv"
 
 
@@ -230,7 +231,8 @@ def _uk(value):
 def telegram_gate(rows):
     """Do the signals go to Simone's private Telegram? 30 Dec 2026: yes, as paper, while the model is in profit.
 
-    Paused while the whole record is not above zero, and back by itself. Switched off for good by Fable's limits, on
+    Paused when the whole record is at zero or below, and back by itself at +3 units, so it does not flip with every
+    match (Fable: a plain zero line would have flipped 8 times in the first 104 bets). Switched off for good by Fable's limits, on
     signals with kick-off from 30 December: at 100 settled the range is all below zero or the odds moved against us;
     at 200 no profit or fewer wins than break-even; at any time 20 units below the high point. Once such a limit is
     hit it stays off, because it is worked out again from the same bets every run; only a change here turns it on."""
@@ -255,9 +257,11 @@ def telegram_gate(rows):
     first = since[:200]
     if len(first) == 200 and (pnl(first) <= 0 or sum(row["result"] == "won" for row in first) < sum(1 / float(row["book_odds"]) for row in first)):
         return dict(out, on=False, final=True, why="no profit after 200 bets")
-    if not done or pnl(done) <= 0:
-        return dict(out, on=False, final=False, why="the record is not in profit")
-    return dict(out, on=True, final=False, why="in profit")
+    on, total = False, 0.0
+    for _, together in itertools.groupby(done, key=lambda row: row["kickoff_utc"]):   # matches of one hour count as one step
+        total += pnl(together)
+        on = total > 1e-9 and (on or total >= BACK_AT)
+    return dict(out, on=on, final=False, why="in profit" if on else f"the record is not in profit, or not back at +{BACK_AT:g}u yet")
 
 
 def _range_high(rows, draws=4000):
@@ -278,7 +282,7 @@ def signal_text(row):
     fair = float(row["model_fair_odds"])
     return (f"{row['team']} {str(row['side']).capitalize()} {float(row['line']):g} team shots\n"
             f"{row['match']}, {kickoff.day} {kickoff:%b %H:%M}\n"
-            f"{float(row['book_odds']):.2f} {row['bookmaker']} (read {read:%H:%M}), fair {fair:.2f}, edge {float(row['edge']) * 100:+.0f}%\n"
+            f"{float(row['book_odds']):.2f} {row['bookmaker']} (read {read.day} {read:%b %H:%M}), fair {fair:.2f}, edge {float(row['edge']) * 100:+.0f}%\n"
             f"Take {math.ceil(fair * 105 - 1e-9) / 100:.2f} or more, below that no bet")
 
 
@@ -300,7 +304,7 @@ def messages(rows, gate, limit=3500):
 
 def change_text(before, gate):
     """One line when the messages stop or come back. Nothing on the first run."""
-    if not before or before.get("on") == gate["on"]:
+    if not before or (before.get("on"), bool(before.get("final"))) == (gate["on"], gate["final"]):
         return None
     if gate["on"]:
         return f"Team shots signals are back on Telegram, as paper: the record is in profit again ({gate['units']:+.1f}u on {gate['settled']})."
@@ -315,9 +319,14 @@ def notify():
         return
     payload = json.loads(NEW_SIGNALS.read_text("utf-8"))
     NEW_SIGNALS.unlink()   # first: a message that may have gone out is never sent twice
+    lost = 0
     for text in payload["texts"]:
-        telegram(text)
-    print(f"Shots Fable: {len(payload['texts'])} message(s) sent")
+        try:
+            telegram(text)
+        except (OSError, ValueError, SystemExit) as problem:
+            lost += 1
+            print(f"::warning::Shots Fable: a Telegram message was not confirmed ({type(problem).__name__}); its signals are in Admin only.")
+    print(f"Shots Fable: {len(payload['texts']) - lost} message(s) sent, {lost} not confirmed")
 
 
 def summary(rows):
