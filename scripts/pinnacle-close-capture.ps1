@@ -80,8 +80,6 @@ function Resolve-PythonCommand {
 
 $pythonCommand = Resolve-PythonCommand
 $lockPath = Join-Path $root "data\locks\tennis-automation.lock"
-$directExitCode = $null
-$movementRefreshExitCode = $null
 
 Write-Heartbeat -State "starting" -Extra @{
     python = $pythonCommand
@@ -136,35 +134,6 @@ try {
         Log "ERROR: Pinnacle close capture failed (exit $captureExitCode)"
     }
 
-    try {
-        & python scripts\challenger_qualifying_source.py --prices-only 2>&1 | ForEach-Object { Log $_ }
-        if ($LASTEXITCODE -ne 0) { Log "WARNING: Challenger qualifying paper price check unavailable" }
-    } catch { Log "WARNING: Challenger qualifying paper price check unavailable" }
-    $asOf = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd")
-    $directScript = Join-Path $root "scripts\tennis-props-scrape-bet365-direct.py"
-    try {
-        if (Test-Path $directScript) {
-            Log "=== Tracked Bet365 service-break close capture start ==="
-            & python $directScript --date $asOf --tracked-only --max-events 20 --timeout-seconds 8 2>&1 | ForEach-Object { Log $_ }
-            $directExitCode = $LASTEXITCODE
-            if ($directExitCode -ne 0) {
-                # A blocked browser session must not invalidate a successful Pinnacle capture.
-                Log "WARNING: tracked Bet365 service-break close capture failed (exit $directExitCode)"
-            } else {
-                Log "=== Tracked Bet365 service-break close capture done ==="
-                $historyPath = Join-Path $root "data\tennis-props\inbox\bet365-lines-history-$($asOf.Substring(0, 7)).csv"
-                & python scripts\tennis-props-shadow-tracker.py --movement-history $historyPath 2>&1 | ForEach-Object { Log $_ }
-                $movementRefreshExitCode = $LASTEXITCODE
-                if ($movementRefreshExitCode -ne 0) {
-                    Log "WARNING: service-break movement refresh failed (exit $movementRefreshExitCode)"
-                }
-            }
-        }
-    } catch {
-        if ($null -eq $directExitCode) { $directExitCode = 1 }
-        else { $movementRefreshExitCode = 1 }
-        Log "WARNING: Bet365 service-break step unavailable ($($_.Exception.GetType().Name))"
-    }
     $state = if ($captureExitCode -eq 0) { "ok" } else { "failed" }
     Log "=== Pinnacle close capture outcome: $outcome ==="
     Write-Heartbeat -State $state -Extra @{
@@ -173,8 +142,6 @@ try {
         outcome = $outcome
         rows = $rows
         csv_file = $csvFile
-        bet365_breaks_exit_code = $directExitCode
-        movement_refresh_exit_code = $movementRefreshExitCode
         lock = [ordered]@{
             path = $lockHandle.Path
         }

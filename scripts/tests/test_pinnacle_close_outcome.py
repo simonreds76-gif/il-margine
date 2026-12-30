@@ -86,18 +86,14 @@ class CaptureOutcome(unittest.TestCase):
         shutil.copy(SCRIPTS / "pinnacle-capture-history.py", scripts / "history.py")
         shutil.copy(__file__, scripts / "offline.py")
         (scripts / "pinnacle-capture-history.py").write_text("from offline import offline_history\noffline_history()\n")
-        for name in ("challenger_qualifying_source.py", "tennis-props-shadow-tracker.py"):
-            (scripts / name).write_text("pass\n")
-        (scripts / "tennis-props-scrape-bet365-direct.py").write_text(
-            "import os\nfrom pathlib import Path\nPath('bet-ran').touch()\nraise SystemExit(int(os.environ['BET']))\n")
         self.data = self.root / "data"
         self.history = self.data / "pinnacle-history"
         self.history.mkdir(parents=True)
         self.good = self.history / "pinnacle-history-20261220-154429.csv"
         self.good.write_bytes(b"previous capture")
 
-    def invoke(self, case, *, wrapper=False, bet=0):
-        env = dict(os.environ, CASE=case, BET=str(bet), PYTHONPATH="", PYTHONUTF8="1",
+    def invoke(self, case, *, wrapper=False):
+        env = dict(os.environ, CASE=case, PYTHONPATH="", PYTHONUTF8="1",
                    NEXT_PUBLIC_SUPABASE_URL="https://example.invalid", SUPABASE_SERVICE_ROLE_KEY=SECRET)
         env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env["PATH"]
         cmd = [sys.executable, "scripts/pinnacle-capture-history.py", "--capture-mode", "close"]
@@ -116,7 +112,6 @@ class CaptureOutcome(unittest.TestCase):
         self.status = self.run_receipt["status"]
         self.files = [p for p in self.history.glob("*.csv") if p != self.good]
         if wrapper:
-            self.assertTrue((self.root / "bet-ran").exists(), output)
             hb = (self.data / "pinnacle-close-capture-heartbeat.json").read_text(encoding="utf-8-sig")
             self.assertNotIn(SECRET, hb)
             self.heartbeat = json.loads(hb)
@@ -180,12 +175,11 @@ class CaptureOutcome(unittest.TestCase):
         self.assertEqual(self.files, [])
 
     @unittest.skipUnless(SHELL, "PowerShell required")
-    def test_wrapper_failure_survives_bet_success(self):
+    def test_wrapper_failure(self):
         code, output = self.invoke("403", wrapper=True)
         self.assertNotEqual(code, 0, output)
         self.assertEqual(self.heartbeat["state"], "failed")
         self.assertNotEqual(self.heartbeat["exit_code"], 0)
-        self.assertEqual(self.heartbeat["bet365_breaks_exit_code"], 0)
         self.assertEqual(self.files, [])
 
     @unittest.skipUnless(SHELL, "PowerShell required")
@@ -198,12 +192,11 @@ class CaptureOutcome(unittest.TestCase):
         self.assertEqual(self.files, [])
 
     @unittest.skipUnless(SHELL, "PowerShell required")
-    def test_wrapper_prices_survive_bet_failure(self):
-        code, output = self.invoke("prices", wrapper=True, bet=7)
+    def test_wrapper_prices(self):
+        code, output = self.invoke("prices", wrapper=True)
         self.assertEqual(code, 0, output)
         self.check_csv()
         self.assertEqual(self.heartbeat["state"], "ok")
-        self.assertEqual(self.heartbeat["bet365_breaks_exit_code"], 7)
         self.assertEqual(self.heartbeat["outcome"], "captured")
         self.assertEqual(self.heartbeat["rows"], 1)
         self.assertEqual(self.heartbeat["csv_file"], self.files[0].name)

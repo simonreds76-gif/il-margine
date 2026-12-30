@@ -496,13 +496,6 @@ class DailyMarketSelectionTests(unittest.TestCase):
         self.assertIn('"--days-ahead", "3"', am_script)
         self.assertIn('"tennis props hosted-price comparison" -TimeoutSeconds 900', am_script)
 
-    def test_close_task_recaptures_only_open_break_watch_fixtures(self) -> None:
-        close_script = (SCRIPTS / "pinnacle-close-capture.ps1").read_text(encoding="utf-8")
-        self.assertIn("tennis-props-scrape-bet365-direct.py", close_script)
-        self.assertIn("--tracked-only --max-events 20", close_script)
-        self.assertIn("tennis-props-shadow-tracker.py --movement-history", close_script)
-        self.assertNotIn("--comparison-only", close_script)
-
     def test_full_pipeline_passes_schedule_horizon_to_projection_board(self) -> None:
         daily_script = (SCRIPTS / "run-tennis-props-daily.py").read_text(encoding="utf-8")
         board_call = daily_script[daily_script.index('str(ROOT / "scripts" / "build-tennis-props-board.py")') :]

@@ -1854,7 +1854,6 @@ def render_report(payload: dict[str, Any]) -> str:
             "",
             tennis_props_shadow_decision_report(tennis_props_shadow),
             "",
-            tennis_breaks_gate_line(tennis_breaks_v1),
             "",
             "## Tennis Props Model vs Bet365",
             "",
@@ -1886,12 +1885,7 @@ def render_report(payload: dict[str, Any]) -> str:
 
     from frozen_paper_common import weekly_text as frozen_paper_text
     lines.extend(["", frozen_paper_text(payload.get("shots_strength_comparison") or {})])
-    if payload.get("challenger_qualifying_source_summary"):
-        lines.append(payload["challenger_qualifying_source_summary"])
-    lines.extend(["", rate_trend_text(payload)])
-    from df_surface_reporting import weekly as df_surface_weekly
-    lines.append(df_surface_weekly((payload.get("tennis_rate_trend") or {}).get("df_surface_forward")))
-    lines.extend(["", full_refresh_text(payload), context_forward_text(payload)])
+    lines.extend(["", full_refresh_text(payload)])
     lines.extend(["", model_watchlist_text(payload)])
     return "\n".join(lines)
 
@@ -2032,12 +2026,6 @@ def tennis_telegram_text(payload: dict[str, Any]) -> str:
 
     from frozen_paper_common import weekly_text as frozen_paper_text
     lines.append(frozen_paper_text(payload.get("shots_strength_comparison") or {}))
-    if payload.get("challenger_qualifying_source_summary"):
-        lines.append(payload["challenger_qualifying_source_summary"])
-    lines.append(rate_trend_text(payload))
-    from df_surface_reporting import weekly as df_surface_weekly
-    lines.append(df_surface_weekly((payload.get("tennis_rate_trend") or {}).get("df_surface_forward")))
-    lines.append(context_forward_text(payload))
     health = shadow.get('feed') or {}
     if health and health.get('state') not in ('CURRENT', 'HEALTHY', 'OK'):
         lines.append('Capture check: ' + str(health.get('state', 'UNAVAILABLE')))

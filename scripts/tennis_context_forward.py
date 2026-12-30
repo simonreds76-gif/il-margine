@@ -3,7 +3,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
-import csv,json,math,os,re,time,subprocess,sys,tempfile
+import json,math,os,re,time
 import tennis_context_audit as ctx
 from tennis_category_shadow import load_quotes, quote_for, utc
 from tennis_source_contract import VERSION as INPUT_CONTRACT
@@ -204,18 +204,8 @@ def summarize(root,output=None):
     atomic(folder/'outcomes.json',outcomes);atomic(folder/'report.json',result);return result
 
 def capture_current(root,rows):
-    """Called immediately after a successful current live forecast publication."""
-    folder=root/RELATIVE;folder.mkdir(parents=True,exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode='w',suffix='.json',dir=folder,encoding='utf-8',delete=False) as f:
-        json.dump({'generated_at':datetime.now(timezone.utc).isoformat(),'rows':rows},f);input_path=Path(f.name)
-    try:
-        done=subprocess.run([sys.executable,'-B',str(Path(__file__).resolve()),'--root',str(root),'--input',str(input_path)],capture_output=True,text=True,timeout=190)
-        if done.returncode:raise RuntimeError(done.stderr[-300:])
-        return done.stdout.strip()
-    except Exception as exc:
-        atomic(folder/'capture-status.json',{'status':'BLOCKED','checked_at':datetime.now(timezone.utc).isoformat(),'reason':str(exc),'actual_stake':0})
-        return 'BLOCKED: see context-forward-v1/capture-status.json'
-    finally:input_path.unlink(missing_ok=True)
+    """Stopped by Simone on 30 Dec 2026 after Fable's review. The locked pricing script still calls it; saved captures keep their report."""
+    return 'RETIRED on 30 Dec 2026: no new forecasts'
 
 if __name__=='__main__':
     import argparse

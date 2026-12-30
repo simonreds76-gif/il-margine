@@ -97,11 +97,6 @@ def main():
         record({**inputs,'state':'VERIFICATION_FAILED','reason_code':reason(exc),
                 'checked_at':datetime.now(timezone.utc).isoformat()})
         print('Forecast completion not certified: '+reason(exc),flush=True);return 1
-    try:
-        from challenger_qualifying_at_issue import launch
-        print('Challenger qualifying paper capture:', launch(ROOT))
-    except Exception as exc:
-        print('WARNING: Challenger qualifying paper capture failed:', type(exc).__name__, flush=True)
     print(f'Verified current forecast timestamps: {expected} rows at {stamp}; pricing values unchanged')
     return 0
 

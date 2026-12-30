@@ -122,6 +122,11 @@ RETIRED_STEPS = {
     ('tennis-props-aces-over-v4.py', 'Register and score ATP ace-over v4 challenger'): '2026-12-30',
     ('tennis-props-shadow-tracker.py', 'Append tennis props shadow signals'): '2026-12-30',
     ('strict-policy-report.py', 'slam_bo5 append'): '2026-12-30',
+    ('tennis-props-rate-trend-prospective.py', 'Freeze and settle paired rate-trend prospective research'): '2026-12-30',
+    ('tennis-props-shadow-tracker.py', 'Append service-break paper signals'): '2026-12-30',
+    ('tennis-props-shadow-tracker.py', 'shadow_registration'): '2026-12-30',
+    ('challenger_qualifying_source.py', 'Challenger qualifying source comparison'): '2026-12-30',
+    ('challenger_qualifying_source.py', 'Challenger qualifying paired prices'): '2026-12-30',
 }
 
 # Props steps that the off-season gate skips. Between seasons they cannot run, so an old failure cannot clear itself.

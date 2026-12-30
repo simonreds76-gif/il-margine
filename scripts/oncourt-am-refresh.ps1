@@ -457,10 +457,6 @@ try {
         if ($nativeEloExit -ne 0) { Log "WARNING: native Elo research source needs review; live ratings unchanged" }
         $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_input_health.py", "--phase", "standalone") -Label "Elo coverage after research source refresh" -TimeoutSeconds 45
     } catch { Log "WARNING: native Elo source process error; live ratings unchanged" }
-    try {
-        $qualPaperExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\challenger_qualifying_source.py") -Label "Challenger qualifying source comparison" -TimeoutSeconds 180
-        if ($qualPaperExit -ne 0) { Log "WARNING: Challenger qualifying paper evidence needs review" }
-    } catch { Log "WARNING: Challenger qualifying paper observer unavailable" }
     # Outcomes from saved raw BP quotes, no new prices or notifications.
     try {
         $bpEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_breakpoint_results.py") -Label "Break-point exact-result evidence" -TimeoutSeconds 90
@@ -486,10 +482,6 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Log "WARNING: Pinnacle history append failed (exit $LASTEXITCODE), continuing..."
     }
-    try {
-        $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\challenger_qualifying_source.py", "--prices-only") -Label "Challenger qualifying paired prices" -TimeoutSeconds 45
-    } catch { Log "WARNING: Challenger qualifying price check unavailable" }
-
     Exit-TaskLock $lockHandle
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
     Log "=== Step 8c.2/8: Compact tennis evidence snapshot ==="

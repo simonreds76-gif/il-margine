@@ -180,25 +180,7 @@ def run_comparison(
             comparison.unlink()
         mark_pipeline_blocked(as_of, market_file, "canonical_comparison")
         return False
-    if (PROPS_DIR / "shadow/df-surface-forward-v1/registration.json").is_file():
-        from df_surface_reporting import observe
-        observe(ROOT, lines=market_file, comparison=comparison)
     return True
-
-
-def service_break_rows(comparison: Path) -> Path:
-    """Only service breaks still enter the old paper ledger. Aces and double faults stopped on 30 Dec 2026."""
-    target = PROPS_DIR / "shadow" / "service-breaks-comparison.csv"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with comparison.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        fields = list(reader.fieldnames or [])
-        rows = [row for row in reader if row.get("market") in {"player_breaks", "match_breaks"}]
-    with target.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    return target
 
 
 def run_shadow_tracking(as_of: str) -> None:
@@ -211,12 +193,6 @@ def run_shadow_tracking(as_of: str) -> None:
         fatal=False,
     )
     comparison = PROPS_DIR / f"comparison-{as_of}.csv"
-    run(
-        [sys.executable, str(ROOT / "scripts/tennis-props-rate-trend-prospective.py"),
-         "--comparison", str(comparison)],
-        "Freeze and settle paired rate-trend prospective research",
-        fatal=False, timeout_seconds=300,
-    )
     if has_market_rows(comparison):
         run(
             [
@@ -229,21 +205,6 @@ def run_shadow_tracking(as_of: str) -> None:
             fatal=False,
             timeout_seconds=300,
         )
-        run(
-            [
-                sys.executable,
-                str(ROOT / "scripts" / "tennis-props-shadow-tracker.py"),
-                "--date",
-                as_of,
-                "--comparison",
-                str(service_break_rows(comparison)),
-                "--allow-medium",
-            ],
-            "Append service-break paper signals",
-            fatal=True,
-        )
-    else:
-        print(f"WARNING: exact-date comparison missing; shadow append skipped: {comparison}")
     run(
         [
             sys.executable,
@@ -350,12 +311,11 @@ def run_monitor_only(as_of: str, *, selections_only: bool = False) -> int:
         if not run_comparison(as_of, market_file, timeout_seconds=25):
             return comparison_failure(as_of, market_file)
         commands = (
-            ("shadow_registration", "tennis-props-shadow-tracker.py", ["--date", as_of, "--comparison", str(service_break_rows(PROPS_DIR / f"comparison-{as_of}.csv")), "--allow-medium"], 15),
             ("shadow_settlement", "tennis-props-settle-shadow.py", [], 90),
             ("model_report", "tennis-props-model-report.py", [], 25),
         )
         if selections_only:
-            commands = tuple(command for command in commands if command[0] == "shadow_registration")
+            commands = ()                       # no model adds selections here since 30 Dec 2026
         for step, script, arguments, timeout in commands:
             mark_pipeline_blocked(as_of, market_file, step, running=True)
             code = run([sys.executable, str(ROOT / "scripts" / script), *arguments], step, fatal=False, timeout_seconds=timeout)

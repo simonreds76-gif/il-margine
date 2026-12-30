@@ -17,24 +17,13 @@ class ModelReviewWatchlistTests(unittest.TestCase):
   self.assertAlmostEqual(h['roi_pct'],100*h['profit_units']/h['stake_units'])
   self.assertEqual(c['model_sha256'],'d2fa88cb767faa7a4a2659e9d415eac239801c246703c2836308c1904af66c9a')
 
- def test_every_report_format_keeps_capture_gap_visible(self):
+ def test_a_stopped_volume_is_left_out_of_every_report(self):
   p=self.payload()
   for fn in ['render_report','telegram_text','tennis_telegram_text']:
-   text=M[fn](p)
-   self.assertIn('Astra Volume [RESEARCH]',text);self.assertIn('historical replay ROI +7.25%, n=69',text)
-   self.assertIn('prospective capture CONNECTED_AWAITING_FIRST_CAPTURE',text)
-   self.assertIn('historical bets are not forward evidence',text)
+   self.assertNotIn('Astra Volume',M[fn](p),fn)
 
  def test_missing_register_is_not_reported_as_healthy(self):
   self.assertIn('UNAVAILABLE',M['model_watchlist_text']({}))
-
- def test_forward_summary_does_not_inherit_historical_roi(self):
-  p=self.payload()
-  p['tennis_context_forward']={'capture':{'status':'CONNECTED_AWAITING_FIRST_RUN'},'settled_fixtures':0,'candidate':{'settled':0,'wins':0,'losses':0,'roi_pct':None,'pending':0}}
-  for fn in ['render_report','telegram_text','tennis_telegram_text']:
-   text=M[fn](p)
-   self.assertIn('ROI not yet settled',text)
-   self.assertIn('69 historical replay bets excluded',text)
 
  def test_register_includes_both_football_and_tennis_families(self):
   ids={r['id'] for r in M['model_watchlist_summary']()['families']}

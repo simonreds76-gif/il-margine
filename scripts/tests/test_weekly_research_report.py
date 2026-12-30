@@ -219,11 +219,10 @@ class WeeklyResearchReportTests(unittest.TestCase):
 
     def test_tennis_only_telegram_report_is_complete_and_compact(self):
         payload = REPORT["build_payload"]()
-        payload["tennis_context_forward"] = {"candidate": {"pending": 0}, "capture": {"status": "CONNECTED"}}
         message = REPORT["tennis_telegram_text"](payload)
-        for label in ("Strict:", "it sends no alerts", "Old aces/DF record (stopped 30 Dec 2026)", "Astra Volume PAPER ONLY"):
+        for label in ("Strict:", "it sends no alerts", "Old aces/DF record (stopped 30 Dec 2026)"):
             self.assertIn(label, message)
-        for retired in ("legacy archive", "Spread v1", "Venue ace", "Volume 200", "Full refresh", "Most Aces", "Aces v4", "SISAL", "ELO REBUILD", "Opponent-return"):
+        for retired in ("legacy archive", "Spread v1", "Venue ace", "Volume 200", "Full refresh", "Most Aces", "Aces v4", "SISAL", "ELO REBUILD", "Opponent-return", "Astra", "Challenger qualifying"):
             self.assertNotIn(retired, message)
         self.assertLessEqual(len(message), 4096)
 
