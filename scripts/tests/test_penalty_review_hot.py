@@ -1,14 +1,17 @@
 from pathlib import Path
 import sys
+import unicodedata
 import unittest
 from unittest.mock import Mock,patch
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from penalty_review_hot import merge_rows,notify,select_due,validate_payload,run
 from penalty_review_hot import MATCH_PROOF_VERSION, REPORT_PLAYER_IDS, SquadPlayerIds, record_dispute, coverage_failure, shared_evidence_reasons
-from penalty_weekly import normalized
 from datetime import datetime,timezone,timedelta
 import copy,json,tempfile,contextlib,io
+
+def plain(name):
+    return ''.join(c for c in unicodedata.normalize('NFKD',name.casefold()) if not unicodedata.combining(c))
 
 def row(mid,date='2026-10-25'):
     return {'date':date,'actual_taker':'Player','event_evidence':[{'match_id':str(mid)}]}
@@ -289,7 +292,7 @@ class CoverageTests(unittest.TestCase):
         squads={'349':[('361809','Junior Kroupi'),('1','Justin Kluivert')],'273':[('258100','Tosin Aiyegun')],
                 '9':[('5','Juan Cruz'),('6','Juan Cruz Meza'),('7','Raúl')],'8':[('3','Luis García López'),('4','Luis García Pérez')]}
         read=Mock(side_effect=lambda league,path,params:{'athletes':[{'id':i,'displayName':n} for i,n in squads[path.split('/')[1]]]})
-        ids=SquadPlayerIds({('99','chupe'):'388602'},read,normalized)
+        ids=SquadPlayerIds({('99','chupe'):'388602'},plain,read)
         ids.league='epl'
         self.assertEqual(ids.get(('349','eli junior kroupi')),'361809')
         self.assertEqual(ids.get(('273','aiyegun tosin')),'258100')
@@ -301,7 +304,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(read.call_count,4)                        # each squad is read once
 
     def test_an_unreadable_squad_falls_back_to_the_name_check(self):
-        ids=SquadPlayerIds({},Mock(side_effect=TimeoutError()),normalized)
+        ids=SquadPlayerIds({},plain,Mock(side_effect=TimeoutError()))
         ids.league='epl'
         self.assertIsNone(ids.get(('349','eli junior kroupi')))
 

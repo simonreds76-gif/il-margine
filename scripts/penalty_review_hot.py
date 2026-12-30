@@ -67,13 +67,16 @@ class SquadPlayerIds(dict):
     """
     league = None
 
-    def __init__(self, known, read, plain):
+    def __init__(self, known, plain, read=None):
         super().__init__(known)
         self.read, self.plain, self.squads = read, plain, {}
 
     def squad(self, team_id):
         if team_id not in self.squads:
             try:
+                if self.read is None:
+                    from penalty_weekly import read_feed
+                    self.read = read_feed
                 roster = self.read(self.league, 'teams/'+team_id+'/roster', {})['athletes']
                 self.squads[team_id] = [(str(p['id']), self.plain(p['displayName'])) for p in roster]
             except Exception as exc:
@@ -272,8 +275,7 @@ def run(root, now=None, reports=None):
         raise RuntimeError('Unexpected external lookup in penalty evidence formatter')
     review._fetch_json = review._fetch_text = review._fetch_match_payload = offline
     review.PENALTY_PLAYER_IDENTITIES = {}
-    from penalty_weekly import read_feed
-    review.PENALTY_TEAM_PLAYER_IDENTITIES = SquadPlayerIds(REPORT_PLAYER_IDS, read_feed, lambda name: review._event_name(name))
+    review.PENALTY_TEAM_PLAYER_IDENTITIES = SquadPlayerIds(REPORT_PLAYER_IDS, lambda name: review._event_name(name))
     by_id={v['league_id']:k for k,v in review.LEAGUE_CONFIGS.items()}
     for date in dates:
         try:
