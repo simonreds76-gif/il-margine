@@ -368,6 +368,18 @@
 .timing dd small{display:block;margin-top:.15rem;font-size:.75rem;font-weight:400;letter-spacing:0;line-height:1.4;color:var(--ds-soft)}
 .glyph{display:block;flex:none}
 
+.after{margin-top:.75rem;padding-top:.65rem;border-top:1px solid var(--ds-rule)}
+.after h3{margin:0 0 .5rem;font-size:.9375rem;font-weight:700;color:var(--ds-ink)}
+.after h3 small{margin-left:.5rem;font-size:.78rem;font-weight:500;color:var(--ds-soft)}
+.after .timing{padding-top:0;border-top:0}
+.after .scroll{margin-top:.6rem;max-height:20rem}
+.after td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.after td[data-way=shorter]{color:var(--ds-accent)}
+.after td[data-way=longer]{color:var(--ds-warn)}
+.afterOthers{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin-top:.6rem;font-size:.8125rem;color:var(--ds-soft)}
+.afterOthers button{min-height:30px;padding:0;color:var(--ds-accent);font-size:.8125rem;font-weight:600}
+.afterOthers button:hover{text-decoration:underline}
+
 /* ---------- chart: drawn directly on stage ---------- */
 .figure{margin-top:.75rem}
 .scaleCaption{color:var(--ds-soft);font-size:.8125rem;line-height:1.5;margin:0 0 .45rem}.scaleCaption strong{color:var(--ds-ink)}

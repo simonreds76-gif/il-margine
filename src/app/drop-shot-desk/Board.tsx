@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import styles from "./board.module.css";
+import { AfterMove } from "./AfterMove";
 import OddsChart, { KeyGlyph, spanText } from "./OddsChart";
 import { priceAxis } from "./odds-scale";
 import { DeskIcon, marketIcon } from "./DeskIcon";
@@ -687,6 +688,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             {ownRoundup && <button type="button" className={styles.linkish} onClick={() => toRoundup(ownRoundup.id)}>In the {utcClock(ownRoundup.at)} UTC roundup</button>}
           </div>
         </div>
+
+        {!archive && <AfterMove key={"after-" + (currentKey ?? "")} move={m} siblings={activeGroup?.drops ?? []} onChoose={choose} />}
 
         <details className={styles.fold}>
           <summary>Move details · implied chance {impliedText(m.old)} → {impliedText(m.new)}</summary>
