@@ -1,4 +1,4 @@
-"""Private quarter-hour snapshots of the tennis sharp feed ATP and Challenger pre-match board."""
+"""Private quarter-hour snapshots of the tennis sharp feed pre-match board: ATP, Challenger, WTA and ITF."""
 import hashlib
 import json
 import math
@@ -159,6 +159,7 @@ def event_tournament(event):
     return hints
 
 
+ITF = re.compile(r"^ITF\s+(Men|Women)\b", re.I)
 NOT_SINGLES = r"doubles|outright|special|\(games\)|\(sets\)|/|\btbd\b|winner of|^qualifier$"
 
 
@@ -179,9 +180,10 @@ def board_rows(board, observed):
                 if event.get("event_id"): explicit_live_ids.add(str(event["event_id"]))
         league = str(event.get("league_name") or "").strip()
         circuit = re.match(r"^(ATP|WTA)(?:\s|$)", league, re.I)
+        itf = ITF.match(league)
         davis = desk_davis.market(league)
         united = bool(desk_davis.UNITED.match(league))
-        if (desk_davis.DAVIS.match(league) and not davis) or (not circuit and not davis and not united):
+        if (desk_davis.DAVIS.match(league) and not davis) or not (circuit or davis or united or itf):
             counts["other_tour"] += 1
             continue
         names = [str(event.get(side) or "").strip() for side in ("home", "away")]
@@ -205,7 +207,7 @@ def board_rows(board, observed):
             continue
         identity = [league.casefold(), *sorted(n.casefold() for n in names)]
         uid = hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()[:32]
-        tour = "ATP" if davis else desk_davis.united_tour(league) if united else circuit[1].upper()
+        tour = "ATP" if davis else desk_davis.united_tour(league) if united else "ITF " + itf[1].title() if itf else circuit[1].upper()
         if tour == "ATP" and "challenger" in league.lower():
             tour = "Challenger"
         elif tour == "WTA" and re.match(r"^WTA\s+125k?\b", league, re.I):
@@ -340,7 +342,7 @@ def other_tour_summary(board):
     found = {}
     for e in events if isinstance(events, list) else []:
         league = str(e.get("league_name") or "").strip() if isinstance(e, dict) else ""
-        if not league or re.match(r"^(ATP|WTA)(?:\s|$)", league, re.I) or desk_davis.DAVIS.match(league) or desk_davis.UNITED.match(league):
+        if not league or re.match(r"^(ATP|WTA)(?:\s|$)", league, re.I) or ITF.match(league) or desk_davis.DAVIS.match(league) or desk_davis.UNITED.match(league):
             continue
         row = found.setdefault(league[:80], [0, 0, 0, 0])
         row[0] += 1
@@ -707,7 +709,8 @@ def run():
         store.save_latest(last,next_state)
         last=next_state
     counts=Counter(v["tour"] for v in snap["events"].values())
-    print(f"Private capture {snap['observed']}: ATP {counts['ATP']}, Challenger {counts['Challenger']}, WTA {counts['WTA']}, WTA 125 {counts['WTA 125']}.")
+    print(f"Private capture {snap['observed']}: ATP {counts['ATP']}, Challenger {counts['Challenger']}, WTA {counts['WTA']}, WTA 125 {counts['WTA 125']}, "
+          f"ITF men {counts['ITF Men']}, ITF women {counts['ITF Women']}.")
     davis_counts = Counter(desk_davis.market(row["league"]) for row in snap["events"].values())
     print(f"Davis Cup captured: {davis_counts['tie']} country ties, {davis_counts['singles']} singles.")
     if utc(snap["observed"])>=watch.START:

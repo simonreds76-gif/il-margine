@@ -98,7 +98,8 @@ def fetch(path, **params):
 def check(rows, load=fetch, clock=lambda: datetime.now(timezone.utc)):
     boards, evidence = {}, {}
     deadline = clock() + timedelta(seconds=28)
-    for row in sorted(rows, key=lambda r: (r["start"], r["fixture"])):
+    # ITF start times change all day. They come last, so they never use up the time for ATP and WTA.
+    for row in sorted(rows, key=lambda r: (r["tour"].startswith("ITF"), r["start"], r["fixture"])):
         if clock() >= deadline:
             break
         day = datetime.fromisoformat(row["start"]).strftime("%d/%m/%Y")
