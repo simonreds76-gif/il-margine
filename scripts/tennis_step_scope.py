@@ -18,8 +18,6 @@ DIAGNOSTIC_RECOVERY = {
             ),
             (
                 ('tennis-props-compare-bet365.py', 'Compare Bet365 lines with projections'),
-                ('tennis_most_aces_current.py', 'Compare current Most Aces 1X2 prices and register paper observations'),
-                ('tennis_sisal_5050.py', 'Refresh existing paper lane: tennis_sisal_5050.py'),
                 ('tennis-props-pipeline-health.py', 'Write tennis props pipeline health'),
             ),
         ),
@@ -76,8 +74,6 @@ RESEARCH_STEPS = {
     # current prices, projections and settlements remain operational/fail-closed.
     ('refresh-tennis-context-research.py', '0/6 Player context history (research only; live inputs unchanged)'),
     ('refresh-tennis-matchup-history.py', '0/6 Big-server and matchup histories (research only)'),
-    ('tennis_sisal_5050.py', 'Freeze completed tournament evidence before Sisal quotes (paper only)'),
-    ('tennis-most-aces-direct-live.py', 'tennis-most-aces-direct-live.py'),
     # Research ratings for the 2027 rebuild; live prices read player_elo. Its own
     # freshness row still alerts if the ratings go stale (19 Dec: a timeout here
     # skipped strict signals and every later morning step).
@@ -107,6 +103,25 @@ RETIRED_STEPS = {
     ('tennis_most_df.py', 'Record current Most DF paper comparison (no historical wait or alerts)'): '2026-12-30',
     ('tennis-model-market-gap-audit.py', '4b/6 Extreme model/market gap audit (research only)'): '2026-12-30',
     ('tennis-daily-signal-digest.py', 'v4 daily evidence summary'): '2026-12-30',
+    ('tennis-daily-signal-digest.py', 'v4 fresh paper selections'): '2026-12-30',
+    ('tennis-daily-signal-digest.py', 'v4 new paper selections'): '2026-12-30',
+    ('tennis-daily-signal-digest.py', 'nightly v4 paper selection alerts'): '2026-12-30',
+    ('tennis-props-v3-live.py', 'tennis-props-v3-live.py'): '2026-12-30',
+    ('tennis-props-compare-bet365.py', 'Compare v3 ATP ace shadow projections with Bet365'): '2026-12-30',
+    ('build-tennis-most-aces-board.py', 'build-tennis-most-aces-board.py'): '2026-12-30',
+    ('tennis-most-aces-direct-live.py', 'tennis-most-aces-direct-live.py'): '2026-12-30',
+    ('tennis_most_aces_current.py', 'Compare current Most Aces 1X2 prices and register paper observations'): '2026-12-30',
+    ('tennis_most_aces_current.py', 'Refresh current Most Aces comparison'): '2026-12-30',
+    ('tennis-most-aces-forecast.py', 'Register and score A0 plus Direct Most Aces 1X2 forecasts'): '2026-12-30',
+    ('tennis-most-aces-shadow.py', 'Update Most Aces 1X2 paper evidence'): '2026-12-30',
+    ('tennis_sisal_5050.py', 'Freeze completed tournament evidence before Sisal quotes (paper only)'): '2026-12-30',
+    ('tennis_sisal_5050.py', 'Capture and settle Sisal 50/50 paper evidence (no alerts)'): '2026-12-30',
+    ('tennis_sisal_5050.py', 'Refresh existing paper lane: tennis_sisal_5050.py'): '2026-12-30',
+    ('tennis_v4_current_capture.py', 'Refresh existing paper lane: tennis_v4_current_capture.py'): '2026-12-30',
+    ('tennis_v4_current_capture.py', 'Capture current v4 evidence before historical reports'): '2026-12-30',
+    ('tennis-props-aces-over-v4.py', 'Register and score ATP ace-over v4 challenger'): '2026-12-30',
+    ('tennis-props-shadow-tracker.py', 'Append tennis props shadow signals'): '2026-12-30',
+    ('strict-policy-report.py', 'slam_bo5 append'): '2026-12-30',
 }
 
 # Props steps that the off-season gate skips. Between seasons they cannot run, so an old failure cannot clear itself.
@@ -121,8 +136,6 @@ PROPS_SEASON_STEPS = {
     ('ensure-tennis-props-capture.py', 'hosted tennis props freshness recovery'),
     ('tennis_props_empty_scope.py', 'tennis props projection board'),
     ('tennis-daily-signal-digest.py', 'daily tennis Telegram props delta'),
-    ('tennis-daily-signal-digest.py', 'nightly v4 paper selection alerts'),
-    ('tennis-daily-signal-digest.py', 'v4 fresh paper selections'),
 }
 SEASON_STATUS = Path('data/tennis-props/season-status.json')     # written by tennis_props_calendar.py on every run
 SEASON_MAX_HOURS = 36                                            # the gate runs twice a day

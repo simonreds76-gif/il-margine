@@ -26,7 +26,7 @@ class RecoveryTests(unittest.TestCase):
         self.recover();s=self.summary()
         self.assertEqual(s['issues'],[])
         self.assertEqual(s['archived_steps'][0]['lifecycle'],'RECOVERED_DIAGNOSTIC')
-        self.assertEqual(len(s['archived_steps'][0]['recovery_evidence']),4)
+        self.assertEqual(len(s['archived_steps'][0]['recovery_evidence']),len(self.required))
         self.assertEqual(self.oldpath.read_bytes(),self.before)
     def test_partial_recovery_does_not_clear(self):
         self.step(*self.required[0],self.now-timedelta(hours=1))

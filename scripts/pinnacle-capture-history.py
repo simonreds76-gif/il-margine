@@ -282,14 +282,6 @@ def main(run=None) -> int:
 
     local_csv = save_local_csv(history_rows, captured_at)
     print(f"Local history CSV: {local_csv}")
-    if args.capture_mode == "daily" and not args.dry_run:
-        scout_root = Path(__file__).resolve().parents[1]
-        if (scout_root / "data/tennis-ml-research/hardcourt-scout-v1/registration.json").exists():
-            try:
-                from tennis_hardcourt_scout import capture_latest
-                print("Hardcourt Scout paper research: " + capture_latest(scout_root))
-            except Exception as exc:
-                print(f"WARNING: Hardcourt Scout daily capture failed ({type(exc).__name__}); history capture continues.")
     append_history_rows(history_rows, dry_run=args.dry_run)
     if not args.dry_run:
         try:
@@ -297,11 +289,6 @@ def main(run=None) -> int:
             masters_paper(Path(__file__).resolve().parents[1], capture_prices=True)
         except Exception as exc:
             print("Hard Masters paper check unavailable:", type(exc).__name__)
-        try:
-            from tennis_opponent_return_forward import automatic
-            automatic(Path(__file__).resolve().parents[1])
-        except Exception as exc:
-            print("Opponent-return paper capture unavailable:", type(exc).__name__)
     if run is not None:
         run.details.update(outcome="captured", csv_file=local_csv.name)
     print(f"PINNACLE_HISTORY captured {len(history_rows)} {local_csv.name}")

@@ -137,21 +137,6 @@ function Invoke-LoggedProcessWithRetry {
     return 1
 }
 
-function Invoke-NightlyV4Alerts([int]$PropsRefreshExit) {
-    if ($PropsRefreshExit -ne 0) {
-        Log "v4 alerts skipped: tonight's props refresh did not complete."
-        return
-    }
-    # The fast AM pass settles v4 but does not register forecasts. Check alerts
-    # here, immediately after their nightly producer, while quotes are fresh.
-    Log "=== Step 6d/10: Fresh v4 paper selection alerts ==="
-    $v4AlertExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--paper-signals-only") -Label "nightly v4 paper selection alerts" -TimeoutSeconds 90
-    if ($v4AlertExit -ne 0) {
-        Log "ERROR: nightly v4 selection alert check failed (exit $v4AlertExit)."
-        Set-RunStatusFailure "TennisV4AlertFailed" "Nightly v4 paper alert check failed; inspect the selection-alert status."
-    }
-}
-
 function Set-RunStatusFailure([string]$Type, [string]$Message) {
     $script:runStatusFinal = "failed"
     $script:runStatusErrorType = $Type
@@ -260,7 +245,7 @@ $propsDate = Get-Date -Format "yyyy-MM-dd"
 $propsSeason = Get-TennisPropsSeason $root $propsDate 3
 $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
 if ($propsOffSeason) {
-    Log "Tennis props: off-season: nothing to refresh. Props board and v4 paper alerts left unchanged."
+    Log "Tennis props: off-season: nothing to refresh. Props board left unchanged."
     $tennisPropsCaptureExit = 0
     $tennisPropsCoreExit = 0
     $tennisPropsExit = 0
@@ -277,8 +262,6 @@ if ($propsOffSeason) {
         Log "ERROR: tennis props aces/DF board failed/timed out (exit $tennisPropsExit); continuing remaining diagnostics"
         Set-RunStatusFailure "TennisPropsFailed" "tennis props aces/DF board failed/timed out (exit $tennisPropsExit)"
     }
-
-    Invoke-NightlyV4Alerts -PropsRefreshExit $tennisPropsExit
 }
 
 # Step 7: Strict policy report + overlay comparison (auto-append CSVs)
@@ -290,25 +273,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# The other old lanes stopped on 30 Dec 2026 (Simone, after Fable's model review). Open bets still settle below.
-Log "=== Step 8/10: Grand Slam BO5 handicap evidence (raw probabilities, zero stake) ==="
-& python scripts\compute-handicap-values.py --bo5-only --allow-bo5 --disable-calibration 2>&1 | ForEach-Object { Log $_ }
-if ($LASTEXITCODE -eq 0) {
-    $prevInternalResearch = $env:INTERNAL_RESEARCH_LANES
-    $env:INTERNAL_RESEARCH_LANES = "1"
-    try {
-        & python scripts\strict-policy-report.py --append --signal-profile slam_bo5 2>&1 | ForEach-Object { Log $_ }
-        if ($LASTEXITCODE -ne 0) {
-            Log "WARNING: slam_bo5 evidence append failed (exit $LASTEXITCODE), continuing..."
-        }
-    }
-    finally {
-        if ($null -eq $prevInternalResearch) { Remove-Item Env:\INTERNAL_RESEARCH_LANES -ErrorAction SilentlyContinue }
-        else { $env:INTERNAL_RESEARCH_LANES = $prevInternalResearch }
-    }
-} else {
-    Log "WARNING: BO5 handicap calculation failed (exit $LASTEXITCODE), continuing..."
-}
+# The old lanes stopped on 30 Dec 2026 (Simone, after Fable's model review). Open bets still settle below.
 
 } # End of priced-slate work. Nightly settlement still runs on empty days.
 # Step 9: Settle/report immediately after nightly append so results are ready by the next morning.

@@ -205,7 +205,6 @@ HOSTED: tuple[Hosted, ...] = (
     Hosted('sharp_feed', 'Tennis sharp feed', ('Drop Shot Desk',), 'tennis-sharp-feed.yml', 1, 'Every 15 minutes'),
     Hosted('bet365_props', 'Bet365 tennis props capture', ('Props', 'Aces/DF'), 'tennis-props-bet365-refresh.yml', 26,
            'Three times daily'),
-    Hosted('signal_digest', 'Tennis daily digest', ALL, 'tennis-daily-signal-digest.yml', 26, 'Daily'),
     Hosted('softbook_capture', 'Soft-book prices (Bet365, Paddy Power, Ladbrokes)', ('Research', '2027 rebuild'),
            'tennis-softbook-capture.yml', 7, '08:15, 14:15 and 20:15 UK',
            saved_in='simonreds76-gif/il-margine-match-archive:prices/tennis-softbook'),

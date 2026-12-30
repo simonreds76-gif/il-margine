@@ -39,27 +39,59 @@ class Runners(unittest.TestCase):
             self.assertNotIn('volumeCfg', source, name)
             self.assertNotIn('tennis_ace_compass', source, name)
 
-    def test_the_strict_lane_and_the_slam_record_still_run(self):
+    def test_the_strict_lane_still_runs_and_the_old_slam_lane_does_not(self):
         for name in ('oncourt-am-refresh.ps1', 'oncourt-daily.ps1'):
             source = text(name)
             self.assertRegex(source, r'strict-policy-report\.py.{0,12}--append.{0,8}--compare-overlay')
-            self.assertIn('--signal-profile slam_bo5', source)
+            self.assertNotIn('bo5', source.lower(), name)
+
+    def test_the_manual_odds_run_registers_strict_only(self):
+        source = text('run-daily-odds.py')
+        self.assertIn('--compare-overlay', source)
+        for part in ('spread_v1', 'bo5', 'cpi_speed'):
+            self.assertNotIn(part, source.lower())
 
     def test_open_bets_of_the_stopped_lanes_still_settle(self):
         nightly = text('oncourt-settle-nightly.ps1')
         for part in ('strict-signals-archive.csv', 'spreadv1-archive.csv', 'challenger-ml-v2-archive.csv', 'clay_bo3-archive.csv', 'grass_bo3-archive.csv',
-                     'tennis-model-market-gap-archive.csv', '"volume_200"'):
+                     'tennis-model-market-gap-archive.csv', 'slam-bo5-archive.csv', '"volume_200"'):
             self.assertIn(part, nightly)
 
     def test_no_new_provisional_picks(self):
         self.assertNotIn('market-gap-audit', text('run-daily-odds.py'))
 
-    def test_the_props_run_leaves_out_ace_compass_and_most_double_faults(self):
+    def test_the_props_run_keeps_prices_and_running_studies_only(self):
+        """The new double-fault model needs the Bet365 prices, not the old models."""
         source = text('run-tennis-props-daily.py')
-        for part in ('tennis_ace_compass', 'tennis_most_df'):
+        for part in ('tennis_ace_compass', 'tennis_most_df', 'tennis_sisal_5050', 'v4', 'most-aces-forecast', 'most-aces-shadow', 'most_aces_current', 'most-aces-direct',
+                     'v3-live', 'venue-ace', 'venue_ace'):
             self.assertNotIn(part, source)
-        for part in ('tennis_sisal_5050.py', 'tennis_v4_current_capture.py', 'run_most_aces_shadow', 'tennis-props-rate-trend-prospective.py'):
+        for part in ('tennis-props-scrape-bet365.py', 'tennis-props-build-price-history.py', 'tennis-props-rate-trend-prospective.py', 'tennis-props-settle-shadow.py',
+                     'df_surface_reporting', 'tennis-props-market-observations.py'):
             self.assertIn(part, source)
+
+    def test_only_service_breaks_reach_the_old_paper_ledger(self):
+        props = load('props_old_models', 'run-tennis-props-daily.py')
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'comparison-2027-01-05.csv'
+            source.write_text('date,market,player,trackable_shadow\n2027-01-05,aces,A,true\n2027-01-05,player_breaks,B,true\n2027-01-05,match_double_faults,C,true\n'
+                              '2027-01-05,match_breaks,D,true\n', encoding='utf-8')
+            with patch.object(props, 'PROPS_DIR', Path(tmp)):
+                kept = props.service_break_rows(source)
+            self.assertEqual([line.split(',')[1] for line in kept.read_text(encoding='utf-8').splitlines()], ['market', 'player_breaks', 'match_breaks'])
+            self.assertEqual(len(source.read_text(encoding='utf-8').splitlines()), 5)            # the full comparison is not touched
+            self.assertFalse(list(Path(tmp).glob('comparison-*'))[1:])
+
+    def test_the_price_capture_hands_nothing_to_sisal(self):
+        self.assertNotIn('sisal_capture_handoff', text('tennis-props-scrape-bet365.py'))
+
+    def test_opponent_return_and_the_scout_take_no_new_matches(self):
+        source = text('pinnacle-capture-history.py')
+        self.assertNotIn('tennis_opponent_return_forward', source)
+        self.assertNotIn('tennis_hardcourt_scout', source)
+        self.assertIn('tennis_masters_handicap_paper', source)
+        import tennis_masters_handicap_paper as masters           # imports from the two locked scripts, which stay in place
+        self.assertTrue(callable(masters.solve))
 
     def test_match_shape_is_not_captured_synced_or_refreshed(self):
         for name in ('tennis-props-scrape-bet365.py', 'oncourt-settle-nightly.ps1', 'tennis-evidence-snapshot.py'):
@@ -67,51 +99,58 @@ class Runners(unittest.TestCase):
         sync = text('sync-tennis-props-hosted-captures.py')
         self.assertEqual(len(re.findall(r'sync_match_shape_quotes\(', sync)), 1)      # the definition only: the hosted check still tests it
 
-    def test_the_hard_masters_and_opponent_return_studies_still_settle(self):
+    def test_the_hard_masters_study_still_settles(self):
         nightly = text('oncourt-settle-nightly.ps1')
         self.assertIn('--refresh-report handicap-studies', nightly)
         snapshot = load('snapshot_old_models', 'tennis-evidence-snapshot.py')
         import tennis_masters_handicap_paper as masters
-        import tennis_opponent_return_settlement_review as opponent
-        with patch.object(masters, 'automatic') as a, patch.object(opponent, 'settle_and_review') as b:
+        with patch.object(masters, 'automatic') as a:
             snapshot.refresh_saved_report('handicap-studies')
         a.assert_called_once_with(snapshot.ROOT, capture_prices=False)
-        b.assert_called_once_with(snapshot.ROOT)
+        self.assertNotIn('opponent_return_settlement', text('tennis-evidence-snapshot.py') + text('tennis-settle-model-evidence.py'))
         self.assertIn('masters_paper(Path(__file__).resolve().parents[1], capture_prices=True)', text('pinnacle-capture-history.py'))
 
     def test_an_old_failure_of_a_stopped_step_does_not_stay_on_the_list(self):
         import tennis_step_scope as scope
         for step in (('strict-policy-report.py', 'grass_bo3 append'), ('strict-policy-report.py', 'clay_bo3 append'),
                      ('tennis_ace_compass.py', 'Ace Compass native-fixture paper capture'), ('tennis_most_df.py', 'Capture and settle Most DF paper observations (no alerts)'),
-                     ('tennis-model-market-gap-audit.py', '4b/6 Extreme model/market gap audit (research only)'), ('tennis-daily-signal-digest.py', 'v4 daily evidence summary')):
+                     ('tennis-model-market-gap-audit.py', '4b/6 Extreme model/market gap audit (research only)'), ('tennis-daily-signal-digest.py', 'v4 daily evidence summary'),
+                     ('tennis-daily-signal-digest.py', 'v4 fresh paper selections'), ('tennis-daily-signal-digest.py', 'nightly v4 paper selection alerts'),
+                     ('tennis-props-v3-live.py', 'tennis-props-v3-live.py'), ('tennis_sisal_5050.py', 'Capture and settle Sisal 50/50 paper evidence (no alerts)'),
+                     ('tennis-props-aces-over-v4.py', 'Register and score ATP ace-over v4 challenger'), ('tennis_most_aces_current.py', 'Refresh current Most Aces comparison')):
             self.assertEqual(scope.RETIRED_STEPS.get(step), '2026-12-30', step)
 
 
 class Telegram(unittest.TestCase):
-    def test_no_old_lane_reaches_the_digest(self):
+    def test_the_digest_sends_nothing(self):
+        """Every tennis pick it used to send came from a stopped model. The sender stays for a later model."""
         digest = load('digest_old_models', 'tennis-daily-signal-digest.py')
         day = datetime.now(timezone.utc).date().isoformat()
-        head = 'date,time_utc,match_date,player1,player2,surface,series,confidence,side,value_pct,our_odds1,our_odds2,pin_odds1,pin_odds2,settlement_status,bet_type,stake_units\n'
-        row = f'{day},08:00:00,{day},Jan Novak,Pedro Dias,Hard,Masters 1000,high,P1,18,1.7,2.4,2.1,1.8,,match,1\n'
-        gap = ('date,match_date,player1,player2,selected_player,selected_side,selected_odds,replacement_cohorts,replacement_forward_eligible,value_pct,settlement_status\n'
-               f'{day},{day},Jan Novak,Pedro Dias,Jan Novak,P1,2.1,strict_gap_10_20_same_side,1,12,\n')
+        soon = (datetime.now(timezone.utc) + timedelta(hours=5)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            for tag in ('', '-volume200', '-spreadv1', '-grass_bo3', '-clay_bo3', '-cpi_speed', '-challenger-ml-v2'):
-                (folder / f'strict-signals{tag}-live.csv').write_text(head + row, encoding='utf-8')
-            (folder / 'tennis-model-market-gap-live.csv').write_text(gap, encoding='utf-8')
-            marker = digest.Signal(section='ACES', priority=45, labels=['ACES/DF TOTALS PAPER'], match='a vs b', selection='x', edge_pct=5.0, key=(day, 'a', 'b', 'x'))
-            swaps = {'BACKTEST': folder, 'DEFAULT_GAP_LIVE': folder / 'tennis-model-market-gap-live.csv'}
-            swaps['LANES'] = tuple(digest.Lane(l.label, folder / l.path.name, l.section, l.priority) for l in getattr(digest, 'LANES', ()))
-            with patch.multiple(digest, **{k: v for k, v in swaps.items() if hasattr(digest, k)}), patch.object(digest, 'props_signals', return_value=[marker]), \
-                 patch.object(digest, 'most_aces_signals', return_value=[]):
-                signals, _ = digest.collect_signals(day)
-        self.assertEqual([s.match for s in signals], ['a vs b'])       # the aces and double faults paper rows still go out
+            (folder / 'shadow').mkdir()
+            (folder / f'comparison-{day}.csv').write_text(
+                'date,player,opponent,market,line,over_odds,capture_ts,match_start_utc,recommended_side,bettable\n'
+                f'{day},Jan Novak,Pedro Dias,aces,4.5,2.1,{datetime.now(timezone.utc).isoformat()},{soon},OVER,true\n', encoding='utf-8')
+            with patch.object(digest, 'PROPS', folder, create=True), patch.object(digest, 'dispatch') as sent:
+                with patch.object(sys, 'argv', ['digest', '--date', day, '--new-only', '--state', str(folder / 'state.json'), '--report', str(folder / 'report.txt'),
+                                                '--receipt', str(folder / 'receipt.json')]):
+                    self.assertEqual(digest.main(), 0)
+            sent.assert_not_called()
+            self.assertEqual(json.loads((folder / 'receipt.json').read_text())['status'], 'checked_no_new')   # the refresh button still gets its answer
 
-    def test_the_digest_no_longer_calls_them_bets(self):
+    def test_no_stopped_model_is_left_in_the_sender(self):
         source = text('tennis-daily-signal-digest.py')
-        for part in ('strict-signals', 'PROVISIONAL', 'APPROVED MASTERS FLIP', 'most_df', 'MOST DF', 'betting lanes'):
+        for part in ('strict-signals', 'PROVISIONAL', 'most_df', 'most_aces', 'v4', 'ACES/DF'):
             self.assertNotIn(part, source)
+        for name in ('oncourt-am-refresh.ps1', 'oncourt-daily.ps1'):
+            self.assertNotIn('paper-signals', text(name), name)
+
+    def test_a_quiet_sender_is_not_a_stale_input(self):
+        """It runs only when there is a message, so silence must not raise a freshness alert."""
+        import tennis_input_freshness as f
+        self.assertNotIn('signal_digest', [h.id for h in f.HOSTED])
 
 
 class Pages(unittest.TestCase):
@@ -126,13 +165,17 @@ class Pages(unittest.TestCase):
     def test_the_review_list_says_retired(self):
         watch = json.loads((ROOT / 'config/model-review-watchlist.json').read_text(encoding='utf-8'))
         rows = {r['id']: r for part in ('families', 'candidates') for r in watch[part]}
-        for key in ('tennis_gaps', 'ace_compass', 'match_shape', 'tennis_indoor_paper', 'tennis_indoor_expansion', 'hardcourt_scout', 'match_shape_j1_exploratory_v1'):
+        for key in ('tennis_gaps', 'ace_compass', 'match_shape', 'tennis_indoor_paper', 'tennis_indoor_expansion', 'hardcourt_scout', 'match_shape_j1_exploratory_v1', 'tennis_aces_df', 'tennis_props', 'sisal_5050'):
             self.assertEqual((rows[key].get('status'), rows[key].get('retired_on')), ('RETIRED', '2026-12-30'), key)
-        self.assertNotIn('status', rows['tennis_ml'])       # the strict baseline stays under review
+        for key in ('tennis_ml', 'tennis_breaks', 'astra_aces_df', 'tennis_breakpoint_c'):
+            self.assertNotIn('status', rows[key], key)       # still running
+        self.assertIn('150 bets', rows['tennis_breakpoint_c']['decision'])
+        self.assertIn('June 2027', rows['tennis_breakpoint_c']['decision'])
 
     def test_the_weekly_report_leaves_them_out(self):
         source = text('weekly-research-report.py')
-        for part in ('ace_compass_text', 'indoor_text', 'expansion_text', 'match_shape_text', 'most_df_text', 'hardcourt_scout_text', 'Provisional Hard', 'Challenger ML'):
+        for part in ('ace_compass_text', 'indoor_text', 'expansion_text', 'match_shape_text', 'most_df_text', 'hardcourt_scout_text', 'Provisional Hard', 'Challenger ML',
+                     'sisal_5050_text', 'elo_rebuild_text', 'opponent_return_text', 'most_aces_reference_text', 'most_aces_single_text', 'venue ace', 'Venue ace', 'Aces v4'):
             self.assertNotIn(part, source)
 
 

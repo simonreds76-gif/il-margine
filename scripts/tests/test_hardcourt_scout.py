@@ -105,16 +105,4 @@ class ScoutTests(unittest.TestCase):
         s.capture(self.root,[self.row],self.now,self.now.date().isoformat(),generated.isoformat())
         packet=s.read(next((self.root/s.RELATIVE/'captures').glob('*.json')))
         self.assertEqual(packet['forecast_generated_at'],generated.isoformat())
-    def test_daily_capture_hook_has_no_close_or_dry_run_side_effects(self):
-        tree=ast.parse((Path(__file__).resolve().parents[1]/'pinnacle-capture-history.py').read_text(encoding='utf-8-sig'))
-        main=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
-        hook=next(n for n in main.body if isinstance(n,ast.If) and 'args.capture_mode' in ast.unparse(n.test))
-        code=compile(ast.Module(body=[hook],type_ignores=[]),'daily_hook','exec')
-        with patch.object(s,'capture_latest',return_value='checked') as collect:
-            for mode,dry in [('close',False),('daily',True),('daily',False)]:
-                exec(code,{'Path':Path,'__file__':str(self.root/'scripts/pinnacle-capture-history.py'),
-                           'args':SimpleNamespace(capture_mode=mode,dry_run=dry),'print':lambda *args:None})
-            collect.assert_called_once_with(self.root)
-
-
 if __name__=='__main__':unittest.main()

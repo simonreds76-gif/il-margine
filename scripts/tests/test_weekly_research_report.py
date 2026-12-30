@@ -22,14 +22,6 @@ class WeeklyResearchReportTests(unittest.TestCase):
         guard.start()
         self.addCleanup(guard.stop)
 
-    def test_resumed_most_aces_reports_price_roi_without_betting_alert(self):
-        payload = {"generated_at": "2026-10-28T11:30:00Z", "tennis_most_aces_prices": {"most_aces_direct_1x2_v1": {
-            "eligible_settled": 4, "roi_pct": 12.5, "pnl_units": 0.5}}}
-        with patch.dict(REPORT["tennis_telegram_text"].__globals__, {"most_aces_suspended": lambda: False}):
-            message = REPORT["tennis_telegram_text"](payload)
-        self.assertIn("Most Aces Direct paper: 4 eligible settled", message)
-        self.assertIn("1u paper per eligible selection; no real stake", message)
-
     @staticmethod
     def write_csv(path: Path, rows: list[dict[str, str]]) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -229,9 +221,9 @@ class WeeklyResearchReportTests(unittest.TestCase):
         payload = REPORT["build_payload"]()
         payload["tennis_context_forward"] = {"candidate": {"pending": 0}, "capture": {"status": "CONNECTED"}}
         message = REPORT["tennis_telegram_text"](payload)
-        for label in ("Strict:", "it sends no alerts", "Aces v4", "Astra Volume PAPER ONLY"):
+        for label in ("Strict:", "it sends no alerts", "Old aces/DF record (stopped 30 Dec 2026)", "Astra Volume PAPER ONLY"):
             self.assertIn(label, message)
-        for retired in ("legacy archive", "Spread v1", "Venue ace", "Volume 200", "Full refresh", "Most Aces Direct:"):
+        for retired in ("legacy archive", "Spread v1", "Venue ace", "Volume 200", "Full refresh", "Most Aces", "Aces v4", "SISAL", "ELO REBUILD", "Opponent-return"):
             self.assertNotIn(retired, message)
         self.assertLessEqual(len(message), 4096)
 
@@ -245,12 +237,6 @@ class WeeklyResearchReportTests(unittest.TestCase):
         self.assertTrue(all(len(chunk) <= 4096 for chunk in chunks))
         joined = "\n".join(chunk.split("\n", 1)[1] for chunk in chunks)
         self.assertEqual(joined, message)
-
-    def test_action_board_keeps_small_positive_cohorts_in_research(self) -> None:
-        payload = REPORT["build_payload"]()
-        payload["tennis_props_shadow_decision"].update({"settled": 14, "roi_pct": 30.5})
-        message = REPORT["telegram_text"](payload)
-        self.assertIn("WATCH ONLY: Aces/DF remains provisional; review all evidence gates", message)
 
     def test_fresh_local_snapshot_replaces_stale_hosted_tennis_lanes(self) -> None:
         build_payload = REPORT["build_payload"]

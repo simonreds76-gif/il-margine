@@ -115,11 +115,6 @@ class VerifiedMarkets(unittest.TestCase):
         compared = [{'bookmaker': r['bookmaker'], 'odds': r['selected_odds'], 'captured_at': r['price_captured_at']}
                     for r in (worse, candidate)]
         self.assertEqual(current.alert_rows(report,self.now),[{**candidate, 'compared_prices': compared}])
-        state = {'signal_ids':[f"{candidate['date']}|player a|player b|player a|most_aces_1x2|basel"]}
-        with patch.object(digest.json,'loads',return_value=report),patch.object(Path,'read_text',return_value='{}'):
-            signals=digest.most_aces_signals(candidate['date'],now=self.now)
-        self.assertEqual(len(signals),1)
-        self.assertEqual(digest.new_signals_since_state(signals,state,candidate['date']),[])
         report['matches'][0]['prices'][1]['candidate']['price_captured_at']=(self.now-timedelta(minutes=31)).isoformat()
         self.assertEqual(current.alert_rows(report,self.now),[{**worse, 'compared_prices': compared[:1]}])
 
@@ -181,20 +176,5 @@ class PaperSelection(unittest.TestCase):
     def test_reversed_players_and_integer_line_format_still_one_contract(self):
         rows = self.gate([self.row(),self.row(player='Player B',opponent='Player A',bookmaker='Bet365',line='10.50',over_odds='2.2',value_over_pct='26')])
         self.assertEqual(len(prices.best_total_rows(rows,self.now)),1)
-
-    def test_bookmaker_change_does_not_resend_and_alert_is_paper_only(self):
-        rows = self.gate([self.row(),self.row(bookmaker='Bet365',over_odds='2.2',value_over_pct='26')])
-        with patch.object(digest,'read_csv',return_value=rows):
-            signals = digest.props_signals('2026-10-30',now=self.now)
-        self.assertEqual(len(signals),1)
-        self.assertIn('PAPER ONLY',signals[0].section)
-        self.assertEqual(signals[0].performance_source['bookmaker'],'Bet365')
-        state = {'signal_ids':[digest.signal_id(signals[0])]}
-        rows[0].update(over_odds='2.4',value_over_pct='38')
-        with patch.object(digest,'read_csv',return_value=rows):
-            updated = digest.props_signals('2026-10-30',now=self.now)
-        self.assertEqual(updated[0].performance_source['bookmaker'],'Grosvenor')
-        self.assertEqual(digest.new_signals_since_state(updated,state,'2026-10-30'),[])
-
 
 if __name__=='__main__':unittest.main()
