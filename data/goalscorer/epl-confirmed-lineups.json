@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Zion Suzuki",
         "Matty Cash",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-30T20:15:00+00:00",
       "home_team": "Aston Villa",
       "away_team": "Liverpool",
-      "observed_at": "2026-12-30T19:25:13.030417+00:00",
-      "changed_at": "2026-12-30T19:25:13.030417+00:00",
+      "observed_at": "2026-12-30T19:56:41.785642+00:00",
+      "changed_at": "2026-12-30T19:56:41.785642+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-08e9d188d3cfc40da47187c3",
+        "kickoff_utc": "2026-12-30T20:15:00+00:00",
+        "lineup_fingerprint": "04b3643de54ce9ca1fd1",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "standard",
@@ -1078,9 +1085,9 @@
       }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Christian Walton",
         "Abdoul Ouattara",
@@ -1336,10 +1343,17 @@
       "kickoff_utc": "2026-12-30T20:15:00+00:00",
       "home_team": "Ipswich Town",
       "away_team": "Chelsea",
-      "observed_at": "2026-12-30T19:25:13.030417+00:00",
-      "changed_at": "2026-12-30T19:25:13.030417+00:00",
+      "observed_at": "2026-12-30T19:56:41.785642+00:00",
+      "changed_at": "2026-12-30T19:56:41.785642+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-fc87fe3a2e6f1246df3ca2c0",
+        "kickoff_utc": "2026-12-30T20:15:00+00:00",
+        "lineup_fingerprint": "8ab565b61d8c207f8cf8",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "standard",
