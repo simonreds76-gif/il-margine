@@ -1,5 +1,5 @@
-/** Football paper models on the admin monitor. A replaced model comes off the page; its saved record stays in the repository. */
-export const retiredModelIds = ["team_shots_v4", "team_shots_opponent", "corners_v3"];
+/** Paper models taken off the admin monitor. A replaced model comes off the page; its saved record stays in the repository. */
+export const retiredModelIds = ["team_shots_v4", "team_shots_opponent", "corners_v3", "tennis_astrissimo"];
 
 export const footballPaperModels = [
   {

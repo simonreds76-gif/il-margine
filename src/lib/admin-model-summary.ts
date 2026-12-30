@@ -36,7 +36,7 @@ export function modelRows(sections: unknown, football: unknown): ModelRow[] {
   const context = obj(s.tennis_context_forward);
   rows.push(row("astra", "Astra Volume", "Tennis research", "Forward paper", context.candidate, context.generated_at,
     "Current corrected inputs only. Historical replay and earlier inputs are excluded."));
-  for (const [key, name] of [["tennis_astrissimo", "Astrissimo"], ["tennis_hardcourt_scout", "Hardcourt Scout"]]) {
+  for (const [key, name] of [["tennis_hardcourt_scout", "Hardcourt Scout"]]) {
     const r = obj(s[key]);
     rows.push(row(key, name, "Tennis research", "Forward paper", r, r.generated_at, "Recorded paper selections only. Historical backtests are excluded; no real stake."));
   }
@@ -69,7 +69,7 @@ export function modelRows(sections: unknown, football: unknown): ModelRow[] {
 export type Selection = { model: string; player: string; opponent: string; status: string; kickoff: string | null; odds: number | null; profit: number | null };
 export function savedSelections(sections: unknown): Selection[] {
   const s = obj(sections), result: Selection[] = [];
-  for (const [key, name] of [["tennis_hardcourt_scout", "Hardcourt Scout"], ["tennis_astrissimo", "Astrissimo"]]) {
+  for (const [key, name] of [["tennis_hardcourt_scout", "Hardcourt Scout"]]) {
     const entries = obj(s[key]).selections;
     if (!Array.isArray(entries)) continue;
     for (const entry of entries) {

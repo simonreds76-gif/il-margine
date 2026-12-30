@@ -26,7 +26,7 @@ function date(value: string | null) {
 }
 const recordLinks: Record<string,string> = {
  strict:'model=tennis&view=tennis-strict-archive', volume_200:'model=tennis&view=tennis-volume200-archive',challenger:'model=tennis&view=tennis-challenger-ml-v2-archive',spread_v1:'model=handicaps&view=tennis-spreadv1-archive',
- props:'model=props',gk:'model=saves',gk_fable:'model=saves-fable',team_shots_fable:'model=shots',corners_fable:'model=corners',astra:'model=astra',tennis_astrissimo:'model=astrissimo',tennis_hardcourt_scout:'model=scout',tennis_indoor_paper:'model=indoor',tennis_indoor_expansion:'model=indoor-expansion','aces-v4':'model=aces4'
+ props:'model=props',gk:'model=saves',gk_fable:'model=saves-fable',team_shots_fable:'model=shots',corners_fable:'model=corners',astra:'model=astra',tennis_hardcourt_scout:'model=scout',tennis_indoor_paper:'model=indoor',tennis_indoor_expansion:'model=indoor-expansion','aces-v4':'model=aces4'
 };
 function GoalkeeperBookComparison({ models }: { models: Awaited<ReturnType<typeof readAdminModels>>["goalkeeperRoi"] }) {
   return (

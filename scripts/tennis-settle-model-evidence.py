@@ -286,10 +286,6 @@ def run(code_root, data_root, source, recheck=False):
         from tennis_context_forward import summarize, RELATIVE
         summarize(code_root, output=data_root/RELATIVE)
         checkpoint('astra_volume')
-    if (data_root/'data/tennis-ml-research/astrissimo-v1').exists():
-        from tennis_astrissimo import summarize as summarize_astrissimo, RELATIVE as ASTRISSIMO_RELATIVE
-        summarize_astrissimo(code_root, folder=data_root/ASTRISSIMO_RELATIVE)
-        checkpoint('astrissimo')
     if (data_root/'data/tennis-ml-research/hardcourt-scout-v1/registration.json').exists():
         from tennis_hardcourt_scout import summarize as summarize_scout, RELATIVE as SCOUT_RELATIVE
         summarize_scout(code_root, folder=data_root/SCOUT_RELATIVE)

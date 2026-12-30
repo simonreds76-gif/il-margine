@@ -40,7 +40,7 @@ function familyFor(row: ModelRow): FamilyId {
   if (id.startsWith("player_")) return "player-props";
   if (id.startsWith("team_shots")) return "shots";
   if (id.startsWith("corners")) return "corners";
-  if (["strict","volume_200","provisional_hard","provisional_expansion","astra","tennis_astrissimo","first-return","category-calibration","atp-overlays","grass_bo3","clay_bo3"].includes(id)) return "match";
+  if (["strict","volume_200","provisional_hard","provisional_expansion","astra","first-return","category-calibration","atp-overlays","grass_bo3","clay_bo3"].includes(id)) return "match";
   if (row.group.includes("Football")) return "other-football";
   if (row.group.includes("Tennis")) return "other-tennis";
   return "other";
