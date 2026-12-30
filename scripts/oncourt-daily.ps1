@@ -470,11 +470,6 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $lockHandle = Enter-TennisPriorityLock -RootPath $root
-if (-not $verifiedEmpty) {
-    Log "=== Astrissimo: daily paper record and new selections ==="
-    $astrissimoExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--astrissimo-only") -Label "Astrissimo paper alerts" -TimeoutSeconds 90
-    if ($astrissimoExit -ne 0) { Log "WARNING: Astrissimo paper alerts failed (exit $astrissimoExit)" }
-}
 
 # All selections have been sent. Research may not hold up an on-demand refresh.
 Exit-TaskLock $lockHandle
