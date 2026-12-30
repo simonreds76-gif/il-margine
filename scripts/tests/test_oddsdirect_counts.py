@@ -141,7 +141,7 @@ class Fixtures(unittest.TestCase):
         for changes, reason in (({"kickoff": "2026-12-12T17:30:00Z"}, "fixture_not_matched"),
                                 ({"home": "Brentford", "away": "Fulham"}, "fixture_not_matched"),
                                 ({"competition": "UEFA Champions League"}, "competition_not_modelled"),
-                                ({"captured_at": "2026-12-12T06:40:00Z"}, "stale_read"),
+                                ({"captured_at": "2026-12-12T03:40:00Z"}, "stale_read"),
                                 ({"captured_at": "2026-12-12T10:40:00Z"}, "not_a_pre_match_read"),
                                 ({"captured_at": "nonsense"}, "not_a_pre_match_read")):
             found, skipped = markets(CORNERS, **changes)
@@ -194,8 +194,13 @@ class Merge(unittest.TestCase):
 
     def test_stale_reads_are_reported_not_treated_as_a_failure(self):
         with tempfile.TemporaryDirectory() as folder:
-            late = datetime(2026, 12, 12, 13, 54, tzinfo=timezone.utc)
-            merged, receipt = counts.capture_and_merge([], [TARGET], now=late, path=self.write(folder, CORNERS))
+            late = datetime(2026, 12, 12, 14, 54, tzinfo=timezone.utc)
+            self.assertEqual(counts.capture_and_merge([], [TARGET], now=late, path=self.write(folder, CORNERS))[0], [])    # corners: three hours
+            shots, _ = counts.capture_and_merge([], [TARGET], now=late, path=self.write(folder, SHOTS))
+            self.assertEqual({market["name"] for market in shots[0]["bookmakers"]["Bet365"]}, {"Total Shots Home", "Total Shots Away"})   # team shots: six
+            old = Path(folder) / "old.json"
+            old.write_text(json.dumps({"fixtures": [entry(SHOTS, captured_at="2026-12-12T08:40:00Z")]}))
+            merged, receipt = counts.capture_and_merge([], [TARGET], now=late, path=old)
         self.assertEqual((merged, receipt["status"], receipt["skipped"], receipt["errors"]), ([], "NO_FRESH_MARKETS", {"stale_read": 1}, []))
 
 

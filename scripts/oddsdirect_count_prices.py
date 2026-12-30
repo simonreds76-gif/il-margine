@@ -21,7 +21,8 @@ from pathlib import Path
 from football_grosvenor import target_competition, team_key
 
 SOURCE = 'oddsdirect_bet365'
-MAX_AGE = timedelta(hours=3)        # the trackers take no price older than this
+MAX_AGE = timedelta(hours=6)            # team shots, from 30 Dec 2026 (Simone checks the odds himself before a bet)
+CORNERS_MAX_AGE = timedelta(hours=3)    # corners as before
 LEAGUES = {'England Premier League': 'england-premier-league', 'Italy Serie A': 'italy-serie-a',
            'Spain La Liga': 'spain-la-liga', 'Germany Bundesliga I': 'germany-bundesliga',
            'France Ligue 1': 'france-ligue-1'}
@@ -156,7 +157,7 @@ def normalize(data, now, targets):
         base = {'source': SOURCE, 'source_event_id': str(entry.get('fixture_id')), 'captured_at': entry['captured_at'],
                 'updatedAt': entry['captured_at'], 'settlement_policy': POLICY}
         markets = []
-        corners = corner_lines(rows, skipped)
+        corners = corner_lines(rows, skipped) if now - read <= CORNERS_MAX_AGE else {}
         if corners:
             markets.append({**base, 'name': 'Corners Totals', 'odds': [{'hdp': line, **corners[line]} for line in sorted(corners)]})
         for side, (line, over, under) in team_shot_lines(rows, skipped).items():

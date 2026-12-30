@@ -18,7 +18,7 @@ import sys
 import tempfile
 import urllib.request
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -172,6 +172,54 @@ def other_lines(top, priced, main_keys, config):
     return rows
 
 
+def _team_key(row):
+    """One team in one match, whatever way its row was written."""
+    kickoff = PUB.parse_dt(row.get("kickoff_at") or row.get("kickoff_utc"))
+    if not kickoff or not row.get("team"):
+        return None
+    return PUB.team_fixture_key(kickoff.date().isoformat(), PUB.league_slug(row.get("competition") or row.get("league") or ""),
+                                PUB.clean_display_team(row.get("home_team") or ""), PUB.clean_display_team(row.get("away_team") or ""), row["team"])
+
+
+def still_offered(latest):
+    """Only what each bookmaker showed at its newest read of the team, feed by feed. A line it has moved or taken down since is no
+    longer a bet, and with six hours allowed (30 Dec 2026) an old one would otherwise stay for half a day."""
+    newest = {}
+    for row in latest:
+        scope = (row["bookmaker"], row.get("source"), _team_key(row))
+        newest[scope] = max(newest.get(scope, row["captured_at_dt"]), row["captured_at_dt"])
+    return [row for row in latest if newest[(row["bookmaker"], row.get("source"), _team_key(row))] - row["captured_at_dt"] <= timedelta(minutes=V.MAX_CAPTURE_SKEW_MINUTES)]
+
+
+def tag_reads(candidates, pairs, odds, now, config):
+    """Which two-way read each selection came from, and whether it was the first one we held for that team.
+
+    From 30 Dec 2026 Bet365 is read more often. A team that only reaches 5% on a later read is another kind of bet
+    from one that has it at first sight, so the two are told apart inside one record. Older selections carry no
+    tag and are in neither group: they were a mix of both. Reads too far ahead for any scan to have used them
+    (kick-off within 24 hours, odds up to 6 hours old, so 30 hours) do not count as a first look (Fable)."""
+    reach = timedelta(hours=config["max_kickoff_hours"] + config["max_price_age_hours"])
+    source = {(_team_key(pair["over"]), pair["over"]["bookmaker"]): pair["over"] for pair in pairs}
+    teams, first = {team for team, _ in source}, {}
+    for row in odds:
+        read, team = PUB.parse_dt(row.get("captured_at")), _team_key(row)
+        if team in teams and read and read <= now and PUB.parse_dt(row["kickoff_at"]) - read <= reach:
+            scope = (team, (row.get("bookmaker") or "").strip())
+            first[scope] = min(first.get(scope, read), read)
+    for row in candidates:
+        team = _team_key(row)
+        mine = [(scope, over) for scope, over in source.items() if scope[0] == team
+                and over["bookmaker"] == (row.get("probability_reference_bookmaker") or over["bookmaker"])]
+        if not mine:
+            continue
+        scope, over = min(mine, key=lambda item: item[1]["captured_at_dt"])
+        read, kickoff = over["captured_at_dt"], over["kickoff"]
+        row["read_slot"] = ("line-ups" if kickoff - read <= timedelta(minutes=90) else ("late evening" if read.hour >= 21 else "day before") if read.date() < kickoff.date()
+                            else "morning" if read.hour < 11 else "midday" if read.hour < 15 else "afternoon")
+        row["first_look"] = "yes" if read <= first.get(scope, read) else "no"
+    return candidates
+
+
 def _team_fixture_keys(row):
     """The fixture's lasting identities (a moved date is the same fixture) for this team."""
     return {(*fixture, key(row.get("team"))) for fixture in archive_index(ROOT).keys(row)}
@@ -234,13 +282,16 @@ def telegram_gate(rows):
     Paused when the whole record is at zero or below, and back by itself at +3 units, so it does not flip with every
     match (Fable: a plain zero line would have flipped 8 times in the first 104 bets). Switched off for good by Fable's limits, on
     signals with kick-off from 30 December: at 100 settled the range is all below zero or the odds moved against us;
+    selections from a later Bet365 read stop alone if 200 of them are losing for sure;
     at 200 no profit or fewer wins than break-even; at any time 20 units below the high point. Once such a limit is
     hit it stays off, because it is worked out again from the same bets every run; only a change here turns it on."""
     done = sorted((row for row in rows if SETTLE.is_settled(row) and row.get("result") in ("won", "lost")),
                   key=lambda row: (row["kickoff_utc"], row["pick_id"]))
     pnl = lambda some: sum(float(row["pnl_units"]) for row in some)
     since = [row for row in done if PUB.parse_dt(row["kickoff_utc"]) >= GATE_START]
-    out = dict(settled=len(done), units=round(pnl(done), 2), roi=round(100 * pnl(done) / len(done), 1) if done else None, since_gate=len(since))
+    later = [row for row in since if row.get("first_look") == "no"][:200]
+    out = dict(settled=len(done), units=round(pnl(done), 2), roi=round(100 * pnl(done) / len(done), 1) if done else None, since_gate=len(since),
+               later_reads=not (len(later) == 200 and _range_high(later) < 0))
     total = high = 0.0
     for row in since:
         total += float(row["pnl_units"])
@@ -277,24 +328,27 @@ def _range_high(rows, draws=4000):
     return sorted(means)[int(draws * 0.975)]
 
 
-def signal_text(row):
+def signal_text(row, now=None):
     kickoff, read = _uk(row["kickoff_utc"]), _uk(row["price_captured_at_utc"])
     fair = float(row["model_fair_odds"])
+    hours = (now - PUB.parse_dt(row["price_captured_at_utc"])).total_seconds() / 3600 if now else 0
+    age = f", {hours:.0f} h ago" if hours >= 1 else ""
     return (f"{row['team']} {str(row['side']).capitalize()} {float(row['line']):g} team shots\n"
             f"{row['match']}, {kickoff.day} {kickoff:%b %H:%M}\n"
-            f"{float(row['book_odds']):.2f} {row['bookmaker']} (read {read.day} {read:%b %H:%M}), fair {fair:.2f}, edge {float(row['edge']) * 100:+.0f}%\n"
+            f"{float(row['book_odds']):.2f} {row['bookmaker']} (read {read.day} {read:%b %H:%M}{age}), fair {fair:.2f}, edge {float(row['edge']) * 100:+.0f}%\n"
             f"Take {math.ceil(fair * 105 - 1e-9) / 100:.2f} or more, below that no bet")
 
 
-def messages(rows, gate, limit=3500):
+def messages(rows, gate, now=None, limit=3500):
     """This run's new signals in as few messages as fit, each with the warnings and the record."""
-    head = "PAPER TEST, team shots. Not a tip."
-    foot = ("Count on half the edge shown. If you bet it: 0.25u at most, same line and bookmaker only. "
+    head = "PAPER TEST, team shots. Not a tip. Odds can be up to 6 hours old: check them first."
+    rows = [row for row in rows if gate.get("later_reads", True) or row.get("first_look") != "no"]
+    foot = ("Count on half the edge shown. If you bet it: 0.25u at most. If the odds are below the take price, skip it: no other line or bookmaker instead. "
             "Settled on the bookmaker's own shot count; void rules not checked.\n"
             f"Record since 7 Dec: {gate['settled']} settled, {gate['units']:+.1f}u, ROI {gate['roi']:+.1f}%. Times are UK.")
     out, body = [], ""
     for row in sorted(rows, key=lambda row: (row["kickoff_utc"], -float(row["edge"]))):
-        text = signal_text(row)
+        text = signal_text(row, now)
         if body and len(head) + len(body) + len(text) + len(foot) + 8 > limit:
             out.append(body)
             body = ""
@@ -332,6 +386,7 @@ def notify():
 def summary(rows):
     """The whole record, and the same figures for main lines and for other lines (an untagged older bet was a main line)."""
     out = _record(rows)
+    out["reads"] = {name: _record([row for row in rows if row.get("first_look") == flag]) for name, flag in (("first", "yes"), ("later", "no"))}
     out["line_roles"] = {role: _record([row for row in rows if (row.get("line_role") or "main") == role]) for role in ("main", "other")}
     return out
 
@@ -364,6 +419,7 @@ def main():
     odds = PUB.load_csv(PUB.DEFAULT_TEAM_ODDS)
     fresh, rejected = OPP.fresh_prices(odds, config, now)
     latest = [row for row in PUB.latest_team_shots_odds(fresh, now) if (row.get("bookmaker") or "").strip() in config["bookmakers"]]
+    latest = still_offered(latest)
     pairs = V.paired_rows(latest, OPP.PAIR_FIELDS)
     params = config["parameters"]
     matches = {league: MODEL.load_league(HISTORY, league) for league in config["allowed_leagues"]}
@@ -383,6 +439,7 @@ def main():
         lines_note += f" Match odds: {len(live)} fixtures from this scan's own prices, {len(set(goals) - set(live))} from the public file."
         goals = {**goals, **live}
     candidates, skipped = score_pairs(pairs, leagues, goals, config, latest, team_matcher=matcher)
+    tag_reads(candidates, pairs, odds, now, config)
     club_matches = matcher.counts()
     print(f"Shots Fable club matching ({club_matches['source']}): "
           f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched; "
@@ -404,13 +461,13 @@ def main():
                                   club_matching=club_matches), explanation=explanation)
     print(f"Shots Fable 5.2: {len(ledger)} registered, {payload['prospective']['settled']} settled, {len(new)} new; {len(pairs)} paired markets; "
           + ", ".join(f"{name}={count}" for name, count in sorted(rejected.items())))
-    texts = [text for text in (change_text(before, gate),) if text] + (messages(new, gate) if new and gate["on"] else [])
+    texts = [text for text in (change_text(before, gate),) if text] + (messages(new, gate, now) if new and gate["on"] else [])
     if args.dry_run:
         print("Telegram:", gate, *texts, sep="\n")
         for row in candidates:
             print("  ", row["match"], "|", row["selection"], "@", row["book_odds"], "model", round(float(row["model_mean"]), 2), "edge", round(float(row["edge"]), 3), row["blocked_reason"])
         return
-    extras = [*V.FIELDS, "team_scope", "line_role"]
+    extras = [*V.FIELDS, "team_scope", "line_role", "read_slot", "first_look"]
     SETTLE.write_csv(LEDGER, ledger, extras=extras)
     SETTLE.write_csv(CANDIDATES, candidates, extras=extras)
     STATUS.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf8")
