@@ -1,10 +1,11 @@
 {
-  "generated_at": "2026-12-30T17:55:09Z",
+  "generated_at": "2026-12-30T19:55:03Z",
   "telegram": {
     "settled": 104,
     "units": 4.68,
     "roi": 4.5,
     "since_gate": 0,
+    "later_reads": true,
     "on": true,
     "final": false,
     "why": "in profit"
@@ -29,6 +30,32 @@
     "roi": 0.04502884615384618,
     "true_close_count": 81,
     "mean_clv": 0.01632922222222222,
+    "reads": {
+      "first": {
+        "signals": 0,
+        "settled": 0,
+        "void": 0,
+        "pending": 0,
+        "wins": 0,
+        "losses": 0,
+        "pnl_units": 0,
+        "roi": null,
+        "true_close_count": 0,
+        "mean_clv": null
+      },
+      "later": {
+        "signals": 0,
+        "settled": 0,
+        "void": 0,
+        "pending": 0,
+        "wins": 0,
+        "losses": 0,
+        "pnl_units": 0,
+        "roi": null,
+        "true_close_count": 0,
+        "mean_clv": null
+      }
+    },
     "line_roles": {
       "main": {
         "signals": 71,
@@ -58,14 +85,14 @@
   },
   "history_to": "2026-12-29",
   "latest_scan": {
-    "scored_rows": 0,
-    "scored_fixtures": 0,
+    "scored_rows": 21,
+    "scored_fixtures": 2,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 0,
-      "lookups": 0,
-      "legacy_fallbacks": 0
+      "matched": 78,
+      "lookups": 78,
+      "legacy_fallbacks": 1
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-29. Left out: stale_price=2977."
+  "explanation": "4 fresh paired contracts; 21 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-29. Match odds: 44 fixtures from this scan's own prices, 8 from the public file. Left out: stale_price=1571."
 }
