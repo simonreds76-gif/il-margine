@@ -11,7 +11,7 @@ from functools import lru_cache
 
 import requests
 from tennis_sharp_feed import BUCKET, Store, retry_report_request, utc
-from price_drop_watch import START, object_key
+from price_drop_watch import START, object_key, womens
 from desk_games import market_limit, pairs, remember_first
 
 
@@ -149,7 +149,19 @@ def competition(label):
     return " ".join(p for p in text.split() if p not in ("atp", "challenger", "wta", "125", "125k"))
 
 
+# "M15 Bali", "W35 Pune 2": the archive names an ITF event by its prize level, the price board by the tour ("ITF Men Bali").
+ITF_EVENT = re.compile(r"^\s*(?:[MW]\d+\b|\$?\d+K\b|ITF\b)", re.I)
+
+
+def itf_place(name):
+    place = normal(re.sub(r"^\s*(?:ITF\s+(?:Men|Women)\s+)?(?:\$?\d+K\b|[MW]\d+\b)?(?:\s*\+\s*H\b)?", "", name, flags=re.I))
+    return re.sub(r" [1-9][0-9]?$", "", place).replace(" ", "")
+
+
 def tournament_labels(name):
+    if ITF_EVENT.match(name):
+        # Never a plain city: an ATP or WTA bet must not find an ITF match in the same town.
+        return {"itf " + itf_place(name)}
     exact = competition(name)
     labels = {exact}
     if desk_davis.ARCHIVE.fullmatch(name):
@@ -185,7 +197,7 @@ def same_player(label, player_id, names):
 def round_ids(label, tour):
     rounds = {"groups":{8},"qf":{9},"sf":{10},"final":{12},"q1":{1},"q2":{2},
               "q3":{3},"qualifiers":{1,2,3},"r1":{4},"r2":{5}}
-    if tour == "Challenger":
+    if tour == "Challenger" or tour.startswith("ITF"):
         rounds.update({"r32":{4},"r16":{5}})
     else:
         # A round of 16 is the second, third or fourth round, depending on the size of the draw.
@@ -219,8 +231,8 @@ def bind(ticket, tours, schedule, games, names):
     rounds = round_ids(round_label, ticket["tour"])
     davis_singles = desk_davis.market(ticket["league"]) == "singles"
     united = bool(desk_davis.united_tour(ticket["league"]))
-    womens = ticket["tour"] in ("WTA", "WTA 125")
-    wanted = "davis cup" if davis_singles else "united cup" if united else competition(label)
+    itf = ticket["tour"].startswith("ITF")
+    wanted = "davis cup" if davis_singles else "united cup" if united else "itf " + itf_place(label) if itf else competition(label)
     matches = set()
     for row in [*schedule, *games]:
         tour = tours.get(row["tour_id"])
@@ -231,9 +243,9 @@ def bind(ticket, tours, schedule, games, names):
                 continue
         elif not united and row["round_id"] not in rounds:
             continue
-        if not womens and ("challenger" in tour["name"].casefold()) != (ticket["tour"] == "Challenger"):
+        if not womens(ticket["tour"]) and ("challenger" in tour["name"].casefold()) != (ticket["tour"] == "Challenger"):
             continue
-        first, last = (-3, 13) if ticket["tour"] == "Challenger" else (-9, 15)
+        first, last = (-3, 13) if ticket["tour"] == "Challenger" or itf else (-9, 15)
         if not first <= (day - date.fromisoformat(tour["date"][:10])).days <= last:
             continue
         if wanted not in tournament_labels(tour["name"]):
@@ -280,7 +292,7 @@ def native_outcome(ticket, games, schedule, now):
         return {"result":"Void","score":score,"settled_stake":0,"profit":0}
     label = normal(ticket["league"])
     slam = any(title in label for title in ("australian open","roland garros","french open","wimbledon","us open"))
-    need = 3 if slam and rnd >= 4 and ticket.get("tour") not in ("WTA", "WTA 125") else 2
+    need = 3 if slam and rnd >= 4 and not womens(ticket.get("tour", "")) else 2
     return grade_completed(ticket,score,row["winner_id"]==player,need)
 
 
@@ -393,7 +405,8 @@ def event_data(tickets):
     days = [date.fromisoformat(t["start"][:10]) for t in tickets]
     tours = {r["id"]:r for r in api_rows("oncourt_tours","id,date,name",
              **{"and":f"(date.gte.{min(days)-timedelta(days=16)},date.lte.{max(days)+timedelta(days=9)})"})}
-    wanted = {"davis cup" if desk_davis.market(t["league"]) else "united cup" if desk_davis.UNITED.match(t["league"]) else competition(t["league"].rpartition(" - ")[0])
+    wanted = {"davis cup" if desk_davis.market(t["league"]) else "united cup" if desk_davis.UNITED.match(t["league"])
+              else "itf " + itf_place(t["league"].rpartition(" - ")[0]) if t["tour"].startswith("ITF") else competition(t["league"].rpartition(" - ")[0])
               for t in tickets}
     ids = sorted(i for i,r in tours.items() if tournament_labels(r["name"]) & wanted)
     schedule, games, names = [], [], {}
@@ -599,13 +612,14 @@ def wta_125_result(ticket):
 
 
 WOMENS_ARCHIVE = "presentation/oncourt-women/recent.json"
+WOMENS_ITF_ARCHIVE = "presentation/oncourt-women/recent-itf.json"
 WOMENS_BACKUP_AFTER = timedelta(hours=36)
 
 
-@lru_cache(maxsize=1)
-def womens_archive():
+@lru_cache(maxsize=2)
+def womens_archive(path=WOMENS_ARCHIVE):
     """Recent women's results from our own daily export, saved privately after each verified run, or None."""
-    packet = Store().get(WOMENS_ARCHIVE)
+    packet = Store().get(path)
     if (not isinstance(packet, dict) or packet.get("schema") != 1 or not utc(packet.get("completed_at"))
             or not all(isinstance(packet.get(k), list) for k in ("tours", "games", "voids")) or not isinstance(packet.get("players"), dict)):
         return None
@@ -624,8 +638,9 @@ def womens_archive_result(ticket, packet, now):
 def womens_result(ticket, now=None):
     """Our own archive first. Another scoreboard only when the archive is missing or still silent after a day and a half."""
     now = now or datetime.now(timezone.utc)
+    itf = ticket["tour"].startswith("ITF")
     try:
-        packet = womens_archive()
+        packet = womens_archive(WOMENS_ITF_ARCHIVE) if itf else womens_archive()
         if packet:
             if found := womens_archive_result(ticket, packet, now):
                 return found
@@ -633,6 +648,8 @@ def womens_result(ticket, now=None):
                 return None
     except (requests.RequestException, RuntimeError, KeyError, TypeError, ValueError) as exc:
         print(f"Women's archive unavailable: {type(exc).__name__}.")
+    if itf:  # the other scoreboards do not list ITF
+        return None
     try:
         if ticket["tour"]=="WTA 125":
             return wta_125_result(ticket)
@@ -658,18 +675,18 @@ def settle(store, state, now):
         interval = timedelta(days=1) if now - start > timedelta(days=7) else timedelta(hours=1)
         if last and now - last < interval:
             continue
-        womens = ticket["tour"] in ("WTA", "WTA 125")
-        if womens and now < start:
+        women = womens(ticket["tour"])
+        if women and now < start:
             continue
-        due.setdefault((ticket["start"][:10],womens),{})[mid] = ticket
+        due.setdefault((ticket["start"][:10],women),{})[mid] = ticket
     if not due:
         return
     resolved = defaultdict(dict)
-    for (day,womens), group in due.items():
-        if not womens:
+    for (day,women), group in due.items():
+        if not women:
             tours, schedule, games, names = event_data(list(group.values()))
         for mid,ticket in group.items():
-            if womens:
+            if women:
                 graded = womens_result(ticket)
                 result = None
                 if graded:

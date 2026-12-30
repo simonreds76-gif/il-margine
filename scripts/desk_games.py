@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from fractions import Fraction
 
+from price_drop_watch import CIRCUITS, circuit
+
 PRIOR_ALL_DAY_POLICY = "same-line-over4pp-prematch-limits-shown-v3"
 PRIOR_LINE_POLICY = "same-line-over4pp-prematch-min200usd-v4"
 PRIOR_MATCH_POLICY = "first-match-over4pp-prematch-min200usd-v5"
@@ -166,7 +168,7 @@ def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
     """Keep every board move; reserve the strongest eligible line on a match's first scan."""
     from price_drop_watch import observe
     batch = observe(None, current)
-    batch.update(before=last.get("observed"), policy=ALERT_POLICY, alert_ids=[], compared_by_circuit={"ATP": 0, "WTA": 0})
+    batch.update(before=last.get("observed"), policy=ALERT_POLICY, alert_ids=[], compared_by_circuit=dict.fromkeys(CIRCUITS, 0))
     now = datetime.fromisoformat(current["observed"])
     # None distinguishes a legacy state awaiting verified history from a genuinely new board.
     if opening_book is _USE_SAVED_FIRSTS:
@@ -243,8 +245,7 @@ def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
                 continue
             if code == "winner":
                 batch["compared_pairs"] += 1
-                circuit = "WTA" if row["tour"] in ("WTA", "WTA 125") else "ATP"
-                batch["compared_by_circuit"][circuit] += 1
+                batch["compared_by_circuit"][circuit(row["tour"])] += 1
             for i, price in enumerate(prices):
                 if price >= old["last"][1+i]:
                     continue

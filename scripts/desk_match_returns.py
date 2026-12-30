@@ -10,7 +10,7 @@ from desk_closing import CLOSE, display, display_key
 from desk_games import alert_crossing, match_rank
 from desk_paper_returns import BASE, RETIREMENT_RULE, alert_grade, circuit, selection_key, summary
 from tennis_sharp_feed import Store, retry_report_request, utc
-from price_drop_watch import START
+from price_drop_watch import CIRCUITS, START
 
 ROOT = BASE + "/first-match-v1"
 GROUPS = ("all", "telegram")
@@ -193,7 +193,7 @@ def build(store, now, write=False, since=METHOD_START):
     def counts(t, group):
         return utc(t.get("sent", t["after"]) if group=="telegram" else t["after"]) >= since
 
-    for tour in ("ATP","WTA"):
+    for tour in CIRCUITS:
         closes = store.get(CLOSE+tour.lower()+".json")
         closing = {display_key(r):r["close"] for r in closes["rows"]} if closes else {}
         active = {g:[t for t in locks[g].values() if circuit(t["tour"])==tour and counts(t,g)] for g in GROUPS}

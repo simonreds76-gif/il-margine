@@ -139,10 +139,11 @@ class MatchWinnerTest(unittest.TestCase):
                       "spreads":{"-2.5":{"hdp":-2.5,"home":1.87,"away":1.99}},
                       "totals":{"21.5":{"points":21.5,"over":1.91,"under":1.95}}}})
         board = snap([parent,games,event(203,league_name="WTA Dubai - SF"),
-                      event(204,league_name="ITF Women Paris"),event(205,league_name="WTA Tokyo Doubles")],35)
-        self.assertEqual(set(board["events"]),{"201","203"})
+                      event(204,league_name="ITF Women Paris - R1"),event(205,league_name="WTA Tokyo Doubles")],35)
+        self.assertEqual(set(board["events"]),{"201","203","204"})
         self.assertEqual(board["events"]["201"]["tour"],"WTA 125")
         self.assertEqual(board["events"]["203"]["tour"],"WTA")
+        self.assertEqual(board["events"]["204"]["tour"],"ITF Women")
         markets=board["events"]["201"]["contracts"]
         self.assertEqual(markets["spreads:2.5"]["labels"],["Player A +2.5 games","Player Z -2.5 games"])
         self.assertEqual(markets["spreads:2.5"]["prices"],[1.99,1.87])
@@ -237,13 +238,69 @@ class MatchWinnerTest(unittest.TestCase):
         capped = {"num_0": {"number": 0, "status": "open", "money_line": {"home": 2.3, "away": 1.65}, "meta": {"max_money_line": 250}}}
         board = {"events": [
             event(1), event(2, league_name="WTA Tokyo - R1"), event(3, league_name="United Cup Men Singles"), event(4, league_name="Davis Cup - World Group"),
-            event(5, league_name="ITF Men Antalya - R1", periods=capped), event(6, league_name="ITF Men Antalya - R1"),
-            event(7, league_name="ITF Men Antalya - R1", home="Test Home (Games)", away="Test Away (Games)"),
-            event(8, league_name="ITF Women Doha Doubles - SF"), event(9, league_name="UTR Pro - Round Robin", is_have_odds=False), None]}
+            event(5, league_name="Exhibition Six Kings Slam", periods=capped), event(6, league_name="Exhibition Six Kings Slam"),
+            event(7, league_name="Exhibition Six Kings Slam", home="Test Home (Games)", away="Test Away (Games)"),
+            event(8, league_name="ITF Women Doha - SF"), event(9, league_name="UTR Pro - Round Robin", is_have_odds=False), None]}
         self.assertEqual(pilot.other_tour_summary(board),
-            "Other tours on the board (events/singles/with odds/with max bet): ITF Men Antalya - R1 3/2/2/1; "
-            "ITF Women Doha Doubles - SF 1/0/0/0; UTR Pro - Round Robin 1/1/0/0.")
+            "Other tours on the board (events/singles/with odds/with max bet): Exhibition Six Kings Slam 3/2/2/1; UTR Pro - Round Robin 1/1/0/0.")
         self.assertEqual(pilot.other_tour_summary({}), "Other tours on the board (events/singles/with odds/with max bet): none.")
+
+    def test_itf_singles_are_on_the_board_under_their_own_tour(self):
+        s = snap([event(1, league_name="ITF Men Bali - R16"), event(2, league_name="ITF Women Pune - R16", home="Ann Lee", away="Eva Roy"),
+                  event(3, league_name="ITF Men Bali Doubles - SF"), event(4, league_name="ITF Juniors Bali - R1")], 30)
+        self.assertEqual({k: v["tour"] for k, v in s["events"].items()}, {"1": "ITF Men", "2": "ITF Women"})
+        self.assertEqual((s["excluded"]["non_match_winner_or_placeholder"], s["excluded"]["other_tour"]), (1, 1))
+
+    def test_itf_reaches_telegram_only_from_500_dollars(self):
+        """The same rule as ATP and WTA: the max bet decides, not the tour."""
+        import desk_games
+        def moves(cap):
+            odds = lambda home: {"num_0": {"number": 0, "status": "open", "money_line": {"home": home, "away": 1.65}, "meta": {"max_money_line": cap}}}
+            first = snap([event(1, league_name="ITF Men Bali - R16", periods=odds(2.3))], 60)
+            state, _ = pilot.advance({}, first, track_first=False)
+            desk_games.compare({}, first, state, set())
+            second = snap([event(1, league_name="ITF Men Bali - R16", periods=odds(2.0))], 45)
+            state2, _ = pilot.advance(state, second, track_first=False)
+            batch = desk_games.compare(state, second, state2, set())
+            self.assertEqual(batch["compared_by_circuit"], {"ATP": 0, "WTA": 0, "ITF": 1})
+            return batch["moves"], desk_games.alert_moves(batch)
+        seen, sent = moves(450)
+        self.assertEqual((len(seen), sent), (1, []))
+        seen, sent = moves(500)
+        self.assertEqual([(m["tour"], m["selection"]) for m in sent], [("ITF Men", "Test Home")])
+        text = watch.roundup_text(sent, "2026-11-19T10:00:00Z")
+        self.assertIn("\nITF\n", text)
+        self.assertIn("ITF Men Bali - R16", text)
+
+    def test_itf_bets_settle_only_from_the_same_itf_event(self):
+        from drop_desk_history import mens_grade, tournament_labels
+        now, names = pilot.utc("2027-01-20T00:00:00Z"), {1: "player one", 2: "player two"}
+        def grade(league, name, rnd=5, tour="ITF Men", played="2027-01-06"):
+            games = [{"tour_id": 5, "round_id": rnd, "winner_id": 1, "loser_id": 2, "result": "6-3 6-4", "date": played}]
+            ticket = dict(tour=tour, league=league, player="Player One", opponent="Player Two", start="2027-01-06T09:00:00Z")
+            return (mens_grade(ticket, {5: {"name": name, "date": "2027-01-04"}}, [], games, names, now) or {}).get("result")
+        self.assertEqual(grade("ITF Men Bali - R16", "M15 Bali"), "Won")
+        self.assertEqual(grade("ITF Men Bali - R16", "M25 Bali 12"), "Won")
+        self.assertEqual(grade("ITF Men Sharm El Sheikh - R16", "M15 Sharm ElSheikh 3"), "Won")
+        self.assertEqual(grade("ITF Men M25 Bali - R1", "M25+H Bali", rnd=4), "Won")
+        for wrong in ((("ITF Men Bali - R16", "Bali Challenger"), {}), (("ITF Men Bali - R16", "Bali Open - Bali"), {}),
+                      (("ATP Bali - R16", "M15 Bali"), {"tour": "ATP"}), (("ATP Challenger Bali - R16", "M15 Bali"), {"tour": "Challenger"}),
+                      (("ITF Men Bali - R16", "M15 Monastir"), {}), (("ITF Men Bali - R16", "M15 Bali"), {"rnd": 4}),
+                      (("ITF Men Bali - R16", "M15 Bali"), {"played": "2027-01-09"})):
+            self.assertIsNone(grade(*wrong[0], **wrong[1]), wrong)
+        self.assertFalse(tournament_labels("W35 Pune") & tournament_labels("Pune Open - Pune"))
+
+    def test_itf_women_settle_from_their_own_file_and_nowhere_else(self):
+        import drop_desk_history as history
+        now = pilot.utc("2027-01-20T00:00:00Z")
+        packet = {"schema": 1, "completed_at": "2027-01-19T10:00:00Z", "voids": [], "players": {"1": "Ann Lee", "2": "Eva Roy"},
+                  "tours": [{"id": 7, "name": "W35 Pune", "date": "2027-01-04"}],
+                  "games": [{"tour_id": 7, "round_id": 5, "winner_id": 2, "loser_id": 1, "result": "7-5 6-2", "date": "2027-01-06"}]}
+        ticket = dict(tour="ITF Women", league="ITF Women Pune - R16", player="Ann Lee", opponent="Eva Roy", start="2027-01-06T05:00:00Z")
+        with patch.object(history, "womens_archive", side_effect=lambda path=history.WOMENS_ARCHIVE: packet if path == history.WOMENS_ITF_ARCHIVE else None), \
+                patch.object(history, "wta_scoreboard", side_effect=AssertionError("not for ITF")):
+            self.assertEqual(history.womens_result(ticket, now)[1]["result"], "Lost")
+            self.assertIsNone(history.womens_result({**ticket, "league": "ITF Women Delhi - R16"}, now))
 
     def test_united_cup_singles_settle_from_their_own_results(self):
         from drop_desk_history import mens_grade, wta_result
@@ -461,7 +518,7 @@ class BoardSummaryTests(unittest.TestCase):
 
     def test_board_without_open_prices_names_the_reason(self):
         closed = event(periods={"num_0": {"number": 0, "status": "closed", "money_line": {"home": 2.3, "away": 1.65}}})
-        line = pilot.board_summary(snap([closed, event(101, league_name="ITF Women")], 30))
+        line = pilot.board_summary(snap([closed, event(101, league_name="Exhibition X")], 30))
         self.assertIn("2 events received; 0 priced pre-match", line)
         self.assertIn("other_tour 1", line)
         self.assertIn("unavailable_or_unverified_market 1", line)

@@ -27,6 +27,8 @@ def next_programme(latest, moved, day, matches, checked, retained=False):
     for metric, rows in (("odds", ((r["fixture"],r) for r in latest["events"].values())), ("drops", moved.items())):
         for uid,row in rows:
             start = utc(row["start"])
+            if row["tour"].startswith("ITF"):  # no official calendar to compare with
+                continue
             if start is None or start.date() != day:
                 continue
             if metric == "odds" and row.get("verified_until") and utc(row["verified_until"]) <= utc(latest["observed"]):
@@ -175,6 +177,8 @@ def coverage(events, failed, latest, moved):
             for a,b in published or []:
                 if a and b: pair_index[e["tour"],tuple(sorted((a,b)))].add((day,key))
     def count(uid, row, metric):
+        if row["tour"].startswith("ITF"):
+            return
         tour = "WTA" if row["tour"].startswith("WTA") else "ATP"
         day = row["start"][:10]
         pair=tuple(sorted(folded(row[k]) for k in ("home","away")))

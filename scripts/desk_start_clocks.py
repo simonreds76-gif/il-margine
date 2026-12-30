@@ -92,6 +92,9 @@ def refresh_clocks(tickets, config, saved, now):
         # Individual first-point directories cannot establish a country tie start.
         if desk_davis.market(t.get("league", "")) == "tie":
             continue
+        # Neither directory lists ITF matches, and each lookup takes one of the three places of a run.
+        if t["tour"].startswith("ITF"):
+            continue
         key=t["fixture"]
         scheduled=utc(t["start"])
         if key in saved["clocks"] or key in config["clocks"] or not scheduled<=now<scheduled+timedelta(days=14):

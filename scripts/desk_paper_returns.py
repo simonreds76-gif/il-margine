@@ -8,17 +8,13 @@ import math
 from desk_games import FINAL_HOUR, market_limit, meets_usd_floor, pairs
 from drop_desk_history import mens_grade, event_data, outcome, rows, womens_result
 from tennis_sharp_feed import Store, advance, utc
-from price_drop_watch import MAX_GAP, START
+from price_drop_watch import CIRCUITS, MAX_GAP, START, circuit, womens
 
 BASE = "presentation/drop-paper-v1"
 FIRST_DAY = "2026-11-20"
 RETIREMENT_RULE = "moneyline-first-completed-set-v1"
 RULES = (("all4", 4, False), ("all45", 4.5, False),
          ("late4", 4, True), ("late45", 4.5, True))
-
-
-def circuit(tour):
-    return "WTA" if tour in ("WTA", "WTA 125") else "ATP"
 
 
 def advance_paper(state, snapshot):
@@ -131,12 +127,12 @@ def grade_due(tickets, now):
         interval = timedelta(hours=24 if now - utc(t["start"]) > timedelta(days=7) else 1)
         if previous and now - previous < interval:
             continue
-        by_group[t["start"][:10], circuit(t["tour"])].append(t)
-    for (day, tour), group in by_group.items():
-        if tour != "WTA":
+        by_group[t["start"][:10], womens(t["tour"])].append(t)
+    for (_, women), group in by_group.items():
+        if not women:
             tours, schedule, games, names = event_data(group)
         for t in group:
-            if tour == "WTA":
+            if women:
                 matched = womens_result(t)
                 grade = None
                 if matched:
@@ -165,7 +161,7 @@ def summary(tickets):
 def publish_day(store, day, ledger):
     tickets = list(ledger["tickets"].values())
     report = {"day":day, "through":ledger["through"], "scans":ledger["scans"], "circuits":{}}
-    for tour in ("ATP", "WTA"):
+    for tour in CIRCUITS:
         group = [t for t in tickets if circuit(t["tour"]) == tour]
         report["circuits"][tour] = {"coveredScans":ledger["covered"].get(tour,0),
                                     "rules":{r:summary([t for t in group if t["rule"] == r]) for r,_,_ in RULES}}
@@ -178,14 +174,15 @@ def performance_report(days):
     """Aggregate the independent paper controls from daily counts and settled units."""
     report = {"firstDay":FIRST_DAY, "through":max((r["through"] for r in days.values()), default=""), "circuits":{}}
     fields = ("entries","won","lost","halfWon","halfLost","pushes","voids","pending","stake","net")
-    for circuit_name in ("ATP", "WTA"):
+    for circuit_name in CIRCUITS:
         def blank():
             return {rule:{**dict.fromkeys(fields,0), "roi":None} for rule in ("all4","late4")}
         life, months = blank(), {}
         first_day = None
         for day, record in sorted(days.items()):
-            data = record["circuits"][circuit_name]
-            if not data["coveredScans"]:
+            # Days saved before a board began do not have it.
+            data = record["circuits"].get(circuit_name)
+            if not data or not data["coveredScans"]:
                 continue
             if first_day is None:
                 first_day = day
@@ -296,7 +293,7 @@ def rolling_report(days, end, through):
         return {"selection":t["selection"],"fixture":t["player"]+" vs "+t["opponent"],
                 "league":t["league"],"at":at,"odds":odds,"result":t.get("result","Pending"),"sent":sent}
     reports = {}
-    for tour in ("ATP","WTA"):
+    for tour in CIRCUITS:
         paper, alerts, paper_rows, alert_rows = [], [], [], []
         for key,t in tickets.items():
             if circuit(t["tour"]) == tour and start <= t["after"][:10] <= end:

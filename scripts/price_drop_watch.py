@@ -11,6 +11,18 @@ START = datetime(2026, 11, 19, 12, 31, tzinfo=timezone.utc)
 MAX_GAP = timedelta(minutes=40)
 
 
+# The desk's boards. ITF has its own, so its thin markets never blur the ATP and WTA records.
+CIRCUITS = ("ATP", "WTA", "ITF")
+
+
+def circuit(tour):
+    return "ITF" if tour.startswith("ITF") else "WTA" if tour in ("WTA", "WTA 125") else "ATP"
+
+
+def womens(tour):
+    return tour in ("WTA", "WTA 125", "ITF Women")
+
+
 def instant(stamp):
     return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(timezone.utc)
 
@@ -107,9 +119,9 @@ def format_limit(limit):
 
 def roundup_text(moves, observed):
     stamp=instant(observed).strftime("%d %b %H:%M UTC")
-    def circuit(move):
-        return "WTA" if move.get("tour") in ("WTA", "WTA 125") else "ATP"
-    ordered=sorted(moves,key=lambda m:(circuit(m),m["start"],m["league"],m["event_id"],m["player"]))
+    def board(move):
+        return circuit(move.get("tour") or "ATP")
+    ordered=sorted(moves,key=lambda m:(CIRCUITS.index(board(m)),m["start"],m["league"],m["event_id"],m["player"]))
     noun="price drop" if len(ordered)==1 else "price drops"
     from desk_games import ALERT_POLICY, PRIOR_ALL_DAY_POLICY, PRIOR_LINE_POLICY, PRIOR_MATCH_POLICY, PRIOR_PREMATCH_500_POLICY, PRIOR_TWO_HOUR_POLICY
     all_day_policies = (PRIOR_ALL_DAY_POLICY, PRIOR_LINE_POLICY, PRIOR_MATCH_POLICY, PRIOR_PREMATCH_500_POLICY)
@@ -121,11 +133,11 @@ def roundup_text(moves, observed):
     elif ordered and all(m.get("alert_policy") in all_day_policies for m in ordered):
         title = "Pre-match tennis moves"
     lines=[f"Il Margine · {title} | {stamp}",f"{len(ordered)} observed {noun}",""]
-    has_wta = any(circuit(m) == "WTA" for m in ordered)
+    named = any(board(m) != "ATP" for m in ordered)
     previous = None
     for m in ordered:
-        group = circuit(m)
-        if has_wta and group != previous:
+        group = board(m)
+        if named and group != previous:
             lines.append(group)
             previous = group
         start, earlier, detected = (instant(m[key]) for key in ("start", "before", "after"))
