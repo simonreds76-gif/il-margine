@@ -1,11 +1,11 @@
 {
-  "observed_at": "2026-12-29T09:58:31.746377+00:00",
-  "window_start": "2026-12-08T00:00:00+00:00",
+  "observed_at": "2026-12-30T09:57:21.502646+00:00",
+  "window_start": "2026-12-09T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "7b348c7815c83dcf47b5236e0a7d0a283dcaa19b18dda12b4255ac4d61887576",
+      "sha256": "7afa09d136aa30ec8c0203c50967d268bda82555419af4c61fc563f1caf1f996",
       "days": {
         "20261212": {
           "observed_at": "2026-12-14T09:57:15.736410+00:00",
@@ -440,9 +440,54 @@
           ]
         },
         "20261229": {
-          "observed_at": "2026-12-29T09:58:31.746377+00:00",
+          "observed_at": "2026-12-30T09:57:21.502646+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261229&limit=1000",
-          "sha256": "cfdcb86848d7fbf70ece2c3b34cb6aa4f5bddeaa414694fbb21961f9970f5b0e",
+          "sha256": "cad2feca9351abb96c64491a5dbba0e7f0a31eb5347348a6603ba478ff3699f8",
+          "complete_day": true,
+          "empty_calendar_day": false,
+          "completed": [
+            {
+              "date": "2026-12-29",
+              "league": "epl",
+              "event_id": "401879190",
+              "kickoff": "2026-12-29T19:30:00+00:00",
+              "home_team": "Hull City",
+              "home_goals": 0,
+              "home_id": "306",
+              "away_team": "Leeds United",
+              "away_goals": 5,
+              "away_id": "357"
+            },
+            {
+              "date": "2026-12-29",
+              "league": "epl",
+              "event_id": "401879186",
+              "kickoff": "2026-12-29T19:30:00+00:00",
+              "home_team": "Tottenham Hotspur",
+              "home_goals": 1,
+              "home_id": "367",
+              "away_team": "Brighton & Hove Albion",
+              "away_goals": 1,
+              "away_id": "331"
+            },
+            {
+              "date": "2026-12-29",
+              "league": "epl",
+              "event_id": "401879192",
+              "kickoff": "2026-12-29T20:15:00+00:00",
+              "home_team": "Everton",
+              "home_goals": 0,
+              "home_id": "368",
+              "away_team": "Manchester City",
+              "away_goals": 0,
+              "away_id": "382"
+            }
+          ]
+        },
+        "20261230": {
+          "observed_at": "2026-12-30T09:57:21.502646+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230&limit=1000",
+          "sha256": "6f729ffb0a061cf39016796f9ae27e18aaf06aa63369d90c426dda23906f0af3",
           "complete_day": false,
           "empty_calendar_day": false,
           "completed": []
@@ -1648,13 +1693,49 @@
           "away_team": "Arsenal",
           "away_goals": 1,
           "away_id": "359"
+        },
+        {
+          "date": "2026-12-29",
+          "league": "epl",
+          "event_id": "401879190",
+          "kickoff": "2026-12-29T19:30:00+00:00",
+          "home_team": "Hull",
+          "home_goals": 0,
+          "home_id": "306",
+          "away_team": "Leeds United",
+          "away_goals": 5,
+          "away_id": "357"
+        },
+        {
+          "date": "2026-12-29",
+          "league": "epl",
+          "event_id": "401879186",
+          "kickoff": "2026-12-29T19:30:00+00:00",
+          "home_team": "Tottenham Hotspur",
+          "home_goals": 1,
+          "home_id": "367",
+          "away_team": "Brighton & Hove Albion",
+          "away_goals": 1,
+          "away_id": "331"
+        },
+        {
+          "date": "2026-12-29",
+          "league": "epl",
+          "event_id": "401879192",
+          "kickoff": "2026-12-29T20:15:00+00:00",
+          "home_team": "Everton",
+          "home_goals": 0,
+          "home_id": "368",
+          "away_team": "Manchester City",
+          "away_goals": 0,
+          "away_id": "382"
         }
       ]
     },
     "serie-a": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard",
-      "sha256": "d660932b7fbe7a87c140cbed5f9d3e681b22cccf011aa12e370ab65f55b99c49",
+      "sha256": "726ea6e3127ce7a00c504101410639cbe5a42bd8448cd6d12fb56881849f0462",
       "days": {
         "20261211": {
           "observed_at": "2026-12-13T22:26:20.219352+00:00",
@@ -3046,7 +3127,7 @@
     "la-liga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard",
-      "sha256": "8199f5cea86500694093bca91fd18d82107c6a66e161588ec6801a3af985cf6c",
+      "sha256": "0e70aab916d15c88e65beff05fc88020802608992569a24f2e98787d9272f942",
       "days": {
         "20261209": {
           "observed_at": "2026-12-11T01:37:34.697797+00:00",
@@ -4375,7 +4456,7 @@
     "bundesliga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard",
-      "sha256": "f4cfb915c06021a8623b48d729f1c589f5e7bf62db4bef1c677f8626a6d950ec",
+      "sha256": "f370c73b3d1f93a496a58023390c0c79cc97ae7546777a9d34027de0f1414b05",
       "days": {
         "20261211": {
           "observed_at": "2026-12-13T22:26:20.219352+00:00",
@@ -5518,7 +5599,7 @@
     "ligue-1": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
-      "sha256": "fb159d7192df5f7565a99174910b9bdff1362e3e9ec246c82ba5dadf380a8e59",
+      "sha256": "6813038d47fae96d65c50fb39f5dc9360b3582901a0600d31adfa5e1b4ba45ad",
       "days": {
         "20261211": {
           "observed_at": "2026-12-13T22:26:20.219352+00:00",
