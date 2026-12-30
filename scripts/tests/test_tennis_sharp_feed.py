@@ -232,6 +232,19 @@ class MatchWinnerTest(unittest.TestCase):
         self.assertEqual(pilot.team_event_summary(board), "Team events on the board: United Cup X 2.")
         self.assertEqual(pilot.team_event_summary({}), "Team events on the board: none.")
 
+    def test_log_names_the_tours_the_desk_leaves_out(self):
+        """What a tour is called, how many are singles match winners, and how many of those have odds and a max bet."""
+        capped = {"num_0": {"number": 0, "status": "open", "money_line": {"home": 2.3, "away": 1.65}, "meta": {"max_money_line": 250}}}
+        board = {"events": [
+            event(1), event(2, league_name="WTA Tokyo - R1"), event(3, league_name="United Cup Men Singles"), event(4, league_name="Davis Cup - World Group"),
+            event(5, league_name="ITF Men Antalya - R1", periods=capped), event(6, league_name="ITF Men Antalya - R1"),
+            event(7, league_name="ITF Men Antalya - R1", home="Test Home (Games)", away="Test Away (Games)"),
+            event(8, league_name="ITF Women Doha Doubles - SF"), event(9, league_name="UTR Pro - Round Robin", is_have_odds=False), None]}
+        self.assertEqual(pilot.other_tour_summary(board),
+            "Other tours on the board (events/singles/with odds/with max bet): ITF Men Antalya - R1 3/2/2/1; "
+            "ITF Women Doha Doubles - SF 1/0/0/0; UTR Pro - Round Robin 1/1/0/0.")
+        self.assertEqual(pilot.other_tour_summary({}), "Other tours on the board (events/singles/with odds/with max bet): none.")
+
     def test_united_cup_singles_settle_from_their_own_results(self):
         from drop_desk_history import mens_grade, wta_result
         now, start = pilot.utc("2027-01-03T00:00:00Z"), "2027-01-01T02:00:00Z"

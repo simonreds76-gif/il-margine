@@ -159,6 +159,9 @@ def event_tournament(event):
     return hints
 
 
+NOT_SINGLES = r"doubles|outright|special|\(games\)|\(sets\)|/|\btbd\b|winner of|^qualifier$"
+
+
 def board_rows(board, observed):
     if not isinstance(board, dict) or str(board.get("sport_id")) != "2" or not isinstance(board.get("events"), list):
         raise ValueError("Missing full tennis board")
@@ -190,7 +193,7 @@ def board_rows(board, observed):
             counts["united_cup_unclear"] += 1
             continue
         if (len(set(n.casefold() for n in names)) != 2 or not all(names)
-                or re.search(r"doubles|outright|special|\(games\)|\(sets\)|/|\btbd\b|winner of|^qualifier$", " ".join([league, *names]), re.I)
+                or re.search(NOT_SINGLES, " ".join([league, *names]), re.I)
                 or (davis != "tie" and any(" & " in n for n in [league, *names]))
                 or any(re.fullmatch(r"(?:qualifier|bye|q\d?|-)", n, re.I) for n in names)):
             counts["non_match_winner_or_placeholder"] += 1
@@ -330,6 +333,29 @@ def limit_value_summary(board):
     meta_text = ", ".join(f"{k} {usable[k]}/{n}" for k, n in sorted(sent.items())) or "none"
     return (f"Tennis sharp feed usable limits: meta {meta_text}; spreads lines with max {lines['spreads'][0]}/{lines['spreads'][1]}; "
             f"totals lines with max {lines['totals'][0]}/{lines['totals'][1]}.")
+
+def other_tour_summary(board):
+    """Names and counts of the tours the desk leaves out. No players, no odds: what we could still add, and how well it is priced."""
+    events = board.get("events") if isinstance(board, dict) else None
+    found = {}
+    for e in events if isinstance(events, list) else []:
+        league = str(e.get("league_name") or "").strip() if isinstance(e, dict) else ""
+        if not league or re.match(r"^(ATP|WTA)(?:\s|$)", league, re.I) or desk_davis.DAVIS.match(league) or desk_davis.UNITED.match(league):
+            continue
+        row = found.setdefault(league[:80], [0, 0, 0, 0])
+        row[0] += 1
+        if re.search(NOT_SINGLES, " ".join([league, str(e.get("home")), str(e.get("away"))]), re.I):
+            continue
+        row[1] += 1
+        p0 = (e.get("periods") or {}).get("num_0") or {}
+        line = p0.get("money_line") or {}
+        if e.get("is_have_odds") is not True or not quote(line.get("home")) or not quote(line.get("away")):
+            continue
+        row[2] += 1
+        row[3] += any(valid_limit_amount(raw) for raw in (line.get("max"), (p0.get("meta") or {}).get("max_money_line")))
+    listed = "; ".join(f"{k} {'/'.join(map(str, v))}" for k, v in sorted(found.items())[:60]) or "none"
+    return f"Other tours on the board (events/singles/with odds/with max bet): {listed}."
+
 
 def team_event_summary(board):
     """Names and counts of team events, so the log shows how the feed spells one before it is needed."""
@@ -642,6 +668,7 @@ def run():
         print(limit_field_summary(board))
         print(limit_value_summary(board))
         print(team_event_summary(board))
+        print(other_tour_summary(board))
         record_schedule_checks(store, last, snap)
         if not store.put("snapshots/"+path,snap): snap=store.get("snapshots/"+path)
     else:
