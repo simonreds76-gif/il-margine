@@ -455,9 +455,18 @@
     "15076272884798759125": "2026-12-29",
     "13585963151782109871": "2026-12-29"
   },
-  "updated_at": "2026-12-30T20:54:21.166176+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-30T21:25:06.151805+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "10469213646701323323",
+      "reason": "No verified penalty source for Sunderland at Manchester United"
+    },
+    {
+      "match_id": "3200218700253428799",
+      "reason": "No verified penalty source for Arsenal at Fulham"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20313,7 +20322,7 @@
         "status": {
           "utcTime": "2026-12-30T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -20321,7 +20330,13 @@
       "report_key": "3200218700253428799",
       "state": "pending",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
-      "pending_since": "2026-12-30T00:38:46.637370+00:00"
+      "pending_since": "2026-12-30T00:38:46.637370+00:00",
+      "last_attempt": "2026-12-30T21:25:06.151805+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Arsenal at Fulham",
+      "next_attempt": "2026-12-30T22:25:06.151805+00:00"
     },
     "10469213646701323323": {
       "league": "epl",
@@ -20339,7 +20354,7 @@
         "status": {
           "utcTime": "2026-12-30T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -20347,7 +20362,21 @@
       "report_key": "10469213646701323323",
       "state": "pending",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
-      "pending_since": "2026-12-30T00:38:46.637370+00:00"
+      "pending_since": "2026-12-30T00:38:46.637370+00:00",
+      "last_attempt": "2026-12-30T21:25:06.151805+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "bruno fernandes",
+          25,
+          0,
+          "missed"
+        ]
+      ],
+      "reason": "No verified penalty source for Sunderland at Manchester United",
+      "next_attempt": "2026-12-30T22:25:06.151805+00:00"
     },
     "13022862380289952352": {
       "league": "epl",
@@ -21400,7 +21429,7 @@
     },
     "20261224": {
       "ok": true,
-      "checked_at": "2026-12-30T17:59:33.248760+00:00",
+      "checked_at": "2026-12-30T21:25:06.151805+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21447,7 +21476,7 @@
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T20:54:21.166176+00:00",
+      "checked_at": "2026-12-30T21:25:06.151805+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21458,7 +21487,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T20:54:21.166176+00:00",
+      "checked_at": "2026-12-30T21:25:06.151805+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
