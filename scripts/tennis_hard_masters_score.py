@@ -21,6 +21,9 @@ The join, for each book and match of a counted tournament:
            suspended and both OnCourt ids exact. "first": the first such run (shown apart).
   forecast the newest saved forecast written before that run and trained only on results known before it. The
            clock is the run, because the price was on offer at the run. (The soft-book test keeps its own clock.)
+  draw     a finished draw stays in the forecast files for days, so two players can sit in last week's draw and in
+           this week's at once. The match belongs to the tournament that holds its result. With no result yet and
+           two counted draws: left out, counted, never guessed.
   bet      one per match: the side whose chance x price - 1 is at or above the floor with its price inside the
            band; if both, the higher value. Flat one unit. Retirement or walkover: void.
            A listed match with no result three days after its tournament's final was not played: void.
@@ -29,7 +32,8 @@ The join, for each book and match of a counted tournament:
 
 Every run writes <out>/coverage.json with counts only. Money and probability numbers are written only with
 --reveal, and only when a registered look is due: three days after the date of the named event's final in the
-results. Each look is logged in <out>/looks.jsonl and cannot be repeated.
+results. A look counts the tournaments up to its named event, however late it is taken. It is refused, and not
+spent, when no sharp capture was read around one of them. Each look is logged in <out>/looks.jsonl and cannot be repeated.
 
   python scripts/tennis_hard_masters_score.py --prices <folder> --forecasts <folder> --results <oncourt folder>
       --rules <private json> --out <private folder> [--sharp <csv or json of the sharp book's captures>] [--reveal]
@@ -254,7 +258,7 @@ def target_tours(tours, rules):
             want = rules.get(key) or {}
             if (sb._int(row.get('rank')) == want.get('rank') and sb._int(row.get('court_id')) == want.get('court_id')
                     and any(n.lower() in str(row.get('name') or '').lower() for n in want.get('names', []))):
-                out[tour_id] = {'kind': kind, 'name': str(row.get('name') or ''), 'year': year}
+                out[tour_id] = {'kind': kind, 'name': str(row.get('name') or ''), 'year': year, 'date': str(row.get('date') or '')[:10]}
     return out
 
 
@@ -313,6 +317,19 @@ def matches(entries, start_days):
             if entry is not None:
                 group.append(entry)
     return out
+
+
+def draws_by_pair(results):
+    out = defaultdict(set)
+    for tour_id, lo, hi in results:
+        out[(lo, hi)].add(tour_id)
+    return out
+
+
+def played_in(draws, results, lo, hi, start):
+    """The one tournament that holds this match's result, counted or not, or None. Only says which event it was, never who won."""
+    found = [t for t in draws.get((lo, hi), ()) if sb.settle(results, t, lo, hi, start)['status'] in ('completed', 'retired', 'walkover')]
+    return found[0] if len(found) == 1 else None
 
 
 def pick_forecast(files, lo, hi, run, start, tours):
@@ -422,7 +439,7 @@ def summary(rows, rules, bet='bet', profit='profit'):
 def join(entries, files, results, events, tours, names, rules):
     """Rows for every book, price choice and counted match, plus what was left out and why (one count per book and match)."""
     wanted = {pair for item in files for pair, rows in item['pairs'].items() if any(sb._int(r['tour_id']) in tours for r in rows)}
-    index, rows, left_out = index_events(events), [], defaultdict(Counter)
+    index, draws, rows, left_out = index_events(events), draws_by_pair(results), [], defaultdict(Counter)
     for group in matches(entries, rules['start_days']):
         head = group[-1]
         book, lo, hi = head['bookmaker'], head['lo'], head['hi']
@@ -434,13 +451,17 @@ def join(entries, files, results, events, tours, names, rules):
             left_out[book][why] += 1
             continue
         start = event['start']
+        home = played_in(draws, results, lo, hi, start)
+        if home is not None and home not in tours:
+            continue                                               # another event's match; the pair is only left over in a counted draw
+        own = tours if home is None else {home: tours[home]}
         before = [e for e in group if e['run'] < start]
         if not before:
             left_out[book]['no_price_before_start'] += 1
             continue
         reasons = []
         for which, entry in (('last', before[-1]), ('first', before[0])):
-            found = pick_forecast(files, lo, hi, entry['run'], start, tours)
+            found = pick_forecast(files, lo, hi, entry['run'], start, own)
             if found['status'] != 'matched' or found['p_model'] is None:
                 reasons.append(found['status'] if found['status'] != 'matched' else 'no_forecast')
                 continue
@@ -537,6 +558,19 @@ def looks_due(over, tours, rules, logged):
     return due
 
 
+def look_tours(look, tours):
+    """The counted tournaments of a look: every one listed up to its named event, so a look taken late reads nothing newer."""
+    last = max(v['date'] for v in tours.values() if v['kind'] == 'primary' and v['year'] == look['year'] and look['after'].lower() in v['name'].lower())
+    return {t: v for t, v in tours.items() if v['date'] <= last}
+
+
+def unread(tours, events):
+    """Names of counted tournaments with no sharp capture around them: the read failed, so nothing may be scored yet."""
+    days = [e['start'].date() for e in events]
+    span = lambda v: [date.fromisoformat(v['date']) + timedelta(days=n) for n in FETCH_DAYS]
+    return sorted(f"{v['name']} {v['year']}" for v in tours.values() if v['kind'] == 'primary' and not any(span(v)[0] <= d <= span(v)[1] for d in days))
+
+
 def take_look(look, rows, rules):
     """The numbers of one look. A failure look under its bet count opens nothing."""
     mine = [r for r in rows if is_primary(r, rules)]
@@ -587,15 +621,20 @@ def run(*, prices, forecasts, results, rules, out, sharp, reveal=False, now=None
         return report
     if not due:
         raise LookNotDue('no registered look is due; counts are in coverage.json')
+    missing = unread({t: v for look in due for t, v in look_tours(look, tours).items()}, events)
+    if missing:
+        raise LookNotDue(f"no sharp captures were read for {', '.join(missing)}; nothing is scored and no look is spent")
     report['look'] = {}
     for look in due:
-        result = take_look(look, rows, rules)
+        counted = look_tours(look, tours)
+        part = [r for r in rows if r['tour_id'] in counted]
+        result = take_look(look, part, rules)
         stamp = now.replace(microsecond=0).isoformat()
         if 'primary' in result:
             text = io.StringIO()
             writer = csv.DictWriter(text, fieldnames=LEDGER, extrasaction='ignore', lineterminator='\n')
             writer.writeheader()
-            writer.writerows(rows)
+            writer.writerows(part)
             sb._atomic(out / f"look-{look['name']}-ledger.csv", text.getvalue().encode())
         sb._atomic(out / f"look-{look['name']}.json", json.dumps(dict(result, look=look['name'], at=stamp), indent=2, sort_keys=True).encode())
         with log_path.open('a', encoding='utf-8', newline='') as handle:

@@ -11,7 +11,7 @@ import test_tennis_softbook_score as base
 
 UTC = timezone.utc
 T = lambda text: datetime.fromisoformat(text).replace(tzinfo=UTC)
-# Made-up values only. The real names, weights, money rule and look points live in a private file, never in the repo.
+# Made-up tournament names and weights. The real names, weights and look points live in a private file, never in the repo.
 RULES = {'primary': {'bookmaker': 'Bet365', 'price': 'last', 'segment': 'main'}, 'sharp_bookmaker': 'Sharp',
          'events': {'rank': 3, 'court_id': 1, 'names': ['Alpha', 'Omega']}, 'apart': {'rank': 3, 'court_id': 3, 'names': ['Indoor']},
          'first_year': 2027, 'bet': {'ev_min': 0.03, 'min_odds': 1.40, 'max_odds': 3.50},
@@ -307,10 +307,63 @@ class Joined(unittest.TestCase):
         line = report['look']['descriptive']['primary']
         self.assertEqual((line['settled'], line['void'], line['pending']), (0, 1, 0))
 
+    def both_draws(self):
+        # OnCourt keeps a finished draw on its list for days, so a pair can sit in last week's draw and in this week's at once
+        return [('2027-10-05T22:30:00', [(500, 'ATP', 3, 1, 2, 0.40, ''), (501, 'ATP', 3, 1, 2, 0.55, '')], '2027-10-05T07:59:59+00:00')]
+
+    def october(self):
+        return (listing(run='2027-10-06T08:15:00+00:00', kickoff='2027-10-06T12:00:00Z'),
+                [sharp('Ada One', 'Ben Two', 2.2, 1.7, '2027-10-06T11:30:00Z', '2027-10-06T12:00:00Z')])
+
+    def test_a_pair_in_two_draws_belongs_to_the_draw_it_was_played_in(self):
+        prices, sharp_rows = self.october()
+        # they also met in the older event, months before: that result is not this match's
+        games = [(2, 1, 500, 6, '6-4 6-4', '2027-03-10'), (1, 2, 501, 4, '6-4 6-4', '2027-10-06')]
+        report = self.go(prices, self.both_draws(), games=games, sharp_rows=sharp_rows, now='2027-10-07T09:00:00')
+        row = self.row(report)
+        self.assertEqual((row['tour_id'], row['p_model'], row['outcome'], row['profit']), (501, 0.55, 'completed', 2.10 - 1))
+        self.assertEqual(report['coverage']['Bet365']['left_out'], {})
+
+    def test_a_pair_in_two_draws_with_no_result_yet_is_left_out_and_not_guessed(self):
+        prices, sharp_rows = self.october()
+        report = self.go(prices, self.both_draws(), sharp_rows=sharp_rows, now='2027-10-07T09:00:00')
+        self.assertEqual((report['_rows'], report['coverage']['Bet365']['left_out']), ([], {'two_draws': 1}))
+
+    def test_a_forecast_for_last_weeks_draw_is_never_used_for_this_weeks_match(self):
+        # only the older draw holds the pair (one of them entered late): no forecast for this match, not a void bet
+        prices, sharp_rows = self.october()
+        old = [('2027-10-05T22:30:00', [(500, 'ATP', 3, 1, 2, 0.55, '')], '2027-10-05T07:59:59+00:00')]
+        report = self.go(prices, old, games=[(1, 2, 501, 4, '6-4 6-4', '2027-10-06')], sharp_rows=sharp_rows, now='2027-10-07T09:00:00')
+        self.assertEqual((report['_rows'], report['coverage']['Bet365']['left_out']), ([], {'no_forecast': 1}))
+
+    def test_a_match_of_another_event_is_not_counted_while_the_old_draw_lingers(self):
+        prices, sharp_rows = self.october()
+        old = [('2027-10-05T22:30:00', [(501, 'ATP', 3, 1, 2, 0.55, '')], '2027-10-05T07:59:59+00:00')]
+        report = self.go(prices, old, games=[(1, 2, 999, 4, '6-4 6-4', '2027-10-06')], sharp_rows=sharp_rows, now='2027-10-07T09:00:00')
+        self.assertEqual((report['_rows'], report['coverage']['Bet365']['left_out']), ([], {}))
+
+    def test_a_look_taken_late_counts_only_tournaments_up_to_its_event(self):
+        fc = [('2027-03-09T22:30:00', [(500, 'ATP', 3, 1, 2, 0.55, 4)], '2027-03-09T07:59:59+00:00'),
+              ('2027-10-05T22:30:00', [(501, 'ATP', 3, 3, 4, 0.55, 4)], '2027-10-05T07:59:59+00:00')]
+        prices = listing() + listing('Cy Three', 'Dan Four', ids=('3', '4'), event='e9', run='2027-10-06T08:15:00+00:00', kickoff='2027-10-06T12:00:00Z')
+        sharp_rows = self.sharp + [sharp('Cy Three', 'Dan Four', 2.2, 1.7, '2027-10-06T11:30:00Z', '2027-10-06T12:00:00Z')]
+        games = [(1, 2, 500, 4, '6-4 6-4', '2027-03-10'), (5, 6, 500, 12, '6-4 6-4', '2027-03-14'), (3, 4, 501, 4, '6-4 6-4', '2027-10-06')]
+        report = self.go(prices, fc, games=games, sharp_rows=sharp_rows, reveal=True, now='2027-10-08T09:00:00')
+        self.assertEqual(len([r for r in report['_rows'] if r['price'] == 'last']), 2)
+        self.assertEqual((report['look']['descriptive']['primary']['settled'], report['look']['descriptive']['primary']['tournaments']), (1, 1))
+
+    def test_a_look_is_not_spent_when_the_sharp_captures_were_not_read(self):
+        fc = [('2027-03-09T22:30:00', [(500, 'ATP', 3, 1, 2, 0.55, 4)], '2027-03-09T07:59:59+00:00')]
+        games = [(1, 2, 500, 4, '6-4 6-4', '2027-03-10'), (5, 6, 500, 12, '6-4 6-4', '2027-03-14')]
+        with self.assertRaisesRegex(hm.LookNotDue, 'no sharp captures'):
+            self.go(listing(), fc, games=games, sharp_rows=[], reveal=True, now='2027-03-17T09:00:00')
+        self.assertFalse((self.out / 'looks.jsonl').exists())
+        self.assertIn('descriptive', self.go([], [], games=games, reveal=True, now='2027-03-17T09:00:00')['look'])     # still there to take
+
     def test_a_failure_look_with_too_few_bets_opens_no_numbers(self):
         fc = [('2027-10-05T22:30:00', [(501, 'ATP', 3, 1, 2, 0.55, 4)], '2027-10-05T07:59:59+00:00')]
         prices = listing(run='2027-10-06T08:15:00+00:00', kickoff='2027-10-06T12:00:00Z')
-        sharp_rows = [sharp('Ada One', 'Ben Two', 2.2, 1.7, '2027-10-06T11:30:00Z', '2027-10-06T12:00:00Z')]
+        sharp_rows = self.sharp + [sharp('Ada One', 'Ben Two', 2.2, 1.7, '2027-10-06T11:30:00Z', '2027-10-06T12:00:00Z')]
         games = [(1, 2, 501, 4, '6-4 6-4', '2027-10-06'), (3, 4, 501, 12, '6-4 6-4', '2027-10-10')]
         rules = dict(RULES, looks=[RULES['looks'][1]])
         report = self.go(prices, fc, games=games, sharp_rows=sharp_rows, reveal=True, rules=rules, now='2027-10-14T09:00:00')
