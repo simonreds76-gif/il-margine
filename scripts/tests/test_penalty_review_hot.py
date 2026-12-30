@@ -5,7 +5,7 @@ from unittest.mock import Mock,patch
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from penalty_review_hot import merge_rows,notify,select_due,validate_payload,run
-from penalty_review_hot import MATCH_PROOF_VERSION, record_dispute, coverage_failure
+from penalty_review_hot import MATCH_PROOF_VERSION, REPORT_PLAYER_IDS, record_dispute, coverage_failure, shared_evidence_reasons
 from datetime import datetime,timezone,timedelta
 import copy,json,tempfile,contextlib,io
 
@@ -266,6 +266,23 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(state['coverage']['evidence_held_long_new'],[])
         self.assertIsNone(coverage_failure(state['coverage']))
 
+    def test_old_holds_already_alarmed_do_not_make_one_new_hold_a_shared_problem(self):
+        # 30 Dec: two holds flagged days before plus one new one failed every poll of the evening.
+        cases=[{'reason':'unresolved_player_timeline','evidence_case':{'escalated_at':'2026-12-16T10:24:55+00:00'}}]*2
+        new=[{'reason':'unresolved_player_timeline','evidence_case':{}}]
+        self.assertEqual(shared_evidence_reasons(cases+new),[])
+        self.assertEqual(shared_evidence_reasons(cases+new*3),['unresolved_player_timeline'])
+
+    def test_every_registered_taker_has_a_report_team_and_player_number(self):
+        for (team_id,name),player_id in REPORT_PLAYER_IDS.items():
+            with self.subTest(name=name):
+                self.assertTrue(team_id.isdigit() and player_id.isdigit())
+                self.assertEqual(name,name.lower().strip());self.assertTrue(name.isascii())
+        # The three names that held a match, each by its own number and never by a similar name.
+        self.assertEqual(REPORT_PLAYER_IDS['349','eli junior kroupi'],'361809')
+        self.assertEqual(REPORT_PLAYER_IDS['273','aiyegun tosin'],'258100')
+        self.assertEqual(REPORT_PLAYER_IDS['2922','juanmi'],'143643')
+
     def test_dispute_preserves_the_review_and_other_fixtures_finish(self):
         for mode,disputes in [('mixed',1),('shared',3)]:
             with self.subTest(mode=mode):
@@ -275,6 +292,10 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(state['fixtures']['4']['state'],'verified')
                 self.assertEqual(queue['rows'],[row(1)])
                 self.assertEqual(bool(coverage_failure(state['coverage'])),disputes==3)
+                # The next poll sees the same holds as already alarmed.
+                held=[f for f in state['fixtures'].values() if f['state']=='pending']
+                self.assertEqual(shared_evidence_reasons(held),[])
+                self.assertEqual(all(f['evidence_case'].get('escalated_at') for f in held),disputes==3)
 
     def test_dispute_retries_are_bounded_and_keep_the_original_time(self):
         now=datetime(2026,11,30,20,tzinfo=timezone.utc)
