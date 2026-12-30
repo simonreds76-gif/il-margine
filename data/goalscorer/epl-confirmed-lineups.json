@@ -1898,13 +1898,257 @@
       }
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "James Trafford",
+        "Tarik Muharemović",
+        "Nico Elvedi",
+        "James Justin",
+        "Melvin Bard",
+        "Ethan Ampadu",
+        "Ao Tanaka",
+        "Jayden Bogle",
+        "Dominic Calvert-Lewin",
+        "Noah Okafor",
+        "Sean Longstaff"
+      ],
+      "away_players": [
+        "Jordan Pickford",
+        "Vitaliy Mykolenko",
+        "Jarrad Branthwaite",
+        "James Tarkowski",
+        "Jake O'Brien",
+        "Kiernan Dewsbury-Hall",
+        "James Garner",
+        "Jack Grealish",
+        "Harrison Armstrong",
+        "Thierno Barry",
+        "Tyrique George"
+      ],
+      "home_starters": [
+        {
+          "name": "James Trafford",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tarik Muharemović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4f60f3be1c70d98aa35c72e9"
+        },
+        {
+          "name": "Nico Elvedi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7e785855d192d86aa507b328"
+        },
+        {
+          "name": "James Justin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "20cf6a9a98707713d701f3fa"
+        },
+        {
+          "name": "Melvin Bard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c51fb392ae356d0921236073"
+        },
+        {
+          "name": "Ethan Ampadu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1518958189b3a4c1c6ae4e85"
+        },
+        {
+          "name": "Ao Tanaka",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c874397a600f0c2461a51b82"
+        },
+        {
+          "name": "Jayden Bogle",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e9ff415088349ae39a18d9e7"
+        },
+        {
+          "name": "Dominic Calvert-Lewin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e8e6d7b335844fe80a37ecbc"
+        },
+        {
+          "name": "Noah Okafor",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8e36f060bfd5d46a22c152f2"
+        },
+        {
+          "name": "Sean Longstaff",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1c23264382203cc42b450c0c"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Jordan Pickford",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Vitaliy Mykolenko",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e8e18ccccd5ab7e9365e4860"
+        },
+        {
+          "name": "Jarrad Branthwaite",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bae62b9b685283ff75f93213"
+        },
+        {
+          "name": "James Tarkowski",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9d0330cfd00dbc8948d63222"
+        },
+        {
+          "name": "Jake O'Brien",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7e12edece9923c6cd396df50"
+        },
+        {
+          "name": "Kiernan Dewsbury-Hall",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c9c754355b6093c0f3888daf"
+        },
+        {
+          "name": "James Garner",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac0994b1a29773554337ca06"
+        },
+        {
+          "name": "Jack Grealish",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2cf66e4cb795bdd0d93bc002"
+        },
+        {
+          "name": "Harrison Armstrong",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6bf568a9531deaaa2d7bec92"
+        },
+        {
+          "name": "Thierno Barry",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e216de6b7ef59ae30f96b6c5"
+        },
+        {
+          "name": "Tyrique George",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "275dff000812a89958bebecb"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-07e26e075b416f221cd8d43a",
@@ -1912,8 +2156,10 @@
       "kickoff_utc": "2027-01-01T20:00:00+00:00",
       "home_team": "Leeds United",
       "away_team": "Everton",
-      "observed_at": "2026-12-29T03:42:30.067007+00:00",
-      "changed_at": "2026-12-29T03:42:30.067007+00:00"
+      "observed_at": "2026-12-30T21:25:47.773023+00:00",
+      "changed_at": "2026-12-30T21:25:47.773023+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
