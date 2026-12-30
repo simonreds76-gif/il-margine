@@ -1,11 +1,132 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T23:56:35.446358+00:00",
+  "generatedAt": "2026-12-30T23:37:19.416731+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-12-29",
-  "captureStatus": "complete",
-  "matchesChecked": 3,
+  "captureStatus": "partial",
+  "matchesChecked": 8,
   "articles": [
+    {
+      "id": "p-a34301b2217fdc92dae9da54",
+      "slug": "2026-12-30-john-mcginn-a34301b2217fdc92dae9da54",
+      "matchId": "m-08e9d188d3cfc40da47187c3",
+      "eventId": "a34301b2217fdc92dae9da54",
+      "date": "2026-12-30",
+      "kickoff": "2026-12-30T20:15:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "18",
+      "player": "John McGinn",
+      "playerId": null,
+      "portrait": null,
+      "club": "Aston Villa",
+      "clubSlug": "aston-villa",
+      "clubUrl": "/penalty-takers/epl/aston-villa",
+      "crest": "/team-logos/epl/aston-villa.png",
+      "opponent": "Liverpool",
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "homeScore": 2,
+      "awayScore": 5,
+      "minute": "26",
+      "outcome": "scored",
+      "title": "John McGinn scores from the spot against Liverpool",
+      "sentences": [
+        "John McGinn scored a penalty for Aston Villa in minute 26 against Liverpool.",
+        "The match finished Aston Villa 2–5 Liverpool."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Alexis Mac Allister",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "18",
+          "19"
+        ],
+        "type": "foul",
+        "wonBy": "Johan Manzambi",
+        "sentence": "Johan Manzambi won the penalty after a foul by Alexis Mac Allister inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "John McGinn converted a penalty in the 26th minute of Aston Villa’s 2–5 defeat to Liverpool.",
+        "Johan Manzambi won the penalty after a foul by Alexis Mac Allister inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Emiliano Buendía (off the pitch), John McGinn (on the pitch), Ross Barkley (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "6553236ee61d82a014844d05",
+      "eventHash": "115a27041de22f6f1bd8bac2",
+      "publishedAt": "2026-12-30T23:37:19.416731+00:00",
+      "updatedAt": "2026-12-30T23:37:19.416731+00:00"
+    },
+    {
+      "id": "p-a17b8dfc4daddd0fcf5af421",
+      "slug": "2026-12-30-justin-kluivert-a17b8dfc4daddd0fcf5af421",
+      "matchId": "m-d8406251d6a35520afdb44bd",
+      "eventId": "a17b8dfc4daddd0fcf5af421",
+      "date": "2026-12-30",
+      "kickoff": "2026-12-30T19:30:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "18",
+      "player": "Justin Kluivert",
+      "playerId": null,
+      "portrait": null,
+      "club": "Bournemouth",
+      "clubSlug": "bournemouth",
+      "clubUrl": "/penalty-takers/epl/bournemouth",
+      "crest": "/team-logos/epl/bournemouth.png",
+      "opponent": "Crystal Palace",
+      "home": "Crystal Palace",
+      "away": "Bournemouth",
+      "homeScore": 0,
+      "awayScore": 2,
+      "minute": "90+2",
+      "outcome": "scored",
+      "title": "Justin Kluivert scores from the spot against Crystal Palace",
+      "sentences": [
+        "Justin Kluivert scored a penalty for Bournemouth in minute 90+2 against Crystal Palace.",
+        "The match finished Crystal Palace 0–2 Bournemouth."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Chris Richards",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "111"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Chris Richards."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Justin Kluivert converted a penalty in added time (90+2 minutes) of Bournemouth’s 2–0 win over Crystal Palace.",
+        "The penalty was awarded for a handball by Chris Richards.",
+        "At the time of the penalty, the pre-match listed takers were Eli Junior Kroupi (off the pitch), Justin Kluivert (on the pitch), Marcus Tavernier (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "93f8024f25f8d86d422306a3",
+      "eventHash": "117ec9da4cb1089547e68cd8",
+      "publishedAt": "2026-12-30T23:37:19.416731+00:00",
+      "updatedAt": "2026-12-30T23:37:19.416731+00:00"
+    },
     {
       "id": "p-798054581e659a2cd4ae249f",
       "slug": "2026-12-29-dominic-calvert-lewin-798054581e659a2cd4ae249f",
