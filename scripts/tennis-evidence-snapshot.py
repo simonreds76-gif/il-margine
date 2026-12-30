@@ -501,7 +501,6 @@ def build_snapshot() -> dict[str, Any]:
         "tennis_hardcourt_scout": load_report(ROOT, SCOUT),
         "challenger_qualifying_source": module.load_json(ROOT / "data/tennis-ml-research/challenger-qualifying-source-v1/report.json"),
 
-        "tennis_astrissimo": module.load_json(ROOT / "data/tennis-ml-research/astrissimo-v1/report.json"),
 
         "tennis_props_v4": module.load_json(module.TENNIS_PROPS_V4_JSON),
 

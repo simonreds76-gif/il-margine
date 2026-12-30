@@ -1456,6 +1456,8 @@ def model_watchlist_text(payload: dict[str, Any], *, tennis_only: bool = False) 
     for candidate in registry.get("candidates", []):
         if tennis_only and candidate.get("family") == "football_counts":
             continue
+        if str(candidate.get("status", "")).upper() == "RETIRED":
+            continue
         if candidate.get("id") == "opponent_shots_20260912":
             status = candidate.get("forward_evidence") or {}
             evidence = status.get("prospective") or {}
@@ -1484,12 +1486,6 @@ def model_watchlist_text(payload: dict[str, Any], *, tennis_only: bool = False) 
                     roi=e.get('roi');r=f'{roi:+.1%}' if roi is not None else 'awaiting results'
                     parts.append(f"{label}: {e.get('settled',0)} settled, ROI {r}")
                 lines.append('Input cohorts | '+'; '.join(parts)+'. Review uses repaired inputs only.')
-            continue
-        if candidate.get("id") == "astrissimo_v1" or "astrissimo" in candidate.get("id", ""):
-            record = payload.get("tennis_astrissimo") or {}
-            roi = record.get("roi_pct")
-            result = f"{roi:+.2f}% ROI" if roi is not None else "no settled selections"
-            lines.append(f"Astrissimo [PAPER ONLY]: {result}; capture {(record.get('capture') or {}).get('state', 'UNAVAILABLE')}")
             continue
         history = candidate.get("historical_replay") or {}
         label = candidate.get("label", "Unnamed candidate")
@@ -1541,7 +1537,6 @@ def build_payload() -> dict[str, Any]:
     if (ROOT / "data/tennis-ml-research/hardcourt-scout-v1/verified-nonplayed.json").is_file():
         from tennis_nonplay_reconcile import load_report, SCOUT
         tennis_hardcourt_scout = load_report(ROOT, SCOUT)
-    tennis_astrissimo = load_json(ROOT / "data/tennis-ml-research/astrissimo-v1/report.json")
     tennis_props_v4 = load_json(TENNIS_PROPS_V4_JSON)
     tennis_breaks_v1 = load_json(TENNIS_BREAKS_V1_GATE)
     tennis_venue_ace_v1 = venue_ace_factor_v1_summary()
@@ -1581,7 +1576,6 @@ def build_payload() -> dict[str, Any]:
         tennis_full_refresh = snapshot_sections.get("tennis_full_refresh") or tennis_full_refresh
         tennis_context_forward = snapshot_sections.get("tennis_context_forward") or tennis_context_forward
         tennis_hardcourt_scout = snapshot_sections.get("tennis_hardcourt_scout") or tennis_hardcourt_scout
-        tennis_astrissimo = snapshot_sections.get("tennis_astrissimo") or tennis_astrissimo
         tennis_props_v3 = snapshot_sections.get("tennis_props_v3") or tennis_props_v3
         tennis_props_v4 = snapshot_sections.get("tennis_props_v4") or tennis_props_v4
         tennis_venue_ace_v1 = snapshot_sections.get("tennis_venue_ace_factor_v1") or tennis_venue_ace_v1
@@ -1651,7 +1645,6 @@ def build_payload() -> dict[str, Any]:
         "tennis_context_forward": tennis_context_forward,
         "challenger_qualifying_source_summary": str((snapshot_sections or {}).get("challenger_qualifying_source", {}).get("weekly_summary") or "") if isinstance(snapshot_sections, dict) and snapshot_freshness["status"] in {"FRESH", "STALE"} else "",
         "tennis_hardcourt_scout": tennis_hardcourt_scout,
-        "tennis_astrissimo": tennis_astrissimo,
         "model_review_watchlist": model_watchlist_summary(),
         "tennis_props_v4": tennis_props_v4,
         "tennis_breaks_v1": tennis_breaks_v1,
@@ -2279,11 +2272,6 @@ def tennis_telegram_text(payload: dict[str, Any]) -> str:
     from tennis_hardcourt_scout import weekly_text as hardcourt_scout_text
     lines.append(hardcourt_scout_text(payload.get("tennis_hardcourt_scout") or {}))
     lines.append(context_forward_text(payload))
-    astrissimo = payload.get("tennis_astrissimo") or {}
-    if astrissimo:
-        roi = astrissimo.get("roi_pct")
-        record = (f"ROI {roi:+.2f}% | {astrissimo.get('pnl_units', 0):+.2f}u" if roi is not None else "No settled selections yet; ROI not established")
-        lines.append(f"Astrissimo v1 | ATP main draw paper only\n{astrissimo.get('wins', 0)}W / {astrissimo.get('losses', 0)}L | {astrissimo.get('pending', 0)} pending | {astrissimo.get('void', 0)} void | {record}\nChallenger excluded. Historical backtest kept separate. Capture: {(astrissimo.get('capture') or {}).get('state', 'unknown')}.")
     health = shadow.get('feed') or {}
     if health and health.get('state') not in ('CURRENT', 'HEALTHY', 'OK'):
         lines.append('Capture check: ' + str(health.get('state', 'UNAVAILABLE')))

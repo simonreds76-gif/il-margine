@@ -247,7 +247,8 @@
     {
       "id": "astrissimo_v1",
       "label": "Astrissimo",
-      "status": "FORWARD_PAPER_ONLY",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "actual_stake": 0,
       "automatic_promotion": false,
       "forward_report": "data/tennis-ml-research/astrissimo-v1/report.json",
@@ -256,7 +257,7 @@
         50,
         100
       ],
-      "next_action": "Compare identical-fixture Brier/log loss against margin-removed Pinnacle, then full 1u paper ROI; investigate capture failures and overdue settlements. Frozen weights. ATP-only subset chosen after retrospective research. Never combine 24 historical bets with new forecasts."
+      "next_action": "None. Retired by Simone: one paper bet in 11 weeks (lost) and no gain over Pinnacle on 208 settled matches. The saved record stays as it is."
     },
     {
       "id": "hardcourt_scout",

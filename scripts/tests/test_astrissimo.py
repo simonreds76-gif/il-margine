@@ -61,7 +61,7 @@ class Tests(unittest.TestCase):
 
 
 class NoTelegramTests(unittest.TestCase):
-    """Astrissimo keeps its paper record but sends nothing (Simone, 30 Dec 2026)."""
+    """Retired by Simone on 30 Dec 2026: no messages, no new forecasts. The saved record stays."""
     SCRIPTS=Path(__file__).resolve().parents[1]
 
     def test_the_tennis_digest_never_calls_its_alerts(self):
@@ -72,6 +72,18 @@ class NoTelegramTests(unittest.TestCase):
              patch.object(m,'collect_upcoming_signals',return_value=([],[])),patch.object(m,'attach_performance'),patch.object(m,'dispatch') as send:
             self.assertEqual(m.main(),0)
         alerts.assert_not_called();send.assert_not_called()
+
+    def test_no_job_captures_or_settles_it(self):
+        for name in ('oncourt-compute-fair-odds.py','tennis-settle-model-evidence.py','oncourt-daily.ps1'):
+            self.assertFalse('astrissimo' in (self.SCRIPTS/name).read_text(encoding='utf-8-sig',errors='replace').lower(),name)
+
+    def test_the_weekly_report_leaves_it_out(self):
+        self.assertFalse('astrissimo' in (self.SCRIPTS/'weekly-research-report.py').read_text(encoding='utf-8').lower())
+        watch=json.loads((self.SCRIPTS.parent/'config/model-review-watchlist.json').read_text(encoding='utf-8'))
+        def find(x):
+            if isinstance(x,dict): return [x] if x.get('id')=='astrissimo_v1' else [r for v in x.values() for r in find(v)]
+            return [r for v in x for r in find(v)] if isinstance(x,list) else []
+        self.assertEqual([(r['status'],r['retired_on']) for r in find(watch)],[('RETIRED','2026-12-30')])
 
     def test_no_job_asks_for_the_message(self):
         for path in [*self.SCRIPTS.glob('*.ps1'),self.SCRIPTS/'tennis-daily-signal-digest.py']:
