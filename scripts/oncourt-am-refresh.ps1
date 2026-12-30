@@ -654,16 +654,14 @@ try {
     Exit-TaskLock $lockHandle
     $lockHandle = $null
 
-    # v4 evidence must refresh before its daily summary and selection checks.
+    # v4 evidence must refresh before its selection checks. The daily summary message stopped on 30 Dec 2026.
     Log "=== Post-step: v4 paper reporting after settlement ==="
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
     if ($propsOffSeason) {
-        $paperSummaryExit = 0
         $paperSignalsExit = 0
     } elseif (-not $NoTelegram) {
-        $paperSummaryExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--paper-summary-only") -Label "v4 daily evidence summary" -TimeoutSeconds 90
         $paperSignalsExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--paper-signals-only", "--refresh-started-at", $refreshStartedAt) -Label "v4 fresh paper selections" -TimeoutSeconds 90
-        if ($paperSummaryExit -ne 0 -or $paperSignalsExit -ne 0) { Log "WARNING: v4 paper reporting failed; existing relay dedup permits a safe retry." }
+        if ($paperSignalsExit -ne 0) { Log "WARNING: v4 paper reporting failed; existing relay dedup permits a safe retry." }
     }
 
     Exit-TaskLock $lockHandle
