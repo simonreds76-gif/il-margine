@@ -401,6 +401,59 @@ def mens_grade(ticket, tours, schedule, games, names, now):
     return outcome(ticket, games, schedule, now)
 
 
+def player_match(label, registered):
+    """2 for the same name, 1 when one is the other with a name left out ("James Trotter", "James Kent Trotter"), else 0."""
+    a, b = set(normal(label).split()), set((registered or "").split())
+    return 2 if a == b and a else 1 if len(a & b) >= 2 and (a <= b or b <= a) else 0
+
+
+def find_by_players(tickets, tours):
+    """For bets the usual route cannot place: the board gave no town, another town, or a shorter name than the archive.
+    Same level, same two players (one of them exact), a day apart at most, and only one match that fits. Binds the bets it
+    finds and returns their matches."""
+    days = sorted({date.fromisoformat(t["start"][:10]) + timedelta(days=n) for t in tickets for n in (-1, 0, 1)})
+    games = [r for day in days for r in api_rows("oncourt_games", "tour_id,round_id,winner_id,loser_id,date,result", date=f"eq.{day}")
+             if r["tour_id"] in tours]
+    ids = sorted({r[c] for r in games for c in ("winner_id", "loser_id")})
+    names = {}
+    for start in range(0, len(ids), 100):
+        names.update({r["id"]: normal(r["name"]) for r in api_rows("oncourt_players", "id,name", id=in_filter(ids[start:start+100]))})
+    kept = []
+    for t in tickets:
+        day, itf, fits = date.fromisoformat(t["start"][:10]), t["tour"].startswith("ITF"), []
+        for r in games:
+            title = tours[r["tour_id"]]["name"]
+            if (bool(ITF_EVENT.match(title)) != itf or ("challenger" in title.casefold()) != (t["tour"] == "Challenger")
+                    or abs((date.fromisoformat(r["date"][:10]) - day).days) > 1):
+                continue
+            for p, q in ((r["winner_id"], r["loser_id"]), (r["loser_id"], r["winner_id"])):
+                found = player_match(t["player"], names.get(p)), player_match(t["opponent"], names.get(q))
+                if min(found) and max(found) == 2:
+                    fits.append((r, [r["tour_id"], r["round_id"], p, q]))
+        if len(fits) == 1:
+            kept.append(fits[0][0])
+            t["binding"] = fits[0][1]
+    return kept
+
+
+def mens_grades(tickets, now):
+    """The result of each men's bet, or None. A second look only for bets still without a match six hours after the start."""
+    tours, schedule, games, names = event_data(tickets)
+    grades = [mens_grade(t, tours, schedule, games, names, now) for t in tickets]
+    lost = [t for t in tickets if not t.get("binding") and not desk_davis.market(t["league"]) and not desk_davis.UNITED.match(t["league"])
+            and now - utc(t["start"]) > timedelta(hours=6)]
+    if not lost:
+        return grades
+    try:
+        extra = find_by_players(lost, tours)
+    except (requests.RequestException, RuntimeError) as exc:  # the usual results stand; the next check looks again
+        print(f"Second look for results unavailable: {type(exc).__name__}.")
+        return grades
+    known = {(g["tour_id"], g["round_id"], g["winner_id"], g["loser_id"]) for g in games}
+    games = games + [g for g in extra if (g["tour_id"], g["round_id"], g["winner_id"], g["loser_id"]) not in known]
+    return [g or (mens_grade(t, tours, schedule, games, names, now) if t.get("binding") else None) for g, t in zip(grades, tickets)]
+
+
 def event_data(tickets):
     days = [date.fromisoformat(t["start"][:10]) for t in tickets]
     tours = {r["id"]:r for r in api_rows("oncourt_tours","id,date,name",
@@ -683,8 +736,7 @@ def settle(store, state, now):
         return
     resolved = defaultdict(dict)
     for (day,women), group in due.items():
-        if not women:
-            tours, schedule, games, names = event_data(list(group.values()))
+        men = {} if women else dict(zip(group, mens_grades(list(group.values()), now)))
         for mid,ticket in group.items():
             if women:
                 graded = womens_result(ticket)
@@ -692,7 +744,7 @@ def settle(store, state, now):
                 if graded:
                     ticket["binding"], result = graded
             else:
-                result = mens_grade(ticket, tours, schedule, games, names, now)
+                result = men[mid]
             ticket["last_check"] = now.isoformat()
             if result:
                 resolved[ticket["after"][:10]][mid] = {**result,**{k:ticket[k] for k in ("market","line","side","selection") if k in ticket},"binding":ticket["binding"],

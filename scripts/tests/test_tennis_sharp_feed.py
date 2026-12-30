@@ -290,6 +290,33 @@ class MatchWinnerTest(unittest.TestCase):
             self.assertIsNone(grade(*wrong[0], **wrong[1]), wrong)
         self.assertFalse(tournament_labels("W35 Pune") & tournament_labels("Pune Open - Pune"))
 
+    def test_a_match_the_board_named_badly_is_found_by_its_two_players(self):
+        """The board sent "ATP Challenger" with no town, or a shorter name than the archive."""
+        import drop_desk_history as history
+        now = pilot.utc("2027-01-20T00:00:00Z")
+        people = [{"id": 1, "name": "James Kent Trotter"}, {"id": 2, "name": "Max Purcell"}, {"id": 3, "name": "Pedro Liborio"}, {"id": 4, "name": "Ana Purcell"}]
+        tours = {5: {"id": 5, "name": "Bangkok Open 4 - Bangkok Challenger", "date": "2027-01-04"}, 6: {"id": 6, "name": "M15 Bali", "date": "2027-01-04"}}
+        def grade(games, player="James Trotter", opponent="Max Purcell", league="ATP Challenger Nonthaburi - R1", tour="Challenger"):
+            rows = [dict({"tour_id": 5, "round_id": 4, "winner_id": 1, "loser_id": 2, "result": "6-3 6-4", "date": "2027-01-06"}, **g) for g in games]
+            ticket = dict(tour=tour, league=league, player=player, opponent=opponent, start="2027-01-06T09:00:00Z")
+            def api(table, fields, **filters):
+                if table == "oncourt_tours":
+                    return list(tours.values())
+                if table == "oncourt_players":
+                    return people
+                return [] if "date" not in filters else [r for r in rows if filters["date"] == "eq." + r["date"]]
+            with patch.object(history, "api_rows", side_effect=api):
+                return (history.mens_grades([ticket], now)[0] or {}).get("result")
+        self.assertEqual(grade([{}]), "Won")
+        self.assertEqual(grade([{}], league="ATP Challenger"), "Won")
+        self.assertEqual(grade([{}], player="Max Purcell", opponent="James Trotter"), "Lost")
+        # Another day, another level, one shared name, two short names, or two possible matches: still no result.
+        self.assertIsNone(grade([{"date": "2027-01-08"}]))
+        self.assertIsNone(grade([{"tour_id": 6}]))
+        self.assertIsNone(grade([{"loser_id": 4}]))
+        self.assertIsNone(grade([{}], opponent="M Purcell"))
+        self.assertIsNone(grade([{}, {"round_id": 5, "date": "2027-01-07"}]))
+
     def test_itf_women_settle_from_their_own_file_and_nowhere_else(self):
         import drop_desk_history as history
         now = pilot.utc("2027-01-20T00:00:00Z")
