@@ -493,8 +493,17 @@ jobs:
           git format-patch -1 --stdout > "$RUNNER_TEMP/football-counts-evidence.patch"
           bash scripts/ci-safe-push.sh golden-with-speed-insights
 
-      # 11 Dec 2026: only goalkeeper saves signals go to Telegram. Shots and Corners Fable 5.2 keep tracking
-      # privately (admin monitor), and the unconfirmed Bet365 keeper check messages are no longer sent.
+      # 30 Dec 2026: Shots Fable 5.2 goes to the private Telegram as paper, only while its record is in profit. The
+      # script decides that itself (telegram_gate). Corners Fable 5.2 loses and stays private (admin monitor), and the
+      # unconfirmed Bet365 keeper check messages are still not sent (11 Dec 2026).
+      - name: Notify newly committed Shots Fable selections
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        continue-on-error: true
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python scripts/team-shots-fable-shadow.py --notify
+
       - name: Notify newly committed GK Saves Fable selections
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         continue-on-error: true
