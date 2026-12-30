@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { adminFootballIdentity } from "@/lib/admin-football-identity";
 import { isAdminSession } from "@/lib/admin-auth";
 import { siteIdentities } from "@/lib/identity-images";
-import { readPlayerRecord } from "@/lib/player-props-record";
+import { readPlayerRecord, type PaperTest } from "@/lib/player-props-record";
 import { parseMonitorCsv } from "@/lib/monitor-csv";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { readTeamShotsLiveFile } from "@/lib/team-shots-live-files";
@@ -85,11 +85,11 @@ const tab = "inline-flex min-h-11 items-center border-b-2 px-1 text-sm font-semi
 export default async function PlayerProps({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!(await isAdminSession())) redirect("/admin");
   const { show } = await searchParams;
-  const trial = show === "fouls-won";
-  const results = show === "results" || trial;
+  const test: PaperTest | null = show === "fouls-won" || show === "cards" ? show : null;
+  const results = show === "results" || test !== null;
   const props = results ? null : await load("current", readSnapshot);
   const { snapshot, saves } = props ? await addSaves(props) : { snapshot: null, saves: null };
-  const record = results ? await load(trial ? "fouls-won" : "record", readPlayerRecord) : null;
+  const record = results ? await load(test ?? "record", readPlayerRecord) : null;
   const badges: Record<string, string> = {};
   const bases = snapshot ? tipBases(snapshot) : {};
   const post = snapshot ? await posting(bases) : null;
@@ -107,13 +107,15 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
         </header>
         <nav aria-label="Player props" className="mb-5 flex gap-5 overflow-x-auto whitespace-nowrap border-b border-slate-700">
           <a href="/admin/player-props" aria-current={results ? undefined : "page"} className={`${tab} ${results ? "border-transparent text-slate-300" : "border-emerald-400 text-white"}`}>Signals</a>
-          <a href="/admin/player-props?show=results" aria-current={results && !trial ? "page" : undefined} className={`${tab} ${results && !trial ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>Results and ROI</a>
-          <a href="/admin/player-props?show=fouls-won" aria-current={trial ? "page" : undefined} className={`${tab} ${trial ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>Fouls won test</a>
+          <a href="/admin/player-props?show=results" aria-current={results && !test ? "page" : undefined} className={`${tab} ${results && !test ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>Results and ROI</a>
+          {([["fouls-won", "Fouls won test"], ["cards", "Cards test"]] as const).map(([key, label]) => (
+            <a key={key} href={`/admin/player-props?show=${key}`} aria-current={test === key ? "page" : undefined} className={`${tab} ${test === key ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>{label}</a>
+          ))}
         </nav>
         {snapshot ? (
           <Board snapshot={snapshot} saves={saves} badges={badges} bases={bases} post={post} />
         ) : record ? (
-          <Results key={trial ? "trial" : "signals"} record={record} trial={trial} />
+          <Results key={test ?? "signals"} record={record} test={test} />
         ) : (
           <p role="alert" className="rounded-xl border border-amber-700 p-4 text-amber-200">
             The saved {results ? "results" : "signals"} could not be loaded. This does not mean there are none. Refresh to try again.
