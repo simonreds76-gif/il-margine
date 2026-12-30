@@ -198,19 +198,65 @@ class Tracker(unittest.TestCase):
         self.assertEqual((split["main"]["settled"], round(split["main"]["pnl_units"], 2)), (2, 1.6))    # an untagged older bet was a main line
         self.assertEqual((split["other"]["settled"], split["other"]["pending"], split["other"]["pnl_units"]), (1, 1, -1.0))
 
-    def test_alert_shows_uk_time(self):
-        rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
-        text = T.signal_text(next(r for r in rows if r["side"] == "over"), "Shots Fable 5.2")
-        self.assertIn("kick-off 12 Dec 15:00 UK time", text)
-        self.assertNotIn("UTC", text)
-
     def test_waiting_alerts_are_kept_outside_the_repository(self):
         self.assertNotIn(str(T.ROOT), str(T.NEW_SIGNALS))
 
-    def test_alert_text_names_the_bet(self):
+    def test_the_message_names_the_bet_the_floor_and_the_record(self):
         rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
-        text = T.signal_text(next(r for r in rows if r["side"] == "over"), "Shots Fable 5.2")
-        self.assertIn("Shots Fable 5.2", text); self.assertIn("Home Town FC over 12.5 @ 1.90 (Bet365)", text); self.assertIn("1u paper", text)
+        row = dict(next(r for r in rows if r["side"] == "over"), model_fair_odds=1.978871, book_odds="1.9", edge=0.137)
+        gate = dict(settled=104, units=4.68, roi=4.5)
+        text, = T.messages([row], gate)
+        self.assertTrue(text.startswith("PAPER TEST, team shots. Not a tip."))
+        for part in ("Home Town FC Over 12.5 team shots", "12 Dec 15:00", "1.90 Bet365 (read ", "fair 1.98, edge +14%", "Take 2.08 or more",
+                     "half the edge", "0.25u at most", "104 settled, +4.7u, ROI +4.5%"):
+            self.assertIn(part, text)
+        self.assertNotIn("UTC", text)
+        many = T.messages([row] * 40, gate)
+        self.assertGreater(len(many), 1)
+        self.assertTrue(all(len(m) <= 3500 for m in many))
+        self.assertEqual(sum(m.count("team shots\n") for m in many), 40)
+
+    def bets(self, results, start=datetime(2026, 12, 30, 15, tzinfo=timezone.utc), odds=2.0, clv="0.01"):
+        return [dict(pick_id=f"{i:04}", match_id=f"m{i // 2}", kickoff_utc=(start + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M:%SZ"), result="won" if won else "lost",
+                     pnl_units=str(odds - 1 if won else -1), book_odds=str(odds), true_close="True", published_to_close_clv=clv) for i, won in enumerate(results)]
+
+    def test_signals_go_out_only_while_the_record_is_in_profit(self):
+        old = datetime(2026, 12, 7, 15, tzinfo=timezone.utc)
+        on = lambda rows: (T.telegram_gate(rows)["on"], T.telegram_gate(rows)["final"])
+        self.assertEqual(on([]), (False, False))
+        self.assertEqual(on(self.bets([1, 1, 0], old)), (True, False))
+        self.assertEqual(on(self.bets([1, 0], old)), (False, False))                                   # level is not profit
+        self.assertEqual(on(self.bets([1, 0, 0], old) + self.bets([1, 1, 1])), (True, False))          # back by itself
+        waiting = dict(self.bets([1])[0], result="pending", pnl_units="")
+        self.assertEqual(T.telegram_gate(self.bets([1], old) + [waiting])["settled"], 1)
+
+    def test_fables_limits_switch_it_off_for_good(self):
+        rich = self.bets([1] * 90, datetime(2026, 12, 7, 15, tzinfo=timezone.utc))
+        state = lambda rows: T.telegram_gate(rich + rows)
+        self.assertEqual((state(self.bets([1, 0] * 60))["on"], state(self.bets([1, 0] * 99))["on"]), (True, True))
+        self.assertIn("20 units below", state(self.bets([1] * 5 + [0] * 20 + [1] * 60))["why"])          # it recovered, still off
+        self.assertIn("odds moved against", state(self.bets([1, 0] * 60, clv="-0.01"))["why"])
+        slow = self.bets([1, 0, 0, 1, 0, 0, 1, 0, 0, 1] * 10, odds=2.0)
+        self.assertTrue(state(slow)["final"])
+        after = state(self.bets([1, 0] * 100))
+        self.assertEqual((after["on"], after["final"], after["why"]), (False, True, "no profit after 200 bets"))
+        self.assertTrue(state(self.bets([1, 0, 1, 1, 0] * 40))["on"])
+        self.assertEqual(state(self.bets([1, 0] * 100 + [1] * 40))["why"], "no profit after 200 bets")   # stays off
+
+    def test_a_stop_and_a_return_are_told_once(self):
+        on, paused, off = (dict(on=o, final=f, why="x", units=1.0, settled=3) for o, f in ((True, False), (False, False), (False, True)))
+        self.assertIsNone(T.change_text(None, on)); self.assertIsNone(T.change_text(on, on)); self.assertIsNone(T.change_text(paused, off))
+        self.assertIn("paused", T.change_text(on, paused)); self.assertIn("switched off", T.change_text(on, off)); self.assertIn("back on Telegram", T.change_text(paused, on))
+
+    def test_nothing_is_ever_sent_twice(self):
+        import json, tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(T, "NEW_SIGNALS", Path(folder) / "new.json"):
+            T.NEW_SIGNALS.write_text(json.dumps({"texts": ["a", "b"]}))
+            sent = []
+            with mock.patch.object(T, "telegram", sent.append):
+                T.notify(); T.notify()
+            self.assertEqual(sent, ["a", "b"])
 
 
 if __name__ == "__main__":

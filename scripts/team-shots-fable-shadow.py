@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Shots Fable 5.2 paper tracker: register, follow and settle 1u selections on team total shots.
+New ones go to the private Telegram, marked as paper, only while the record is in profit (telegram_gate).
 
 Reads the saved price archive and shot history; the only outside read is the public match-odds file used for
 each side's expected goals. Registers future fixtures only, from fresh two-way prices. Real stake is zero.
@@ -9,7 +10,9 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import math
 import os
+import random
 import sys
 import tempfile
 import urllib.request
@@ -42,6 +45,7 @@ LINE_NAMES = FORM / "shots-fable-line-names.json"
 # This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
 NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "shots-fable-new-signals.json"
 HISTORY = ROOT / "data/goalscorer/pitchapi"
+GATE_START = datetime(2026, 12, 30, tzinfo=timezone.utc)
 MATCH_ODDS, MATCH_GOALS = FORM / "football-1x2-odds-history.csv", FORM / "football-goals-odds-history.csv"
 
 
@@ -219,11 +223,89 @@ def telegram(text):
             raise SystemExit("Telegram did not confirm the message")
 
 
-def signal_text(row, name):
-    kickoff = PUB.parse_dt(row["kickoff_utc"]).astimezone(ZoneInfo("Europe/London"))
-    return (f"{name} | {row['match']}\n{row['selection']} @ {float(row['book_odds']):.2f} ({row['bookmaker']})\n"
-            f"Model {float(row['model_mean']):.1f} shots, fair {float(row['model_fair_odds']):.2f}, edge {float(row['edge']) * 100:+.1f}%\n"
-            f"1u paper, kick-off {kickoff.day} {kickoff:%b %H:%M} UK time")
+def _uk(value):
+    return PUB.parse_dt(value).astimezone(ZoneInfo("Europe/London"))
+
+
+def telegram_gate(rows):
+    """Do the signals go to Simone's private Telegram? 30 Dec 2026: yes, as paper, while the model is in profit.
+
+    Paused while the whole record is not above zero, and back by itself. Switched off for good by Fable's limits, on
+    signals with kick-off from 30 December: at 100 settled the range is all below zero or the odds moved against us;
+    at 200 no profit or fewer wins than break-even; at any time 20 units below the high point. Once such a limit is
+    hit it stays off, because it is worked out again from the same bets every run; only a change here turns it on."""
+    done = sorted((row for row in rows if SETTLE.is_settled(row) and row.get("result") in ("won", "lost")),
+                  key=lambda row: (row["kickoff_utc"], row["pick_id"]))
+    pnl = lambda some: sum(float(row["pnl_units"]) for row in some)
+    since = [row for row in done if PUB.parse_dt(row["kickoff_utc"]) >= GATE_START]
+    out = dict(settled=len(done), units=round(pnl(done), 2), roi=round(100 * pnl(done) / len(done), 1) if done else None, since_gate=len(since))
+    total = high = 0.0
+    for row in since:
+        total += float(row["pnl_units"])
+        high = max(high, total)
+        if high - total >= 20:
+            return dict(out, on=False, final=True, why="20 units below its high point")
+    first = since[:100]
+    if len(first) == 100:
+        closes = OPP.closing_values(first)
+        if _range_high(first) < 0:
+            return dict(out, on=False, final=True, why="losing for sure after 100 bets")
+        if closes and sum(closes) < 0:
+            return dict(out, on=False, final=True, why="the odds moved against it over 100 bets")
+    first = since[:200]
+    if len(first) == 200 and (pnl(first) <= 0 or sum(row["result"] == "won" for row in first) < sum(1 / float(row["book_odds"]) for row in first)):
+        return dict(out, on=False, final=True, why="no profit after 200 bets")
+    if not done or pnl(done) <= 0:
+        return dict(out, on=False, final=False, why="the record is not in profit")
+    return dict(out, on=True, final=False, why="in profit")
+
+
+def _range_high(rows, draws=4000):
+    """Upper end of the 95% range of the units per bet, whole matches at a time."""
+    matches = {}
+    for row in rows:
+        units, bets = matches.get(row["match_id"], (0.0, 0))
+        matches[row["match_id"]] = (units + float(row["pnl_units"]), bets + 1)
+    pool, chance, means = list(matches.values()), random.Random(0), []
+    for _ in range(draws):
+        drawn = chance.choices(pool, k=len(pool))
+        means.append(sum(units for units, _ in drawn) / sum(bets for _, bets in drawn))
+    return sorted(means)[int(draws * 0.975)]
+
+
+def signal_text(row):
+    kickoff, read = _uk(row["kickoff_utc"]), _uk(row["price_captured_at_utc"])
+    fair = float(row["model_fair_odds"])
+    return (f"{row['team']} {str(row['side']).capitalize()} {float(row['line']):g} team shots\n"
+            f"{row['match']}, {kickoff.day} {kickoff:%b %H:%M}\n"
+            f"{float(row['book_odds']):.2f} {row['bookmaker']} (read {read:%H:%M}), fair {fair:.2f}, edge {float(row['edge']) * 100:+.0f}%\n"
+            f"Take {math.ceil(fair * 105 - 1e-9) / 100:.2f} or more, below that no bet")
+
+
+def messages(rows, gate, limit=3500):
+    """This run's new signals in as few messages as fit, each with the warnings and the record."""
+    head = "PAPER TEST, team shots. Not a tip."
+    foot = ("Count on half the edge shown. If you bet it: 0.25u at most, same line and bookmaker only. "
+            "Settled on the bookmaker's own shot count; void rules not checked.\n"
+            f"Record since 7 Dec: {gate['settled']} settled, {gate['units']:+.1f}u, ROI {gate['roi']:+.1f}%. Times are UK.")
+    out, body = [], ""
+    for row in sorted(rows, key=lambda row: (row["kickoff_utc"], -float(row["edge"]))):
+        text = signal_text(row)
+        if body and len(head) + len(body) + len(text) + len(foot) + 8 > limit:
+            out.append(body)
+            body = ""
+        body += "\n\n" + text
+    return [f"{head}{body}\n\n{foot}" for body in [*out, body] if body]
+
+
+def change_text(before, gate):
+    """One line when the messages stop or come back. Nothing on the first run."""
+    if not before or before.get("on") == gate["on"]:
+        return None
+    if gate["on"]:
+        return f"Team shots signals are back on Telegram, as paper: the record is in profit again ({gate['units']:+.1f}u on {gate['settled']})."
+    return (f"Team shots signals {'are switched off' if gate['final'] else 'are paused'} on Telegram: {gate['why']} "
+            f"({gate['units']:+.1f}u on {gate['settled']}). They stay in Admin." + (" Ask Claude and Fable before they come back." if gate["final"] else ""))
 
 
 def notify():
@@ -232,10 +314,10 @@ def notify():
         print("Shots Fable: nothing new to send")
         return
     payload = json.loads(NEW_SIGNALS.read_text("utf-8"))
-    for row in payload["rows"]:
-        telegram(signal_text(row, payload["name"]))
-    NEW_SIGNALS.unlink()
-    print(f"Shots Fable: {len(payload['rows'])} new selection(s) sent")
+    NEW_SIGNALS.unlink()   # first: a message that may have gone out is never sent twice
+    for text in payload["texts"]:
+        telegram(text)
+    print(f"Shots Fable: {len(payload['texts'])} message(s) sent")
 
 
 def summary(rows):
@@ -304,14 +386,18 @@ def main():
                    f"One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to {history_to}." + lines_note)
     if rejected:
         explanation += " Left out: " + ", ".join(f"{name}={count}" for name, count in sorted(rejected.items())) + "."
-    payload = dict(generated_at=PUB.fmt_dt(now), activated_at=config["activated_at"], status=config["status"], display_name=config["display_name"],
+    gate = telegram_gate(ledger)
+    before = json.loads(STATUS.read_text("utf-8")).get("telegram") if STATUS.exists() else None
+    payload = dict(generated_at=PUB.fmt_dt(now), telegram=gate, activated_at=config["activated_at"], status=config["status"], display_name=config["display_name"],
                    model=config["model"], model_version=config["model_version"], count_gate="FROZEN 7 DEC 2026", market_gate="PAPER TRACKING",
                    promotion_gate="PAPER ONLY", live_routing=False, prospective=summary(ledger), history_to=history_to,
                    latest_scan=dict(scored_rows=len(candidates), scored_fixtures=len({row["match_id"] for row in candidates}),
                                   club_matching=club_matches), explanation=explanation)
     print(f"Shots Fable 5.2: {len(ledger)} registered, {payload['prospective']['settled']} settled, {len(new)} new; {len(pairs)} paired markets; "
           + ", ".join(f"{name}={count}" for name, count in sorted(rejected.items())))
+    texts = [text for text in (change_text(before, gate),) if text] + (messages(new, gate) if new and gate["on"] else [])
     if args.dry_run:
+        print("Telegram:", gate, *texts, sep="\n")
         for row in candidates:
             print("  ", row["match"], "|", row["selection"], "@", row["book_odds"], "model", round(float(row["model_mean"]), 2), "edge", round(float(row["edge"]), 3), row["blocked_reason"])
         return
@@ -321,8 +407,8 @@ def main():
     STATUS.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf8")
     if line_names is not None:
         LINE_NAMES.write_text(json.dumps(line_names, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf8")
-    if new:
-        NEW_SIGNALS.write_text(json.dumps({"name": config["display_name"], "rows": new}, default=str), encoding="utf8")
+    if texts:
+        NEW_SIGNALS.write_text(json.dumps({"texts": texts}), encoding="utf8")
     elif NEW_SIGNALS.exists():
         NEW_SIGNALS.unlink()
 
