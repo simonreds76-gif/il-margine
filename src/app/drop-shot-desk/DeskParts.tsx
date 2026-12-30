@@ -54,7 +54,7 @@ export function State({ move, now, archive }: { move: DeskMove; now: number | nu
 
 /* ---------- host-country flag ---------- */
 
-export type Venue = { code: string; name: string; flag: string };
+export type Venue = { code: string; name: string; flag: string; short?: string };
 /** venueKey -> venue, built on the server from the shared tournament registry only. */
 export type VenueMap = Record<string, Venue>;
 
@@ -69,6 +69,6 @@ export function VenueFlag({ venue }: { venue: Venue | null | undefined }) {
   if (!venue) return null;
   return <span className={styles.hostCountry} title={"Host country: " + venue.name}>
     <Image className={styles.flag} src={venue.flag} unoptimized width={20} height={14} alt={venue.name} />
-    <span aria-hidden="true">{hostCodes[venue.code] ?? venue.code.toUpperCase()}</span>
+    <span aria-hidden="true">{venue.short ?? hostCodes[venue.code] ?? venue.code.toUpperCase()}</span>
   </span>;
 }

@@ -46,6 +46,29 @@ class WomenResults(unittest.TestCase):
         self.assertEqual(packet['players'], {'1': 'Ann One', '2': 'Bea Two', '3': 'Cat Three'})
         self.assertEqual((packet['schema'], packet['completed_at']), (1, '2027-01-07T10:05:00+00:00'))
 
+    def test_itf_women_go_to_their_own_file(self):
+        packet = w.build(self.dir, DAY, 'x', w.itf)
+        self.assertEqual([(t['id'], t['name']) for t in packet['tours']], [(7, 'W35 Pune')])
+        self.assertEqual([(g['tour_id'], g['winner_id']) for g in packet['games']], [(7, 1)])
+
+    def test_host_countries_of_the_tournaments_around_today(self):
+        table(self.dir, 'tours_atp.csv', ('id', 'name', 'court_id', 'date', 'rank', 'country'),
+              [(1, 'M15 Bali 5', 1, '2027-01-04', 0, 'INA'), (2, 'Oeiras Challenger', 1, '2027-01-11', 1, 'POR'), (3, 'Hong Kong Open - Hong Kong', 1, '2027-01-04', 2, 'HKG'),
+               (4, 'M25 Later', 1, '2027-02-20', 0, 'ESP'), (5, 'M15 Nowhere', 1, '2027-01-04', 0, ''), (6, 'Junior Event', 1, '2027-01-04', 0, 'ITA')])
+        found = w.host_countries(self.dir, DAY, 'x')['tournaments']
+        self.assertEqual({(t['tour'], t['name'], t['country']) for t in found},
+                         {('ITF Men', 'M15 Bali 5', 'INA'), ('Challenger', 'Oeiras Challenger', 'POR'), ('ATP', 'Hong Kong Open - Hong Kong', 'HKG'),
+                          ('WTA', 'Brisbane International - Brisbane', 'AUS'), ('WTA 125', 'LP Open - Colina', 'CHI'), ('ITF Women', 'W35 Pune', 'IND'),
+                          ('WTA', 'United Cup - Australia', 'AUS')})
+
+    def test_one_file_that_fails_does_not_hold_back_the_others(self):
+        kept = []
+        with patch.object(w, 'verified_at', return_value='x'), patch('builtins.print') as said, \
+                patch.object(w, 'save', side_effect=lambda packet, base, headers, path: kept.append(path)):
+            self.assertFalse(w.publish(self.dir, 'https://example.supabase.co', {}, DAY))  # no men's tournament file here
+        self.assertEqual(kept, [w.PATH, w.ITF_PATH])
+        self.assertIn('Tournament countries for the desk: not saved', str(said.call_args_list))
+
     def test_two_different_scores_for_one_match_are_left_out(self):
         with (self.dir / 'games_wta.csv').open('a', encoding='utf-8') as f:
             f.write('2,1,5,4,6-0 6-0,2027-01-05\n')

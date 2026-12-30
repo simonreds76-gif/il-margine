@@ -12,7 +12,7 @@ export async function GET(request:Request) {
   const q = new URL(request.url).searchParams;
   const tour = q.get("tour"), group = q.get("group");
   const page = Number(q.get("page") ?? 1);
-  if ((tour!=="atp" && tour!=="wta") || (group!=="all" && group!=="telegram") || !Number.isSafeInteger(page) || page<1) {
+  if ((tour!=="atp" && tour!=="wta" && tour!=="itf") || (group!=="all" && group!=="telegram") || !Number.isSafeInteger(page) || page<1) {
     return new Response(null,{status:400});
   }
   try {

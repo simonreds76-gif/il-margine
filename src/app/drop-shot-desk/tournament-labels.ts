@@ -36,7 +36,7 @@ export function tournamentLeague(row: TournamentRow) {
 
 /** The tournament part of an original league string, without circuit or round. */
 export function hostOf(league: string) {
-  return league.replace(/^(?:ATP(?:\s+Challenger)?|WTA(?:\s+125k?)?)\s+/i, "").split(" - ")[0].trim() || league;
+  return league.replace(/^(?:ATP(?:\s+Challenger)?|WTA(?:\s+125k?)?|ITF\s+(?:Men|Women))\s+/i, "").split(" - ")[0].trim() || league;
 }
 
 export function tournamentHost(row: TournamentRow) {

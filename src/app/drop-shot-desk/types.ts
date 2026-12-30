@@ -1,5 +1,11 @@
-export type Circuit = "ATP" | "WTA";
+export type Circuit = "ATP" | "WTA" | "ITF";
+export const CIRCUITS: readonly Circuit[] = ["ATP", "WTA", "ITF"];
+/** The board a link names; anything else opens the ATP board, as it always has. */
+export function circuitOf(value: string | undefined): Circuit {
+  return CIRCUITS.find(c => c.toLowerCase() === value?.toLowerCase()) ?? "ATP";
+}
 export function inCircuit(tour: string, circuit: Circuit) {
+  if (circuit === "ITF") return tour === "ITF Men" || tour === "ITF Women";
   return circuit === "WTA" ? tour === "WTA" || tour === "WTA 125" : tour === "ATP" || tour === "Challenger";
 }
 export type Limit = { amount:number; currency:string };

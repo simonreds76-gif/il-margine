@@ -217,7 +217,7 @@ export function PaperReturnsPanel({circuit,day,since,through,lifetime,months,day
     <div id={bodyId} className={css.body} hidden={!open}>
       <header className={css.head}>
         <div className={css.title}>
-          <p>{circuit==="ATP" ? "ATP and Challenger" : "WTA and WTA 125"} · {period==="rolling" && record!=="30d" ? "Telegram alerts since 27 Nov 2026, when alerts moved to the 5-hour window" : "qualifying pre-match moves ≥4 pp"}</p>
+          <p>{circuit==="ATP" ? "ATP and Challenger" : circuit==="ITF" ? "ITF men and women" : "WTA and WTA 125"} · {period==="rolling" && record!=="30d" ? "Telegram alerts since 27 Nov 2026, when alerts moved to the 5-hour window" : "qualifying pre-match moves ≥4 pp"}</p>
         </div>
         <div className={css.controls}>
           <div className={css.seg} role="group" aria-label="Period of the paper record" onKeyDown={arrows}>

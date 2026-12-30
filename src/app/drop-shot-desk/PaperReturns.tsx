@@ -41,7 +41,7 @@ export async function PaperReturns({day,circuit}:{day:string;circuit:Circuit}) {
   const [report,archive] = await Promise.all([read<MatchReport>("first-match-v1/"+circuit.toLowerCase()+".json"),
     read<ArchiveDay>("summary/"+day+".json")]);
   const tour = report?.version===1 && report.tour===circuit ? report : null;
-  const firstDay = tour?.firstDay ?? (circuit==="WTA" ? "2026-11-21" : "2026-11-20");
+  const firstDay = tour?.firstDay ?? (circuit==="ITF" ? "2026-12-30" : circuit==="WTA" ? "2026-11-21" : "2026-11-20");
   const dayOpen = day>=firstDay;
   const lifetime = slice(tour?.lifetime);
   const months:{key:string;slice:PaperSlice}[] = [];

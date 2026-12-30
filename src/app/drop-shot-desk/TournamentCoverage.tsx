@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CoverageReport } from "./coverage-types";
+import type { Circuit } from "./types";
 import { DESK_SCAN_EVENT } from "./RefreshBoard";
 import { SCAN_VALIDITY_MS } from "./desk";
 import { playingDayUrl } from "./board-url";
@@ -12,7 +13,7 @@ const label = (day: string) => new Intl.DateTimeFormat("en-GB", {
   weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
 }).format(new Date(day+"T12:00:00Z"));
 
-export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageReport["tour"]; initial: CoverageReport | null; playingDay?:string}) {
+export function TournamentCoverage({tour,initial,playingDay}: {tour: Circuit; initial: CoverageReport | null; playingDay?:string}) {
   const [report,setReport] = useState(initial);
   const [offset,setOffset] = useState(1);
   const [failed,setFailed] = useState(false);
@@ -49,6 +50,8 @@ export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageRep
         const priceTime = Date.parse(response.headers.get("X-Desk-Odds-Scan") ?? "");
         if (Number.isFinite(priceTime) && priceTime <= Date.now()) oddsScan = Math.max(oddsScan, priceTime);
         if (!response.ok) throw new Error("Coverage unavailable");
+        // ITF has no official calendar to compare with: only the time of the newest scan is read.
+        if (tour === "ITF") return;
         const fresh: CoverageReport = await response.json();
         const stamp = Date.parse(fresh.observed);
         if (fresh.tour !== tour || !Number.isFinite(stamp) || stamp > Date.now()) throw new Error("Unexpected scan");
@@ -100,6 +103,7 @@ export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageRep
       document.removeEventListener("resume",wake);
     };
   },[tour]);
+  if (tour === "ITF") return null;
   const days = Object.keys(report?.days ?? {}).sort();
   const day = playingDay ?? days[offset];
   const programme = report?.programmes?.[day] ?? (report?.nextDay?.day === day ? report.nextDay : undefined);
