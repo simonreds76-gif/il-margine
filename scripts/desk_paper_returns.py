@@ -6,7 +6,7 @@ import json
 import math
 
 from desk_games import FINAL_HOUR, market_limit, meets_usd_floor, pairs
-from drop_desk_history import mens_grade, event_data, outcome, rows, womens_result
+from drop_desk_history import mens_grades, outcome, rows, womens_result
 from tennis_sharp_feed import Store, advance, utc
 from price_drop_watch import CIRCUITS, MAX_GAP, START, circuit, womens
 
@@ -129,16 +129,12 @@ def grade_due(tickets, now):
             continue
         by_group[t["start"][:10], womens(t["tour"])].append(t)
     for (_, women), group in by_group.items():
-        if not women:
-            tours, schedule, games, names = event_data(group)
-        for t in group:
+        men = [None] * len(group) if women else mens_grades(group, now)
+        for t, grade in zip(group, men):
             if women:
                 matched = womens_result(t)
-                grade = None
                 if matched:
                     t["binding"], grade = matched
-            else:
-                grade = mens_grade(t, tours, schedule, games, names, now)
             t["checked"] = now.isoformat()
             if grade:
                 save_grade(t, grade)
