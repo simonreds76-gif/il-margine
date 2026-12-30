@@ -25,6 +25,8 @@
     },
     {
       "id": "astra_aces_df",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_rate_trend",
       "scope": "Astra Aces and Astra DF, paired baseline/candidate",
       "surface_comparison": {
@@ -69,6 +71,8 @@
     },
     {
       "id": "tennis_breaks",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
       "report_key": "tennis_breaks_v1",
       "scope": "Service breaks and break-point markets; price capture and settlement"
     },
@@ -217,8 +221,9 @@
       "model_id": "astra-tennis-context-v2-raw-research",
       "model_sha256": "d2fa88cb767faa7a4a2659e9d415eac239801c246703c2836308c1904af66c9a",
       "profile": "volume_200_hard",
-      "status": "FROZEN_VOLUME_RESEARCH",
-      "prospective_capture_status": "CONNECTED_FIRST_CAPTURE_VERIFIED",
+      "status": "RETIRED",
+      "retired_on": "2026-12-30",
+      "prospective_capture_status": "STOPPED",
       "live_routing": false,
       "actual_stake": 0,
       "historical_replay": {

@@ -1042,9 +1042,6 @@ def main() -> None:
         {"props": out, "most_aces": out.parent / f"betmgm-most-aces-1x2-{args.date}.csv",
          "most_df": out.parent / f"most-df-1x2-{args.date}.csv"}, captured_at)
     print(f"Saved audit: {audit_out}")
-    if (ROOT / "data/tennis-props/shadow/df-surface-forward-v1/registration.json").is_file():
-        from df_surface_reporting import observe
-        observe(ROOT, lines=out)
     run_capture_observers(args, raw_out, direct_receipt, out)
 
 

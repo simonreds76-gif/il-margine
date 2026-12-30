@@ -2,8 +2,8 @@
 export const retiredModelIds = ["team_shots_v4", "team_shots_opponent", "corners_v3", "tennis_astrissimo",
   // Stopped by Simone on 30 December 2026, after Fable's review of every tennis model.
   "volume_200", "challenger", "spread_v1", "provisional_hard", "provisional_expansion", "grass_bo3", "clay_bo3", "tennis_hardcourt_scout", "scout-baseline", "scout-fable",
-  "tennis_indoor_paper", "tennis_indoor_expansion", "most-df", "first-return", "slam-bo5", "props", "aces-v3", "aces-v4", "venue-aces"];
-const retiredPrefixes = ["ace-compass-", "most-aces-", "atp-opponent-return-"];
+  "tennis_indoor_paper", "tennis_indoor_expansion", "most-df", "first-return", "slam-bo5", "props", "aces-v3", "aces-v4", "venue-aces", "astra"];
+const retiredPrefixes = ["ace-compass-", "most-aces-", "atp-opponent-return-", "trend-", "challenger-qual-", "df-surface-"];
 
 export const footballPaperModels = [
   {

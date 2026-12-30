@@ -64,23 +64,50 @@ class Runners(unittest.TestCase):
         """The new double-fault model needs the Bet365 prices, not the old models."""
         source = text('run-tennis-props-daily.py')
         for part in ('tennis_ace_compass', 'tennis_most_df', 'tennis_sisal_5050', 'v4', 'most-aces-forecast', 'most-aces-shadow', 'most_aces_current', 'most-aces-direct',
-                     'v3-live', 'venue-ace', 'venue_ace'):
+                     'v3-live', 'venue-ace', 'venue_ace', 'rate-trend', 'df_surface', 'service_break', 'shadow-tracker'):
             self.assertNotIn(part, source)
-        for part in ('tennis-props-scrape-bet365.py', 'tennis-props-build-price-history.py', 'tennis-props-rate-trend-prospective.py', 'tennis-props-settle-shadow.py',
-                     'df_surface_reporting', 'tennis-props-market-observations.py'):
+        for part in ('tennis-props-scrape-bet365.py', 'tennis-props-build-price-history.py', 'tennis-props-settle-shadow.py'):
             self.assertIn(part, source)
 
-    def test_only_service_breaks_reach_the_old_paper_ledger(self):
+    def test_an_on_demand_refresh_adds_nothing_to_the_old_paper_ledger(self):
         props = load('props_old_models', 'run-tennis-props-daily.py')
+        for selections_only, expected in ((True, []), (False, ['tennis-props-settle-shadow.py', 'tennis-props-model-report.py'])):
+            calls = []
+            with self.subTest(selections_only=selections_only), patch.object(props, 'mark_pipeline_blocked'), patch.object(props, 'ensure_props_board'), \
+                    patch.object(props, 'verified_empty', return_value=False), patch.object(props, 'select_market_file', return_value=Path('lines.csv')), \
+                    patch.object(props, 'run_comparison', return_value=True), patch.object(props, 'write_pipeline_health', return_value=0) as health, \
+                    patch.object(props, 'run', side_effect=lambda cmd, *a, **k: calls.append(Path(cmd[1]).name) or 0):
+                self.assertEqual(props.run_monitor_only('2027-01-05', selections_only=selections_only), 0)
+            self.assertEqual(calls, expected)
+            health.assert_called_once()
+
+    def test_the_price_capture_keeps_its_columns_and_feeds_no_surface_record(self):
+        source = text('tennis-props-scrape-bet365.py')
+        self.assertNotIn('df-surface-forward', source)
+        self.assertNotIn('import observe', source)
+        self.assertIn('OUTPUT_FIELDS + ["df_pair_evidence"]', source)      # the saved price file keeps its shape for the 2027 model
+        self.assertIn('tennis_breakpoint_forward', source)
+
+    def test_astra_volume_captures_nothing(self):
+        """The locked pricing script calls it, so it is switched off at its own door."""
+        import tennis_context_forward as volume
         with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / 'comparison-2027-01-05.csv'
-            source.write_text('date,market,player,trackable_shadow\n2027-01-05,aces,A,true\n2027-01-05,player_breaks,B,true\n2027-01-05,match_double_faults,C,true\n'
-                              '2027-01-05,match_breaks,D,true\n', encoding='utf-8')
-            with patch.object(props, 'PROPS_DIR', Path(tmp)):
-                kept = props.service_break_rows(source)
-            self.assertEqual([line.split(',')[1] for line in kept.read_text(encoding='utf-8').splitlines()], ['market', 'player_breaks', 'match_breaks'])
-            self.assertEqual(len(source.read_text(encoding='utf-8').splitlines()), 5)            # the full comparison is not touched
-            self.assertFalse(list(Path(tmp).glob('comparison-*'))[1:])
+            answer = volume.capture_current(Path(tmp), [{'tour_id': 1}])
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+        self.assertIn('RETIRED on 30 Dec 2026', answer)
+        self.assertIn('from tennis_context_forward import capture_current', text('oncourt-compute-fair-odds.py'))
+
+    def test_challenger_qualifying_is_not_compared_or_priced(self):
+        for name in ('oncourt-am-refresh.ps1', 'oncourt-daily.ps1', 'pinnacle-close-capture.ps1', 'run-fair-odds-refresh.py'):
+            self.assertNotIn('challenger_qualifying', text(name), name)
+        for name in ('oncourt-am-refresh.ps1', 'oncourt-daily.ps1'):
+            self.assertIn('tennis_elo_native_source.py', text(name), name)     # the player-coverage check still reads it
+
+    def test_the_closing_price_job_only_reads_pinnacle(self):
+        source = text('pinnacle-close-capture.ps1')
+        self.assertIn('pinnacle-capture-history.py', source)
+        for part in ('bet365', 'shadow-tracker', 'movement'):
+            self.assertNotIn(part, source.lower())
 
     def test_the_price_capture_hands_nothing_to_sisal(self):
         self.assertNotIn('sisal_capture_handoff', text('tennis-props-scrape-bet365.py'))
@@ -117,7 +144,10 @@ class Runners(unittest.TestCase):
                      ('tennis-model-market-gap-audit.py', '4b/6 Extreme model/market gap audit (research only)'), ('tennis-daily-signal-digest.py', 'v4 daily evidence summary'),
                      ('tennis-daily-signal-digest.py', 'v4 fresh paper selections'), ('tennis-daily-signal-digest.py', 'nightly v4 paper selection alerts'),
                      ('tennis-props-v3-live.py', 'tennis-props-v3-live.py'), ('tennis_sisal_5050.py', 'Capture and settle Sisal 50/50 paper evidence (no alerts)'),
-                     ('tennis-props-aces-over-v4.py', 'Register and score ATP ace-over v4 challenger'), ('tennis_most_aces_current.py', 'Refresh current Most Aces comparison')):
+                     ('tennis-props-aces-over-v4.py', 'Register and score ATP ace-over v4 challenger'), ('tennis_most_aces_current.py', 'Refresh current Most Aces comparison'),
+                     ('tennis-props-rate-trend-prospective.py', 'Freeze and settle paired rate-trend prospective research'), ('tennis-props-shadow-tracker.py', 'Append service-break paper signals'),
+                     ('tennis-props-shadow-tracker.py', 'shadow_registration'), ('challenger_qualifying_source.py', 'Challenger qualifying source comparison'),
+                     ('challenger_qualifying_source.py', 'Challenger qualifying paired prices')):
             self.assertEqual(scope.RETIRED_STEPS.get(step), '2026-12-30', step)
 
 
@@ -165,9 +195,10 @@ class Pages(unittest.TestCase):
     def test_the_review_list_says_retired(self):
         watch = json.loads((ROOT / 'config/model-review-watchlist.json').read_text(encoding='utf-8'))
         rows = {r['id']: r for part in ('families', 'candidates') for r in watch[part]}
-        for key in ('tennis_gaps', 'ace_compass', 'match_shape', 'tennis_indoor_paper', 'tennis_indoor_expansion', 'hardcourt_scout', 'match_shape_j1_exploratory_v1', 'tennis_aces_df', 'tennis_props', 'sisal_5050'):
+        for key in ('tennis_gaps', 'ace_compass', 'match_shape', 'tennis_indoor_paper', 'tennis_indoor_expansion', 'hardcourt_scout', 'match_shape_j1_exploratory_v1', 'tennis_aces_df', 'tennis_props', 'sisal_5050',
+                    'tennis_breaks', 'astra_aces_df', 'astra_volume_context_v1'):
             self.assertEqual((rows[key].get('status'), rows[key].get('retired_on')), ('RETIRED', '2026-12-30'), key)
-        for key in ('tennis_ml', 'tennis_breaks', 'astra_aces_df', 'tennis_breakpoint_c'):
+        for key in ('tennis_ml', 'tennis_breakpoint_c'):
             self.assertNotIn('status', rows[key], key)       # still running
         self.assertIn('150 bets', rows['tennis_breakpoint_c']['decision'])
         self.assertIn('June 2027', rows['tennis_breakpoint_c']['decision'])
@@ -177,6 +208,10 @@ class Pages(unittest.TestCase):
         for part in ('ace_compass_text', 'indoor_text', 'expansion_text', 'match_shape_text', 'most_df_text', 'hardcourt_scout_text', 'Provisional Hard', 'Challenger ML',
                      'sisal_5050_text', 'elo_rebuild_text', 'opponent_return_text', 'most_aces_reference_text', 'most_aces_single_text', 'venue ace', 'Venue ace', 'Aces v4'):
             self.assertNotIn(part, source)
+        for line in ('rate_trend_text(payload)', 'context_forward_text(payload)', 'df_surface_weekly', 'lines.append(payload["challenger_qualifying_source_summary"])'):
+            self.assertNotIn(line, source)
+        for line in ('breakpoint_c_text(', 'masters_text('):
+            self.assertIn(line, source)
 
 
 if __name__ == '__main__':

@@ -61,7 +61,7 @@ export async function readAdminModels() {
     gk.note=`Canonical scheduled goalkeeper record. ${quoteReviews>0?`${quoteReviews} captured quotes held for review. `:''}Disputed quotes, duplicates and voids excluded from settled betting profit.`;
   }
   const histories: Record<string, ProfitHistory> = {};
-  for (const r of rows.filter(r=>["strict","astra"].includes(r.id))) {
+  for (const r of rows.filter(r=>r.id==="strict")) {
     histories[r.id]=compactHistory(obj(tennis?.histories)[r.id],r);
   }
   if (gk) histories.gk = reconciledHistory(gkLedger, "gk", gk);
