@@ -33,9 +33,29 @@ def merge_rows(old, fresh, replaced, earliest, retain=()):
     return sorted(kept + fresh, key=lambda r:(r.get('date',''),r.get('match',''),r.get('actual_taker','')), reverse=True)
 
 
-MATCH_PROOF_VERSION = 4
+MATCH_PROOF_VERSION = 5
 # Match report team/player IDs, kept separate from the legacy formatter's IDs.
-REPORT_PLAYER_IDS = {('306', 'oli mcburnie'): '193010', ('306', 'oliver mcburnie'): '193010'}
+# Every taker whose name in our orders is spelled differently in the report, or is
+# close enough to a team-mate's to be confused when he is out of the squad.
+REPORT_PLAYER_IDS = {
+    ('306', 'oli mcburnie'): '193010', ('306', 'oliver mcburnie'): '193010',  # Hull
+    ('349', 'eli junior kroupi'): '361809',  # Bournemouth: Junior Kroupi
+    ('363', 'joao pedro'): '284960',  # Chelsea
+    ('368', 'james garner'): '276220',  # Everton
+    ('85', 'hugo gonzalez'): '324811',  # Celta
+    ('87', 'andres martin'): '3141',  # Racing Santander
+    ('97', 'raul garcia de haro'): '296163',  # Osasuna: Raúl García
+    ('99', 'chupe'): '388602',  # Malaga: Chupete
+    ('99', 'eneko jauregi'): '270610',  # Malaga: Eneko Jauregui
+    ('101', 'pedro diaz'): '264078',  # Rayo
+    ('243', 'peque fernandez'): '347359',  # Sevilla: Peque
+    ('1068', 'alexander sorloth'): '188230',  # Atlético
+    ('2922', 'juanmi'): '143643',  # Getafe
+    ('273', 'aiyegun tosin'): '258100',  # Lorient: Tosin Aiyegun
+    ('110', 'lautaro martinez'): '219713',  # Inter
+    ('2925', 'alessandro deiola'): '186437',  # Cagliari
+    ('268', 'kevin diks'): '206863',  # Mönchengladbach
+}
 
 # These are disagreements in one completed fixture. Missing calendars, failed
 # reads, unrecognised schemas and publishing errors retain their own failure path.
@@ -57,6 +77,12 @@ def record_dispute(fixture, reason, now):
     if not same:
         print('::warning::Penalty evidence needs review for '+fixture['match']['home']['name']+' vs '+fixture['match']['away']['name']+' ('+reason+')')
     return timedelta(hours=hours)
+
+
+def shared_evidence_reasons(cases):
+    # Holds already alarmed do not count again, or one new match fails every poll.
+    fresh=Counter(f['reason'] for f in cases if not (f.get('evidence_case') or {}).get('escalated_at'))
+    return sorted(reason for reason,count in fresh.items() if count>=3)
 
 
 def coverage_failure(health):
@@ -320,7 +346,7 @@ def run(root, now=None, reports=None):
     overdue=[f for f in pending if datetime.fromisoformat(f['match']['status']['utcTime'].replace('Z','+00:00')) < now-timedelta(hours=24)]
     stalled=[f for f in overdue if datetime.fromisoformat(f.get('pending_since',f['first_seen'])) < now-timedelta(hours=24)]
     cases=[f for f in pending if f.get('reason') in EVIDENCE_REASONS]
-    shared=[reason for reason,count in Counter(f['reason'] for f in cases).items() if count>=3]
+    shared=shared_evidence_reasons(cases)
     # Retries cannot clear a hold caused by our own matching rules. Two days on, say so.
     label=lambda f:f['date']+' '+f['match']['home']['name']+' vs '+f['match']['away']['name']+' ('+f['reason']+')'
     long_cases=[f for f in cases if (f.get('evidence_case') or {}).get('first_observed')
@@ -328,10 +354,11 @@ def run(root, now=None, reports=None):
     held_long=sorted(label(f) for f in long_cases)
     # Alarm once per hold: later polls keep it visible on the Monitor without failing every run.
     held_long_new=sorted(label(f) for f in long_cases if not f['evidence_case'].get('escalated_at'))
-    for f in long_cases:f['evidence_case'].setdefault('escalated_at',now.isoformat())
+    for f in long_cases+[f for f in cases if f['reason'] in shared and f.get('evidence_case')]:
+        f['evidence_case'].setdefault('escalated_at',now.isoformat())
     state.update(updated_at=now.isoformat(),checked={mid:f['verified_at'][:10] for mid,f in fixtures.items() if f['state']=='verified'},
         checked_this_run=len(chosen),errors=failures,coverage={'expected':sum(not f.get('duplicate_of') for f in fixtures.values()),'linked_duplicate_ids':sum(bool(f.get('duplicate_of')) for f in fixtures.values()),'verified':sum(f['state']=='verified' for f in fixtures.values()),'pending':len(pending),'reverify':sum(f['state']=='reverify' for f in fixtures.values()),'deferred':sum(f['state']=='deferred' for f in fixtures.values()),'overdue':len(overdue),'stalled':len(stalled),'evidence_review':len(cases),
-        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':sorted(shared),'evidence_held_long':held_long,'evidence_held_long_new':held_long_new,'excluded':sum(f['state']=='excluded' and not f.get('duplicate_of') for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
+        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':shared,'evidence_held_long':held_long,'evidence_held_long_new':held_long_new,'excluded':sum(f['state']=='excluded' and not f.get('duplicate_of') for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');tmp.replace(path)
     print('Penalty coverage: '+json.dumps(state['coverage'])+'; processed '+str(len(chosen)))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
