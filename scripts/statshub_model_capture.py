@@ -7,7 +7,10 @@ Each morning, for the top 5 leagues' matches in the next 3 days:
   10 Dec run. Opening prices for every match and bookmaker now come from the logged-in website snapshot
   ("StatsHub props odds snapshot") instead;
 - the bookmakers' total cards line for every match (one read covers them all);
-- the referee, once StatsHub names him, for matches inside the next 48 hours (one read per match, once).
+- the referee, once StatsHub names him, for matches inside the next 48 hours (one read per match, once);
+- "to be booked" odds of every bookmaker for matches inside the next 48 hours, two reads per match (30 Dec 2026),
+  for the private paper test of our cards model. The website snapshot has only four UK bookmakers for this market.
+  They come last, soonest match first, and stop in time to leave the Lab its reads.
 
 StatsHub allows 300 MCP reads a day on this account (connector "Limits" text, saved 3 Dec 2026). Player props come
 first (9 Dec 2026: the Fair Odds Lab is public research, not our edge): this capture may use up to CAPTURE_CAP, and
@@ -15,7 +18,7 @@ the Lab's goalscorer odds only get what is left (at most 80). The day's reads go
 capture reads before spending anything.
 
 Files go to --out (the private archive copy): openers/<day>/<league>-<match>.json.gz, cards/<day>-<HHMM>.json.gz,
-referees.json and state.json.
+card-odds/<day>-<HHMM>.json.gz, referees.json and state.json.
 
     python scripts/statshub_model_capture.py --out archive-copy/prices/statshub-model-capture
 """
@@ -37,6 +40,9 @@ DAILY_LIMIT, SPARE = 300, 20
 CAPTURE_CAP = DAILY_LIMIT - SPARE
 PAGE = 40
 REFEREE_WINDOW = timedelta(hours=48)
+CARD_WINDOW = timedelta(hours=48)
+CARD_CAP = CAPTURE_CAP - 80            # reads: the Lab may need 80 after this
+CARD_NAMES = 150                       # different matches and teams a day, of StatsHub's 200
 REPORT_PREFIX = "model-capture/v1"
 LAB_NAMES = {"epl": "Premier League", "serie-a": "Serie A", "la-liga": "La Liga", "bundesliga": "Bundesliga",
              "ligue-1": "Ligue 1"}   # the Fair Odds Lab's own league names (lab_public_profiles.LEAGUE)
@@ -104,6 +110,34 @@ def prop_rows(reader, match_id):
     return rows
 
 
+def card_odds(reader, matches, now, named):
+    """"To be booked" odds of all bookmakers, both teams of each match. (matches with odds, names used today, why it stopped)."""
+    found, named, why = [], set(named), "finished"
+    for f in matches:
+        if datetime.fromisoformat(f["kickoff"].replace("Z", "+00:00")) - now > CARD_WINDOW:
+            break                                   # soonest first: the rest are later still
+        new = {f["id"], f["home"], f["away"]} - named
+        if reader.used + 2 > CARD_CAP or len(named) + len(new) > CARD_NAMES:
+            why = "share used"
+            break
+        players = []
+        try:
+            for team in (f["home"], f["away"]):
+                named |= {f["id"], team}
+                answer = reader.read("getPlayerStatsWithOdds", matchId=f["id"], teamId=team, statType="yellowCards", line=0.5)
+                if answer.get("teamName") != team:
+                    print(f"::warning::Card odds: {team} was read as {answer.get('teamName')}, left out.")
+                    continue
+                players += [dict(id=p.get("id"), name=p["name"], team=team, prices=p["prices"])
+                            for p in answer.get("players") or [] if p.get("name") and p.get("prices")]
+        except Stop as reason:
+            why = str(reason)
+            break
+        if players:
+            found.append(dict(f, readAt=stamp(datetime.now(timezone.utc)), players=players))
+    return found, sorted(named), why
+
+
 def capture(api, state, now, openers=False):
     """(files to write, new state, receipt). files: relative path -> JSON value."""
     state = dict(state or {})
@@ -143,6 +177,11 @@ def capture(api, state, now, openers=False):
             receipt["rows"] += len(rows)
     except Stop as reason:
         receipt["stopped"] = str(reason)
+    else:   # last, and with its own stop: a fault here costs nothing above and does not stop the Lab
+        odds, day["cardNames"], receipt["cardOddsStopped"] = card_odds(reader, matches, now, day.get("cardNames") or [])
+        receipt["cardOdds"] = len(odds)
+        if odds:
+            files[f"card-odds/{today}-{now.astimezone(UK).strftime('%H%M')}.json.gz"] = dict(readAt=stamp(now), matches=odds)
     day["reads"] = reader.used
     receipt.update(day=today, reads=reader.used, runReads=reader.run)
     if referees != state.get("referees"):
@@ -186,6 +225,8 @@ def main():
     print("StatsHub model capture: " + json.dumps(receipt, sort_keys=True))
     if receipt["stopped"].startswith("StatsHub refused"):
         print(f"::warning::StatsHub model capture stopped: {receipt['stopped']}.")
+    if str(receipt.get("cardOddsStopped")).startswith("StatsHub refused"):
+        print(f"::warning::Card odds stopped: {receipt['cardOddsStopped']}.")
 
 
 if __name__ == "__main__":
