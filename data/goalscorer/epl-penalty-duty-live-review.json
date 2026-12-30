@@ -1,9 +1,157 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T23:09:36.048678+00:00",
+  "generated_at": "2026-12-30T23:24:53.390568+00:00",
   "league": "epl",
-  "row_count": 1,
+  "row_count": 3,
   "rows": [
+    {
+      "date": "2026-12-30",
+      "league": "epl",
+      "review_source": "verified_match_report",
+      "match": "Crystal Palace vs AFC Bournemouth",
+      "team": "AFC Bournemouth",
+      "opponent": "Crystal Palace",
+      "actual_taker": "Justin Kluivert",
+      "actual_role_pre_match": "secondary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "90",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Eli Junior Kroupi",
+      "secondary_pre_match": "Justin Kluivert",
+      "tertiary_pre_match": "Marcus Tavernier",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "expected_backup_held",
+      "review_priority": "low",
+      "editorial_note": "Justin Kluivert took 1 penalty attempt and scored for AFC Bournemouth vs Crystal Palace. Primary pre-match: Eli Junior Kroupi (unknown). Secondary pre-match: Justin Kluivert (unknown). Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.",
+      "context_generated_at": "2026-12-23T10:06:39.702Z",
+      "context_source_path": "admin_penalty_state:editorial",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "No - started, off 63'",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "Yes - bench, on 63'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|epl|11007146573455688121|10109285387555291613",
+          "source_event_id": "10109285387555291613",
+          "match_id": "11007146573455688121",
+          "source_url": "",
+          "observed_at": "2026-12-30T23:25:03+00:00",
+          "event_date": "2026-12-30",
+          "season": "2026/27",
+          "team": "AFC Bournemouth",
+          "taker": "Justin Kluivert",
+          "primary": "Eli Junior Kroupi",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Eli Junior Kroupi",
+            "minute": 90,
+            "added_time": 2,
+            "method": "completed_lineup_timeline",
+            "player_id": "361809",
+            "bucket": "starters",
+            "substitutions": [
+              {
+                "type": "subout",
+                "time": 63,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 90,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Crystal Palace vs AFC Bournemouth",
+          "event_result": "scored",
+          "penalty_source": "private_feed"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "league": "epl",
+      "review_source": "verified_match_report",
+      "match": "Aston Villa vs Liverpool",
+      "team": "Aston Villa",
+      "opponent": "Liverpool",
+      "actual_taker": "John McGinn",
+      "actual_role_pre_match": "secondary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "26",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Emiliano Buendía",
+      "secondary_pre_match": "John McGinn",
+      "tertiary_pre_match": "Ross Barkley",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "expected_backup_held",
+      "review_priority": "low",
+      "editorial_note": "John McGinn took 1 penalty attempt and scored for Aston Villa vs Liverpool. Primary pre-match: Emiliano Buendía (unknown). Secondary pre-match: John McGinn (unknown). Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.",
+      "context_generated_at": "2026-11-09T09:57:45.224Z",
+      "context_source_path": "admin_penalty_state:editorial",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "No - bench, on 81'",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "No - bench, on 81'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|epl|867518034178929909|13025537422837583189",
+          "source_event_id": "13025537422837583189",
+          "match_id": "867518034178929909",
+          "source_url": "",
+          "observed_at": "2026-12-30T23:25:01+00:00",
+          "event_date": "2026-12-30",
+          "season": "2026/27",
+          "team": "Aston Villa",
+          "taker": "John McGinn",
+          "primary": "Emiliano Buendía",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Emiliano Buendía",
+            "minute": 26,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "214375",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 81,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 26,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Aston Villa vs Liverpool",
+          "event_result": "scored",
+          "penalty_source": "private_feed"
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "league": "epl",
@@ -95,6 +243,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261230"
+    ]
   }
 }

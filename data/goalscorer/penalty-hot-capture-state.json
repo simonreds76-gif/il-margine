@@ -397,6 +397,7 @@
     "16144271554136387064": "2026-12-21",
     "5710001422407205121": "2026-12-21",
     "14459453959062273637": "2026-12-20",
+    "11236345758553118575": "2026-12-30",
     "12582829103403010805": "2026-12-21",
     "17730484870690240864": "2026-12-21",
     "18327561618099583354": "2026-12-22",
@@ -435,6 +436,7 @@
     "1364004792784379744": "2026-12-28",
     "8389111236239976197": "2026-12-28",
     "355599312744688248": "2026-12-28",
+    "2036462142731469393": "2026-12-30",
     "12260774681106086849": "2026-12-28",
     "5389375577539635820": "2026-12-28",
     "11601470216674310130": "2026-12-28",
@@ -454,22 +456,15 @@
     "6243784166924892929": "2026-12-30",
     "15076272884798759125": "2026-12-30",
     "13585963151782109871": "2026-12-30",
+    "11007146573455688121": "2026-12-30",
     "3200218700253428799": "2026-12-30",
     "13022862380289952352": "2026-12-30",
+    "867518034178929909": "2026-12-30",
     "2604738122617662945": "2026-12-30"
   },
-  "updated_at": "2026-12-30T23:09:36.048678+00:00",
-  "checked_this_run": 3,
-  "errors": [
-    {
-      "match_id": "11007146573455688121",
-      "reason": "unresolved_player_timeline"
-    },
-    {
-      "match_id": "3744322588854515884",
-      "reason": "No verified penalty source for Brentford at Coventry City"
-    }
-  ],
+  "updated_at": "2026-12-30T23:24:53.390568+00:00",
+  "checked_this_run": 4,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18068,14 +18063,14 @@
       },
       "date": "2026-12-13",
       "report_key": "11236345758553118575",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-30T18:56:07.447806+00:00",
-      "attempts": 66,
-      "proof_version": 4,
-      "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-31T00:56:07.447806+00:00",
+      "last_attempt": "2026-12-30T23:24:53.390568+00:00",
+      "attempts": 67,
+      "proof_version": 5,
+      "reason": "penalties_verified",
+      "next_attempt": "",
       "observed_penalties": [
         [
           "home",
@@ -18086,13 +18081,8 @@
         ]
       ],
       "penalty_source": "pitchapi",
-      "evidence_case": {
-        "reason": "unresolved_player_timeline",
-        "first_observed": "2026-12-14T00:38:34.217211+00:00",
-        "attempts": 60,
-        "last_observed": "2026-12-30T18:56:07.447806+00:00",
-        "escalated_at": "2026-12-16T10:24:55.508486+00:00"
-      }
+      "verified_at": "2026-12-30T23:24:53.390568+00:00",
+      "penalty_count": 1
     },
     "12582829103403010805": {
       "league": "ligue-1",
@@ -19550,12 +19540,12 @@
       },
       "date": "2026-12-20",
       "report_key": "2036462142731469393",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-30T18:56:07.447806+00:00",
-      "attempts": 38,
-      "proof_version": 4,
+      "last_attempt": "2026-12-30T23:24:53.390568+00:00",
+      "attempts": 39,
+      "proof_version": 5,
       "observed_penalties": [
         [
           "home",
@@ -19566,15 +19556,10 @@
         ]
       ],
       "penalty_source": "pitchapi",
-      "evidence_case": {
-        "reason": "unresolved_player_timeline",
-        "first_observed": "2026-12-20T20:01:03.070291+00:00",
-        "attempts": 38,
-        "last_observed": "2026-12-30T18:56:07.447806+00:00",
-        "escalated_at": "2026-12-22T20:25:15.282125+00:00"
-      },
-      "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-31T00:56:07.447806+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "verified_at": "2026-12-30T23:24:53.390568+00:00",
+      "penalty_count": 1
     },
     "12260774681106086849": {
       "league": "la-liga",
@@ -20319,12 +20304,12 @@
       },
       "date": "2026-12-30",
       "report_key": "11007146573455688121",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
       "pending_since": "2026-12-30T00:38:46.637370+00:00",
-      "last_attempt": "2026-12-30T23:09:36.048678+00:00",
-      "attempts": 2,
-      "proof_version": 4,
+      "last_attempt": "2026-12-30T23:24:53.390568+00:00",
+      "attempts": 3,
+      "proof_version": 5,
       "observed_penalties": [
         [
           "away",
@@ -20335,14 +20320,10 @@
         ]
       ],
       "penalty_source": "private_feed",
-      "evidence_case": {
-        "reason": "unresolved_player_timeline",
-        "first_observed": "2026-12-30T21:55:31.684613+00:00",
-        "attempts": 2,
-        "last_observed": "2026-12-30T23:09:36.048678+00:00"
-      },
-      "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-31T01:09:36.048678+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "verified_at": "2026-12-30T23:24:53.390568+00:00",
+      "penalty_count": 1
     },
     "3200218700253428799": {
       "league": "epl",
@@ -20476,12 +20457,12 @@
       },
       "date": "2026-12-30",
       "report_key": "867518034178929909",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
       "pending_since": "2026-12-30T00:38:46.637370+00:00",
-      "last_attempt": "2026-12-30T22:24:39.759042+00:00",
-      "attempts": 1,
-      "proof_version": 4,
+      "last_attempt": "2026-12-30T23:24:53.390568+00:00",
+      "attempts": 2,
+      "proof_version": 5,
       "observed_penalties": [
         [
           "home",
@@ -20491,8 +20472,11 @@
           "scored"
         ]
       ],
-      "reason": "No verified penalty source for Liverpool at Aston Villa",
-      "next_attempt": "2026-12-30T23:24:39.759042+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "private_feed",
+      "verified_at": "2026-12-30T23:24:53.390568+00:00",
+      "penalty_count": 1
     },
     "2604738122617662945": {
       "league": "epl",
@@ -21502,7 +21486,7 @@
     },
     "20261224": {
       "ok": true,
-      "checked_at": "2026-12-30T21:25:06.151805+00:00",
+      "checked_at": "2026-12-30T23:24:53.390568+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21549,7 +21533,7 @@
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T23:09:36.048678+00:00",
+      "checked_at": "2026-12-30T23:24:53.390568+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21560,7 +21544,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T23:09:36.048678+00:00",
+      "checked_at": "2026-12-30T23:24:53.390568+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
@@ -21577,21 +21561,16 @@
   "coverage": {
     "expected": 463,
     "linked_duplicate_ids": 3,
-    "verified": 457,
-    "pending": 6,
+    "verified": 461,
+    "pending": 2,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 2,
-    "stalled": 2,
-    "evidence_review": 3,
+    "overdue": 0,
+    "stalled": 0,
+    "evidence_review": 0,
     "operational_stalled": 0,
-    "shared_evidence_errors": [
-      "unresolved_player_timeline"
-    ],
-    "evidence_held_long": [
-      "2026-12-13 Lorient vs Lille (unresolved_player_timeline)",
-      "2026-12-20 Getafe vs Levante (unresolved_player_timeline)"
-    ],
+    "shared_evidence_errors": [],
+    "evidence_held_long": [],
     "evidence_held_long_new": [],
     "excluded": 0,
     "failed_discovery_days": []
