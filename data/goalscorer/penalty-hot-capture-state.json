@@ -449,14 +449,14 @@
     "13939685571928387112": "2026-12-29",
     "3875629654611883741": "2026-12-29",
     "6444103350072157334": "2026-12-30",
-    "15735216157255276497": "2026-12-29",
+    "15735216157255276497": "2026-12-30",
     "1538640240193079167": "2026-12-29",
     "6243784166924892929": "2026-12-30",
     "15076272884798759125": "2026-12-29",
     "13585963151782109871": "2026-12-29"
   },
-  "updated_at": "2026-12-30T19:26:17.768981+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-30T20:11:11.542560+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20087,14 +20087,14 @@
       "state": "verified",
       "first_seen": "2026-12-27T00:00:08.893675+00:00",
       "pending_since": "2026-12-27T00:00:08.893675+00:00",
-      "last_attempt": "2026-12-29T20:10:55.456434+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-30T20:11:11.542560+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-29T20:10:55.456434+00:00",
+      "verified_at": "2026-12-30T20:11:11.542560+00:00",
       "penalty_count": 0
     },
     "1538640240193079167": {
@@ -20260,7 +20260,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20286,7 +20286,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20312,7 +20312,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20338,7 +20338,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20364,7 +20364,7 @@
         },
         "status": {
           "utcTime": "2026-12-30T19:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -21414,7 +21414,7 @@
     },
     "20261226": {
       "ok": true,
-      "checked_at": "2026-12-30T17:24:59.132419+00:00",
+      "checked_at": "2026-12-30T20:11:11.542560+00:00",
       "expected": 7,
       "match_ids": [
         "10694655475173299925",
@@ -21447,7 +21447,7 @@
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T19:26:17.768981+00:00",
+      "checked_at": "2026-12-30T20:11:11.542560+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21458,7 +21458,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T19:26:17.768981+00:00",
+      "checked_at": "2026-12-30T20:11:11.542560+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
