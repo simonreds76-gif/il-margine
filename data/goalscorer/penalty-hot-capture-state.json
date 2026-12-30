@@ -454,20 +454,12 @@
     "6243784166924892929": "2026-12-30",
     "15076272884798759125": "2026-12-30",
     "13585963151782109871": "2026-12-29",
-    "13022862380289952352": "2026-12-30"
+    "13022862380289952352": "2026-12-30",
+    "2604738122617662945": "2026-12-30"
   },
-  "updated_at": "2026-12-30T21:55:31.684613+00:00",
-  "checked_this_run": 6,
-  "errors": [
-    {
-      "match_id": "11007146573455688121",
-      "reason": "unresolved_player_timeline"
-    },
-    {
-      "match_id": "3744322588854515884",
-      "reason": "No verified penalty source for Brentford at Coventry City"
-    }
-  ],
+  "updated_at": "2026-12-30T22:10:34.824553+00:00",
+  "checked_this_run": 1,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20491,15 +20483,24 @@
         "status": {
           "utcTime": "2026-12-30T20:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-30",
       "report_key": "2604738122617662945",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
-      "pending_since": "2026-12-30T00:38:46.637370+00:00"
+      "pending_since": "2026-12-30T00:38:46.637370+00:00",
+      "last_attempt": "2026-12-30T22:10:34.824553+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-30T22:10:34.824553+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -21460,7 +21461,7 @@
     },
     "20261222": {
       "ok": true,
-      "checked_at": "2026-12-30T18:40:32.753955+00:00",
+      "checked_at": "2026-12-30T22:10:34.824553+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21521,7 +21522,7 @@
     },
     "20261229": {
       "ok": true,
-      "checked_at": "2026-12-30T21:55:31.684613+00:00",
+      "checked_at": "2026-12-30T22:10:34.824553+00:00",
       "expected": 3,
       "match_ids": [
         "13585963151782109871",
@@ -21532,7 +21533,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2026-12-30T21:55:31.684613+00:00",
+      "checked_at": "2026-12-30T22:10:34.824553+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
@@ -21549,8 +21550,8 @@
   "coverage": {
     "expected": 463,
     "linked_duplicate_ids": 3,
-    "verified": 455,
-    "pending": 8,
+    "verified": 456,
+    "pending": 7,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
