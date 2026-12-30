@@ -119,25 +119,15 @@ class DailyPaperSummaryTests(unittest.TestCase):
         again,_=S.build(self.root,self.today,state)
         self.assertNotIn('REVIEW MILESTONE:',again)
 
-    def test_hook_runs_even_when_no_betting_signals_ready(self):
-        spec=importlib.util.spec_from_file_location('digest_paper_hook',SCRIPTS/'tennis-daily-signal-digest.py')
-        module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
-        with patch.object(sys,'argv',['digest','--paper-summary','--require-ready']), \
-             patch.object(module,'signal_generation_is_ready',return_value=False), \
-             patch.object(S,'daily_summary',return_value='dispatched') as summary, \
-             patch.object(module,'collect_signals',side_effect=AssertionError('No selection replay')):
-            self.assertEqual(module.main(),0)
-            summary.assert_called_once()
-
-    def test_existing_post_settlement_step_enables_summary(self):
-        source=(SCRIPTS/'oncourt-am-refresh.ps1').read_text(encoding='utf-8')
-        self.assertNotIn('"--new-only", "--paper-summary"',source)
-        settlement=source.index('$settlementEvidenceExit =')
-        summary=source.index('"--paper-summary-only"')
-        alerts=source.index('"--paper-signals-only"')
-        self.assertLess(settlement,summary)
-        self.assertLess(summary,alerts)
-        self.assertLess(alerts,source.index('$evidenceSnapshotExit ='))
+    def test_no_job_sends_the_daily_message(self):
+        """Stopped by Simone on 30 Dec 2026. New paper selections still go out on their own step."""
+        refresh=(SCRIPTS/'oncourt-am-refresh.ps1').read_text(encoding='utf-8')
+        digest=(SCRIPTS/'tennis-daily-signal-digest.py').read_text(encoding='utf-8')
+        for source in (refresh,digest):
+            self.assertNotIn('--paper-summary',source)
+            self.assertNotIn('daily_summary',source)
+        self.assertNotIn('$paperSummaryExit',refresh)
+        self.assertIn('"--paper-signals-only"',refresh[refresh.index('$settlementEvidenceExit ='):])
 
     def test_prefit_forecasts_are_not_reported_as_paper_selections(self):
         pending=self.row('pending');pending.update(settlement_status='pending',date=self.today)
@@ -153,14 +143,6 @@ class DailyPaperSummaryTests(unittest.TestCase):
         self.assertIn('https://ilmargine.bet/admin',text)
         self.assertNotIn('/model-monitor/',text)
         self.assertEqual(state['current_metrics']['paper_pending'],0)
-
-    def test_summary_failure_does_not_block_existing_digest(self):
-        spec=importlib.util.spec_from_file_location('digest_paper_failure',SCRIPTS/'tennis-daily-signal-digest.py')
-        module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
-        with patch.object(sys,'argv',['digest','--paper-summary','--require-ready']), \
-             patch.object(module,'signal_generation_is_ready',return_value=False), \
-             patch.object(S,'daily_summary',side_effect=RuntimeError('relay unavailable')):
-            self.assertEqual(module.main(),0)
 
 
 if __name__=='__main__':unittest.main()

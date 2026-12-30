@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
-import csv, itertools, json, math, os, re, subprocess, sys, tempfile
+import csv, itertools, json, math, os, re
 from tennis_astrissimo_quotes import load_quotes, quote_for, utc, full_name
 from tennis_source_contract import VERSION as INPUT_CONTRACT, court_surfaces, service_points
 
@@ -318,17 +318,9 @@ def alerts(root,sender,*,print_only=False,include_daily=True,now=None):
         return {'messages':len(candidates),'preview':print_only}
 
 def capture_current(root,production_rows):
-    folder=root/RELATIVE;folder.mkdir(parents=True,exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode='w',suffix='.json',dir=folder,encoding='utf8',delete=False) as f:
-        json.dump({'generated_at':datetime.now(timezone.utc).isoformat(),'rows':production_rows},f);path=Path(f.name)
-    try:
-        run=subprocess.run([sys.executable,'-B',str(Path(__file__).resolve()),'--root',str(root),'--input',str(path)],capture_output=True,text=True,timeout=120)
-        if run.returncode:raise RuntimeError(run.stderr[-400:])
-        return run.stdout.strip()
-    except Exception as exc:
-        atomic(folder/'capture-status.json',{'state':'BLOCKED','checked_at':datetime.now(timezone.utc).isoformat(),'reason':str(exc),'actual_stake':0})
-        return 'BLOCKED: see astrissimo-v1/capture-status.json'
-    finally:path.unlink(missing_ok=True)
+    """Retired by Simone on 30 Dec 2026. The pricing script still calls this, because other
+    paper studies need that script byte for byte, so the off switch lives here."""
+    return 'RETIRED on 30 Dec 2026: no new forecasts'
 
 def current_fixture_rows(root):
     """Fresh fixture metadata from today's OnCourt export, never an old forecast."""

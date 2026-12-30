@@ -73,9 +73,15 @@ class NoTelegramTests(unittest.TestCase):
             self.assertEqual(m.main(),0)
         alerts.assert_not_called();send.assert_not_called()
 
-    def test_no_job_captures_or_settles_it(self):
-        for name in ('oncourt-compute-fair-odds.py','tennis-settle-model-evidence.py','oncourt-daily.ps1'):
+    def test_no_job_settles_it(self):
+        for name in ('tennis-settle-model-evidence.py','oncourt-daily.ps1'):
             self.assertFalse('astrissimo' in (self.SCRIPTS/name).read_text(encoding='utf-8-sig',errors='replace').lower(),name)
+
+    def test_the_pricing_job_gets_a_plain_answer_and_nothing_is_saved(self):
+        # The pricing script still calls this: other paper studies need that file byte for byte.
+        with tempfile.TemporaryDirectory() as d, patch('subprocess.run',side_effect=AssertionError('must not start')):
+            self.assertEqual(a.capture_current(Path(d),[{'player1':'A'}]),'RETIRED on 30 Dec 2026: no new forecasts')
+            self.assertEqual(list(Path(d).iterdir()),[])
 
     def test_the_weekly_report_leaves_it_out(self):
         self.assertFalse('astrissimo' in (self.SCRIPTS/'weekly-research-report.py').read_text(encoding='utf-8').lower())

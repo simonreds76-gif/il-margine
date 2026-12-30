@@ -3893,6 +3893,12 @@ def main():
         except Exception as exc:
             print(f"WARNING: Astra context capture failed ({type(exc).__name__}); published forecasts unchanged.")
 
+    try:
+        from tennis_astrissimo import capture_current as capture_astrissimo
+        print("  Astrissimo paper research: " + capture_astrissimo(Path(_script_dir).parent, evidence))
+    except Exception as exc:
+        print(f"WARNING: Astrissimo capture failed ({type(exc).__name__}); published forecasts unchanged.")
+
     if do_skip_handicap_values:
         print("Skipped handicap-value refresh (--skip-handicap-values).")
         print("Done.")
