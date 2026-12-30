@@ -15,6 +15,11 @@ carries both exact OnCourt ids and has a price time before the start. The join t
            forecast file is checked against the hash-chained manifest first. A draw with
            two formats takes the one of the listed round; the played round decides only
            when no forecast file listed the match before its start.
+  draw     a finished draw stays in the forecast files for days, so two players can sit
+           in last week's draw and in this week's at once. The match belongs to the
+           tournament that holds its result (only which event it was is read, never who
+           won), and that tournament's forecast is used. No result yet and two draws:
+           left out until the result arrives. A result in two of them: never guessed.
   result   the one OnCourt result for that pair in that tournament. A retirement or a
            walkover is void. No result yet is pending, never a loss. Two results, two
            draws or a result dated far from the start: left out, never guessed.
@@ -54,7 +59,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 UTC = timezone.utc
-VERSION = 'tennis-softbook-score-v1'
+VERSION = 'tennis-softbook-score-v2'    # v2: a pair in two draws takes the draw that holds its result
 MAIN_ROUND_MIN = 4            # OnCourt rounds below 4 are qualifying (the same cut the forecast job uses)
 RESULT_DAYS = (-1, 3)         # a result may be dated from one day before to three days after the listed start
 READINGS = ('blend', 'model')
@@ -256,13 +261,17 @@ def load_forecasts(folder):
     return sorted(files, key=lambda f: f['generated_at'], reverse=True)
 
 
-def pick_forecast(files, listing):
-    """The newest forecast for the pair that existed at the price time: written and trained before it."""
+def pick_forecast(files, listing, home=None):
+    """The newest forecast for the pair that existed at the price time: written and trained before it.
+
+    `home` is the tournament that holds the match's result (see played_in). When it is known, only that tournament's rows count."""
     for item in files:
         if not (item['generated_at'] < listing['price_time'] and item['train_through'] < listing['price_time']
                 and item['generated_at'] < listing['kickoff']):
             continue
         rows = item['pairs'].get((listing['lo'], listing['hi']))
+        if home is not None:
+            rows = [r for r in rows or [] if _int(r['tour_id']) == home]
         if not rows:
             continue
         if len({r['tour_id'] for r in rows}) > 1:
@@ -309,6 +318,20 @@ def load_results(folder):
                 index[(tour, min(w, l), max(w, l))].append({'winner': w, 'round_id': _int(r.get('round_id')), 'played': played,
                                                             'result': str(r.get('result') or ''), 'date': str(r.get('date') or '')[:10]})
     return index
+
+
+def draws_by_pair(results):
+    """(lower id, higher id) -> the tournaments that hold a result row for the pair."""
+    out = defaultdict(set)
+    for tour_id, lo, hi in results:
+        out[(lo, hi)].add(tour_id)
+    return out
+
+
+def played_in(draws, results, lo, hi, kickoff):
+    """The one tournament that holds this match's result near the listed start, or None. It says which event it was, never who won."""
+    found = [t for t in draws.get((lo, hi), ()) if settle(results, t, lo, hi, kickoff)['status'] in ('completed', 'retired', 'walkover')]
+    return found[0] if len(found) == 1 else None
 
 
 def settle(results, tour_id, lo, hi, kickoff):
@@ -385,7 +408,7 @@ def segment_of(level, round_id):
 def join(entries, files, results, rules, which):
     """Rows for one price choice: every matched listing with its forecast, outcome, and the two readings' bets."""
     rows, left_out = [], defaultdict(Counter)
-    seen = set()
+    seen, draws = set(), draws_by_pair(results)
     for entry in sorted(pick_listings(entries, which), key=lambda e: e['run']):
         book = entry['bookmaker']
         if entry.get('relisted'):
@@ -393,7 +416,7 @@ def join(entries, files, results, rules, which):
         if entry['status'] != 'ok':
             left_out[book][entry['status']] += 1
             continue
-        found = pick_forecast(files, entry)
+        found = pick_forecast(files, entry, played_in(draws, results, entry['lo'], entry['hi'], entry['kickoff']))
         if found['status'] != 'matched':
             left_out[book][found['status']] += 1
             continue

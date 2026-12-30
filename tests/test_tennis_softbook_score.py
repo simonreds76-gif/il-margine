@@ -223,6 +223,54 @@ class Forecasts(unittest.TestCase):
         got = sc.pick_forecast(sc.load_forecasts(self.out), self.listing('2026-12-16T23:00:00', '2026-12-17T12:00:00'))
         self.assertEqual(got['status'], 'ambiguous_two_draws')
 
+    def two_draws(self, games):
+        """The pair sits in last week's draw (100) and in this week's (101), with a different chance in each."""
+        forecast_file(self.out, '2026-12-16T22:45:00', [(100, 'Challenger', 3, 1, 2, 0.70, ''), (101, 'ATP', 3, 1, 2, 0.64, 4)],
+                      '2026-12-16T07:59:59+00:00')
+        write_results(self.out / 'oncourt', games)
+        results = sc.load_results(self.out / 'oncourt')
+        listing = self.listing('2026-12-16T23:00:00', '2026-12-17T12:00:00')
+        home = sc.played_in(sc.draws_by_pair(results), results, 1, 2, listing['kickoff'])
+        return home, sc.pick_forecast(sc.load_forecasts(self.out), listing, home)
+
+    def test_a_pair_in_two_draws_takes_the_draw_that_holds_its_result(self):
+        home, got = self.two_draws([(1, 2, 101, 4, '6-4 6-4', '2026-12-17')])
+        self.assertEqual((home, got['status'], got['tour_id'], got['level'], got['p_model'], got['listed_round']), (101, 'matched', 101, 'ATP', 0.64, 4))
+
+    def test_the_draw_is_the_same_whoever_won_and_also_after_a_retirement(self):
+        for games in ([(2, 1, 101, 4, '6-4 6-4', '2026-12-17')], [(2, 1, 101, 4, '6-4 1-0 ret.', '2026-12-17')]):
+            home, got = self.two_draws(games)
+            self.assertEqual((home, got['tour_id'], got['p_model']), (101, 101, 0.64))
+
+    def test_a_pair_in_two_draws_with_no_result_yet_is_left_out(self):
+        home, got = self.two_draws([])
+        self.assertEqual((home, got['status']), (None, 'ambiguous_two_draws'))
+
+    def test_a_result_in_both_draws_inside_the_window_is_never_guessed(self):
+        home, got = self.two_draws([(1, 2, 100, 12, '6-4 6-4', '2026-12-16'), (1, 2, 101, 4, '6-4 6-4', '2026-12-18')])
+        self.assertEqual((home, got['status']), (None, 'ambiguous_two_draws'))
+
+    def test_an_old_result_of_the_same_pair_outside_the_window_does_not_count(self):
+        home, got = self.two_draws([(1, 2, 100, 4, '6-4 6-4', '2026-12-09'), (1, 2, 101, 4, '6-4 6-4', '2026-12-17')])
+        self.assertEqual((home, got['tour_id']), (101, 101))
+
+    def test_a_result_in_a_tournament_with_no_forecast_leaves_the_match_out(self):
+        # the pair is only left over in a finished draw; the match was played somewhere the forecasts never listed
+        write_results(self.out / 'oncourt', [(1, 2, 555, 4, '6-4 6-4', '2026-12-16')])
+        results = sc.load_results(self.out / 'oncourt')
+        listing = self.listing('2026-12-16T11:00:00', '2026-12-16T12:00:00')
+        home = sc.played_in(sc.draws_by_pair(results), results, 1, 2, listing['kickoff'])
+        self.assertEqual((home, sc.pick_forecast(self.book, listing, home)['status']), (555, 'no_forecast'))
+        self.assertEqual(sc.pick_forecast(self.book, listing)['status'], 'matched')      # with no result yet it is joined and pending, as before
+
+    def test_the_older_forecast_of_the_right_draw_is_used_when_the_newest_file_lists_only_the_other(self):
+        forecast_file(self.out, '2026-12-16T22:45:00', [(101, 'ATP', 3, 1, 2, 0.64, 4)], '2026-12-16T07:59:59+00:00')
+        write_results(self.out / 'oncourt', [(1, 2, 100, 5, '6-4 6-4', '2026-12-17')])
+        results = sc.load_results(self.out / 'oncourt')
+        listing = self.listing('2026-12-16T23:00:00', '2026-12-17T12:00:00')
+        got = sc.pick_forecast(sc.load_forecasts(self.out), listing, sc.played_in(sc.draws_by_pair(results), results, 1, 2, listing['kickoff']))
+        self.assertEqual((got['tour_id'], got['p_model'], got['file']), (100, 0.70, '2026/12/16/1008-forecasts.csv.gz'))
+
     def test_a_draw_with_two_formats_waits_for_the_round(self):
         forecast_file(self.out, '2026-12-16T22:45:00', [(300, 'ATP', 3, 5, 6, 0.61, ''), (300, 'ATP', 5, 5, 6, 0.66, '')],
                       '2026-12-16T07:59:59+00:00')
@@ -395,6 +443,22 @@ class EndToEnd(unittest.TestCase):
                                                               sc.load_results(self.results), RULES, 'first')[0]}
         self.assertEqual(ledger[(21, 'ATP main')]['p_model'], 0.64)          # best of five from the first round on
         self.assertEqual(ledger[(23, 'ATP qualifying')]['p_model'], 0.60)
+
+    def test_a_pair_in_two_draws_is_joined_to_the_tournament_it_was_played_in(self):
+        rows = [price('Bet365', 'a41', 'P41', 'P42', n, o, ids=('41', '42'), run='2026-12-16T09:15:00+00:00') for n, o in (('P41', 2.10), ('P42', 1.70))]
+        rows += [price('Bet365', 'a43', 'P43', 'P44', n, o, ids=('43', '44'), run='2026-12-16T09:15:00+00:00') for n, o in (('P43', 2.10), ('P44', 1.70))]
+        write_prices(self.prices, rows)
+        forecast_file(self.forecasts, '2026-12-16T07:30:00', [(100, 'Challenger', 3, 41, 42, 0.60, ''), (300, 'ATP', 3, 41, 42, 0.66, 2),
+                                                               (100, 'Challenger', 3, 43, 44, 0.60, ''), (300, 'ATP', 3, 43, 44, 0.66, 2)],
+                      '2026-12-15T07:59:59+00:00')
+        write_results(self.results, self.games + [(42, 41, 300, 2, '6-4 6-4', '2026-12-16')])
+        report = self.run_score()
+        cell = report['coverage']['first']['Bet365']
+        self.assertEqual(cell['matched'], {'Challenger': 5, 'ATP qualifying': 1})
+        self.assertEqual(cell['left_out'], {'ambiguous_two_draws': 1, 'no_oncourt_id': 1})       # P43 v P44 has no result yet
+        ledger = {r['lo']: r for r in sc.join(sc.listings(sc.read_prices(self.prices)), sc.load_forecasts(self.forecasts),
+                                              sc.load_results(self.results), RULES, 'first')[0]}
+        self.assertEqual((ledger[41]['tour_id'], ledger[41]['p_model'], ledger[41]['outcome'], ledger[41]['lo_won']), (300, 0.66, 'completed', 0))
 
     def test_the_listed_round_picks_the_format_before_the_played_round(self):
         rows = [price('Bet365', 'a31', 'P31', 'P32', n, o, ids=('31', '32'), run='2026-12-16T09:15:00+00:00') for n, o in (('P31', 2.10), ('P32', 1.70))]
