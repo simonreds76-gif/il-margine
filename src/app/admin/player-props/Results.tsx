@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import ModelProfitChart from "@/components/model-monitor/ModelProfitChart";
-import { FOULS_WON, PLAYER_MARKETS, playerHistory, sums, type LoggedPick, type PlayerRecord, type Sums } from "@/lib/player-props-record";
+import { CARDS, FOULS_WON, PLAYER_MARKETS, playerHistory, sums, type LoggedPick, type PaperTest, type PlayerRecord, type Sums } from "@/lib/player-props-record";
 
 const signed = (n: number, digits: number, suffix: string) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}${suffix}`;
 const tone = (n: number | null) => (!n ? "text-slate-200" : n > 0 ? "text-emerald-300" : "text-rose-300");
@@ -11,9 +11,11 @@ const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { timeZo
 const control =
   "min-h-11 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 text-sm text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300";
 
+const label = (market: string) => PLAYER_MARKETS[market] ?? FOULS_WON[market] ?? CARDS[market] ?? market;
+
 const splits = {
-  market: (p: LoggedPick) => [PLAYER_MARKETS[p.market] ?? FOULS_WON[p.market] ?? p.market],
-  grade: (p: LoggedPick) => [`Grade ${p.grade}`],
+  market: (p: LoggedPick) => [label(p.market)],
+  grade: (p: LoggedPick) => [p.market === "cards" ? (p.grade === "B" ? "Edge 10% or more" : "Edge 5 to 10%") : `Grade ${p.grade}`],
   book: (p: LoggedPick) => p.books,
   league: (p: LoggedPick) => [p.league ?? "League to be confirmed"],
 } as const;
@@ -35,9 +37,10 @@ function Line({ name, s, strong }: { name: string; s: Sums; strong?: boolean }) 
   );
 }
 
-export default function Results({ record, trial = false }: { record: PlayerRecord; trial?: boolean }) {
-  const markets = trial ? FOULS_WON : PLAYER_MARKETS;
-  const [stage, setStage] = useState<LoggedPick["stage"]>("official");
+export default function Results({ record, test = null }: { record: PlayerRecord; test?: PaperTest | null }) {
+  const trial = test !== null, cards = test === "cards";
+  const markets = cards ? CARDS : trial ? FOULS_WON : PLAYER_MARKETS;
+  const [stage, setStage] = useState<LoggedPick["stage"]>(cards ? "expected" : "official");
   const [grade, setGrade] = useState<"AB" | "A" | "B" | "C" | "all">(trial ? "all" : "AB");
   const [market, setMarket] = useState("all");
   const [split, setSplit] = useState<Split>(trial ? "grade" : "market");
@@ -51,27 +54,32 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
     return [...m].sort(([a, x], [b, y]) => (split === "book" || split === "league" ? y.length - x.length : split === "grade" ? a.localeCompare(b) : 0));
   }, [picks, split, market, markets]);
   const total = sums(picks);
-  const name = trial ? "Fouls won" : market === "all" ? "Player props" : `Player ${markets[market].toLowerCase()}`;
+  const name = cards ? "Cards test" : trial ? "Fouls won" : market === "all" ? "Player props" : `Player ${markets[market].toLowerCase()}`;
   return (
     <>
-      {trial && (
+      {cards && (
+        <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
+          <strong>Paper test, not for tips.</strong> Player to be booked, at the best odds of all UK bookmakers we read. Edge of 5% or more, taken once, up to 48 hours before kick-off. First look after 300 settled bets, verdict after 1,000 or on 31 May 2027.
+        </p>
+      )}
+      {trial && !cards && (
         <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
           <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. Every pick counts, grade C too. First look after 100 settled bets, full evaluation after 200.
         </p>
       )}
       <section aria-label="Result filters" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <select aria-label="Which signals" className={control} value={stage} onChange={(e) => setStage(e.target.value as LoggedPick["stage"])}>
+        {!cards && <select aria-label="Which signals" className={control} value={stage} onChange={(e) => setStage(e.target.value as LoggedPick["stage"])}>
           <option value="official">Final signals</option><option value="expected">First list, before teams</option>
-        </select>
-        <select aria-label="Grade" className={control} value={grade} onChange={(e) => setGrade(e.target.value as typeof grade)}>
+        </select>}
+        {!cards && <select aria-label="Grade" className={control} value={grade} onChange={(e) => setGrade(e.target.value as typeof grade)}>
           <option value="AB">Grades A and B</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option><option value="all">All grades</option>
-        </select>
+        </select>}
         {!trial && <select aria-label="Market" className={control} value={market} onChange={(e) => setMarket(e.target.value)}>
           <option value="all">All markets</option>
           {Object.entries(markets).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>}
         <select aria-label="Split by" className={control} value={split} onChange={(e) => setSplit(e.target.value as Split)}>
-          {!trial && <option value="market">By market</option>}<option value="grade">By grade</option>{!trial && <option value="book">By bookmaker</option>}<option value="league">By league</option>
+          {!trial && <option value="market">By market</option>}<option value="grade">{cards ? "By edge" : "By grade"}</option>{(!trial || cards) && <option value="book">By bookmaker</option>}<option value="league">By league</option>
         </select>
       </section>
 
@@ -92,7 +100,7 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
             </table>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            One unit on each signal, {trial ? "at Bet365's odds" : "at the best odds of every UK bookmaker we read"} when it was shown. A non-starter is void. The likely range appears after 30 matches.
+            One unit on each signal, {trial && !cards ? "at Bet365's odds" : "at the best odds of every UK bookmaker we read"} when it was shown. A non-starter is void. The likely range appears after 30 matches.
             {split === "book" && " A signal with the same best odds at two bookmakers counts for both, so the rows add up to more than the total."}
             {total.held > 0 && ` ${total.held} held because the substitutions were unclear.`}
           </p>
@@ -112,12 +120,12 @@ export default function Results({ record, trial = false }: { record: PlayerRecor
           {picks.slice(0, shown).map((p) => (
             <li key={`${p.stage}${p.match}${p.player}${p.market}${p.boost}`} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
               <div className="min-w-0">
-                <p className="font-medium text-white">{p.player}, {p.line + 0.5}+ {(PLAYER_MARKETS[p.market] ?? FOULS_WON[p.market] ?? p.market).toLowerCase()}{p.boost && <span className="font-normal text-amber-200">, Bench Boost</span>}</p>
-                <p className="mt-0.5 text-xs text-slate-400">{when(p.kickoff)}, {p.teams}. Grade {p.grade}, {p.odds.toFixed(2)} {p.books.join(", ")}, EV {signed(100 * p.ev, 0, "%")}</p>
+                <p className="font-medium text-white">{p.player}, {cards ? "to be booked" : `${p.line + 0.5}+ ${label(p.market).toLowerCase()}`}{p.boost && <span className="font-normal text-amber-200">, Bench Boost</span>}</p>
+                <p className="mt-0.5 text-xs text-slate-400">{when(p.kickoff)}, {p.teams}. {cards ? `Fair ${(1 / p.chance).toFixed(2)}` : `Grade ${p.grade}`}, {p.odds.toFixed(2)} {p.books.join(", ")}, EV {signed(100 * p.ev, 0, "%")}</p>
               </div>
               <p className="shrink-0 text-right tabular-nums">
                 {p.state === "settled" ? (
-                  <><span className={`font-semibold ${tone(p.units)}`}>{p.units! > 0 ? "Won" : "Lost"} {signed(p.units!, 2, "u")}</span><span className="block text-xs text-slate-400">{trial ? "He and his substitute had" : "He had"} {p.hit}</span></>
+                  <><span className={`font-semibold ${tone(p.units)}`}>{p.units! > 0 ? "Won" : "Lost"} {signed(p.units!, 2, "u")}</span><span className="block text-xs text-slate-400">{cards ? (p.hit ? "Booked" : "Not booked") : `${trial ? "He and his substitute had" : "He had"} ${p.hit}`}</span></>
                 ) : <span className="text-slate-400">{{ void: "Void", held: "On hold", waiting: "Waiting" }[p.state]}</span>}
               </p>
             </li>

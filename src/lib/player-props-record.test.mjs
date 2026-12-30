@@ -42,6 +42,14 @@ test("four cards: final signals of grades A and B only, late results counted", (
   assert.match(models[0].row.lines[0], /Grade A: 1 settled, \+2\.00u, ROI \+200\.0%/);
 });
 
+test("the cards test reads like the others and never reaches the model cards", () => {
+  const card = (extra) => pick({ stage: "expected", market: "cards", grade: "C", odds: 5, chance: 0.22, books: ["Sky Bet"], ...extra });
+  const record = readPlayerRecord(JSON.stringify({ version: 1, at: "2027-01-02T07:00:00Z", picks: [card({ units: 4 }), card(lost), card({ state: "waiting", hit: null, units: null })] }));
+  const s = sums(record.picks);
+  assert.deepEqual([s.settled, s.won, s.units, s.waiting], [2, 1, 3, 1]);
+  assert.ok(playerModels(record).every((m) => m.row.settled === 0 && m.row.pending === 0));
+});
+
 test("a broken file is refused", () => {
   assert.throws(() => readPlayerRecord("{}"));
   assert.throws(() => readPlayerRecord(JSON.stringify({ version: 1, at: "2026-12-29T07:00:00Z", picks: [pick({ units: null })] })));
