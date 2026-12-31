@@ -13,4 +13,5 @@ export function buildTennisMatchday(rows: Record<string, unknown>[], history: un
 export const QUOTE_MAX_AGE_MS: number;
 export function matchdayQuote(fixture: Pick<TennisFixture, 'start' | 'quote'>, now?: Date): MatchdayQuote | null;
 export function fixturesFor(fixtures: TennisFixture[], filter: string, tour: string, search: string, now: Date, zone?: string): TennisFixture[];
+export function compareHref(a: string, b: string): string;
 export function matchdayHref(a: string, b: string): string;
