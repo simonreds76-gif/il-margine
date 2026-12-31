@@ -63,7 +63,7 @@ def build():
             if r['tourney_level'] not in ['A','M','G','F'] or not no_team(r['tourney_name']): continue
             pair=tuple(sorted([norm(r['winner_name']),norm(r['loser_name'])]))
             independent[pair].append(r)
-    published_dates=PublishedDates.load(os.environ.get('RETURN_ATLAS_PUBLISHED'))
+    published=PublishedDates.load(os.environ.get('RETURN_ATLAS_PUBLISHED'))
     canonical={}; player_oc={}; matches=[]; audit={}; quarantine=[]; seen=set(); seen_games=set(); files=[]
     surfaces={'dur':'outdoor-hard','terre battue':'clay','gazon':'grass','dur int\ufffdrieur':'indoor-hard','dur intérieur':'indoor-hard'}
     for y in YEARS:
@@ -109,9 +109,12 @@ def build():
             if expected!=surfaces[r['surface']]: reject('surface_disagreement');continue
             game_key=(g['date'],g['tour_id'],g['round_id'],g['winner_id'],g['loser_id'])
             if game_key in seen_games: reject('duplicate_fixture');continue
+            oc1,oc2=(g['winner_id'],g['loser_id']) if p1win else (g['loser_id'],g['winner_id'])
+            sid1=published.player(source_player_id(r['joueur1_id'],oc1),oc1)
+            sid2=published.player(source_player_id(r['joueur2_id'],oc2),oc2)
+            # Already public at our own recorded price: the supplements below add that same row again.
+            if published.held('vbt-'+r['match_id'],g['date'],sid1,sid2): counts['published_price_kept']+=1;continue
             seen_games.add(game_key)
-            sid1=source_player_id(r['joueur1_id'],g['winner_id'] if p1win else g['loser_id'])
-            sid2=source_player_id(r['joueur2_id'],g['loser_id'] if p1win else g['winner_id'])
             winner=sid1 if p1win else sid2
             for sid,name,ocid in [(sid1,r['joueur1'],g['winner_id'] if p1win else g['loser_id']),(sid2,r['joueur2'],g['loser_id'] if p1win else g['winner_id'])]:
                 if sid in canonical and norm(canonical[sid]['name'])!=norm(name): raise ValueError('Conflicting source player identity '+sid)
@@ -123,7 +126,7 @@ def build():
             if extra and not checked: counts['secondary_archive_disagreement']+=1
             elif checked: counts['secondary_archive_confirmed']+=1
             else: counts['secondary_archive_unmatched']+=1
-            day=published_dates.keep('vbt-'+r['match_id'],day,p1=sid1,p2=sid2,o1=odds[0],o2=odds[1],winner=winner,surface=surfaces[r['surface']])
+            day=published.keep('vbt-'+r['match_id'],day,p1=sid1,p2=sid2,o1=odds[0],o2=odds[1],winner=winner,surface=surfaces[r['surface']])
             matches.append({'id':'vbt-'+r['match_id'],'date':day,'p1':sid1,'p2':sid2,'o1':odds[0],'o2':odds[1],'winner':winner,'surface':surfaces[r['surface']],'status':'completed','level':'ATP-main','event':r['tournoi'],'round':r['tour'],'score':oriented,'scoreOrientation':'winner-first','source':'Valuebetennis opening' if y == 2021 else 'Valuebetennis','priceBasis':'Pinnacle opening' if y == 2021 else 'Pinnacle last recorded pre-match','resultArchive':'OnCourt','secondaryConfirmed':bool(checked)})
             if reviewed:
                 matches[-1].update(source='TennisExplorer', priceBasis=reviewed['basis'])
@@ -177,7 +180,7 @@ def build():
                 if sid not in canonical:
                     p=players[oid];canonical[sid]={'id':sid,'name':p['name'],'country':p['country'],'initials':''.join(x[0] for x in p['name'].split()[:2]),'index':len(canonical)}
             matches.append({'id':f'tsd-{fileyear}-{index}','date':g['date'],'p1':pids[0],'p2':pids[1],'o1':odds[0],'o2':odds[1],'winner':pids[0],'surface':surface,'status':'completed','level':'ATP-main','event':g['tour']['name'],'round':g['round_id'],'score':g['result'],'scoreOrientation':'winner-first','source':'Tennis-Data','priceBasis':'Pinnacle archived snapshot (closing time unverified)','resultArchive':'OnCourt'})
-            seen_games.add(game_key);a=audit[g['date'][:4]];a['archive_supplement']=a.get('archive_supplement',0)+1;a['accepted']+=1;a['first']=min(a['first'] or g['date'],g['date']);a['last']=max(a['last'] or g['date'],g['date'])
+            seen_games.add(game_key);a=audit[g['date'][:4]];a['archive_supplement']=a.get('archive_supplement',0)+1;a['accepted']=a.get('accepted',0)+1;a['first']=min(a['first'] or g['date'],g['date']);a['last']=max(a['last'] or g['date'],g['date'])
         wb.close()
     capture_path=ARCHIVES/'outputs/tennis-rebuild-20260909/prices/ml-real-scored-atp.csv'
     files.append({'path':str(capture_path),'sha256':sha(capture_path),'source':'Saved Pinnacle capture archive','priceBasis':'Timestamp-checked pre-match capture; not assumed closing'})
@@ -205,20 +208,24 @@ def build():
         surface={'1':'outdoor-hard','2':'clay','3':'indoor-hard','5':'grass'}.get(g['tour']['court_id'])
         if not surface:continue
         matches.append({'id':'capture-'+r['match_key'],'date':g['date'],'p1':pids[0],'p2':pids[1],'o1':odds[0],'o2':odds[1],'winner':player_oc[g['winner_id']],'surface':surface,'status':'completed','level':'ATP-main','event':g['tour']['name'],'round':g['round_id'],'score':g['result'],'scoreOrientation':'winner-first','source':'Il Margine capture','priceBasis':'Pinnacle captured pre-match (not assumed closing)','priceCapturedAt':r['publication_at'],'resultArchive':'OnCourt'})
-        seen_games.add(game_key);a=audit[g['date'][:4]];a['captured_supplement']=a.get('captured_supplement',0)+1;a['accepted']+=1
+        seen_games.add(game_key);a=audit[g['date'][:4]];a['captured_supplement']=a.get('captured_supplement',0)+1;a['accepted']=a.get('accepted',0)+1
+    # A season the source has not published yet has no accepted match: leave it out until it does.
+    seasons=[y for y in YEARS if y<date.fromisoformat(AS_OF).year or audit[str(y)].get('accepted')]
+    audit={str(y):audit[str(y)] for y in seasons}
     eligible_records=[]
     for entries in games.values():
         for g in entries:
             surf={'1':'outdoor-hard','2':'clay','3':'indoor-hard','5':'grass'}.get(g['tour']['court_id'])
             for oid in [g['winner_id'],g['loser_id']]:
-                if oid in player_oc: eligible_records.append([player_oc[oid],g['date'],surf])
-    metadata={'years':list(YEARS),'through':max(m['date'] for m in matches),'matches':len(matches),'players':len(canonical),'source':SOURCE,'licence':'Valuebetennis CC BY 4.0; supplemental Tennis-Data archive reviewed locally','priceBasis':'Pinnacle: opening prices for 2021; later last pre-match prices and archived snapshots','coverage':audit,'supplementAudit':dict(supplement),'files':files,'resultArchives':[{'path':str(REPO/p),'sha256':sha(REPO/p)} for p in ['games_atp.csv','players_atp.csv','tours_atp.csv']],'limitations':[f'{date.fromisoformat(AS_OF).year} is a partial season. Coverage excludes missing prices, unresolved joins and incomplete scores.','Valuebetennis closing means the provider’s last recorded pre-match price; it can differ from the final market tick. Tennis-Data snapshots have no verified closing timestamp and are labelled separately.','OnCourt result agreement is not a guarantee of upstream source independence. Sackmann is a supplementary check and its local 2026 file ends during Roland Garros.']}
-    metadata['publishedDatesKept']=published_dates.kept
+                if oid in player_oc and g['date'][:4] in audit: eligible_records.append([player_oc[oid],g['date'],surf])
+    metadata={'years':seasons,'through':max(m['date'] for m in matches),'matches':len(matches),'players':len(canonical),'source':SOURCE,'licence':'Valuebetennis CC BY 4.0; supplemental Tennis-Data archive reviewed locally','priceBasis':'Pinnacle: opening prices for 2021; later last pre-match prices and archived snapshots','coverage':audit,'supplementAudit':dict(supplement),'files':files,'resultArchives':[{'path':str(REPO/p),'sha256':sha(REPO/p)} for p in ['games_atp.csv','players_atp.csv','tours_atp.csv']],'limitations':[f'{date.fromisoformat(AS_OF).year} is a partial season. Coverage excludes missing prices, unresolved joins and incomplete scores.','Valuebetennis closing means the provider’s last recorded pre-match price; it can differ from the final market tick. Tennis-Data snapshots have no verified closing timestamp and are labelled separately.','OnCourt result agreement is not a guarantee of upstream source independence. Sackmann is a supplementary check and its local 2026 file ends during Roland Garros.']}
+    metadata['publishedDatesKept']=published.kept
+    metadata['publishedPricesKept']=published.prices_kept
     (ROOT/'data'/'audit.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
     uncovered=[{'date':g['date'],'event':g['tour']['name'],'winner':players[g['winner_id']]['name'],'loser':players[g['loser_id']]['name']} for entries in games.values() for g in entries if (g['date'],g['tour_id'],g['round_id'],g['winner_id'],g['loser_id']) not in seen_games]
     (ROOT/'data'/'uncovered-results.json').write_text(json.dumps(uncovered,indent=2),encoding='utf-8')
     (ROOT/'data'/'quarantine.json').write_text(json.dumps(quarantine,ensure_ascii=False,indent=2),encoding='utf-8')
     matches.sort(key=lambda m:(m['date'],m['id']))
-    (PREVIEW/'real-data.mjs').write_text('export const metadata='+json.dumps({k:v for k,v in metadata.items() if k not in ['files','resultArchives','publishedDatesKept']},ensure_ascii=False,separators=(',',':'))+';\nexport const eligibleRecords='+json.dumps(eligible_records,separators=(',',':'))+';\nexport const players='+json.dumps(list(canonical.values()),ensure_ascii=False,separators=(',',':'))+';\nexport const matches='+json.dumps(matches,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+    (PREVIEW/'real-data.mjs').write_text('export const metadata='+json.dumps({k:v for k,v in metadata.items() if k not in ['files','resultArchives','publishedDatesKept','publishedPricesKept']},ensure_ascii=False,separators=(',',':'))+';\nexport const eligibleRecords='+json.dumps(eligible_records,separators=(',',':'))+';\nexport const players='+json.dumps(list(canonical.values()),ensure_ascii=False,separators=(',',':'))+';\nexport const matches='+json.dumps(matches,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
     print(json.dumps({'matches':len(matches),'players':len(canonical),'coverage':audit},indent=2))
 if __name__=='__main__':build()

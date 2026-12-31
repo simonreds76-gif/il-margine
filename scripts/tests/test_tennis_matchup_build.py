@@ -99,4 +99,12 @@ class MatchupBuildTests(unittest.TestCase):
             self.assertEqual(unresolved['results'],[])
             self.assertEqual(unresolved['audit']['supplemental_possible_duplicate'],2)
 
+    def test_a_hand_checked_price_is_done_with_once_the_archive_has_the_match_priced(self):
+        k=('1','2','t','5'); prices={k:{}}; known={'1':0,'2':1}
+        self.assertEqual(module.unapplied(prices,known,set(),[]),{k})                                            # lost: must stop
+        self.assertEqual(module.unapplied(prices,known,set(),[dict(id='oc-1-2-t-5',o1=None)]),{k})
+        self.assertEqual(module.unapplied(prices,known,set(),[dict(id='oc-1-2-t-5',o1=2.1)]),set())              # applied
+        self.assertEqual(module.unapplied(prices,known,{k},[]),set())                                            # the archive has its own price now
+        self.assertEqual(module.unapplied(prices,{'1':0},set(),[]),set())                                        # a player we do not list
+
 if __name__=='__main__':unittest.main()

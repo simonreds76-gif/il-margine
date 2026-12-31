@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from build_challenger_returns import build, validate_preserved
+from build_challenger_returns import build, keep_player, validate_preserved  # noqa: F401  (keep_player is tested here)
 
 POINTER = Path('src/data/challenger-atlas-release.json')
 PUBLIC_POINTER = Path('public/return-atlas/challenger-release.json')
@@ -43,9 +43,9 @@ def read_release(root):
 
 def prepare(checkout, candidate, cache, as_of):
     output = candidate / 'release'
-    build(candidate / 'oncourt', cache, output, as_of)
-    current, data = read_release(output)
     previous, old_data = read_release(checkout)
+    build(candidate / 'oncourt', cache, output, as_of, public_players={p['id'] for p in old_data['players']})
+    current, data = read_release(output)
     changed = current['version'] != previous['version']
     if changed:
         validate_preserved(old_data, data)

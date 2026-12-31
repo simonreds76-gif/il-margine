@@ -34,13 +34,22 @@ class ChallengerPublicationTests(unittest.TestCase):
             before=release(source,1); after=release(candidate/'release',2)
             with patch.object(cp,'build') as build:
                 self.assertEqual(cp.prepare(source,candidate,root,'2026-11-30'),(after,True))
-                build.assert_called_once_with(candidate/'oncourt',root,candidate/'release','2026-11-30')
+                build.assert_called_once_with(candidate/'oncourt',root,candidate/'release','2026-11-30',public_players={'a','b'})
                 release(source,2)
                 self.assertEqual(cp.prepare(source,candidate,root,'2026-11-30'),(after,False))
                 release(candidate/'release',1)
                 with self.assertRaisesRegex(ValueError,'Previously published'):
                     cp.prepare(source,candidate,root,'2026-11-30')
             self.assertNotEqual(before['version'],after['version'])
+
+    def test_a_player_keeps_the_id_he_is_public_under(self):
+        # On 31 December 2026 the odds source first listed four players who were already public under the results id
+        keep=cp.keep_player
+        self.assertEqual(keep('vbt-65423','100693',atlas=set(),public={'oc-100693'}),'oc-100693')
+        self.assertEqual(keep('vbt-65423','100693',atlas={'vbt-65423'},public={'oc-100693'}),'oc-100693')
+        self.assertEqual(keep('vbt-7','9',atlas={'oc-9'},public=set()),'oc-9')              # public in the ATP archive only
+        self.assertEqual(keep('vbt-7','9',atlas={'oc-9','vbt-7'},public=set()),'vbt-7')
+        self.assertEqual(keep('vbt-7','9',atlas=set(),public={'vbt-7'}),'vbt-7')
 
     def test_public_verification_reads_index_and_checks_bytes(self):
         with tempfile.TemporaryDirectory() as directory:

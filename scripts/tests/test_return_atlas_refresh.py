@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 import json
 import tempfile
+import urllib.error
 from copy import deepcopy
 from unittest.mock import Mock, patch
 
@@ -94,6 +95,45 @@ class PublicationGateTests(unittest.TestCase):
 
     def test_html_response_is_not_accepted_as_csv(self):
         with self.assertRaises(ValueError): refresh.source_csv(b'<html>Unavailable</html>', 2026)
+
+    COLUMNS = ('genre;categorie;date;match_id;joueur1;joueur2;joueur1_id;joueur2_id;vainqueur_id;'
+               'tournoi;tour;surface;score;cote1_cloture;cote2_cloture')
+
+    def season(self, get, year=2027, before=None):
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder)
+            (cache / 'valuebetennis-2026.csv').write_text(self.COLUMNS + '\natp;ATP;2026-01-01;1;A;B;1;2;1;T;4;dur;6-4 6-4;1.5;2.5\n', encoding='utf-8')
+            target = cache / f'valuebetennis-{year}.csv'
+            if before is not None: target.write_text(before, encoding='utf-8')
+            ready = refresh.season_file(cache, year, get=get)
+            return ready, target.read_text(encoding='utf-8')
+
+    @staticmethod
+    def answer(code):
+        def get(url):
+            raise urllib.error.HTTPError(url, code, 'no', {}, None)
+        return get
+
+    def test_a_season_not_published_yet_leaves_an_empty_file_and_is_asked_for_again(self):
+        ready, text = self.season(self.answer(404))
+        self.assertEqual((ready, text.strip()), (False, self.COLUMNS))
+        ready, text = self.season(self.answer(404), before=self.COLUMNS + '\n')         # still not there on the second day
+        self.assertEqual((ready, text.strip()), (False, self.COLUMNS))
+        self.assertFalse(self.season(lambda url: (self.COLUMNS + '\n').encode())[0])    # there, but with no match in it yet
+
+    def test_the_new_season_is_used_as_soon_as_it_has_matches(self):
+        rows = self.COLUMNS + '\natp;ATP;2027-01-04;9;A;B;1;2;1;T;4;dur;6-4 6-4;1.5;2.5\n'
+        ready, text = self.season(lambda url: rows.encode(), before=self.COLUMNS + '\n')
+        self.assertEqual((ready, text), (True, rows))
+
+    def test_a_season_that_had_matches_never_falls_back_to_empty(self):
+        rows = self.COLUMNS + '\natp;ATP;2027-01-04;9;A;B;1;2;1;T;4;dur;6-4 6-4;1.5;2.5\n'
+        with self.assertRaises(urllib.error.HTTPError): self.season(self.answer(404), before=rows)
+        with self.assertRaises(ValueError): self.season(lambda url: (self.COLUMNS + '\n').encode(), before=rows)
+
+    def test_other_errors_and_web_pages_still_stop_the_job(self):
+        with self.assertRaises(urllib.error.HTTPError): self.season(self.answer(503))
+        with self.assertRaises(ValueError): self.season(lambda url: b'<html>Unavailable</html>')
 
     def test_retention_keeps_candidate_previous_and_live(self):
         versions = [f'202609{day:02d}-aaaaaaaaaaaa' for day in range(13, 20)]
