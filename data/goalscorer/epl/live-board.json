@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T12:25:17Z",
+  "generated_at": "2026-12-31T13:24:55Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 1,
+    "fixtures_with_expected_lineups": 2,
     "fixtures_clean": 0,
-    "fixtures_degraded": 1,
+    "fixtures_degraded": 2,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -239,6 +239,214 @@
           "known_team_keys": [
             "everton"
           ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Brighton & Hove Albion",
+      "away_team": "Manchester United",
+      "league": "epl",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Bart Verbruggen",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ferdi Kadıoğlu",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Luka Vušković",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Olivier Boscagli",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pascal Struijk",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pascal Groß",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yasin Ayari",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Chema Andrés",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Maxim De Cuyper",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Diego Gómez",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Charalampos Kostoulas",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Senne Lammens",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Luke Shaw",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Harry Maguire",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ayden Heaven",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Noussair Mazraoui",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Youri Tielemans",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kobbie Mainoo",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marcus Rashford",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Bruno Fernandes",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Bryan Mbeumo",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Amad Diallo",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }

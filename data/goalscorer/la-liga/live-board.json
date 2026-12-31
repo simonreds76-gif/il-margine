@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T12:25:22Z",
+  "generated_at": "2026-12-31T13:25:01Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 0,
+    "missing_player_history": 2,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 0,
+    "fixtures_with_expected_lineups": 1,
     "fixtures_clean": 0,
-    "fixtures_degraded": 0,
+    "fixtures_degraded": 1,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -35,6 +35,209 @@
     "not_in_squad_rows": 0,
     "avg_ev": 0.0
   },
-  "fixtures": [],
+  "fixtures": [
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Rayo Vallecano",
+      "away_team": "Atlético Madrid",
+      "league": "la-liga",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Emil Audero",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adrià Pedrosa",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mujaid Sadick",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pelayo Fernández",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Andrei Rațiu",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pathé Ismaël Ciss",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Unai López",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Álvaro García",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Isi Palazón",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jorge de Frutos",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sergio Camello",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Jan Oblak",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marc Pubill",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Robin Le Normand",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Dávid Hancko",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marcos Llorente",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alejandro Grimaldo",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Koke",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pablo Barrios",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giuliano Simeone",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Julián Alvarez",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jonathan David",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    }
+  ],
   "rows": []
 }

@@ -319,13 +319,257 @@
       "changed_at": "2026-12-30T07:10:26.225919+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Bart Verbruggen",
+        "Ferdi Kadıoğlu",
+        "Luka Vušković",
+        "Olivier Boscagli",
+        "Pascal Struijk",
+        "Pascal Groß",
+        "Yasin Ayari",
+        "Chema Andrés",
+        "Maxim De Cuyper",
+        "Diego Gómez",
+        "Charalampos Kostoulas"
+      ],
+      "away_players": [
+        "Senne Lammens",
+        "Luke Shaw",
+        "Harry Maguire",
+        "Ayden Heaven",
+        "Noussair Mazraoui",
+        "Youri Tielemans",
+        "Kobbie Mainoo",
+        "Marcus Rashford",
+        "Bruno Fernandes",
+        "Bryan Mbeumo",
+        "Amad Diallo"
+      ],
+      "home_starters": [
+        {
+          "name": "Bart Verbruggen",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ferdi Kadıoğlu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d835a638c07226ffd73193bc"
+        },
+        {
+          "name": "Luka Vušković",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4ceeace2a7e56c6576c9e5ff"
+        },
+        {
+          "name": "Olivier Boscagli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9ffa1296a70fb4dd083dbb75"
+        },
+        {
+          "name": "Pascal Struijk",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "45544c351541b202468e28e0"
+        },
+        {
+          "name": "Pascal Groß",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "409aaac5ab811a641aa7bd9b"
+        },
+        {
+          "name": "Yasin Ayari",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3f18df56f62c756e6eff69b8"
+        },
+        {
+          "name": "Chema Andrés",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "942f24ad7b6fec05f8418c1a"
+        },
+        {
+          "name": "Maxim De Cuyper",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a6f036d3502ca141caa19008"
+        },
+        {
+          "name": "Diego Gómez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0299bac34c5e93516282660f"
+        },
+        {
+          "name": "Charalampos Kostoulas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cf1f8e2c7b24477a477de934"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Senne Lammens",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Luke Shaw",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e46aad4f63cbbd3caa66a7c9"
+        },
+        {
+          "name": "Harry Maguire",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "141a03c14260fea6c40a0c55"
+        },
+        {
+          "name": "Ayden Heaven",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2b83dae3baf4601c8db30e14"
+        },
+        {
+          "name": "Noussair Mazraoui",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0618be3f65373fb472c05bb2"
+        },
+        {
+          "name": "Youri Tielemans",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a3ae19a97b267387dfb1df60"
+        },
+        {
+          "name": "Kobbie Mainoo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ae7bef10afe124c3b0cc58b1"
+        },
+        {
+          "name": "Marcus Rashford",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9c65be9669ba57ad9a0e6030"
+        },
+        {
+          "name": "Bruno Fernandes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8160efd07dd23cafae61782a"
+        },
+        {
+          "name": "Bryan Mbeumo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b9141832af024c48817e388a"
+        },
+        {
+          "name": "Amad Diallo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ae018ef1a69f5c8db6ef82fe"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-8b3a005ee118e71f75c32d37",
@@ -333,8 +577,10 @@
       "kickoff_utc": "2027-01-02T12:30:00+00:00",
       "home_team": "Brighton & Hove Albion",
       "away_team": "Manchester United",
-      "observed_at": "2026-12-30T07:10:26.225919+00:00",
-      "changed_at": "2026-12-30T07:10:26.225919+00:00"
+      "observed_at": "2026-12-31T13:24:54.468234+00:00",
+      "changed_at": "2026-12-31T13:24:54.468234+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
