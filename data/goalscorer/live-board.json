@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T21:24:38Z",
+  "generated_at": "2026-12-31T23:30:59Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 16,
+    "missing_player_history": 18,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -802,11 +802,9 @@
           "flags": []
         },
         {
-          "name": "Anthony Oyono",
-          "status": "plausible",
-          "known_team_keys": [
-            "frosinone"
-          ],
+          "name": "Enzo Tchato Mbiayi",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
