@@ -389,7 +389,7 @@ def run(script, args):
         finally:
             movi_kickoff = movi_fixture = None
 
-    def charge(provider):
+    def charge(provider, url=""):
         if provider in stopped and tier != "gk":
             raise Denied(provider, "provider refused earlier in this run", hard=True)
         at = None
@@ -397,6 +397,8 @@ def run(script, args):
             try:
                 options = history_options if provider == "odds-api-io" else None
                 priority = "research" if tier == "board" else tier
+                if tier == "tennis_props" and not urlsplit(url).path.endswith("/events"):
+                    priority = "research"  # only the fixture list is kept for this job
                 claim = None
                 if provider == "moviodds" and tier != "gk":
                     priority = "board" if tier == "board" else "research"
@@ -429,7 +431,7 @@ def run(script, args):
 
     def metered(session, request, **kwargs):
         provider = provider_for(request.url)
-        at = charge(provider) if provider else None
+        at = charge(provider, request.url) if provider else None
         history_request = at and provider == "odds-api-io" and history_options is not None
         try:
             response = original(session, request, **kwargs)
@@ -443,9 +445,10 @@ def run(script, args):
         return response
 
     def metered_open(opener, request, *args, **kwargs):
-        provider = provider_for(request if isinstance(request, str) else request.full_url)
+        url = request if isinstance(request, str) else request.full_url
+        provider = provider_for(url)
         if provider:
-            charge(provider)
+            charge(provider, url)
         try:
             reply = open_url(opener, request, *args, **kwargs)
         except HTTPError as exc:

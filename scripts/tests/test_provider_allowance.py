@@ -324,6 +324,23 @@ class ProviderBudgetTests(unittest.TestCase):
         for tier in ("counts", "tennis_props"):
             self.refused(tier)
 
+    def test_tennis_props_protects_only_the_fixture_list(self):
+        # One morning run must not spend the calls the 15:25 run needs for its Bet365 fixtures.
+        import requests
+        self.clock = datetime(2027, 1, 12, 8, 25, tzinfo=timezone.utc)
+
+        def script(_path, run_name):
+            for path in ("events", "odds/multi", "odds/multi"):
+                requests.get("https://api.odds-api.io/v3/" + path)
+        with patch("provider_allowance.SnapshotStore", return_value=self.store), \
+                patch("provider_allowance.Meter", return_value=self.meter), \
+                patch("requests.sessions.Session.send", return_value=SimpleNamespace(status_code=200, history=[])), \
+                patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": "", "PROVIDER_ALLOWANCE_COUNTS": ""}), \
+                patch("runpy.run_path", side_effect=script):
+            self.assertEqual(run(Path("tennis-props-scrape-bet365.py"), []), 0)
+        self.assertEqual(self.store.read("provider-budget-odds-api-io-2027-01-12")["tiers"],
+                         {"tennis_props": 1, "research": 2})
+
     def test_jobs_are_filed_in_their_own_group(self):
         self.assertEqual(tier_for(Path("team-shots-scrape-odds.py")), "counts")
         self.assertEqual(tier_for(Path("tennis-props-scrape-bet365.py")), "tennis_props")
