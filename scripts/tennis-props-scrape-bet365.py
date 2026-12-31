@@ -615,10 +615,17 @@ def fetch_multi(
         params = {"apiKey": api_key, "eventIds": ",".join(chunk), "bookmakers": bookmakers}
         if markets:
             params["markets"] = markets
-        data = fetch_json(
-            "odds/multi",
-            params,
-        )
+        try:
+            data = fetch_json(
+                "odds/multi",
+                params,
+            )
+        except RuntimeError as exc:
+            if type(exc).__name__ != "Denied":
+                raise
+            # The shared daily allowance is spent. Keep what was read: Bet365 and Grosvenor use the fixture list.
+            print(f"odds-api.io allowance used up; {len(event_ids) - i} event(s) without Ladbrokes odds this run")
+            break
         if isinstance(data, list):
             payload.extend(data)
         time.sleep(0.35)
