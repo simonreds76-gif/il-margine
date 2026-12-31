@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "James Trafford",
+        "Gabriel Gudmundsson",
         "Tarik Muharemović",
         "Nico Elvedi",
         "James Justin",
-        "Melvin Bard",
+        "Sean Longstaff",
         "Ethan Ampadu",
         "Ao Tanaka",
         "Jayden Bogle",
         "Dominic Calvert-Lewin",
-        "Noah Okafor",
-        "Sean Longstaff"
+        "Harry Wilson"
       ],
       "away_players": [
         "Jordan Pickford",
         "Vitaliy Mykolenko",
+        "James Garner",
         "Jarrad Branthwaite",
-        "James Tarkowski",
         "Jake O'Brien",
         "Kiernan Dewsbury-Hall",
-        "James Garner",
-        "Jack Grealish",
         "Harrison Armstrong",
-        "Thierno Barry",
-        "Tyrique George"
+        "Jack Grealish",
+        "Merlin Röhl",
+        "Brennan Johnson",
+        "Thierno Barry"
       ],
       "home_starters": [
         {
@@ -39,6 +39,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Gabriel Gudmundsson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "81693388c377026a89e13601"
         },
         {
           "name": "Tarik Muharemović",
@@ -71,14 +81,14 @@
           "lineup_player_key": "20cf6a9a98707713d701f3fa"
         },
         {
-          "name": "Melvin Bard",
+          "name": "Sean Longstaff",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c51fb392ae356d0921236073"
+          "lineup_player_key": "1c23264382203cc42b450c0c"
         },
         {
           "name": "Ethan Ampadu",
@@ -121,24 +131,14 @@
           "lineup_player_key": "e8e6d7b335844fe80a37ecbc"
         },
         {
-          "name": "Noah Okafor",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8e36f060bfd5d46a22c152f2"
-        },
-        {
-          "name": "Sean Longstaff",
+          "name": "Harry Wilson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1c23264382203cc42b450c0c"
+          "lineup_player_key": "310b1ef05428bd5613490cc5"
         }
       ],
       "away_starters": [
@@ -162,6 +162,16 @@
           "lineup_player_key": "e8e18ccccd5ab7e9365e4860"
         },
         {
+          "name": "James Garner",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac0994b1a29773554337ca06"
+        },
+        {
           "name": "Jarrad Branthwaite",
           "line_index": -1,
           "line_size": 0,
@@ -170,16 +180,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "bae62b9b685283ff75f93213"
-        },
-        {
-          "name": "James Tarkowski",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9d0330cfd00dbc8948d63222"
         },
         {
           "name": "Jake O'Brien",
@@ -202,14 +202,14 @@
           "lineup_player_key": "c9c754355b6093c0f3888daf"
         },
         {
-          "name": "James Garner",
+          "name": "Harrison Armstrong",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ac0994b1a29773554337ca06"
+          "lineup_player_key": "6bf568a9531deaaa2d7bec92"
         },
         {
           "name": "Jack Grealish",
@@ -222,14 +222,24 @@
           "lineup_player_key": "2cf66e4cb795bdd0d93bc002"
         },
         {
-          "name": "Harrison Armstrong",
+          "name": "Merlin Röhl",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6bf568a9531deaaa2d7bec92"
+          "lineup_player_key": "af2951111ead7b7604a5ddd3"
+        },
+        {
+          "name": "Brennan Johnson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0956866f72edb80bca87fec7"
         },
         {
           "name": "Thierno Barry",
@@ -240,16 +250,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e216de6b7ef59ae30f96b6c5"
-        },
-        {
-          "name": "Tyrique George",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "275dff000812a89958bebecb"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2027-01-01T20:00:00+00:00",
       "home_team": "Leeds United",
       "away_team": "Everton",
-      "observed_at": "2026-12-30T21:25:47.773023+00:00",
-      "changed_at": "2026-12-30T21:25:47.773023+00:00",
+      "observed_at": "2026-12-31T07:09:51.049266+00:00",
+      "changed_at": "2026-12-31T07:09:51.049266+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -389,6 +389,42 @@
       "away_team": "Hull City",
       "observed_at": "2026-12-30T07:10:26.225919+00:00",
       "changed_at": "2026-12-30T07:10:26.225919+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-25877234b4a5ab16487e0937",
+      "match_date": "2027-01-03",
+      "kickoff_utc": "2027-01-03T14:00:00+00:00",
+      "home_team": "Chelsea",
+      "away_team": "Newcastle United",
+      "observed_at": "2026-12-31T07:09:51.049266+00:00",
+      "changed_at": "2026-12-31T07:09:51.049266+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-43bcc56aa684560e64cea5e4",
+      "match_date": "2027-01-03",
+      "kickoff_utc": "2027-01-03T16:30:00+00:00",
+      "home_team": "Manchester City",
+      "away_team": "Tottenham Hotspur",
+      "observed_at": "2026-12-31T07:09:51.049266+00:00",
+      "changed_at": "2026-12-31T07:09:51.049266+00:00"
     }
   ]
 }
