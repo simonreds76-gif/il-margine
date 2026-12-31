@@ -37,13 +37,257 @@
       "changed_at": "2026-12-30T07:10:34.471065+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Egil Selvik",
+        "Bradley Locko",
+        "Hugo Magnetti",
+        "Gautier Lloris",
+        "Kenny Lala",
+        "Lucas Tousart",
+        "Joris Chotard",
+        "Mama Baldé",
+        "Kamory Doumbia",
+        "Noah Edjouma",
+        "Ludovic Ajorque"
+      ],
+      "away_players": [
+        "Jeffrey De Lange",
+        "Ulisses Garcia",
+        "CJ Egan-Riley",
+        "Nayef Aguerd",
+        "Timothy Weah",
+        "Pierre-Emile Højbjerg",
+        "Tochukwu Nnadi",
+        "Igor Paixão",
+        "Himad Abdelli",
+        "Amine Harit",
+        "Amine Gouiri"
+      ],
+      "home_starters": [
+        {
+          "name": "Egil Selvik",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Bradley Locko",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cac75b7a7cc223d1e05ada77"
+        },
+        {
+          "name": "Hugo Magnetti",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6342574b4e5c7c4ca03e5aaf"
+        },
+        {
+          "name": "Gautier Lloris",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "90eecc28ae2cada81e8ee0d4"
+        },
+        {
+          "name": "Kenny Lala",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4431775190e30c6fc35955d4"
+        },
+        {
+          "name": "Lucas Tousart",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d12bec823bcc574200b04715"
+        },
+        {
+          "name": "Joris Chotard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8ce3922b894f450a8614d467"
+        },
+        {
+          "name": "Mama Baldé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e881a4928a2e63aa0d0c45a7"
+        },
+        {
+          "name": "Kamory Doumbia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "27d9fa5d35cfbca2c50bbd3c"
+        },
+        {
+          "name": "Noah Edjouma",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0bdda5ec0122407fab1d281b"
+        },
+        {
+          "name": "Ludovic Ajorque",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "172a9615975cdb896227c6a0"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Jeffrey De Lange",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ulisses Garcia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a1121d879c14b2cf22d52cd8"
+        },
+        {
+          "name": "CJ Egan-Riley",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b807319067e2b7ef3de961b8"
+        },
+        {
+          "name": "Nayef Aguerd",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9470004308c9625e2f2d1d2b"
+        },
+        {
+          "name": "Timothy Weah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ab414b6293644143d2406dde"
+        },
+        {
+          "name": "Pierre-Emile Højbjerg",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "883213262adf18e100c6b2df"
+        },
+        {
+          "name": "Tochukwu Nnadi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1edb6c522f1718b5747db7c8"
+        },
+        {
+          "name": "Igor Paixão",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d595c636e9b7810d62f0cdce"
+        },
+        {
+          "name": "Himad Abdelli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "604ce43d3aa72852fcaf0590"
+        },
+        {
+          "name": "Amine Harit",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "59fc4f4677b6aafd519f0862"
+        },
+        {
+          "name": "Amine Gouiri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "70aac3c9fca4279a878c46d9"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-48e1975474c49f7d29240239",
@@ -51,8 +295,10 @@
       "kickoff_utc": "2027-01-02T16:00:00+00:00",
       "home_team": "Stade Brestois",
       "away_team": "Olympique de Marseille",
-      "observed_at": "2026-12-30T07:10:34.471065+00:00",
-      "changed_at": "2026-12-30T07:10:34.471065+00:00"
+      "observed_at": "2026-12-31T16:25:15.838753+00:00",
+      "changed_at": "2026-12-31T16:25:15.838753+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
