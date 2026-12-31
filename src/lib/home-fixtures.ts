@@ -1,5 +1,5 @@
 import type { FixtureBoard } from '@/components/football-atlas/fixtures/types';
-import type { DavisProgramme, MatchdayQuote, PlayerReturns, TennisBoard } from './tennis-matchday.mjs';
+import { compareHref, type DavisProgramme, type MatchdayQuote, type PlayerReturns, type TennisBoard } from './tennis-matchday.mjs';
 
 export type HomePerson = { name: string; image: string | null; returns?: PlayerReturns | null };
 export type HomeHistory = { results: number[] | null; meetings: number | null; last?: string };
@@ -21,5 +21,5 @@ export function footballHomeFeed(board: FixtureBoard, form: Record<string, { las
   }) };
 }
 export function tennisHomeFeed(board: TennisBoard): HomeFeed {
-  return { checkedAt: board.capturedAt, expiresAt: board.capturedAt ? new Date(Date.parse(board.capturedAt) + 86400000).toISOString() : null, fixtures: board.fixtures.map(f => ({ id: f.id, start: f.start, tour: f.tour, programme: f.programme, competition: `${f.event}${f.qualifying ? ' · Qualifying' : ''}`, sides: f.players.map(p => ({ name: p.name, image: p.portrait, ...(p.returns ? { returns: p.returns } : {}) })), history: { results: f.wins, meetings: f.meetings }, href: f.href, ...(f.quote ? { quote: f.quote } : {}) })) };
+  return { checkedAt: board.capturedAt, expiresAt: board.capturedAt ? new Date(Date.parse(board.capturedAt) + 86400000).toISOString() : null, fixtures: board.fixtures.map(f => ({ id: f.id, start: f.start, tour: f.tour, programme: f.programme, competition: `${f.event}${f.qualifying ? ' · Qualifying' : ''}`, sides: f.players.map(p => ({ name: p.name, image: p.portrait, ...(p.returns ? { returns: p.returns } : {}) })), history: { results: f.wins, meetings: f.meetings }, href: f.href && compareHref(f.players[0].id!, f.players[1].id!), ...(f.quote ? { quote: f.quote } : {}) })) };
 }

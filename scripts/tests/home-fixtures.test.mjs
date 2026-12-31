@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { matchdayHref } from '../../src/lib/tennis-matchday.mjs';
+import { readMatchupResearch } from '../../src/components/return-atlas/research-links.mjs';
 import { footballHomeFeed, tennisHomeFeed, upcomingHomeFixtures, londonDay } from '../../src/lib/home-fixtures.ts';
 
 const now = Date.parse('2026-10-13T12:00:00Z');
@@ -27,12 +29,20 @@ test('football keeps result orientation and unpriced meetings, with exact separa
   assert.equal(JSON.stringify(f).includes('999'), false);
 });
 test('tennis ships its odds with their capture time but not the meeting list; zero is not unknown', () => {
-  const board = { capturedAt: '2026-10-13T10:00:00Z', fixtures: [{ id: 'a-b', start: '2026-10-14', tour: 'ATP', event: 'Example', players: [{ name: 'A', portrait: null }, { name: 'B', portrait: null }], wins: [0, 0], meetings: 0, href: '/tennis-matchup?player=a&compare=b', history: [{ secret: 'large history' }], quote: { odds: [2, 2] } }] };
+  const board = { capturedAt: '2026-10-13T10:00:00Z', fixtures: [{ id: 'a-b', start: '2026-10-14', tour: 'ATP', event: 'Example', players: [{ id: 'a', name: 'A', portrait: null }, { id: 'b', name: 'B', portrait: null }], wins: [0, 0], meetings: 0, href: matchdayHref('a', 'b'), history: [{ secret: 'large history' }], quote: { odds: [2, 2] } }] };
   const feed = tennisHomeFeed(board);
   assert.equal(feed.expiresAt, '2026-10-14T10:00:00.000Z');
   assert.equal(feed.fixtures[0].history.meetings, 0);
   assert.equal(feed.fixtures[0].tour, 'ATP');
-  assert.equal(feed.fixtures[0].href, board.fixtures[0].href);
   assert.equal(JSON.stringify(feed).includes('large history'), false);
   assert.deepEqual(feed.fixtures[0].quote, { odds: [2, 2] });
+});
+test('a homepage tennis match opens on all their matches; Tennis Matchday keeps its H2H link', () => {
+  const players = [{ id: 'a', name: 'A', portrait: null }, { id: 'b', name: 'B', portrait: null }];
+  const fixture = { id: 'a-b', start: '2026-10-14', tour: 'ATP', event: 'Example', players, wins: [0, 0], meetings: 0 };
+  const [linked, unlinked] = tennisHomeFeed({ capturedAt: '2026-10-13T10:00:00Z', fixtures: [{ ...fixture, href: matchdayHref('a', 'b') }, { ...fixture, players: [players[0], { ...players[1], id: null }], href: null }] }).fixtures;
+  const asked = href => { const { ids, mode, ready, months } = readMatchupResearch(new URL(href, 'https://ilmargine.bet').search, players); return { ids, mode, ready, months }; };
+  assert.deepEqual(asked(linked.href), { ids: ['a', 'b'], mode: 'profiles', ready: true, months: '24' });
+  assert.equal(asked(matchdayHref('a', 'b')).mode, 'h2h');
+  assert.equal(unlinked.href, null);
 });

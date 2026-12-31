@@ -31,9 +31,9 @@ export function matchdayQuote(fixture, now = new Date()) {
   return quote;
 }
 
-export function matchdayHref(a, b) {
-  return '/tennis-matchup?' + new URLSearchParams({ player: a, compare: b, record: 'h2h', history: 'archive' });
-}
+// Matchup Lab opens on all their matches; matchdayHref asks for only when they met.
+export const compareHref = (a, b) => '/tennis-matchup?' + new URLSearchParams({ player: a, compare: b });
+export const matchdayHref = (a, b) => compareHref(a, b) + '&record=h2h&history=archive';
 
 export function buildTennisMatchday(rows, history, now = new Date(), confirmedProgramme = null) {
   const names = new Map(), ids = new Map(history.players.map((p, i) => [p.id, i]));
