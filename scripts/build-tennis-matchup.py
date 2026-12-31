@@ -62,6 +62,11 @@ def point_stats(row, side):
 def key(row):
     return tuple(row[k] for k in ['winner_id', 'loser_id', 'tour_id', 'round_id'])
 
+def unapplied(prices, player_map, priced_keys, supplemental):
+    """Hand-checked prices that reached no match. One whose match now has its own price in the archive is done with."""
+    used = {tuple(m['id'][3:].split('-')) for m in supplemental if m['o1'] is not None}
+    return {k for k in prices if k[0] in player_map and k[1] in player_map} - used - priced_keys
+
 def completed(score):
     """Completed conventional singles only, including old best-of-five formats."""
     text = re.sub(r'\(\d+\)', '', score).strip()
@@ -207,7 +212,7 @@ def build(atlas, oncourt, output, as_of, data_only=False, historical_prices=(), 
                 if sv and ret and (sv[1]!=ret[1] or sv[0]+ret[0]!=sv[1]):
                     serving['serve']=None;receiving['return']=None
         supplemental.append(row)
-    if {k for k in prices if k[0] in player_map and k[1] in player_map} - {tuple(m['id'][3:].split('-')) for m in supplemental if m['o1'] is not None}:
+    if unapplied(prices, player_map, priced_keys, supplemental):
         raise ValueError('Verified historical price evidence was not applied; review required')
     # Retain previously published paired prices even when a source later changes.
     for row in supplemental:

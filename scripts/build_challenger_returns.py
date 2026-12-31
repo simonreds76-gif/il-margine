@@ -58,7 +58,13 @@ def checked_captures(records):
     fingerprint = sha256(compact(sorted((mid, records[mid]) for mid in review))).hexdigest()
     return set(review), fingerprint
 
-def build(native, cache, output, as_of):
+def keep_player(pid, native_id, atlas, public):
+    """A player stays under the id he is already public with when the odds source starts to list him."""
+    archive_id = "oc-" + native_id
+    return archive_id if archive_id in public or archive_id in atlas and pid not in atlas else pid
+
+
+def build(native, cache, output, as_of, public_players=frozenset()):
     manifest=json.loads((output/"src/data/return-atlas-release.json").read_bytes())
     first_year=min(manifest["years"])
     people={r["id"]:r for r in rows(native/"players_atp.csv") if r["name"] and "/" not in r["name"]}
@@ -131,9 +137,7 @@ def build(native, cache, output, as_of):
                 rejects["conflicting player identity"]+=1
                 continue
             for pid,native_id in zip(ids,pair_ids):
-                archive_id="oc-"+native_id
-                if archive_id in published and pid not in published:
-                    pid=archive_id
+                pid=keep_player(pid,native_id,published,public_players)
                 identity[native_id].add(pid)
                 reverse[pid].add(native_id)
             joined.append((gkey,r["match_id"],pair_ids,o,home,surface,t["name"],g["result"],year))
@@ -189,11 +193,12 @@ def build(native, cache, output, as_of):
     if date_pair(matches,players) & date_pair(atp["matches"],atp["players"]):
         raise ValueError("A date and player pair appears in both tours; manual review required")
     coverage={y:dict(accepted=len(priced[y]),archive_completed_main_draw_matches=n,
-                     first=min(priced[y],default=None),last=max(priced[y],default=None)) for y,n in sorted(denominators.items())}
+                     first=min(priced[y],default=None),last=max(priced[y],default=None)) for y,n in sorted(denominators.items())
+              if priced[y] or y<as_of[:4]}          # a season the odds source has not published yet is left out
     metadata=dict(matches=len(matches),players=len(players),years=[int(y) for y in coverage],through=max(m[1] for m in matches),resultsThrough=results_through,coverage=coverage)
     data=dict(schema=1,tour="Challenger",metadata=metadata,players=players,surfaces=SURFACES,
               sources=["Opening odds","Last recorded pre-match",CAPTURE_BASIS],events=list(events),scores=list(scores),matches=matches,
-              eligible=[[player_idx[n],y,SURFACES.index(s),v] for (n,y,s),v in eligible.items() if n in player_idx])
+              eligible=[[player_idx[n],y,SURFACES.index(s),v] for (n,y,s),v in eligible.items() if n in player_idx and y in coverage])
     checked_captures(fixture_records(data))
     content=compact(data)
     version=sha256(content).hexdigest()[:14]

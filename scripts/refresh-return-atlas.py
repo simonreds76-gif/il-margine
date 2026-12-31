@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timezone
 
@@ -189,6 +190,37 @@ def source_csv(data, year):
     if any(not r['date'].startswith(str(year)) for r in rows):
         raise ValueError('Odds archive contains an unexpected season')
     return len(rows)
+
+
+def season_file(cache, year, get=None):
+    """Save one season of the odds source. True when it holds matches.
+
+    In early January the new season does not exist at the source yet (its public files run about a week behind).
+    Then an empty file with the usual columns stands in and the source is asked again the next day. That is allowed
+    only while we have never held a match of that season; a page or any other error still stops the job.
+    """
+    target = Path(cache) / f'valuebetennis-{year}.csv'
+    held = target.exists() and len(target.read_text(encoding='utf-8-sig').splitlines()) > 1
+    try:
+        data = (get or fetch)(f'https://www.valuebetennis.com/datasets/valuebetennis-matchs-{year}.csv')
+    except urllib.error.HTTPError as exc:
+        if exc.code != 404 or held:
+            raise
+        data = None
+    earlier = Path(cache) / f'valuebetennis-{year - 1}.csv'
+    if not held and earlier.exists():
+        with earlier.open(encoding='utf-8-sig') as stream:
+            columns = stream.readline().strip()
+        if data is None or data.decode('utf-8-sig').strip() == columns:
+            target.write_text(columns + '\n', encoding='utf-8')
+            return False
+    if data is None:
+        raise RuntimeError(f'Odds season {year} is not published and no earlier season is saved')
+    source_csv(data, year)
+    temporary = target.with_suffix('.tmp')
+    temporary.write_bytes(data)
+    temporary.replace(target)
+    return True
 
 
 def live_version(route='return-atlas', *, timeout=60):
@@ -640,12 +672,8 @@ def refresh(config, dry_run=False):
             stamp = cache / f'{year}-checked.txt'
             if target.exists() and (year < current_year or (stamp.exists() and stamp.read_text() == as_of)):
                 continue
-            data = fetch(f'https://www.valuebetennis.com/datasets/valuebetennis-matchs-{year}.csv')
-            source_csv(data, year)
-            temporary = target.with_suffix('.tmp')
-            temporary.write_bytes(data)
-            temporary.replace(target)
-            stamp.write_text(as_of)
+            if season_file(cache, year):
+                stamp.write_text(as_of)
         candidate = state / 'candidate'
         (candidate / 'oncourt').mkdir(parents=True, exist_ok=True)
         source = Path(config['oncourt'])
@@ -683,7 +711,9 @@ def refresh(config, dry_run=False):
         old = read_json(checkout / 'public' / old_manifest['indexUrl'].lstrip('/'))
         new = read_json(candidate / 'release/public' / new_manifest['indexUrl'].lstrip('/'))
         changed = validate_transition(old, new, as_of)
-        status['publishedDatesKept'] = len(read_json(candidate / 'data/audit.json').get('publishedDatesKept', []))
+        held = read_json(candidate / 'data/audit.json')
+        status['publishedDatesKept'] = len(held.get('publishedDatesKept', []))
+        status['publishedPricesKept'] = len(held.get('publishedPricesKept', []))
         # Detect score/event edits even when the numeric return remains unchanged.
         enrichments = {}
         for player in old['players']:
