@@ -325,7 +325,8 @@ def hosted_club_snapshot(doc):
         for name, claims in aliases.items():
             if len(claims) == 1:
                 (club, evidence), = claims.items()
-                if "display" in evidence or evidence == {"confirmed"}:
+                # An older "probable" copy of a confirmed name takes nothing away; a "review" mark still does.
+                if "display" in evidence or evidence - {"probable"} == {"confirmed"}:
                     selected[name] = club
         if selected:
             clubs[league] = selected
