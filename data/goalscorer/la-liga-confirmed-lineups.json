@@ -1,13 +1,257 @@
 {
   "fixtures": [
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Ángel Fortuño",
+        "Roger Hinojo",
+        "Leandro Cabrera",
+        "Clemens Riedel",
+        "Omar El Hilali",
+        "Pol Lozano",
+        "Vanja Drkušić",
+        "Bryan Zaragoza",
+        "Javier Hernández",
+        "Alejandro Santiago Vargas",
+        "Roberto Fernández"
+      ],
+      "away_players": [
+        "Joan García",
+        "Alejandro Balde",
+        "Eric García",
+        "Pau Cubarsí",
+        "Jules Koundé",
+        "Rodri",
+        "Pedri",
+        "Marc Bernal",
+        "Raphinha",
+        "Gabriel Jesus",
+        "Karim Adeyemi"
+      ],
+      "home_starters": [
+        {
+          "name": "Ángel Fortuño",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Roger Hinojo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "109301f5786ba19be046d4f7"
+        },
+        {
+          "name": "Leandro Cabrera",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5cffd2bfc0dd47c110b0c034"
+        },
+        {
+          "name": "Clemens Riedel",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "38393436954ec843f931ce43"
+        },
+        {
+          "name": "Omar El Hilali",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aacb6fdd51700132bbdd494d"
+        },
+        {
+          "name": "Pol Lozano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5eb0ae5585dad28b3bfbf884"
+        },
+        {
+          "name": "Vanja Drkušić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ad3b56084aada88c4c4173b9"
+        },
+        {
+          "name": "Bryan Zaragoza",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ff3979884fafa459cf5415fb"
+        },
+        {
+          "name": "Javier Hernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0ffcf228cb0872a5304481b3"
+        },
+        {
+          "name": "Alejandro Santiago Vargas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5618fcf6f2b591334fadc2f1"
+        },
+        {
+          "name": "Roberto Fernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "86a10d11a58a9dc44de28009"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Joan García",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Alejandro Balde",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c30e3e81ae8443b81d3c083c"
+        },
+        {
+          "name": "Eric García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "88eb961beddfc131295f7c37"
+        },
+        {
+          "name": "Pau Cubarsí",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0663bb1a2a44fbe59bc8f255"
+        },
+        {
+          "name": "Jules Koundé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "50e23a5388b0041f405b0ca8"
+        },
+        {
+          "name": "Rodri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2a24715846114a748aecaf2f"
+        },
+        {
+          "name": "Pedri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d1a92bc08f261f943409789a"
+        },
+        {
+          "name": "Marc Bernal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f22975121b6724d38cadc55e"
+        },
+        {
+          "name": "Raphinha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f4d47ca1e45e555c921b90"
+        },
+        {
+          "name": "Gabriel Jesus",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "be5cbeb845bcd1a83faf88ef"
+        },
+        {
+          "name": "Karim Adeyemi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a76faaa776c4c4431508a0cd"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-2946b818d616d4dfee1a7f49",
@@ -15,8 +259,10 @@
       "kickoff_utc": "2027-01-02T20:00:00+00:00",
       "home_team": "Espanyol",
       "away_team": "Barcelona",
-      "observed_at": "2026-12-30T07:10:31.735767+00:00",
-      "changed_at": "2026-12-30T07:10:31.735767+00:00"
+      "observed_at": "2026-12-31T20:25:32.937960+00:00",
+      "changed_at": "2026-12-31T20:25:32.937960+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",

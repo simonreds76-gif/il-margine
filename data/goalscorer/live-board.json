@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T19:24:39Z",
+  "generated_at": "2026-12-31T20:25:16Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 14,
+    "missing_player_history": 16,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 4,
+    "fixtures_with_expected_lineups": 5,
     "fixtures_clean": 0,
-    "fixtures_degraded": 4,
+    "fixtures_degraded": 5,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -444,6 +444,216 @@
           "status": "plausible",
           "known_team_keys": [
             "lazio"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Monza",
+      "away_team": "Milan",
+      "league": "serie-a",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Demba Thiam",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ricardo Mangas",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Eddy Kouadio",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Andrea Carboni",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adam Bakoune",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Saba Goglichidze",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Leonardo Colombo",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Matteo Pessina",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jay Robinson",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gustavo Varela",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Exequiel Zeballos",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Mike Maignan",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Diego Moreira",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Koni De Winter",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sankhoun Diawara",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Filippo Terracciano",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "cremonese"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Luka Modrić",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yunus Musah",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ardon Jashari",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Christian Pulišić",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gonçalo Ramos",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Omari Hutchinson",
+          "status": "plausible",
+          "known_team_keys": [
+            "milan"
           ],
           "score": 0.0,
           "flags": []

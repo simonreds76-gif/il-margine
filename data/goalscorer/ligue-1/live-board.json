@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T19:24:57Z",
+  "generated_at": "2026-12-31T20:25:41Z",
   "league": "ligue-1",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 26834,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 4,
+    "missing_player_history": 22,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 1,
+    "fixtures_with_expected_lineups": 5,
     "fixtures_clean": 0,
-    "fixtures_degraded": 1,
+    "fixtures_degraded": 5,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -36,6 +36,408 @@
     "avg_ev": 0.0
   },
   "fixtures": [
+    {
+      "match_date": "2027-01-02",
+      "home_team": "AS Monaco",
+      "away_team": "Nice",
+      "league": "ligue-1",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Lukáš Hrádecký",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nazinho",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Eric Dier",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sadibou Sané",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jordan Teze",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Christian Mawissa",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Denis Zakaria",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lamine Camara",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Edan Diop",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Folarin Balogun",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Matthis Abline",
+          "status": "plausible",
+          "known_team_keys": [
+            "monaco"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Yehvann Diouf",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Xavier Mandza",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Youssouf Ndayishimiye",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mohamed Abdelmonem",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alidu Seidu",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Axel Witsel",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Niels Nkounkou",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hicham Boudaoui",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mohamed Amoura",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Elye Wahi",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jonathan Clauss",
+          "status": "plausible",
+          "known_team_keys": [
+            "nice"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Lorient",
+      "away_team": "Auxerre",
+      "league": "ligue-1",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Yvon Mvogo",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Srđan Kuzmić",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Montassar Talbi",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Isaak Touré",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jean Victor Makengo",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Noah Cadiou",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Arthur Avom Ebong",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gabin Bernardeau",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Arsène Kouassi",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mamadou Koné",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Dembo Sylla",
+          "status": "plausible",
+          "known_team_keys": [
+            "lorient"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Paul Nardi",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Fredrik Oppegård",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Axel Tuanzebe",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sinaly Diomandé",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marvin Senaya",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Arthur Piedfort",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Naouirou Ahamada",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pierre Ekwah",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "saint etienne"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Rayan Mandengue",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Cameron Archer",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Danny Namaso",
+          "status": "plausible",
+          "known_team_keys": [
+            "auxerre"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
     {
       "match_date": "2027-01-02",
       "home_team": "Stade Brestois",
@@ -238,6 +640,418 @@
           "status": "plausible",
           "known_team_keys": [
             "marseille"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Toulouse",
+      "away_team": "Angers",
+      "league": "ligue-1",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Guillaume Restes",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Christ Tapé",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mark McKenzie",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Seny Koumbassa",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Niko Sigur",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sion Oppong",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Cristian Cásseres Jr.",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Thomas Jørgensen",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Aron Dønnum",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Casper Tengstedt",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jacen Russell Rowe",
+          "status": "plausible",
+          "known_team_keys": [
+            "toulouse"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Anthony Lopes",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Joseph Kalulu",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ousmane Camara",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jordan Lefort",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Carlens Arcus",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Branco Van den Boomen",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yassin Belkhdim",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Amine Sbai",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Haris Belkebla",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jim Allevinah",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Prosper Peter",
+          "status": "plausible",
+          "known_team_keys": [
+            "angers"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Troyes",
+      "away_team": "Stade Rennais",
+      "league": "ligue-1",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Hillel Konaté",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Anis Ouzenadji",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adrien Monfray",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Michel Diaz",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Maronnier",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Karim Dermane",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo Picard",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mouhamed Diop",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Antoine Mille",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Merwan Ifnaoui",
+          "status": "plausible",
+          "known_team_keys": [
+            "troyes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Timothé Nkada",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Kilian Belazzoug",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mahamadou Nagida",
+          "status": "plausible",
+          "known_team_keys": [
+            "rennes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Anthony Rouault",
+          "status": "plausible",
+          "known_team_keys": [
+            "rennes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gonçalo Oliveira",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Bryan Reynolds",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Valentin Rongier",
+          "status": "plausible",
+          "known_team_keys": [
+            "rennes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sebastian Szymański",
+          "status": "plausible",
+          "known_team_keys": [
+            "rennes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adrien Thomasson",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Issa Soumaré",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "le havre"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Boulaye Dia",
+          "status": "plausible",
+          "known_team_keys": [
+            "rennes"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mousa Al-Tamari",
+          "status": "plausible",
+          "known_team_keys": [
+            "rennes"
           ],
           "score": 0.0,
           "flags": []
