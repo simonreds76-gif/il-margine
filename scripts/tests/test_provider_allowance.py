@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github/actions/provider-allowance"))
-from provider_allowance import Budget, Denied, Meter, SnapshotStore, StoreFailure, policy_for, provider_for, run
+from provider_allowance import Budget, Denied, Meter, SnapshotStore, StoreFailure, policy_for, provider_for, run, tier_for
 
 
 class InMemory:
@@ -280,6 +280,54 @@ class ProviderBudgetTests(unittest.TestCase):
             self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 0)
             self.assertEqual(send.call_count, 2)
             self.assertIn("continuing capture", output.getvalue())
+
+    def spend(self, tier, count):
+        for _ in range(count):
+            self.meter.take("odds-api-io", tier, tier)
+
+    def refused(self, tier):
+        with self.assertRaises(Denied) as stop:
+            self.meter.take("odds-api-io", tier, tier)
+        self.assertFalse(stop.exception.hard)
+
+    def test_free_key_drops_to_100_a_day_on_5_january(self):
+        self.assertEqual(policy_for("odds-api-io", datetime(2027, 1, 4, 23, 59, tzinfo=timezone.utc)).daily, 500)
+        small = policy_for("odds-api-io", datetime(2027, 1, 5, tzinfo=timezone.utc))
+        self.assertLess(small.daily, 100)
+        self.assertLess(sum(count for _, count in small.shares), small.daily)
+        self.assertEqual(policy_for("moviodds", datetime(2027, 1, 5, tzinfo=timezone.utc)).daily, 160)
+
+    def test_scorer_and_research_reads_never_take_the_fixture_lists_other_jobs_need(self):
+        # Team shots, corners, keeper saves and Bet365 tennis props all start from this provider's fixture list.
+        self.clock = datetime(2027, 1, 9, 9, tzinfo=timezone.utc)
+        shares = dict(policy_for("odds-api-io", self.clock).shares)
+        free = policy_for("odds-api-io", self.clock).daily - sum(shares.values())
+        self.spend("research", free)
+        self.refused("research")
+        self.spend("scorer", shares["scorer"])
+        self.refused("scorer")
+        self.spend("counts", shares["counts"])
+        self.spend("tennis_props", shares["tennis_props"])
+        self.spend("gk", shares["gk"])
+        self.assertEqual(self.store.read("provider-budget-odds-api-io-2027-01-09")["used"], 95)
+
+    def test_calls_left_late_in_the_evening_go_to_the_history_download(self):
+        self.clock = datetime(2027, 1, 9, 21, 59, tzinfo=timezone.utc)
+        self.spend("research", 9)
+        self.refused("research")
+        self.clock = datetime(2027, 1, 9, 22, 0, tzinfo=timezone.utc)
+        self.spend("research", 5)
+
+    def test_new_job_groups_still_count_as_research_before_5_january(self):
+        key = "provider-budget-odds-api-io-2026-12-12"
+        self.store.days[key] = {"revision": 1, "used": 270, "tiers": {}}
+        for tier in ("counts", "tennis_props"):
+            self.refused(tier)
+
+    def test_jobs_are_filed_in_their_own_group(self):
+        self.assertEqual(tier_for(Path("team-shots-scrape-odds.py")), "counts")
+        self.assertEqual(tier_for(Path("tennis-props-scrape-bet365.py")), "tennis_props")
+        self.assertEqual(tier_for(Path("prop_price_history.py")), "research")
 
     def test_odds_api_uses_published_daily_budget_and_warns_at_400(self):
         self.assertEqual(policy_for("odds-api-io").daily, 500)

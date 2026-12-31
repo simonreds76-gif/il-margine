@@ -20,6 +20,11 @@ SLOTS = {
     "other_scheduled": {6: 15, 7: 2, 8: 50, **{hour: 9 for hour in CAPTURES[1:]}},
 }
 TENNIS_RESUMES = datetime(2027, 1, 1, tzinfo=timezone.utc)
+# The free key drops to 100 a day. History then uses only what is left after the last live read of the day.
+SMALL_FROM = datetime(2027, 1, 5, tzinfo=timezone.utc)
+SMALL_STOP = 95
+SMALL_RESERVE = 5
+SMALL_SHARES = {22: 6, 23: 6}
 
 
 def reservations(now):
@@ -28,6 +33,8 @@ def reservations(now):
 
 
 def history_limit(now):
+    if now >= SMALL_FROM:
+        return sum(SMALL_SHARES.values())
     return max(0, DAILY_LIMIT - sum(reservations(now).values()))
 
 
@@ -38,6 +45,8 @@ def hour_floor(now):
 
 def hour_share(now, hour):
     """Release just this hour's share. Missed hours never accumulate."""
+    if now >= SMALL_FROM:
+        return SMALL_SHARES.get(hour, 0)
     cap = history_limit(now)
     return cap * (hour + 1) // 24 - cap * hour // 24
 
@@ -68,7 +77,13 @@ def balance(headers):
             "reset_at": reset.strftime("%Y-%m-%dT%H:%M:%SZ") if reset else None}
 
 
+def daily_stop(now):
+    return SMALL_STOP if now >= SMALL_FROM else DAILY_STOP
+
+
 def reserve_for(now, configured):
+    if now >= SMALL_FROM:
+        return SMALL_RESERVE
     return max(hour_floor(now), configured, scheduled(now, now.hour))
 
 
@@ -108,7 +123,7 @@ def history_stop(now, snapshot, daily_budget, reserve, previous_day=None):
     history = snapshot.get("history", {})
     if history.get("used", 0) >= min(history_limit(now), daily_budget):
         return "prop history daily budget"
-    if snapshot.get("used", 0) >= DAILY_STOP:
+    if snapshot.get("used", 0) >= daily_stop(now):
         return "prop history daily cutoff"
     if history.get("rate_limited"):
         return "prop history refused earlier today"
@@ -199,7 +214,7 @@ class Budget:
     def stop(self):
         if self.spent + self.crosscheck >= self.cap:
             return "daily budget"
-        if self.estimated() >= DAILY_STOP:
+        if self.estimated() >= daily_stop(self.now):
             return "daily cutoff"
         if self.hold:
             return self.hold
