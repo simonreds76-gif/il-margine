@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
-from prop_history_budget import DAILY_STOP, balance, history_limit, hour_share, reservations, reserve_for
+from prop_history_budget import balance, daily_stop, history_limit, hour_share, reservations, reserve_for
 
 BASE = "https://api.odds-api.io/v3"
 LEAGUES = {"epl": ["england-premier-league"], "serie-a": ["italy-serie-a"],
@@ -78,7 +78,7 @@ def download(get, out, leagues, books, start, now, max_requests=6, reserve=45, d
     day = now.date().isoformat()
     hourly_reserve = reserve_for(now, reserve)
     report.update(reserved=reservations(now), history_cap=min(history_limit(now), daily_budget),
-                  hourly_share=hour_share(now, now.hour), hourly_reserve=hourly_reserve, shared_cutoff=DAILY_STOP)
+                  hourly_share=hour_share(now, now.hour), hourly_reserve=hourly_reserve, shared_cutoff=daily_stop(now))
 
     def ask(path, missing_ok=False, **params):
         if time.monotonic() >= deadline:

@@ -73,6 +73,17 @@ class Budget(unittest.TestCase):
         self.assertEqual(budget.hour_floor(january), 47)
         self.assertEqual(budget.DAILY_STOP, 400)
 
+    def test_100_a_day_leaves_history_only_the_late_evening_leftovers(self):
+        day = datetime(2027, 1, 5, tzinfo=timezone.utc)
+        shares = [budget.hour_share(day, h) for h in range(24)]
+        self.assertEqual(sum(shares[:22]), 0)
+        self.assertEqual(sum(shares), budget.history_limit(day))
+        late = day.replace(hour=22, minute=8)
+        # The provider's own counter now covers the day, so a balance under 45 is normal by the evening.
+        self.assertEqual(self.read(Feed(left=30), late, start="2027-01")["requests"], 6)
+        self.assertEqual(self.read(Feed(left=5), day.replace(hour=23, minute=8), start="2027-01")["requests"], 1)
+        self.assertEqual(self.read(Feed(), day.replace(day=6, hour=9), start="2027-01")["requests"], 0)
+
     def test_repeat_manual_and_scheduled_calls_share_one_ledger_without_borrowing_hours(self):
         for h in (0, 1, 3, 11):
             at = NOW.replace(hour=h)

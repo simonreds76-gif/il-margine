@@ -27,6 +27,7 @@ class Budget:
     gk_burst: int
     scorer_burst: int = 0
     board: int = 0
+    shares: tuple = ()  # (job group, calls a day kept for it); used instead of gk and scorer above
 
 
 # MoviOdds has a 5,000/month Free allowance, so 160/day fits a 31-day month.
@@ -37,11 +38,26 @@ POLICIES = {
     "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12, board=3),
     "odds-api-io": Budget(daily=500, gk=40, scorer=195, burst=100, interval=3600, gk_burst=5, scorer_burst=15),
 }
+# From 5 January 2027 the free key allows 100 a day (their email, 31 Dec 2026). Five stay spare for retries.
+# Team shots, corners, keeper saves and Bet365 tennis props start from this provider's fixture list, so their
+# calls are kept first. Scorer odds stay valid for 36 hours, so they need few reads.
+ODDS_API_100_FROM = datetime(2027, 1, 5, tzinfo=timezone.utc)
+ODDS_API_100 = Budget(daily=95, gk=16, scorer=40, burst=95, interval=3600, gk_burst=0,
+                      shares=(("gk", 16), ("counts", 26), ("tennis_props", 4), ("scorer", 40)))
+SHARES_END_HOUR = 22  # UTC, after the last scheduled read: what is left goes to the history download
 HOSTS = {"moviodds.com": "moviodds", "api.odds-api.io": "odds-api-io"}
 
 
-def policy_for(provider):
+def policy_for(provider, at=None):
+    if provider == "odds-api-io" and at and at >= ODDS_API_100_FROM:
+        return ODDS_API_100
     return POLICIES[provider]
+
+
+def shares_headroom(policy, tier, tiers, at):
+    if at.hour >= SHARES_END_HOUR:
+        return 0
+    return sum(max(0, count - tiers.get(name, 0)) for name, count in policy.shares if name != tier)
 
 
 def provider_for(url):
@@ -122,7 +138,7 @@ class Meter:
             if not change(record):
                 return
             record["revision"] = (old or {}).get("revision", 0) + 1
-            daily = policy_for(provider).daily
+            daily = policy_for(provider, at).daily
             reached = record["used"] * 5 >= daily * 4 and not record.get("warned")
             record["warned"] = bool(record.get("warned") or reached)
             if self.store.write(key, old, record):
@@ -198,9 +214,11 @@ class Meter:
         self._update("odds-api-io", at, note)
 
     def take(self, provider, tier, actor, policy=None, *, history_options=None, window_claim=None):
-        policy = policy or policy_for(provider)
+        fixed, group = policy, tier
         for tries in range(8):
             at = self.clock().astimezone(timezone.utc)
+            policy = fixed or policy_for(provider, at)
+            tier = "research" if group in ("counts", "tennis_props") and not policy.shares else group
             key = f"provider-budget-{provider}-{at.date().isoformat()}"
             old = self.store.read(key)
             snapshot = old or {}
@@ -218,6 +236,8 @@ class Meter:
             shared = tier == "board" and tiers.get("board", 0) < policy.board
             if tier in ("research", "board") and not shared:
                 headroom += max(0, policy.scorer - tiers.get("scorer", 0))
+            if policy.shares and not keeper:
+                headroom = shares_headroom(policy, tier, tiers, at)
             if used + headroom >= policy.daily and not keeper:
                 raise Denied(provider, "daily priority headroom")
             timestamp = int(at.timestamp())
@@ -278,6 +298,10 @@ def tier_for(script):
     if script.stem in {"moviodds_scorer_prices", "goalscorer-live-hosted",
                        "run-goalscorer-pipeline", "odds-api-scrape-goalscorer"}:
         return "scorer"
+    if script.stem == "team-shots-scrape-odds":
+        return "counts"
+    if script.stem == "tennis-props-scrape-bet365":
+        return "tennis_props"
     if script.stem == "tennis_softbook_capture":
         return "board"
     return "research"
@@ -365,7 +389,7 @@ def run(script, args):
         finally:
             movi_kickoff = movi_fixture = None
 
-    def charge(provider):
+    def charge(provider, url=""):
         if provider in stopped and tier != "gk":
             raise Denied(provider, "provider refused earlier in this run", hard=True)
         at = None
@@ -373,6 +397,8 @@ def run(script, args):
             try:
                 options = history_options if provider == "odds-api-io" else None
                 priority = "research" if tier == "board" else tier
+                if tier == "tennis_props" and not urlsplit(url).path.endswith("/events"):
+                    priority = "research"  # only the fixture list is kept for this job
                 claim = None
                 if provider == "moviodds" and tier != "gk":
                     priority = "board" if tier == "board" else "research"
@@ -405,7 +431,7 @@ def run(script, args):
 
     def metered(session, request, **kwargs):
         provider = provider_for(request.url)
-        at = charge(provider) if provider else None
+        at = charge(provider, request.url) if provider else None
         history_request = at and provider == "odds-api-io" and history_options is not None
         try:
             response = original(session, request, **kwargs)
@@ -419,9 +445,10 @@ def run(script, args):
         return response
 
     def metered_open(opener, request, *args, **kwargs):
-        provider = provider_for(request if isinstance(request, str) else request.full_url)
+        url = request if isinstance(request, str) else request.full_url
+        provider = provider_for(url)
         if provider:
-            charge(provider)
+            charge(provider, url)
         try:
             reply = open_url(opener, request, *args, **kwargs)
         except HTTPError as exc:
