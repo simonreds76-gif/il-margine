@@ -3,8 +3,8 @@ run-name: Props paper odds reads
 # Odds reads for the second book of the private props paper record: no stakes, nothing on the website. Code and data live in
 # the private archive. Runs after every 15-minute tick of the outside clock; the script reads all matches once an hour and
 # matches close to kick-off in between, and stops at once when nothing is due. Logs show counts only.
-# It also refreshes the private picks panel in Admin: once an hour, and as soon as the official teams of a match are out.
-# Only the second one sends a private Telegram.
+# It also refreshes the private picks panel in Admin: once an hour, as soon as the official teams of a match are out, and
+# again with the first odds read after the teams. The last two send a private Telegram.
 on:
   workflow_run:
     workflows: ['Private tennis price moves']
@@ -68,13 +68,14 @@ jobs:
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
         run: python3 archive-copy/models/props5-paper/teams.py archive-copy/analysis/props5-paper/picks archive-copy/analysis/props5-paper/grosvenor/live
       - uses: actions/setup-python@v6
-        if: steps.odds.outputs.full == 'yes' || steps.teams.outputs.teams != '' || github.event_name == 'workflow_dispatch'
+        if: steps.odds.outputs.full == 'yes' || steps.teams.outputs.teams != '' || steps.teams.outputs.tell != '' || github.event_name == 'workflow_dispatch'
         with:
           python-version: '3.13'
       - name: Refresh the private picks panel
-        if: steps.odds.outputs.full == 'yes' || steps.teams.outputs.teams != '' || github.event_name == 'workflow_dispatch'
+        if: steps.odds.outputs.full == 'yes' || steps.teams.outputs.teams != '' || steps.teams.outputs.tell != '' || github.event_name == 'workflow_dispatch'
         env:
           TEAMS: ${{ steps.teams.outputs.teams }}
+          TELL: ${{ steps.teams.outputs.tell }}
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # For the results of played matches, so the picks settle the same evening.
@@ -84,5 +85,5 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --quiet pandas==3.0.5 numpy==2.5.3 scikit-learn==1.9.1 scipy==1.18.1 requests
-          python archive-copy/models/props5-paper/panel.py "$TEAMS"
+          python archive-copy/models/props5-paper/panel.py "$TEAMS" "$TELL"
           bash "$RUNNER_TEMP/save.sh" analysis/props5-paper/picks "picks"
