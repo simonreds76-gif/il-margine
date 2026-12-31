@@ -291,7 +291,7 @@ def capture(out, now, *, movi_get, odds_get, players):
     """movi_get() -> MoviOdds board; odds_get(path, params) -> odds-api.io JSON (key added by the caller)."""
     receipt = {'captured_at': now.isoformat(), 'bet365': {'status': 'OK', 'requests': 1},
                'odds_api': {'status': 'OK', 'requests': 0}, 'live_writes': False}
-    raw, rows = {}, []
+    raw, rows, chosen, payload = {}, [], [], []
     try:
         board = movi_get()
         raw['moviodds_board'] = board
@@ -308,17 +308,19 @@ def capture(out, now, *, movi_get, odds_get, players):
         raw['odds_api_events'] = found
         events, skipped = select_events(found if isinstance(found, list) else [], now)
         chosen = events[:10 * MAX_MULTI_CALLS]
-        payload = []
+        receipt['odds_api'].update(events=len(events), skipped=dict(skipped), events_skipped_by_cap=len(events) - len(chosen))
         for i in range(0, len(chosen), 10):
             receipt['odds_api']['requests'] += 1
             part = odds_get('odds/multi', {'eventIds': ','.join(str(e['id']) for e in chosen[i:i + 10]), 'bookmakers': BOOKS})
             payload += part if isinstance(part, list) else []
-        raw['odds_api_multi'] = payload
+    except Exception as exc:  # out of calls or a failed read: the matches already read are kept
+        receipt['odds_api'].update(status=_status(exc), error=type(exc).__name__)
+    raw['odds_api_multi'] = payload
+    try:
         books = normalize_odds_api(chosen, payload, now)
         rows += books
-        receipt['odds_api'].update(rows=len(books), events=len(events), skipped=dict(skipped),
-                                   events_skipped_by_cap=len(events) - len(chosen))
-    except Exception as exc:
+        receipt['odds_api']['rows'] = len(books)
+    except Exception as exc:  # an odd answer never costs the Bet365 rows
         receipt['odds_api'].update(status=_status(exc), error=type(exc).__name__)
     add_oncourt_ids(rows, player_index(players))
     receipt['rows'] = len(rows)

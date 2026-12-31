@@ -189,6 +189,33 @@ class Capture(unittest.TestCase):
         self.assertEqual(receipt['bet365']['status'], 'METER_SKIPPED')
         self.assertEqual(cap.failed_sources(receipt), [])
 
+    def test_matches_read_before_a_refusal_are_kept(self):
+        """From 5 Jan 2027 about nine calls a day are left for match odds, so a busy day's read stops part way."""
+        class Denied(Exception):
+            pass
+        many = [{'id': i, 'home': f'Player, A{i}', 'away': f'Player, B{i}', 'date': '2026-12-16T03:30:00Z',
+                 'league': {'name': 'ATP - Brisbane'}} for i in range(100, 195)]
+        for error, status, failed in ((Denied, 'METER_SKIPPED', []), (RuntimeError, 'FAILED', ['odds_api'])):
+            calls = []
+
+            def odds_get(path, params):
+                if path == 'events':
+                    return many
+                if len(calls) == 8:
+                    raise error('stop')
+                calls.append(path)
+                return multi(params['eventIds'].split(','))
+
+            with tempfile.TemporaryDirectory() as tmp:
+                receipt = cap.capture(tmp, NOW, movi_get=board, odds_get=odds_get, players=PLAYERS)
+                with gzip.open(Path(tmp) / '2026/12/15/2015-prices.csv.gz', 'rt') as handle:
+                    rows = [r for r in csv.DictReader(handle) if r['bookmaker'] == 'Paddy Power']
+                raw = json.loads(gzip.open(Path(tmp) / '2026/12/15/2015-raw.json.gz').read())
+            self.assertEqual(len({r['event_id'] for r in rows}), 80)
+            self.assertEqual(len(raw['odds_api_multi']), 80)
+            self.assertEqual((receipt['odds_api']['status'], cap.failed_sources(receipt)), (status, failed))
+            self.assertEqual((receipt['odds_api']['events'], receipt['odds_api']['rows']), (95, 320))
+
     def test_real_failure_is_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             receipt = cap.capture(Path(tmp), NOW, movi_get=lambda: (_ for _ in ()).throw(ValueError('x')),
