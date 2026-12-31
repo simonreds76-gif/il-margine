@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T23:37:19.416731+00:00",
+  "generatedAt": "2026-12-31T00:01:11.647635+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-12-29",
-  "captureStatus": "partial",
-  "matchesChecked": 8,
+  "checkedThrough": "2026-12-31",
+  "captureStatus": "complete",
+  "matchesChecked": 10,
   "articles": [
     {
       "id": "p-a34301b2217fdc92dae9da54",
@@ -126,6 +126,147 @@
       "eventHash": "117ec9da4cb1089547e68cd8",
       "publishedAt": "2026-12-30T23:37:19.416731+00:00",
       "updatedAt": "2026-12-30T23:37:19.416731+00:00"
+    },
+    {
+      "id": "p-4630e411fef6d5add198f36e",
+      "slug": "2026-12-30-igor-thiago-4630e411fef6d5add198f36e",
+      "matchId": "m-184596607c0bdeeb91114aba",
+      "eventId": "4630e411fef6d5add198f36e",
+      "date": "2026-12-30",
+      "kickoff": "2026-12-30T19:30:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "18",
+      "player": "Igor Thiago",
+      "playerId": null,
+      "portrait": null,
+      "club": "Brentford",
+      "clubSlug": "brentford",
+      "clubUrl": "/penalty-takers/epl/brentford",
+      "crest": "/team-logos/epl/brentford.png",
+      "opponent": "Coventry City",
+      "home": "Coventry City",
+      "away": "Brentford",
+      "homeScore": 1,
+      "awayScore": 3,
+      "minute": "45",
+      "outcome": "scored",
+      "title": "Igor Thiago scores from the spot against Coventry City",
+      "sentences": [
+        "Igor Thiago scored a penalty for Brentford in minute 45 against Coventry City.",
+        "The match finished Coventry City 1–3 Brentford."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Matt Grimes",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "44",
+          "45"
+        ],
+        "type": "foul",
+        "wonBy": "Kevin Schade",
+        "sentence": "Kevin Schade won the penalty after a foul by Matt Grimes inside the area."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 4,
+        "onTarget": 2,
+        "chances": 2
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          1
+        ],
+        "after": [
+          1,
+          2
+        ]
+      },
+      "paragraphs": [
+        "Igor Thiago converted a penalty in the 45th minute of Brentford’s 3–1 win over Coventry City.",
+        "Kevin Schade won the penalty after a foul by Matt Grimes inside the area. The goal put the team ahead at 2–1.",
+        "Igor Thiago finished with 1 goal and 4 shots, including 2 on target, in 90 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "807442d3d4358d09bf3811dc",
+      "eventHash": "deac2a71afa61ce22f12aaed",
+      "publishedAt": "2026-12-31T00:01:11.647635+00:00",
+      "updatedAt": "2026-12-31T00:01:11.647635+00:00"
+    },
+    {
+      "id": "p-8ce0c9e062a518cfd8cafad1",
+      "slug": "2026-12-30-bruno-fernandes-8ce0c9e062a518cfd8cafad1",
+      "matchId": "m-1b980e9f5dd660c9beb75d0b",
+      "eventId": "8ce0c9e062a518cfd8cafad1",
+      "date": "2026-12-30",
+      "kickoff": "2026-12-30T19:30:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "18",
+      "player": "Bruno Fernandes",
+      "playerId": null,
+      "portrait": null,
+      "club": "Manchester United",
+      "clubSlug": "manchester-united",
+      "clubUrl": "/penalty-takers/epl/manchester-united",
+      "crest": "/team-logos/epl/manchester-united.png",
+      "opponent": "Sunderland",
+      "home": "Manchester United",
+      "away": "Sunderland",
+      "homeScore": 2,
+      "awayScore": 0,
+      "minute": "25",
+      "outcome": "saved",
+      "title": "Bruno Fernandes has penalty saved against Sunderland",
+      "sentences": [
+        "Bruno Fernandes had a penalty saved for Manchester United in minute 25 against Sunderland.",
+        "The match finished Manchester United 2–0 Sunderland."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Reinildo Mandava",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "20",
+          "21"
+        ],
+        "type": "foul",
+        "wonBy": "Harry Maguire",
+        "sentence": "Harry Maguire won the penalty after a foul by Reinildo Mandava inside the area."
+      },
+      "stats": {
+        "minutes": 89,
+        "goals": 1,
+        "shots": 4,
+        "onTarget": 3,
+        "chances": 2
+      },
+      "keeper": "Robin Roefs",
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          1,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Bruno Fernandes had a penalty saved in the 25th minute of Manchester United’s 2–0 win over Sunderland.",
+        "Harry Maguire won the penalty after a foul by Reinildo Mandava inside the area. Robin Roefs kept out the spot kick.",
+        "Bruno Fernandes finished with 1 goal and 4 shots, including 3 on target, in 89 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Bruno Fernandes (on the pitch), Bryan Mbeumo (on the pitch), Youri Tielemans (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "d8f703321f1e77efd8f273bd",
+      "eventHash": "67b4ea7a949ba092fe89090c",
+      "publishedAt": "2026-12-31T00:01:11.647635+00:00",
+      "updatedAt": "2026-12-31T00:01:11.647635+00:00"
     },
     {
       "id": "p-798054581e659a2cd4ae249f",
