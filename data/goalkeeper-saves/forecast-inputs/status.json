@@ -1,8 +1,12 @@
 {
-  "checked_at": "2026-12-31T19:54:05.332519+00:00",
+  "checked_at": "2026-12-31T21:54:12.431193+00:00",
   "actual_stake": 0,
-  "saved": 0,
-  "accepted_packets": [],
-  "status": "NO_NEW_ELIGIBLE_INPUTS",
-  "counts": {}
+  "saved": 1,
+  "accepted_packets": [
+    "be845c0279285844e6e9032a867801bb4b6881856937b89d0c585666917d2865"
+  ],
+  "status": "CAPTURED",
+  "counts": {
+    "offers_saved": 8
+  }
 }
