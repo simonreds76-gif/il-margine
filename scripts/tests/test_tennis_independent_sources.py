@@ -12,6 +12,11 @@ class Sources(unittest.TestCase):
    self.assertEqual(runner.capture_market_prices(self.args()),0)
    commands=[str(c.args[0]) for c in run.call_args_list]
    self.assertTrue(any('tennis-props-scrape-bet365.py' in x for x in commands))
+ def test_the_pc_reads_only_the_fixture_list_from_the_shared_key(self):
+  with patch.object(runner,'run',return_value=0) as run:
+   runner.capture_market_prices(self.args())
+   command=next(c.args[0] for c in run.call_args_list if 'tennis-props-scrape-bet365.py' in str(c.args[0]))
+   self.assertIn('--list-only',command)
  def test_explicit_skip_remains_no_network(self):
   args=self.args();args.skip_odds=True
   with patch.object(runner,'run') as run:

@@ -55,4 +55,6 @@ class Checks(unittest.TestCase):
   self.rows[1]['match_start_utc']='2026-11-14T13:00:00Z';self.save();signals,report=m.preflight([self.sig()],self.root,'2026-11-14',now=self.now);self.assertFalse(signals);self.assertEqual(report['checks'][0]['status'],'conflicting_current_kickoff')
  def test_errors_not_reported_as_empty_success(self):
   self.assertEqual(m.source_status({'status':'NO_VERIFIED_MARKETS','errors':['catalog:Timeout']},0),'SOURCE_FAILED')
+ def test_a_book_read_on_github_is_not_called_empty_or_missing(self):
+  self.assertEqual(m.source_status({'status':'READ_ON_GITHUB','errors':[]},0),'READ_ON_GITHUB')
 if __name__=='__main__':unittest.main()

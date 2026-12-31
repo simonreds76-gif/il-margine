@@ -842,6 +842,9 @@ def capture_api(api_key, args):
             + ", ".join(f"{name}={count}" for name, count in sorted(selected_tournaments.items()))
         )
 
+    if getattr(args, "list_only", False):
+        return events, []  # MoviOdds and Grosvenor need the fixtures; the hosted run reads the Ladbrokes odds
+
     event_ids = [str(event.get("id")) for event in events if event.get("id")]
     payload = fetch_multi(api_key, event_ids, args.bookmakers)
     break_event_ids = {
@@ -895,6 +898,7 @@ def main() -> None:
     parser.add_argument("--history-out", default="")
     parser.add_argument("--probe-markets", action="store_true", help="Force endpoint/tier probes for hidden tennis markets")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--list-only", action="store_true", help="One odds-api.io call: the fixture list, no odds (for the PC, whose calls the shared daily counter cannot see)")
     parser.add_argument("--defer-model-refresh", action="store_true", help="Save prices and raw evidence first; existing forecast/report stages own model preparation")
     args = parser.parse_args()
     args.bookmakers = selected_bookmakers(args.bookmakers, scope="tennis_props")
@@ -909,6 +913,8 @@ def main() -> None:
     api_receipt = {"status": "MISSING_KEY" if not api_key else "OK", "errors": []}
     try:
         events, payload = capture_api(api_key, args) if api_key else ([], [])
+        if args.list_only and events:
+            api_receipt["status"] = "READ_ON_GITHUB"
     except (RuntimeError, requests.RequestException, ValueError, TypeError, KeyError) as exc:
         # Exceptions can contain request URLs; retain only their type, never a key.
         api_receipt.update(status="SOURCE_FAILED", errors=[type(exc).__name__])

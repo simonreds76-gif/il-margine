@@ -376,6 +376,8 @@ def capture_market_prices(args: argparse.Namespace) -> int:
                 "--days-ahead", str(args.days_ahead),
                 "--max-events", str(args.max_events),
                 "--bookmakers", "Sisal IT,Kambi",
+                # odds-api.io allows 100 calls a day from 5 Jan 2027 and cannot count this PC's calls.
+                "--list-only",
             ],
             "Capture Sisal/Kambi and Grosvenor stat bets before projections",
             fatal=False,
