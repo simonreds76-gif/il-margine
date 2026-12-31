@@ -26,7 +26,7 @@ from tennis_softbook_forecast import FrozenCodeError, StaleExportError, verify_m
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
 VERSION = 'tennis-rebuild-prices-v1'
-RUNNER = 'live_prices_v3.py'   # v3: five total-games lines for pairs not listed yet; every v2 row unchanged
+RUNNER = 'live_prices_v4.py'   # v4: five handicap lines too for pairs not listed yet (v3: five total-games lines); every v3 row unchanged
 
 # The private files this job may run, by sha256. A changed or missing file stops the run before any model code.
 PINS = {
@@ -35,15 +35,16 @@ PINS = {
     'h2_core.py': 'f74e584d643746ed9f0710dd6985c655229ce53f60abcdf5c7fafafaf8c4ae32',
     'h2_model.py': '89efc91b982ca39d34713a323dd2d84bf62310cd0bbf08768e3723d23f86fac9',
     'h2lib.py': 'b76e136f56077164c7fb509311a2e1010649a1f6f3a094b6d66ad23d7a426fa3',
-    RUNNER: '52f841746d0b246c247796e4bd1986cdb098f1b0f8a8968db96c0ee235aa6ae2',
+    RUNNER: 'e873eb6860204fe3537e07dca0f115d878bff60a7274cebd0c350c1fffcd2366',
 }
 
 # One entry per record. A new record is a new entry here plus rows from the runner; the file layout does not change.
 RECORDS = {'F1': {'match_winner': 'p1'}, 'H2': {'total_games': 'over', 'games_handicap': 'p1'}}
 # A chance further from even than this, on either side, is saved but marked low-trust.
 LOW_TRUST = {('H2', 'total_games'): 0.58}
-# Saved for the record only: never a paper bet, never a signal.
-RECORD_ONLY = {('H2', 'games_handicap')}
+# Saved for the record only: never a paper bet, never a signal. None now: from runner v4 the handicaps are paper bets on the private
+# page, like the other markets. Still no stake, no alert and nothing live.
+RECORD_ONLY = set()
 # These stay with the old models: team events, and the Laver Cup (match-tiebreak third set) and Next Gen Finals (short sets).
 SKIP_TOURNAMENTS = ('united cup', 'laver cup', 'next gen')
 

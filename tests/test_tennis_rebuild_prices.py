@@ -121,10 +121,12 @@ class Output(Base):
         self.assertEqual(pp.low_trust('H2', 'total_games', 0.4199), 1)
         self.assertEqual(pp.low_trust('F1', 'match_winner', 0.95), 0)
 
-    def test_handicaps_are_a_record_only(self):
-        rows = self.rows(self.run_job())
-        self.assertEqual({r['use'] for r in rows if r['market'] == 'games_handicap'}, {'record_only'})
-        self.assertEqual({r['use'] for r in rows if r['market'] != 'games_handicap'}, {'paper'})
+    def test_handicaps_are_paper_rows_like_the_other_markets(self):
+        status = self.run_job()
+        rows = self.rows(status)
+        self.assertTrue(any(r['market'] == 'games_handicap' for r in rows))
+        self.assertEqual({r['use'] for r in rows}, {'paper'})
+        self.assertEqual(status['record_only_rows'], 0)
 
     def test_fair_odds_are_one_over_the_chance(self):
         for r in self.rows(self.run_job()):
@@ -300,13 +302,19 @@ class FullPipeline(unittest.TestCase):
         for market in ('total_games', 'games_handicap'):
             self.assertEqual(len({(r['p1_id'], r['p2_id']) for r in rows if r['market'] == market}), 6, market)
 
-    def test_an_unlisted_pair_gets_five_total_lines_and_one_handicap(self):
+    def test_an_unlisted_pair_gets_five_total_lines_and_five_handicap_lines(self):
         """Overnight matches are listed only after they start, so the evening file is their last forecast."""
         rows = [r for r in self.rows(self.status) if (r['p1_id'], r['p2_id']) == ('1', '3')]
         self.assertEqual({r['listed'] for r in rows}, {'0'})
         lines = sorted(float(r['line']) for r in rows if r['market'] == 'total_games')
         self.assertEqual([b - a for a, b in zip(lines, lines[1:])], [1.0] * 4)
-        self.assertEqual(sum(r['market'] == 'games_handicap' for r in rows), 1)
+        handicaps = sorted(float(r['line']) for r in rows if r['market'] == 'games_handicap')
+        self.assertEqual([b - a for a, b in zip(handicaps, handicaps[1:])], [1.0] * 4)
+        chances = [float(r['chance']) for r in sorted((r for r in rows if r['market'] == 'games_handicap'), key=lambda r: float(r['line']))]
+        self.assertEqual(chances, sorted(chances))                                   # more games in hand, a higher chance to cover
+
+    def test_the_runner_is_the_one_that_saves_five_handicap_lines(self):
+        self.assertEqual(pp.RUNNER, 'live_prices_v4.py')
 
     def test_the_stronger_player_is_favoured(self):
         for r in self.rows(self.status):

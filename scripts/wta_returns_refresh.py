@@ -46,8 +46,9 @@ def load_builder(release):
     return module
 
 
-def sync_recordings(folder, url=RECORDINGS_URL):
-    """Bring this PC's copy of the women's Bet365 recordings up to date. Read-only on the store's side."""
+def sync_recordings(folder, url=RECORDINGS_URL, files='*-women.csv.gz'):
+    """Bring this PC's copy of the women's Bet365 recordings up to date. Read-only on the store's side.
+    `files` names which recordings a new copy holds; another folder can hold the men's ('*-prices.csv.gz')."""
     folder = Path(folder)
     # Never wait for a sign-in window in a scheduled run: fail, and let the run go on without new recordings.
     env = {**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GCM_INTERACTIVE': 'never'}
@@ -57,7 +58,7 @@ def sync_recordings(folder, url=RECORDINGS_URL):
         git_run(['git', 'init', '-q', folder], env=env)
         git_run(['git', 'remote', 'add', 'origin', url], folder, env)
         git_run(['git', 'config', 'core.autocrlf', 'false'], folder, env)
-        git_run(['git', 'sparse-checkout', 'set', '--no-cone', f'/{RECORDINGS}/**/*-women.csv.gz'], folder, env)
+        git_run(['git', 'sparse-checkout', 'set', '--no-cone', f'/{RECORDINGS}/**/{files}'], folder, env)
     git_run(['git', 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', 'main'], folder, env, timeout=300)
     git_run(['git', 'checkout', '-q', '--force', '--detach', 'FETCH_HEAD'], folder, env, timeout=300)
 
