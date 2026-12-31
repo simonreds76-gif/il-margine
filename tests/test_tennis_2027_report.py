@@ -181,6 +181,19 @@ class Handicaps(unittest.TestCase):
         self.assertEqual((problems, seen), ({'h2-handicap': 'NotInThePrivateScorer'}, None))
         self.assertEqual(sorted(r['market'] for r in rows), ['games_handicap', 'total_games'])
 
+    def test_the_mens_records_count_from_1_january_so_qualifying_is_in(self):
+        """Qualifying is played on the weekend before the first Monday. The record starts with the year, not with the main draws."""
+        self.assertEqual(rp.MATCH_START, datetime(2027, 1, 1, tzinfo=UTC))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); (base / 'paper').mkdir(); (base / 'out').mkdir()
+            (base / 'review.py').write_text(FAKE_REVIEW % WITH_HANDICAPS + "\n_score = score\ndef score(*a, since=None, **k):\n    open(os.environ['FAKE_SINCE'], 'w').write(since.isoformat())\n    return _score(*a, since=since, **k)\n", encoding='utf-8')
+            with mock.patch.dict('os.environ', {'FAKE_SEEN': str(base / 'seen.json'), 'FAKE_SINCE': str(base / 'since.txt')}), mock.patch.object(rp, 'load_env'):
+                before = rp.score_match_models(base / 'review.py', base / 'paper', base / 'oncourt', set(), base / 'work', base / 'out', datetime(2026, 12, 31, 22, 40, tzinfo=UTC), sync=lambda folder, files: None)
+                rows = rp.score_match_models(base / 'review.py', base / 'paper', base / 'oncourt', set(), base / 'work', base / 'out', datetime(2027, 1, 2, 22, 40, tzinfo=UTC), sync=lambda folder, files: None)
+            since = (base / 'since.txt').read_text()
+        self.assertEqual((before, since, len(rows)), ([], '2027-01-01T00:00:00+00:00', 3))
+        self.assertEqual(rp.build(now=NOW, statuses={}, past={}, df=([], {}), match_rows=[], problems={}, previous=None)['starts'], '2027-01-01')
+
     def test_a_morning_run_keeps_the_evenings_handicap_fault(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.go(tmp, WITH_HANDICAPS, fail=True)

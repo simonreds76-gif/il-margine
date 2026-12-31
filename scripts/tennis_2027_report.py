@@ -33,7 +33,7 @@ UTC = timezone.utc
 VERSION = 'tennis-2027-1'
 BUCKET, PATH = 'statshub-daily-private', 'tennis-evidence-v1/models-2027/report.json'
 BRANCH, INBOX = 'golden-with-speed-insights', 'data/tennis-props/inbox/'
-MATCH_START = datetime(2027, 1, 4, tzinfo=UTC)
+MATCH_START = datetime(2027, 1, 1, tzinfo=UTC)            # the first day of the 2027 record: qualifying rounds are in, as for AD1 and the women
 RESCORE_DAYS, PRICE_DAYS = 7, 14            # a match is on sale for less than a week before it starts
 HANDICAPS = ('games_handicap', 'games_handicap_bet365')     # H2's handicap at the sharp book's line, and at Bet365's first line
 MEN_FILES = '*-prices.csv.gz'
