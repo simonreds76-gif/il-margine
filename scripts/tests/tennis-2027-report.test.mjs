@@ -21,11 +21,14 @@ test('the list says when it holds only the newest bets', () => {
   assert.equal(betsTitle('2027 bets', 5, 5), '2027 bets (5)');
   assert.equal(betsTitle('2027 bets', 200, 5231), '2027 bets (the newest 200 of 5,231)');
 });
-test('new bets are the waiting ones and those first seen in the last day, for AD1 and H2 only, waiting ones on top', () => {
+test('new bets are the waiting ones and those first seen in the last day, for AD1, H2 and the women (W1, T1), waiting ones on top', () => {
   const b = (model, match, start, status, seen) => ({ ...bet, model, match, start, status, seen });
   const bets = [b('h2', 'later', '2027-01-21T09:00:00Z', 'pending', '2027-01-17T10:00:00Z'), b('ad1', 'next', '2027-01-20T18:00:00Z', 'pending', '2027-01-20T10:00:00Z'),
     b('ad1', 'just settled', '2027-01-20T03:00:00Z', 'win', '2027-01-19T22:40:00Z'), b('ad1', 'old', '2027-01-15T03:00:00Z', 'loss', '2027-01-14T10:00:00Z'), b('f1', 'not here', '2027-01-20T18:00:00Z', 'pending', '2027-01-20T10:00:00Z')];
   assert.deepEqual(newBets({ ...report, bets }, now).map(x => x.match), ['next', 'later', 'just settled']);
+  const women = [b('w1', 'women match odds', '2027-01-20T20:00:00Z', 'pending', '2027-01-20T10:00:00Z'), b('t1', 'women total', '2027-01-20T02:00:00Z', 'loss', '2027-01-19T22:40:00Z'),
+    b('t1', 'women old', '2027-01-15T03:00:00Z', 'win', '2027-01-14T10:00:00Z')];
+  assert.deepEqual(newBets({ ...report, bets: [...bets, ...women] }, now).map(x => x.match), ['next', 'women match odds', 'later', 'just settled', 'women total']);
 });
 test('progress to the verdict in plain words', () => {
   assert.equal(progress(record), '2 of 300 bets, 1 of 20 tournaments. Verdict then, or on 31 Jul 2027.');

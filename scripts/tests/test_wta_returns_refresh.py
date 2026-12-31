@@ -248,6 +248,10 @@ class RefreshTest(unittest.TestCase):
         m.sync_recordings(copy, url=store.as_uri())
         self.assertEqual(len(names()), 2)
         self.assertEqual(m.recorded_to(m.recording_files(copy)), '2027-01-04T14:15:00+00:00')
+        men = self.root / 'men'
+        m.sync_recordings(men, url=store.as_uri(), files='*-prices.csv.gz')              # another copy can hold the men's files, and only those
+        self.assertEqual(sorted(p.name for p in men.rglob('*.gz')), ['0815-prices.csv.gz'])
+        self.assertEqual(len(names()), 2)
 
     def test_missing_past_season_price_file_stops_the_run(self):
         (self.state / 'source-cache/valuebetennis-2024.csv').unlink()
