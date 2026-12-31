@@ -164,6 +164,16 @@ def _latest_qualifying_result(source, tour, as_of):
     return latest
 
 
+def result_days(source, tour, as_of, days_back=90):
+    """Every day of the last 90 with a completed main-tour result, oldest first. The Return Atlas row is judged by these."""
+    parse, score = _helpers()['parse_date'], _helpers()['score'];days = set()
+    for g in _calendar(Path(source), tour)[1]:
+        d = parse(g.get('date'))
+        if d and as_of - timedelta(days=days_back) <= d < as_of and score(g.get('result') or ''):
+            days.add(d.isoformat())
+    return sorted(days)
+
+
 def _upcoming(source, tour, as_of, days_ahead):
     """Unfinished main-draw matches or new supported events in the props window."""
     h = _helpers();parse = h['parse_date']

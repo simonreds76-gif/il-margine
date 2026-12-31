@@ -406,6 +406,15 @@ def season_state(root, now):
     return 'NO_FIXTURES' if state == 'IN_SEASON' and no_singles_today(root, now) else state
 
 
+def atp_result_days(root, now):
+    """Days with a completed ATP main-tour result in this PC's export. None when it cannot be read."""
+    try:
+        from tennis_props_calendar import result_days
+        return result_days(root / 'data/oncourt', 'atp', now.date())
+    except Exception:
+        return None
+
+
 def no_singles_today(root, now):
     """The daily job verified that no singles are on sale yet, so the props step had nothing to run."""
     answer = read_json(root / 'data/tennis-props/season-status.json') or {}
@@ -450,6 +459,7 @@ def evaluate_local(root, now=None):
     season = season_state(root, now)
     report = summarise(pause_off_season(inputs, season), now)
     report['props_season'] = season
+    report['atp_result_days'] = atp_result_days(root, now)
     return report
 
 
@@ -472,6 +482,25 @@ def load_local(root):
 
 
 # ---------- hosted (GitHub) checks ----------
+
+def judge_atp_atlas(result, through, days, season, now, hours):
+    """A STALE Return Atlas (ATP) row: is a result really missing, or was nothing new played?
+
+    With the PC's result days: late only when a result newer than the pages has waited longer than the limit.
+    Without them: paused while the tour is off or no singles are on sale yet, as before."""
+    try:
+        days = sorted(parse_time(d) for d in days) if isinstance(days, list) else []
+        waiting = [d for d in days if d > parse_time(through)]
+    except TypeError:                                       # an unreadable date proves nothing
+        days, waiting = [], []
+    if days:
+        if not waiting:
+            result.update(state='PAUSED', detail=f'No ATP main-tour result since {through}: nothing to add.')
+        elif now - waiting[0] <= timedelta(hours=hours):
+            result.update(state=GOOD, detail=f'Results through {through}; the first newer one is from {waiting[0].date()}, within the limit.')
+    elif season in ('OFF_SEASON', 'NO_FIXTURES'):
+        result.update(state='PAUSED', detail=f"Off-season: no ATP main-tour results (results through {through}).")
+
 
 def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
     """local: PC section or None. runs: workflow file -> last successful run time. db_newest: table -> newest row."""
@@ -498,8 +527,8 @@ def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
             inputs.append(row(holder, 'MISSING', None, now, f'{path} not read'))
             continue
         result = judge(holder, parse_time(data.get(field)), now, f'{field} {data.get(field)}')
-        if atp_only and season == 'OFF_SEASON' and result['state'] in PROBLEMS:
-            result.update(state='PAUSED', detail=f"Off-season: no ATP main-tour results (results through {data.get(field)}).")
+        if atp_only and result['state'] == 'STALE':
+            judge_atp_atlas(result, data.get(field), (local or {}).get('atp_result_days'), season, now, hours)
         if key == 'challenger_atlas' and result['state'] == 'STALE':
             matchup = next(r for r in PUBLIC if r[0] == 'matchup_lab')
             checked = parse_time(((releases or {}).get(matchup[2]) or {}).get(matchup[3]))
