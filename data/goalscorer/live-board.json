@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T16:24:49Z",
+  "generated_at": "2026-12-31T17:24:45Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 10,
+    "missing_player_history": 14,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 3,
+    "fixtures_with_expected_lineups": 4,
     "fixtures_clean": 0,
-    "fixtures_degraded": 3,
+    "fixtures_degraded": 4,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -445,6 +445,210 @@
           "known_team_keys": [
             "lazio"
           ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Roma",
+      "away_team": "Frosinone",
+      "league": "serie-a",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Mile Svilar",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mario Hermoso",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Evan Ndicka",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Leonardo Balerdi",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Devyne Rensch",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marten de Roon",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Bryan Cristante",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Manu Koné",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Matías Soulé",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Donyell Malen",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Emanuele Lulli",
+          "status": "plausible",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Lorenzo Palmisani",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gabriele Bracaglia",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ilario Monterisi",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gabriele Calvani",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Anthony Oyono",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giacomo Calò",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Patrizio Masini",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giorgi Kvernadze",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Romano Schmid",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Farès Ghedjemis",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Tomáš Bobček",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }
