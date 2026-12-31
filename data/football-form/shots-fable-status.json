@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-30T21:54:10Z",
+  "generated_at": "2026-12-31T09:59:38Z",
   "telegram": {
-    "settled": 104,
-    "units": 4.68,
-    "roi": 4.5,
-    "since_gate": 0,
+    "settled": 116,
+    "units": -3.42,
+    "roi": -2.9,
+    "since_gate": 12,
     "later_reads": true,
-    "on": true,
+    "on": false,
     "final": false,
-    "why": "in profit"
+    "why": "the record is not in profit, or not back at +3u yet"
   },
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
@@ -21,15 +21,15 @@
   "live_routing": false,
   "prospective": {
     "signals": 118,
-    "settled": 104,
+    "settled": 116,
     "void": 0,
-    "pending": 14,
-    "wins": 52,
-    "losses": 52,
-    "pnl_units": 4.683000000000003,
-    "roi": 0.04502884615384618,
-    "true_close_count": 81,
-    "mean_clv": 0.01632922222222222,
+    "pending": 2,
+    "wins": 54,
+    "losses": 62,
+    "pnl_units": -3.4169999999999963,
+    "roi": -0.029456896551724107,
+    "true_close_count": 88,
+    "mean_clv": 0.016263852272727267,
     "reads": {
       "first": {
         "signals": 0,
@@ -59,31 +59,31 @@
     "line_roles": {
       "main": {
         "signals": 71,
-        "settled": 61,
+        "settled": 70,
         "void": 0,
-        "pending": 10,
-        "wins": 36,
-        "losses": 25,
-        "pnl_units": 5.7829999999999995,
-        "roi": 0.09480327868852458,
-        "true_close_count": 38,
-        "mean_clv": 0.020066315789473686
+        "pending": 1,
+        "wins": 38,
+        "losses": 32,
+        "pnl_units": 0.6829999999999994,
+        "roi": 0.009757142857142848,
+        "true_close_count": 42,
+        "mean_clv": 0.018267404761904766
       },
       "other": {
         "signals": 47,
-        "settled": 43,
+        "settled": 46,
         "void": 0,
-        "pending": 4,
+        "pending": 1,
         "wins": 16,
-        "losses": 27,
-        "pnl_units": -1.1000000000000005,
-        "roi": -0.025581395348837223,
-        "true_close_count": 43,
-        "mean_clv": 0.013026674418604653
+        "losses": 30,
+        "pnl_units": -4.1000000000000005,
+        "roi": -0.08913043478260871,
+        "true_close_count": 46,
+        "mean_clv": 0.014434521739130438
       }
     }
   },
-  "history_to": "2026-12-29",
+  "history_to": "2026-12-30",
   "latest_scan": {
     "scored_rows": 0,
     "scored_fixtures": 0,
@@ -94,5 +94,5 @@
       "legacy_fallbacks": 0
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-29. Left out: stale_price=1069."
+  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-30. Left out: outside_capture_window=1319, stale_price=1069."
 }

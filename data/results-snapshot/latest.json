@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-30T09:58:44Z",
+  "fetched_at": "2026-12-31T09:59:25Z",
   "leagues": {
     "bundesliga": {
       "api_football_count": 0,
@@ -2407,7 +2407,7 @@
       },
       "football_data_count": 126,
       "football_data_latest": "2026-12-20",
-      "lag_days": 10,
+      "lag_days": 11,
       "source": "football-data",
       "source_latest": "2026-12-20",
       "target_dates": [
@@ -5662,7 +5662,7 @@
       },
       "football_data_count": 170,
       "football_data_latest": "2026-12-27",
-      "lag_days": 3,
+      "lag_days": 4,
       "source": "football-data",
       "source_latest": "2026-12-27",
       "target_dates": [
@@ -5673,9 +5673,9 @@
         "2026-11-29",
         "2026-12-02",
         "2026-12-05",
-        "2026-12-29"
+        "2026-12-30"
       ],
-      "target_fixture_count": 12,
+      "target_fixture_count": 15,
       "unresolved_fixture_count": 1
     },
     "la-liga": {
@@ -8958,7 +8958,7 @@
       },
       "football_data_count": 172,
       "football_data_latest": "2026-12-21",
-      "lag_days": 9,
+      "lag_days": 10,
       "source": "football-data",
       "source_latest": "2026-12-21",
       "target_dates": [
@@ -11383,16 +11383,17 @@
       },
       "football_data_count": 126,
       "football_data_latest": "2026-12-13",
-      "lag_days": 17,
+      "lag_days": 18,
       "source": "football-data",
       "source_latest": "2026-12-13",
       "target_dates": [
         "2026-11-20",
         "2026-11-21",
         "2026-11-22",
-        "2026-11-28"
+        "2026-11-28",
+        "2026-12-05"
       ],
-      "target_fixture_count": 10,
+      "target_fixture_count": 12,
       "unresolved_fixture_count": 8
     },
     "serie-a": {
@@ -14447,7 +14448,7 @@
       },
       "football_data_count": 160,
       "football_data_latest": "2026-12-20",
-      "lag_days": 10,
+      "lag_days": 11,
       "source": "football-data",
       "source_latest": "2026-12-20",
       "target_dates": [
@@ -14465,5 +14466,5 @@
       "unresolved_fixture_count": 2
     }
   },
-  "snapshot_date": "2026-12-30"
+  "snapshot_date": "2026-12-31"
 }
