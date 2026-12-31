@@ -201,6 +201,11 @@ class LocalFreshness(unittest.TestCase):
         with patch('tennis_props_calendar.props_season', return_value={'state': 'IN_SEASON'}):
             return f.evaluate_local(self.root, NOW)
 
+    def test_the_pc_report_carries_the_recent_atp_result_days(self):
+        with patch('tennis_props_calendar.result_days', return_value=['2026-11-22']):
+            self.assertEqual(f.evaluate_local(self.root, NOW)['atp_result_days'], ['2026-11-22'])
+        self.assertIsNone(f.evaluate_local(self.root, NOW)['atp_result_days'])          # no export here: unknown, not empty
+
     def test_a_verified_day_with_no_singles_pauses_the_props_rows(self):
         report = self.no_singles()                          # 30 Dec 2026: the calendar says season, but no match is on sale yet
         r = rows(report)['props_pipeline']
@@ -375,6 +380,30 @@ class HostedFreshness(unittest.TestCase):
         local['props_season'] = 'IN_SEASON'
         r = rows(f.evaluate_hosted(local, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW, releases=self.releases()))
         self.assertEqual(r['return_atlas']['state'], 'STALE')
+
+    def atp_row(self, season, days=None, through='2026-11-22'):
+        local = {**self.local_section(), 'props_season': season}
+        if days is not None:
+            local['atp_result_days'] = days
+        return rows(f.evaluate_hosted(local, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW,
+                                      releases=self.releases(atp_through=through)))['return_atlas']
+
+    def test_return_atlas_paused_while_no_singles_are_on_sale(self):
+        self.assertEqual(self.atp_row('NO_FIXTURES')['state'], 'PAUSED')      # 31 Dec 2026: the United Cup had opened the season
+
+    def test_return_atlas_is_late_only_when_a_result_has_waited_a_week(self):
+        row = self.atp_row('IN_SEASON', ['2026-11-21', '2026-11-22'])         # first January days: nothing new was played
+        self.assertEqual(row['state'], 'PAUSED')
+        self.assertIn('2026-11-22', row['detail'])
+        row = self.atp_row('IN_SEASON', ['2026-11-22', '2026-12-10', '2026-12-14'])
+        self.assertEqual(row['state'], 'CURRENT')
+        self.assertIn('2026-12-10', row['detail'])
+        self.assertEqual(self.atp_row('IN_SEASON', ['2026-11-22', '2026-12-01', '2026-12-14'])['state'], 'STALE')
+        self.assertEqual(self.atp_row('OFF_SEASON', ['2026-12-01'])['state'], 'STALE')  # real results beat the calendar
+
+    def test_an_empty_or_broken_result_list_proves_nothing(self):
+        for days in ([], 'x', [None], ['soon']):
+            self.assertEqual(self.atp_row('IN_SEASON', days)['state'], 'STALE', days)
 
     def challenger_row(self, checked, results, matchup, now=NOW):
         rel = self.releases()

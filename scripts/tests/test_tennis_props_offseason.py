@@ -145,6 +145,17 @@ class OffSeasonGapTests(unittest.TestCase):
             self.assertEqual(C.props_season(root, AS_OF, days_ahead=3)['state'], 'OFF_SEASON')
 
 
+class ResultDaysTests(unittest.TestCase):
+    def test_days_with_a_completed_main_tour_result_before_today(self):
+        with tempfile.TemporaryDirectory() as temp:
+            game = dict(winner_id='c', loser_id='d', tour_id='1', round_id='9')
+            source = offseason_source(Path(temp), extra_games=[
+                dict(game, date='2026-11-20', result='6-3 6-4'), dict(game, date='2026-11-20', result='7-5 6-4'),
+                dict(game, date='2026-08-01', result='6-3 6-4'), dict(game, date='2026-11-21', result=''),
+                dict(game, date='2026-12-08', result='6-3 6-4')])
+            self.assertEqual(C.result_days(source, 'atp', AS_OF), ['2026-11-20', '2026-11-22'])
+
+
 class InSeasonStaleStillFailsTests(unittest.TestCase):
     def assert_stale(self, source):
         evidence = audit();C.attach_calendar(source, evidence, AS_OF)
