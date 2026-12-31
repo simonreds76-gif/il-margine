@@ -41,6 +41,26 @@ class SharedAllowanceTests(unittest.TestCase):
             self.run_multi(RuntimeError("Odds-API failed"))
 
 
+class ListOnlyTests(unittest.TestCase):
+    """The PC's calls are not on the shared counter, so it reads the fixture list and leaves Ladbrokes odds to GitHub."""
+
+    def read(self, list_only):
+        calls = []
+        def reply(path, _params):
+            calls.append(path)
+            return [{"id": i, **event("ATP - Brisbane, Australia")} for i in range(60)] if path == "events" else []
+        args = MODULE.argparse.Namespace(days_ahead=3, max_events=128, bookmakers="Ladbrokes", list_only=list_only)
+        with patch.object(MODULE, "fetch_json", side_effect=reply), patch.object(MODULE.time, "sleep"):
+            events, payload = MODULE.capture_api("key", args)
+        return calls, len(events), payload
+
+    def test_list_only_makes_one_call_and_keeps_every_fixture(self) -> None:
+        self.assertEqual(self.read(True), (["events"], 60, []))
+
+    def test_the_hosted_run_still_reads_the_odds(self) -> None:
+        self.assertEqual(self.read(False)[0].count("odds/multi"), 12)
+
+
 class TennisPropsTournamentSelectionTests(unittest.TestCase):
     def test_current_main_tour_events_are_selected(self) -> None:
         for league in (
