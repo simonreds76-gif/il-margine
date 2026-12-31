@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T17:24:52Z",
+  "generated_at": "2026-12-31T18:25:10Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 32984,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 22,
+    "missing_player_history": 26,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 7,
+    "fixtures_with_expected_lineups": 8,
     "fixtures_clean": 0,
-    "fixtures_degraded": 7,
+    "fixtures_degraded": 8,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -442,6 +442,212 @@
           "status": "plausible",
           "known_team_keys": [
             "ipswich"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-02",
+      "home_team": "Bournemouth",
+      "away_team": "Aston Villa",
+      "league": "epl",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Đorđe Petrović",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adrien Truffert",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "António Silva",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "James Hill",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adam Smith",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Tyler Adams",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alex Scott",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marcus Tavernier",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Justin Kluivert",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Rayan",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Evanilson",
+          "status": "plausible",
+          "known_team_keys": [
+            "bournemouth"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Zion Suzuki",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ian Maatsen",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Taylor Harwood-Bellis",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "southampton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "João Gomes",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Matty Cash",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Johan Manzambi",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Boubacar Kamara",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ibrahim Mbaye",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alysson",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "John McGinn",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nicolas Jackson",
+          "status": "plausible",
+          "known_team_keys": [
+            "aston villa"
           ],
           "score": 0.0,
           "flags": []

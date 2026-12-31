@@ -547,13 +547,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Álex Remiro",
+        "Sergio Gómez",
+        "Jon Martin",
+        "Mamadou Sarr",
+        "Jon Aramburu",
+        "Beñat Turrientes",
+        "Jon Gorrotxategi",
+        "Ander Barrenetxea",
+        "Luka Sučić",
+        "Takefusa Kubo",
+        "Mikel Oyarzabal"
+      ],
+      "away_players": [
+        "Sergio Herrera",
+        "Diego Rico",
+        "Alejandro Catena",
+        "Jorge Herrando",
+        "Valentin Rosier",
+        "Iker Muñoz",
+        "Lucas Torró",
+        "Raúl Moro",
+        "Aimar Oroz",
+        "Rubén García",
+        "Ante Budimir"
+      ],
+      "home_starters": [
+        {
+          "name": "Álex Remiro",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Sergio Gómez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c7940d5f81705b08447a3b92"
+        },
+        {
+          "name": "Jon Martin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5f27686fc50d7b2ddebcdd74"
+        },
+        {
+          "name": "Mamadou Sarr",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "733b20e25f691aafe8153bfe"
+        },
+        {
+          "name": "Jon Aramburu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "919774692f227ce53bb78d3b"
+        },
+        {
+          "name": "Beñat Turrientes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3aed1073c79a575379dff76a"
+        },
+        {
+          "name": "Jon Gorrotxategi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "997847761f154a1459b17d2e"
+        },
+        {
+          "name": "Ander Barrenetxea",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8ef5994cbdd40b4f2c84f846"
+        },
+        {
+          "name": "Luka Sučić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "198a4590074e8c6739635e52"
+        },
+        {
+          "name": "Takefusa Kubo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "217b7dc992122bc2f99b4d0d"
+        },
+        {
+          "name": "Mikel Oyarzabal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7ee3e179b551a419663b7c2e"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Sergio Herrera",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Diego Rico",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "99b188f79a967e6fb16aa370"
+        },
+        {
+          "name": "Alejandro Catena",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "78d3288e3cfa26f40686a13e"
+        },
+        {
+          "name": "Jorge Herrando",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "22e2cf16db7bd2cd048127b2"
+        },
+        {
+          "name": "Valentin Rosier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a387ace1ce9004fc66c7bca7"
+        },
+        {
+          "name": "Iker Muñoz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bb88b80b1865fae115058861"
+        },
+        {
+          "name": "Lucas Torró",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aa36f7420a0dd0b2c1415504"
+        },
+        {
+          "name": "Raúl Moro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "83598cb8179e9a9c2db9cb6b"
+        },
+        {
+          "name": "Aimar Oroz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "819de3ac756abad58d33f90a"
+        },
+        {
+          "name": "Rubén García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e04a5516755cc872272847a2"
+        },
+        {
+          "name": "Ante Budimir",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aa16d952077a7ee04e0b2597"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-717efd837add6966b78fb3d5",
@@ -561,8 +805,10 @@
       "kickoff_utc": "2027-01-02T17:30:00+00:00",
       "home_team": "Real Sociedad",
       "away_team": "Osasuna",
-      "observed_at": "2026-12-30T07:10:31.735767+00:00",
-      "changed_at": "2026-12-30T07:10:31.735767+00:00"
+      "observed_at": "2026-12-31T18:25:16.612230+00:00",
+      "changed_at": "2026-12-31T18:25:16.612230+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
