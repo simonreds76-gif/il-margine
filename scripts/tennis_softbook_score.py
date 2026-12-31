@@ -34,6 +34,12 @@ Blank OnCourt ids are filled with the capture's exact-name rule (--players), onc
 price file, and saved in <out>/id-fills.json. A saved fill is never changed, so a later
 player file cannot move old rows. The price files are not rewritten.
 
+Reporting only, no rule in it: every book but the primary one is shown in two parts, capture
+runs before 5 January 2027 00:00 UTC and runs from then on, never added together (from
+that time the second source is read about once a day). "Best of three" is the highest
+price on each side among the books that list the same two players in the same run, with
+the forecast alone; it needs two books and is descriptive.
+
 Every run writes <out>/coverage.json with counts only. Money and probability numbers are
 written only with --reveal, and only when a registered look point is due for a segment
 (settled bets of the primary reading, or the final date). Each look is logged in
@@ -59,11 +65,14 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 UTC = timezone.utc
-VERSION = 'tennis-softbook-score-v2'    # v2: a pair in two draws takes the draw that holds its result
+VERSION = 'tennis-softbook-score-v3'    # v2: a pair in two draws takes the draw that holds its result. v3: reporting in two parts
 MAIN_ROUND_MIN = 4            # OnCourt rounds below 4 are qualifying (the same cut the forecast job uses)
 RESULT_DAYS = (-1, 3)         # a result may be dated from one day before to three days after the listed start
 READINGS = ('blend', 'model')
 PRICES = ('first', 'last')
+SPLIT_AT = datetime(2027, 1, 5, tzinfo=timezone.utc)   # from this time the second source is read about once a day, not three times
+PARTS = ('before', 'from')    # capture runs before SPLIT_AT and from it: the other books' tables are shown in these two parts, never pooled
+SAME_MATCH = timedelta(days=1)                         # books list different starts for one match; starts this close are the same match
 LEDGER = ('bookmaker', 'price', 'segment', 'tour_id', 'lo', 'hi', 'kickoff', 'run', 'price_time', 'o_lo', 'o_hi', 'forecast_file',
           'train_through', 'p_model', 'p_book', 'p_blend', 'outcome', 'lo_won', 'bet_model', 'profit_model', 'bet_blend', 'profit_blend')
 
@@ -451,8 +460,14 @@ def join(entries, files, results, rules, which):
     return rows, left_out
 
 
-def coverage(entries, rows, left_out, which):
-    """Counts only: no price, no chance, no result of any bet."""
+def part_of(row):
+    """'before' or 'from': on which side of SPLIT_AT the capture run of a listing or joined row falls."""
+    run = row['run'] if isinstance(row['run'], datetime) else parse_time(row['run'])
+    return 'from' if run >= SPLIT_AT else 'before'
+
+
+def coverage(entries, rows, left_out, which, primary=None):
+    """Counts only: no price, no chance, no result of any bet. With `primary`, the other books also get their counts in two parts."""
     cells = {}
     for book in sorted({e['bookmaker'] for e in entries}):
         mine = [r for r in rows if r['bookmaker'] == book]
@@ -468,6 +483,10 @@ def coverage(entries, rows, left_out, which):
                 cell['bets'][segment][reading] = {'placed': len(bets), 'settled': sum(r['outcome'] == 'completed' for r in bets),
                                                   'void': sum(r['outcome'] in ('retired', 'walkover') for r in bets),
                                                   'pending': sum(r['outcome'] == 'pending' for r in bets)}
+        if primary is not None and book != primary:
+            listed = [e for e in pick_listings(entries, 'first') if e['bookmaker'] == book and e.get('run') is not None]
+            cell['parts'] = {part: {'listings': sum(part_of(e) == part for e in listed),
+                                    'matched': dict(Counter(r['segment'] for r in mine if part_of(r) == part))} for part in PARTS}
         cells[book] = cell
     return cells
 
@@ -511,6 +530,52 @@ def score_rows(rows):
     return out
 
 
+def score_parts(rows, primary):
+    """The lines of a look: the primary book in one part ('all'), every other book in two parts, never pooled."""
+    out = [dict(line, part='all') for line in score_rows([r for r in rows if r['bookmaker'] == primary])]
+    for part in PARTS:
+        out += [dict(line, part=part) for line in score_rows([r for r in rows if r['bookmaker'] != primary and part_of(r) == part])]
+    return out
+
+
+def best_of_three(rows, rules):
+    """Descriptive: the highest price on each side among the books that list the same two players in the same run, forecast alone.
+
+    First listings that joined a forecast only. A group needs two books. The chance is the newest forecast's among the group's rows."""
+    groups = defaultdict(list)
+    for r in rows:
+        if r['price'] == 'first' and r['p_model'] is not None:
+            groups[(r['lo'], r['hi'], r['run'])].append(r)
+    found = []
+    for part in groups.values():
+        part.sort(key=lambda r: r['kickoff'])
+        match = [part[0]]
+        for r in part[1:] + [None]:
+            if r is None or parse_time(r['kickoff']) - parse_time(match[0]['kickoff']) > SAME_MATCH:
+                if len({x['bookmaker'] for x in match}) >= 2:
+                    newest = max(match, key=lambda x: (x['train_through'], x.get('forecast_file', '')))
+                    o_lo, o_hi = max(x['o_lo'] for x in match), max(x['o_hi'] for x in match)
+                    side = choose_bet(newest['p_model'], o_lo, o_hi, rules)
+                    outcome = {'status': newest['outcome'], 'lo_won': newest['lo_won']}
+                    found.append({'segment': newest['segment'], 'part': part_of(newest), 'tour_id': newest['tour_id'], 'outcome': newest['outcome'],
+                                  'bet': side or '', 'profit': profit(side, o_lo, o_hi, outcome) if side else 0.0})
+                match = []
+            if r is not None:
+                match.append(r)
+    out = []
+    roi = lambda rs: (lambda b: 100 * sum(r['profit'] for r in b) / len(b) if b else None)([r for r in rs if r['bet']])
+    for segment, part in sorted({(g['segment'], g['part']) for g in found}):
+        mine = [g for g in found if (g['segment'], g['part']) == (segment, part)]
+        done = [g for g in mine if g['outcome'] == 'completed']
+        bets = [g for g in done if g['bet']]
+        out.append({'segment': segment, 'part': part, 'matches': len(done), 'tournaments': len({g['tour_id'] for g in done}), 'bets': len(bets),
+                    'won': sum(g['profit'] > 0 for g in bets), 'lost': sum(g['profit'] < 0 for g in bets),
+                    'void': sum(1 for g in mine if g['bet'] and g['outcome'] in ('retired', 'walkover')),
+                    'pending': sum(1 for g in mine if g['bet'] and g['outcome'] == 'pending'),
+                    'profit': sum(g['profit'] for g in bets), 'roi_pct': roi(done), 'roi_pct_95': interval(done, roi)})
+    return out
+
+
 def _atomic(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
@@ -549,7 +614,7 @@ def run(*, prices, forecasts, results, rules, out, players=None, reveal=False, t
                           'forecast_files': len(files), 'coverage': {}}
     for which in PRICES:
         joined[which], left_out = join(entries, files, outcome_index, rules, which)
-        report['coverage'][which] = coverage(entries, joined[which], left_out, which)
+        report['coverage'][which] = coverage(entries, joined[which], left_out, which, primary=rules.get('primary', {}).get('bookmaker'))
     log_path = out / 'looks.jsonl'
     logged = [json.loads(x) for x in log_path.read_text(encoding='utf-8').splitlines() if x.strip()] if log_path.exists() else []
     due = looks_due(joined['first'], rules, logged, today)
@@ -565,7 +630,8 @@ def run(*, prices, forecasts, results, rules, out, players=None, reveal=False, t
         part = [dict(r) for which in PRICES for r in joined[which] if r['segment'] == segment]
         primary = rules['primary']['bookmaker']
         settled = sum(1 for r in joined['first'] if r['bookmaker'] == primary and r['segment'] == segment and r['bet_blend'] and r['outcome'] == 'completed')
-        result = {'segment': segment, 'look': look, 'settled_primary_bets': settled, 'at': now.replace(microsecond=0).isoformat(), 'rows': score_rows(part)}
+        result = {'segment': segment, 'look': look, 'settled_primary_bets': settled, 'at': now.replace(microsecond=0).isoformat(),
+                  'rows': score_parts(part, primary), 'best_of_three': [g for g in best_of_three(part, rules) if g['segment'] == segment]}
         slug = re.sub(r'[^a-z0-9]+', '-', segment.lower()).strip('-')
         text = io.StringIO()
         writer = csv.DictWriter(text, fieldnames=LEDGER, extrasaction='ignore', lineterminator='\n')

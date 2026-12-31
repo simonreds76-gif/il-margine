@@ -483,5 +483,99 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(cell['left_out'], {'no_oncourt_id': 1, 'relisted': 1})
 
 
+class TwoParts(unittest.TestCase):
+    """Reporting only: tables of the books other than the primary one are shown before and from the split time, never pooled."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.prices, self.forecasts, self.results, self.out = root / 'prices', root / 'fc', root / 'oncourt', root / 'score'
+        rows, fc_old, fc_new, games = [], [], [], []
+        for n in range(1, 5):                       # matches 1 and 2 are listed before the split, 3 and 4 from it; players (n, n+10)
+            late = n >= 3
+            when = dict(run='2027-01-05T08:15:00+00:00', kickoff='2027-01-05T19:00:00Z', price_time='2027-01-05T08:00:00Z') if late else \
+                dict(run='2027-01-04T20:15:00+00:00', kickoff='2027-01-05T03:00:00Z', price_time='2027-01-04T20:00:00Z')
+            for book, odds in (('Bet365', (2.10, 1.70)), ('Ladbrokes', (2.20, 1.65)), ('Paddy Power', (2.00, 1.80))):
+                if book == 'Paddy Power' and n in (2, 4):
+                    continue                        # Paddy Power lists only matches 1 and 3
+                for name, o in ((f'P{n}', odds[0]), (f'P{n + 10}', odds[1])):
+                    rows.append(price(book, f'{book[0]}{n}', f'P{n}', f'P{n + 10}', name, o, ids=(str(n), str(n + 10)), **when))
+            (fc_new if late else fc_old).append((100, 'Challenger', 3, n, n + 10, 0.60, 4))
+            games.append((n, n + 10, 100, 4, '6-4 6-4', '2027-01-05') if n % 2 else (n + 10, n, 100, 4, '6-4 6-4', '2027-01-05'))
+        write_prices(self.prices, rows)
+        forecast_file(self.forecasts, '2027-01-04T10:00:00', fc_old + fc_new, '2027-01-04T07:59:59+00:00')
+        write_results(self.results, games)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def look(self):
+        return sc.run(prices=self.prices, forecasts=self.forecasts, results=self.results, rules=RULES, out=self.out, today='2027-01-08',
+                      reveal=True)['look']['Challenger']
+
+    def test_a_run_is_before_or_from_the_split_time(self):
+        self.assertEqual(sc.part_of({'run': '2027-01-04T23:59:59+00:00'}), 'before')
+        self.assertEqual(sc.part_of({'run': '2027-01-05T00:00:00+00:00'}), 'from')
+        self.assertEqual(sc.part_of({'run': '2027-01-05T01:00:00+01:00'}), 'from')
+
+    def test_the_primary_book_stays_in_one_part_with_the_same_numbers_as_before(self):
+        mine = [line for line in self.look()['rows'] if line['bookmaker'] == 'Bet365']
+        self.assertEqual({line['part'] for line in mine}, {'all'})
+        rows = [r for which in sc.PRICES for r in sc.join(sc.listings(sc.read_prices(self.prices)), sc.load_forecasts(self.forecasts),
+                                                           sc.load_results(self.results), RULES, which)[0] if r['bookmaker'] == 'Bet365']
+        old = sc.score_rows(rows)
+        self.assertEqual([{k: v for k, v in line.items() if k != 'part'} for line in mine], old)
+        self.assertEqual(next(line for line in mine if (line['price'], line['reading']) == ('first', 'model'))['matches'], 4)
+
+    def test_every_other_book_is_shown_in_two_parts_and_never_pooled(self):
+        lines = {(r['bookmaker'], r['part']): r for r in self.look()['rows'] if (r['price'], r['reading']) == ('first', 'model')}
+        self.assertEqual(sorted(k for k in lines if k[0] != 'Bet365'),
+                         [('Ladbrokes', 'before'), ('Ladbrokes', 'from'), ('Paddy Power', 'before'), ('Paddy Power', 'from')])
+        self.assertEqual([lines[k]['matches'] for k in sorted(lines) if k[0] == 'Ladbrokes'], [2, 2])
+        self.assertEqual([lines[k]['matches'] for k in sorted(lines) if k[0] == 'Paddy Power'], [1, 1])
+        self.assertAlmostEqual(lines[('Ladbrokes', 'before')]['roi_pct'], 100 * (1.20 - 1) / 2, places=9)   # match 1 won at 2.20, match 2 lost
+        self.assertNotIn(('Ladbrokes', 'all'), lines)
+
+    def test_the_counts_file_gives_the_two_parts_for_the_other_books_only(self):
+        cover = sc.run(prices=self.prices, forecasts=self.forecasts, results=self.results, rules=RULES, out=self.out, today='2027-01-08')['coverage']['first']
+        self.assertNotIn('parts', cover['Bet365'])
+        self.assertEqual(cover['Ladbrokes']['parts'], {'before': {'listings': 2, 'matched': {'Challenger': 2}}, 'from': {'listings': 2, 'matched': {'Challenger': 2}}})
+        self.assertEqual(cover['Paddy Power']['parts'], {'before': {'listings': 1, 'matched': {'Challenger': 1}}, 'from': {'listings': 1, 'matched': {'Challenger': 1}}})
+        self.assertEqual(cover['Ladbrokes']['listings'], 4)                              # the old counts are still there
+        text = json.dumps(json.loads((self.out / 'coverage.json').read_text()))
+        for word in ('profit', 'roi', 'log_loss', 'p_model', 'o_lo'):
+            self.assertNotIn(word, text)
+
+    def test_best_of_three_takes_the_highest_price_on_each_side_and_needs_two_books(self):
+        best = {r['part']: r for r in self.look()['best_of_three']}
+        self.assertEqual(sorted(best), ['before', 'from'])
+        line = best['before']                        # matches 1 and 2, both with at least two books in the 4 Jan run
+        self.assertEqual((line['matches'], line['bets'], line['won'], line['lost'], line['tournaments']), (2, 2, 1, 1, 1))
+        self.assertAlmostEqual(line['profit'], (2.20 - 1) - 1, places=9)      # best price on the lower id is Ladbrokes' 2.20
+        self.assertAlmostEqual(line['roi_pct'], 100 * 0.20 / 2, places=9)
+
+    def test_best_of_three_groups_by_run_and_uses_the_newest_forecast_of_the_group(self):
+        rows = [{'bookmaker': b, 'price': 'first', 'segment': 'Challenger', 'tour_id': 100, 'lo': 1, 'hi': 11, 'kickoff': k,
+                 'run': run, 'o_lo': o, 'o_hi': 1.7, 'p_model': p, 'train_through': tt, 'outcome': 'completed', 'lo_won': 1}
+                for b, run, k, o, p, tt in (('Bet365', '2027-01-04T08:15:00+00:00', '2027-01-05T03:00:00+00:00', 2.0, 0.40, '2027-01-03T07:59:59+00:00'),
+                                             ('Ladbrokes', '2027-01-04T08:15:00+00:00', '2027-01-05T05:00:00+00:00', 2.2, 0.60, '2027-01-04T07:59:59+00:00'),
+                                             ('Paddy Power', '2027-01-04T14:15:00+00:00', '2027-01-05T03:00:00+00:00', 9.0, 0.60, '2027-01-04T07:59:59+00:00'))]
+        got = sc.best_of_three(rows, RULES)
+        self.assertEqual(len(got), 1)                # the 14:15 listing is another run and stands alone: no line for it
+        self.assertEqual((got[0]['part'], got[0]['matches'], got[0]['bets'], got[0]['won']), ('before', 1, 1, 1))
+        self.assertAlmostEqual(got[0]['profit'], 2.2 - 1, places=9)           # chance 0.60 from the newer forecast, price 2.20
+        alone = sc.best_of_three(rows[:1], RULES)
+        self.assertEqual(alone, [])
+        far = [dict(rows[0]), dict(rows[1], kickoff='2027-01-07T05:00:00+00:00')]         # starts two days apart: not the same match
+        self.assertEqual(sc.best_of_three(far, RULES), [])
+
+    def test_a_void_match_is_no_bet_in_best_of_three(self):
+        rows = [{'bookmaker': b, 'price': 'first', 'segment': 'Challenger', 'tour_id': 100, 'lo': 1, 'hi': 11, 'kickoff': '2027-01-05T03:00:00+00:00',
+                 'run': '2027-01-04T08:15:00+00:00', 'o_lo': o, 'o_hi': 1.7, 'p_model': 0.6, 'train_through': '2027-01-03T07:59:59+00:00',
+                 'outcome': 'retired', 'lo_won': ''} for b, o in (('Bet365', 2.0), ('Ladbrokes', 2.2))]
+        got = sc.best_of_three(rows, RULES)
+        self.assertEqual((got[0]['matches'], got[0]['bets'], got[0]['void']), (0, 0, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
