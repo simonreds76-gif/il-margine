@@ -1,7 +1,24 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T16:37:24Z",
+  "generated_at": "2026-12-31T00:39:09Z",
   "league": "la-liga",
-  "row_count": 0,
-  "rows": []
+  "row_count": 1,
+  "rows": [
+    {
+      "team": "Getafe",
+      "team_key": "getafe",
+      "player_name": "Enes Ünal",
+      "player_key": "enes nal",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-20"
+    }
+  ]
 }

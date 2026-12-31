@@ -1,9 +1,57 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T16:37:22Z",
+  "generated_at": "2026-12-31T00:39:09Z",
   "league": "epl",
-  "row_count": 1,
+  "row_count": 5,
   "rows": [
+    {
+      "team": "Aston Villa",
+      "team_key": "aston villa",
+      "player_name": "John McGinn",
+      "player_key": "john mcginn",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-30"
+    },
+    {
+      "team": "AFC Bournemouth",
+      "team_key": "bournemouth",
+      "player_name": "Justin Kluivert",
+      "player_key": "justin kluivert",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-30"
+    },
+    {
+      "team": "Brentford",
+      "team_key": "brentford",
+      "player_name": "Igor Thiago",
+      "player_key": "igor thiago",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-30"
+    },
     {
       "team": "Leeds United",
       "team_key": "leeds",
@@ -19,6 +67,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-29"
+    },
+    {
+      "team": "Manchester United",
+      "team_key": "manchester united",
+      "player_name": "Bruno Fernandes",
+      "player_key": "bruno fernandes",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-30"
     }
   ]
 }
