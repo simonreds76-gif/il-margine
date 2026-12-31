@@ -4,6 +4,7 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -18,6 +19,26 @@ SPEC.loader.exec_module(MODULE)
 
 def event(league: str, home: str = "Player One", away: str = "Player Two") -> dict:
     return {"league": {"name": league}, "home": home, "away": away}
+
+
+class SharedAllowanceTests(unittest.TestCase):
+    def run_multi(self, error):
+        replies = [[{"id": 1}], error]
+        def reply(*_args):
+            value = replies.pop(0)
+            if isinstance(value, Exception):
+                raise value
+            return value
+        with patch.object(MODULE, "fetch_json", side_effect=reply), patch.object(MODULE.time, "sleep"):
+            return MODULE.fetch_multi("key", [str(i) for i in range(30)], "Ladbrokes")
+
+    def test_spent_allowance_keeps_what_was_read_so_bet365_still_gets_its_fixtures(self) -> None:
+        Denied = type("Denied", (RuntimeError,), {})
+        self.assertEqual(self.run_multi(Denied("daily priority headroom")), [{"id": 1}])
+
+    def test_a_real_source_failure_is_still_a_failure(self) -> None:
+        with self.assertRaises(RuntimeError):
+            self.run_multi(RuntimeError("Odds-API failed"))
 
 
 class TennisPropsTournamentSelectionTests(unittest.TestCase):

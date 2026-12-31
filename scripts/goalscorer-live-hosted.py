@@ -23,6 +23,10 @@ FAILURE_THRESHOLD = 3
 DETAIL_CADENCE_HOT_MINUTES = 60
 CLV_CADENCE_MINUTES = 360
 BOARD_PRICE_CADENCE_MINUTES = 55
+# Paddy Power and Ladbrokes scorer odds come from a free key with 100 calls a day from 5 January 2027.
+# They stay valid for 36 hours (fair_odds_board.PRICE_HOLD): the 06:45 refresh reads them, this job reads
+# them once from 15:00 UTC, and the pipeline reads them again by itself when official teams come out.
+SCORER_ODDS_HOUR_UTC = 15
 ASSIST_BOARD = ROOT / "data" / "assist-value" / "assist-value-shadow-board.csv"
 
 
@@ -144,6 +148,7 @@ def build_default_state(previous: dict[str, Any] | None) -> dict[str, Any]:
         leagues[league] = {
             "last_successful_run_at": str(existing.get("last_successful_run_at") or ""),
             "last_price_run_at": str(existing.get("last_price_run_at") or ""),
+            "last_odds_read_at": str(existing.get("last_odds_read_at") or ""),
             "last_detail_run_at": str(existing.get("last_detail_run_at") or ""),
             "last_failure_at": str(existing.get("last_failure_at") or ""),
             "consecutive_failures": int(existing.get("consecutive_failures") or 0),
@@ -159,6 +164,14 @@ def board_price_refresh_due(plan_entry: dict[str, Any], *, lineup_only: bool, pr
     """Refresh an otherwise idle league only on the existing full-price tick."""
     return (not lineup_only and int(plan_entry.get("upcoming_fixture_count") or 0) > 0
             and (price_age is None or price_age >= BOARD_PRICE_CADENCE_MINUTES))
+
+
+def scorer_odds_due(last_read_at: str, now: datetime, *, lineup_only: bool, force: bool = False) -> bool:
+    if lineup_only:
+        return False
+    if force:
+        return True
+    return now.hour >= SCORER_ODDS_HOUR_UTC and str(last_read_at or "")[:10] != now.date().isoformat()
 
 
 def write_status(
@@ -326,7 +339,9 @@ def main() -> int:
             "--bookmaker", "Bet365",
             "--track-shadow",
         ]
-        if not lineup_only:
+        odds_due = scorer_odds_due(entry.get("last_odds_read_at", ""), datetime.now(timezone.utc),
+                                   lineup_only=lineup_only, force=force_refresh)
+        if odds_due:
             live_args.extend([
                 "--fetch-odds-api",
                 "--odds-api-bookmakers", "Bet365",
@@ -383,6 +398,7 @@ def main() -> int:
             "last_failure_at": "",
             "last_successful_run_at": successful_run_at,
             "last_price_run_at": successful_run_at if not lineup_only else entry.get("last_price_run_at", ""),
+            "last_odds_read_at": successful_run_at if odds_due else entry.get("last_odds_read_at", ""),
             "last_detail_run_at": detail_run_at or entry.get("last_detail_run_at", ""),
         })
 
