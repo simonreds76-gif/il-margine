@@ -89,6 +89,10 @@ def primary_result(reader, league, kickoff, home, away, keepers):
         from hosted_match_consumers import BAD
         try:
             named = keeper_selection(reader.verified_counts(doc))
+            squads = reader.lineups(doc)
+            for side, keeper in named.items():
+                shirt, = [p.get("jersey_number") for p in squads[side]["players"] if p.get("position") == "G"]
+                keeper.append(shirt)
         except BAD:
             pass
     return counts, named
@@ -118,7 +122,7 @@ def pitch_keepers(lineups, players, fixture):
         saves = [i.get("stat",{}).get("value") for g in found.get("stats", [])
                  for i in g.get("stats", {}).values() if i.get("key") == "saves"]
         if len(saves) == 1 and type(saves[0]) is int and saves[0] >= 0:
-            out[side] = [keeper["name"], saves[0]]
+            out[side] = [keeper["name"], saves[0], keeper.get("shirt_number")]
     return out
 
 

@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
+import sys
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from scripts.football_count_source_policy import decide_counts, exact_source_record, pitch_team_counts, private_team_counts
 
@@ -86,6 +89,37 @@ class ApprovedCountSources(unittest.TestCase):
 
 
 class KeeperEvidenceReachesSettlement(unittest.TestCase):
+    def test_the_same_shirt_number_is_the_same_keeper_whatever_the_spelling(self):
+        """Frankfurt, 19 Dec 2026: "Kauã Santos" in one source and "Kauã" in the other, both number 40 with 3 saves."""
+        from scripts.football_count_source_policy import choose_keepers
+        keepers, reasons = choose_keepers({"away":["Kauã Santos",3,40]}, {"away":["Kauã",3,"40"]})
+        self.assertEqual(keepers["away"], {"name":"Kauã Santos","saves":3,"source":"private-feed"})
+        self.assertNotIn("away",reasons)
+        for other in (["Kauã",4,"40"], ["Kauã",3,"1"], ["Kauã",3,None], ["Kauã",3]):
+            keepers, reasons = choose_keepers({"away":["Kauã Santos",3,40]}, {"away":other})
+            self.assertEqual((keepers.get("away"),reasons["away"]), (None,"approved keeper evidence disagrees"), other)
+        self.assertIn("away", choose_keepers({"away":["Kauã Santos",3,None]}, {"away":["Kaua Santos",3,None]})[0])
+
+    def test_both_sources_save_the_shirt_number_of_the_starting_keeper(self):
+        from scripts.football_count_evidence_capture import pitch_keepers, primary_result
+        eleven = [dict(player_id=n, name=str(n), position_id=30, shirt_number=str(n)) for n in range(2,12)]
+        squad = dict(confirmed=True, starters=[dict(player_id=1, name="Kauã", position_id=11, shirt_number="40"), *eleven], subs=[])
+        players = [dict(player=dict(id=1), team_id=7, stats=[dict(stats=dict(x=dict(key="saves", stat=dict(value=3))))])]
+        self.assertEqual(pitch_keepers(dict(away=squad), players, dict(home_team=dict(id=6), away_team=dict(id=7))), {"away":["Kauã",3,"40"]})
+
+        class Reader:
+            def find(self, *args): return dict(fixture=dict(id=5))
+            def final(self, doc): pass
+            def payload(self, doc, kind): return dict(event_id=5, stats={})
+            def verified_counts(self, doc):
+                return {1: dict(side="away", name="Kauã Santos", started=True, position="G", minutes=90, saves=3),
+                        2: dict(side="away", name="Jens Grahl", started=False, position="G", minutes=0, saves=0)}
+            def lineups(self, doc):
+                return dict(home=dict(players=[]), away=dict(players=[dict(id=1, position="G", jersey_number=40), dict(id=3, position="D", jersey_number=4)]))
+        # The reader's own module lives on the main branch.
+        with patch.dict(sys.modules, hosted_match_consumers=SimpleNamespace(BAD=(ValueError, KeyError))):
+            self.assertEqual(primary_result(Reader(), "bundesliga", None, "a", "b", True)[1], {"away":["Kauã Santos",3,40]})
+
     def test_named_keeper_saves_saved_beside_counts_are_used(self):
         import os
         import sys

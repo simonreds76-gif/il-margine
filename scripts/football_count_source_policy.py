@@ -56,20 +56,28 @@ def decide_counts(primary, pitch, espn):
 
 def choose_keepers(primary, pitch):
     def valid(keeper):
-        return (isinstance(keeper, (list, tuple)) and len(keeper) == 2 and keeper[0]
+        return (isinstance(keeper, (list, tuple)) and len(keeper) in (2, 3) and keeper[0]
                 and type(keeper[1]) is int and keeper[1] >= 0)
 
     from player_name_matching import fold_name_text
+
+    def same(first, second):
+        """The starting keeper of one team in one match: the same name, or the same shirt number when the sources spell him differently."""
+        shirts = [str(keeper[2]) if len(keeper) == 3 and keeper[2] is not None else "" for keeper in (first, second)]
+        return first[1] == second[1] and (
+            fold_name_text(first[0]).casefold() == fold_name_text(second[0]).casefold()
+            or shirts[0].isdecimal() and shirts[0] == shirts[1])
+
     keepers = {}
     pending = {}
     for side in ("home", "away"):
         first, second = primary.get(side), pitch.get(side)
         first = first if valid(first) else None
         second = second if valid(second) else None
-        if first and second and (fold_name_text(first[0]).casefold(),first[1]) != (fold_name_text(second[0]).casefold(),second[1]):
+        if first and second and not same(first, second):
             pending[side] = "approved keeper evidence disagrees"
         elif first or second:
-            name, saves = first or second
+            name, saves = (first or second)[:2]
             keepers[side] = {"name":name,"saves":saves,"source":"private-feed" if first else "pitchapi"}
         else:
             pending[side] = "approved keeper evidence missing"
