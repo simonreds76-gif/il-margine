@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T11:24:28Z",
+  "generated_at": "2027-01-01T12:25:04Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 18,
+    "missing_player_history": 22,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 5,
+    "fixtures_with_expected_lineups": 6,
     "fixtures_clean": 0,
-    "fixtures_degraded": 5,
+    "fixtures_degraded": 6,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -1063,6 +1063,212 @@
           "name": "Andrea Adorante",
           "status": "untracked",
           "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Inter",
+      "away_team": "Sassuolo",
+      "league": "serie-a",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Josep Martínez",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Manuel Akanji",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yann Bisseck",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Benjamin Pavard",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Djed Spence",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "John Stones",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Aleksandar Stanković",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nicolò Barella",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Petar Sučić",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Francesco Pio Esposito",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marcus Thuram",
+          "status": "plausible",
+          "known_team_keys": [
+            "inter"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Arijanet Murić",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Rafael Obrador",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jay Idzes",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Duje Ćaleta-Car",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ignace Van der Brempt",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Andrea Ghion",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nemanja Matić",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kristian Thorstvedt",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Armand Laurienté",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sebastiano Esposito",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kieron Bowie",
+          "status": "plausible",
+          "known_team_keys": [
+            "sassuolo"
+          ],
           "score": 0.0,
           "flags": []
         }
