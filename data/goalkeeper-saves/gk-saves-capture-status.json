@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 32,
+    "history_rows_added": 11,
     "saved_ladders": {
-      "events_with_saved_ladder": 13,
+      "events_with_saved_ladder": 5,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 145
+    "shown_not_counted": 62
   },
   "bookmaker_coverage": {
     "Bet365": {
       "events_with_observed_save_markets": 1,
-      "events_with_save_markets": 14,
-      "named_player_lines": 145,
+      "events_with_save_markets": 6,
+      "named_player_lines": 62,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 16,
+      "events_with_save_markets": 17,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 139
+      "unnamed_or_team_lines": 149
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 16,
+      "events_with_any_market": 17,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -75,49 +75,50 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 55,
+      "attempted": 58,
       "legacy_fallbacks": 0,
-      "matched": 55
+      "matched": 58
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 235,
+      "current_quotes": 250,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 27,
+      "price_or_status_changes": 19,
       "rules": "unverified"
     },
-    "matched": 16,
+    "matched": 17,
     "missing": [],
-    "requests": 20,
-    "rows": 1496
+    "requests": 21,
+    "rows": 1575
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945510": "2027-01-01T17:54:22Z",
-    "71945514": "2027-01-01T17:54:22Z",
-    "71945522": "2027-01-01T17:54:22Z",
-    "71945524": "2027-01-01T17:54:22Z",
-    "72036364": "2027-01-01T17:54:22Z",
-    "72221556": "2027-01-01T17:54:22Z",
-    "72221558": "2027-01-01T17:54:22Z",
-    "72221560": "2027-01-01T17:54:22Z",
-    "72221562": "2027-01-01T17:54:22Z",
-    "72221566": "2027-01-01T17:54:22Z",
-    "72221568": "2027-01-01T17:54:22Z",
-    "72221572": "2027-01-01T17:54:22Z",
-    "72221574": "2027-01-01T17:54:22Z",
-    "72478812": "2027-01-01T17:54:22Z",
-    "72478818": "2027-01-01T17:54:22Z",
-    "72478822": "2027-01-01T17:54:22Z"
+    "71945510": "2027-01-01T19:54:13Z",
+    "71945514": "2027-01-01T19:54:13Z",
+    "71945518": "2027-01-01T19:54:13Z",
+    "71945522": "2027-01-01T19:54:13Z",
+    "71945524": "2027-01-01T19:54:13Z",
+    "72036364": "2027-01-01T19:54:13Z",
+    "72221556": "2027-01-01T19:54:13Z",
+    "72221558": "2027-01-01T19:54:13Z",
+    "72221560": "2027-01-01T19:54:13Z",
+    "72221562": "2027-01-01T19:54:13Z",
+    "72221566": "2027-01-01T19:54:13Z",
+    "72221568": "2027-01-01T19:54:13Z",
+    "72221572": "2027-01-01T19:54:13Z",
+    "72221574": "2027-01-01T19:54:13Z",
+    "72478812": "2027-01-01T19:54:13Z",
+    "72478818": "2027-01-01T19:54:13Z",
+    "72478822": "2027-01-01T19:54:13Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 16,
-  "events_supported": 16,
-  "events_with_lines": 16,
-  "generated_at": "2027-01-01T17:54:22Z",
+  "events_selected": 17,
+  "events_supported": 17,
+  "events_with_lines": 17,
+  "generated_at": "2027-01-01T19:54:13Z",
   "keeper_display_coverage": {
     "fixtures": {
       "72221566": "public_card_unavailable"
@@ -144,11 +145,11 @@
       "with_prices": 1
     },
     "serie-a": {
-      "selected": 4,
-      "with_prices": 4
+      "selected": 5,
+      "with_prices": 5
     }
   },
-  "market_inventory_rows_added": 1215,
+  "market_inventory_rows_added": 1285,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -215,38 +216,22 @@
     "goalkeeper_display_only": 11,
     "goalkeeper_fixture_coverage": [
       {
-        "away": "Frosinone Calcio",
-        "event_id": "71945522",
-        "home": "AS Roma",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Aston Villa",
-        "event_id": "72221558",
-        "home": "AFC Bournemouth",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "CA Osasuna",
-        "event_id": "72478822",
-        "home": "Real Sociedad San Sebastian",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
         "away": "Everton FC",
         "event_id": "72221566",
         "home": "Leeds United",
-        "market_polled_at": "2027-01-01T17:53:58.897584808Z",
+        "market_polled_at": "2027-01-01T19:54:19.518064568Z",
         "quote_count": 11,
         "source_event_id": "206464078",
         "source_site": "com",
         "status": "CAPTURED"
+      },
+      {
+        "away": "AC Milan",
+        "event_id": "71945518",
+        "home": "AC Monza",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       },
       {
         "away": "Genoa CFC",
@@ -343,6 +328,30 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Frosinone Calcio",
+        "event_id": "71945522",
+        "home": "AS Roma",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Aston Villa",
+        "event_id": "72221558",
+        "home": "AFC Bournemouth",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "CA Osasuna",
+        "event_id": "72478822",
+        "home": "Real Sociedad San Sebastian",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {},
@@ -350,14 +359,14 @@
     "market_count": 2,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 15,
+      "deferred_outside_window": 16,
       "errors": {},
       "read": 1,
       "requests": 2,
       "wrong_fixture": 0
     },
-    "quote_count": 73,
-    "received_at": "2027-01-01T17:54:35.648280+00:00",
+    "quote_count": 45,
+    "received_at": "2027-01-01T19:54:25.599702+00:00",
     "requests": 3,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -368,36 +377,22 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 3,
-  "rows_added": 139,
-  "rows_observed": 139,
+  "rows_added": 149,
+  "rows_observed": 149,
   "selected_events": [
-    {
-      "away": "Frosinone Calcio",
-      "competition": "Italy - Serie A",
-      "home": "AS Roma",
-      "id": 71945522,
-      "kickoff_at": "2027-01-02T17:00:00Z"
-    },
-    {
-      "away": "Aston Villa",
-      "competition": "England - Premier League",
-      "home": "AFC Bournemouth",
-      "id": 72221558,
-      "kickoff_at": "2027-01-02T17:30:00Z"
-    },
-    {
-      "away": "CA Osasuna",
-      "competition": "Spain - LaLiga",
-      "home": "Real Sociedad San Sebastian",
-      "id": 72478822,
-      "kickoff_at": "2027-01-02T17:30:00Z"
-    },
     {
       "away": "Everton FC",
       "competition": "England - Premier League",
       "home": "Leeds United",
       "id": 72221566,
       "kickoff_at": "2027-01-01T20:00:00Z"
+    },
+    {
+      "away": "AC Milan",
+      "competition": "Italy - Serie A",
+      "home": "AC Monza",
+      "id": 71945518,
+      "kickoff_at": "2027-01-02T19:45:00Z"
     },
     {
       "away": "Genoa CFC",
@@ -482,8 +477,29 @@
       "home": "Stade Brest 29",
       "id": 72036364,
       "kickoff_at": "2027-01-02T16:00:00Z"
+    },
+    {
+      "away": "Frosinone Calcio",
+      "competition": "Italy - Serie A",
+      "home": "AS Roma",
+      "id": 71945522,
+      "kickoff_at": "2027-01-02T17:00:00Z"
+    },
+    {
+      "away": "Aston Villa",
+      "competition": "England - Premier League",
+      "home": "AFC Bournemouth",
+      "id": 72221558,
+      "kickoff_at": "2027-01-02T17:30:00Z"
+    },
+    {
+      "away": "CA Osasuna",
+      "competition": "Spain - LaLiga",
+      "home": "Real Sociedad San Sebastian",
+      "id": 72478822,
+      "kickoff_at": "2027-01-02T17:30:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 16
+  "three_way_events": 17
 }
