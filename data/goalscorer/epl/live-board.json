@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T13:24:52Z",
+  "generated_at": "2027-01-01T14:24:50Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 8,
+    "fixtures_with_expected_lineups": 9,
     "fixtures_clean": 0,
-    "fixtures_degraded": 8,
+    "fixtures_degraded": 9,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -1678,6 +1678,216 @@
           "status": "plausible",
           "known_team_keys": [
             "hull"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Chelsea",
+      "away_team": "Newcastle United",
+      "league": "epl",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Emiliano Martínez",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pep Chavarría",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Levi Colwill",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Wesley Fofana",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Josh Acheampong",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Moisés Caicedo",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Roméo Lavia",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Cole Palmer",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Morgan Rogers",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pedro Neto",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "João Pedro",
+          "status": "plausible",
+          "known_team_keys": [
+            "chelsea"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Lukáš Horníček",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lewis Hall",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Malick Thiaw",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Fabian Schär",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Amar Dedić",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lewis Miley",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nico González",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Harvey Barnes",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jacob Ramsey",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jacob Murphy",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "William Osula",
+          "status": "plausible",
+          "known_team_keys": [
+            "newcastle united"
           ],
           "score": 0.0,
           "flags": []

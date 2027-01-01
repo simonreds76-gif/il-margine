@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T13:25:13Z",
+  "generated_at": "2027-01-01T14:25:19Z",
   "league": "ligue-1",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 26834,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 22,
+    "missing_player_history": 26,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 5,
+    "fixtures_with_expected_lineups": 6,
     "fixtures_clean": 0,
-    "fixtures_degraded": 5,
+    "fixtures_degraded": 6,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -1052,6 +1052,212 @@
           "status": "plausible",
           "known_team_keys": [
             "rennes"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Le Mans",
+      "away_team": "Olympique Lyonnais",
+      "league": "ligue-1",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Nicolas Kocik",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yasser Larouci",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Samuel Yohou",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Harold Voyer",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Rayan Bamba",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Bretelle",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Daouda Traore",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jean Vercruysse",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Calodat",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Louis Mafouta",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Buades",
+          "status": "plausible",
+          "known_team_keys": [
+            "le mans"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Dominik Greif",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Abner Vinícius",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Felix Bacher",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Moussa Niakhaté",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Zachary Athekame",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Khalis Merah",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Corentin Tolisso",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Tanner Tessmann",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Keito Nakamura",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "reims"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ernest Nuamah",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kaïl Boudache",
+          "status": "plausible",
+          "known_team_keys": [
+            "lyon"
           ],
           "score": 0.0,
           "flags": []
