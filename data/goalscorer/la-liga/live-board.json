@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T17:25:20Z",
+  "generated_at": "2027-01-01T19:26:06Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 8,
+    "missing_player_history": 16,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 6,
+    "fixtures_with_expected_lineups": 8,
     "fixtures_clean": 0,
-    "fixtures_degraded": 6,
+    "fixtures_degraded": 8,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -425,14 +425,16 @@
           "flags": []
         },
         {
-          "name": "Arnaut Danjuma",
-          "status": "untracked",
-          "known_team_keys": [],
+          "name": "Umar Sadiq",
+          "status": "plausible",
+          "known_team_keys": [
+            "valencia"
+          ],
           "score": 0.0,
           "flags": []
         },
         {
-          "name": "Umar Sadiq",
+          "name": "Hugo Duro",
           "status": "plausible",
           "known_team_keys": [
             "valencia"
@@ -682,7 +684,7 @@
           "flags": []
         },
         {
-          "name": "Mamadou Sarr",
+          "name": "Igor Zubeldia",
           "status": "plausible",
           "known_team_keys": [
             "real sociedad"
@@ -849,6 +851,408 @@
           "known_team_keys": [
             "osasuna"
           ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Málaga",
+      "away_team": "Elche",
+      "league": "la-liga",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Alfonso Herrero",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Óscar González",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Diego Murillo",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Fernando Calero",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Carlos Puga",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Joaquín Muñoz",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Izan Merino",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pablo Martínez",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "David Larrubia",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adrián Niño",
+          "status": "plausible",
+          "known_team_keys": [
+            "malaga"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Chupete",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Matías Dituro",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Roy Revivo",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Víctor Chust",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kevin Lomónaco",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Buba Sangaré",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Javi Morcillo",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Martim Neto",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Federico Redondo",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Cepeda",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Fernando Niño",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Germán Valera",
+          "status": "plausible",
+          "known_team_keys": [
+            "elche"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Racing de Santander",
+      "away_team": "Athletic Club",
+      "league": "la-liga",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Julen Agirrezabala",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jorge Salinas",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pedro Felipe",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jeanuël Belocian",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Facundo González",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Iván Martín",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Matteo Prati",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "André Almeida",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sergio Canales",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Iker Luque",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yassir Zabiri",
+          "status": "plausible",
+          "known_team_keys": [
+            "racing santander"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Unai Simón",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yuri Berchiche",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Dani Vivian",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Aitor Paredes",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo Rincón",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Peio Canales",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mikel Jauregizar",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nico Williams",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Oihan Sancet",
+          "status": "plausible",
+          "known_team_keys": [
+            "athletic club"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Robert Navarro",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nico Serrano",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }

@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "generated_at": "2027-01-01T18:55:45Z",
+  "generated_at": "2027-01-01T19:26:34Z",
   "source_status": {
-    "compared_at": "2027-01-01T18:55:34Z",
-    "hot_live_updated_at": "2027-01-01T18:55:34Z",
-    "expected_refresh_updated_at": "2027-01-01T18:55:34Z",
-    "settlement_updated_at": "2027-01-01T17:56:19.124772+00:00",
-    "scheduler_heartbeat_at": "2027-01-01T18:55:34Z",
-    "snapshot_generated_at": "2027-01-01T18:55:45Z",
+    "compared_at": "2027-01-01T19:26:19Z",
+    "hot_live_updated_at": "2027-01-01T19:26:19Z",
+    "expected_refresh_updated_at": "2027-01-01T19:26:19Z",
+    "settlement_updated_at": "2027-01-01T19:25:18.279744+00:00",
+    "scheduler_heartbeat_at": "2027-01-01T19:26:19Z",
+    "snapshot_generated_at": "2027-01-01T19:26:34Z",
     "live_status_state": "idle",
-    "live_status_message": "Goalscorer live poll finished (1 league(s) ran)."
+    "live_status_message": "Goalscorer live poll finished (4 league(s) ran)."
   },
   "league_cards": [
     {
@@ -18,7 +18,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2027-01-01T18:55:16Z",
+      "updated_at": "2027-01-01T19:25:39Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -49,12 +49,12 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2027-01-01T18:55:34Z",
+      "updated_at": "2027-01-01T19:25:54Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
-      "clean_fixtures": 0,
-      "degraded_fixtures": 10,
+      "clean_fixtures": 1,
+      "degraded_fixtures": 9,
       "quarantined_fixtures": 0,
       "public_record": {
         "settled": 85,
@@ -80,12 +80,12 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2027-01-01T18:55:16Z",
+      "updated_at": "2027-01-01T19:26:07Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
       "clean_fixtures": 0,
-      "degraded_fixtures": 6,
+      "degraded_fixtures": 8,
       "quarantined_fixtures": 0,
       "public_record": {
         "settled": 47,
@@ -111,7 +111,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2027-01-01T18:55:16Z",
+      "updated_at": "2027-01-01T19:25:07Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -142,7 +142,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2027-01-01T18:55:16Z",
+      "updated_at": "2027-01-01T19:26:19Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -324,12 +324,12 @@
         "away_team": "Everton",
         "competition": "",
         "bookmaker": "",
-        "lineup_input": "expected_xi",
-        "trust_tier": "T2",
+        "lineup_input": "confirmed_xi",
+        "trust_tier": "T1",
         "corruption_score": 0.0,
         "corruption_flags": [],
-        "status_label": "Expected XI",
-        "summary": "Expected XI only. Useful for monitoring and shadow context, but not confirmed-lineup decisions yet."
+        "status_label": "Lineup Clean",
+        "summary": "This fixture is visible in the monitor, but not in a fully confirmed clean state yet."
       },
       {
         "key": "epl|2027-01-02|arsenal|ipswich town",
@@ -540,6 +540,38 @@
         "summary": "Expected XI only. Useful for monitoring and shadow context, but not confirmed-lineup decisions yet."
       },
       {
+        "key": "la-liga|2027-01-03|mlaga|elche",
+        "league_key": "la-liga",
+        "league_label": "La Liga",
+        "match_date": "2027-01-03",
+        "home_team": "Málaga",
+        "away_team": "Elche",
+        "competition": "",
+        "bookmaker": "",
+        "lineup_input": "expected_xi",
+        "trust_tier": "T2",
+        "corruption_score": 0.0,
+        "corruption_flags": [],
+        "status_label": "Expected XI",
+        "summary": "Expected XI only. Useful for monitoring and shadow context, but not confirmed-lineup decisions yet."
+      },
+      {
+        "key": "la-liga|2027-01-03|racing de santander|athletic club",
+        "league_key": "la-liga",
+        "league_label": "La Liga",
+        "match_date": "2027-01-03",
+        "home_team": "Racing de Santander",
+        "away_team": "Athletic Club",
+        "competition": "",
+        "bookmaker": "",
+        "lineup_input": "expected_xi",
+        "trust_tier": "T2",
+        "corruption_score": 0.0,
+        "corruption_flags": [],
+        "status_label": "Expected XI",
+        "summary": "Expected XI only. Useful for monitoring and shadow context, but not confirmed-lineup decisions yet."
+      },
+      {
         "key": "la-liga|2027-01-03|real madrid|getafe",
         "league_key": "la-liga",
         "league_label": "La Liga",
@@ -700,16 +732,16 @@
         "summary": "Expected XI only. Useful for monitoring and shadow context, but not confirmed-lineup decisions yet."
       }
     ],
-    "clean_count": 0,
-    "degraded_count": 33,
+    "clean_count": 1,
+    "degraded_count": 34,
     "quarantined_count": 0,
     "hidden_pending_count": 0,
-    "hidden_expected_count": 33,
+    "hidden_expected_count": 34,
     "flagged_rows": []
   },
   "fixture_lineups": [],
   "penalty_watchlist": {
-    "generated_at": "2027-01-01T17:56:19.124772+00:00",
+    "generated_at": "2027-01-01T19:25:18.279744+00:00",
     "row_count": 10,
     "rows": [
       {
@@ -1029,7 +1061,7 @@
         "primary_pre_match": "Dominic Calvert-Lewin",
         "secondary_pre_match": "Lukas Nmecha",
         "tertiary_pre_match": "Harry Wilson",
-        "primary_lineup_status": "expected_starter",
+        "primary_lineup_status": "confirmed_starter",
         "secondary_lineup_status": "unknown",
         "tertiary_lineup_status": "unknown",
         "active_taker_pre_match": "Dominic Calvert-Lewin",
@@ -2836,7 +2868,7 @@
     "roster_mapped_rows": 0,
     "fallback_rows": 0,
     "low_confidence_rows": 0,
-    "missing_player_history_rows": 100,
+    "missing_player_history_rows": 108,
     "starter_rows": 0,
     "expected_starter_rows": 0,
     "avg_ev_pct": null,
@@ -2867,12 +2899,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 01/01/2027, 18:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T17:24:52Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   32\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 9\nFixtures Clean           0\nFixtures Degraded        9\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 01/01/2027, 18:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T18:55:32Z\n\nHistorical Rows          32,984\nOdds Rows                0\nMatched Rows             0\nMissing Player History   34\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 10\nFixtures Clean           0\nFixtures Degraded        10\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== La Liga | Updated 01/01/2027, 18:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T17:25:20Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   8\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 6\nFixtures Clean           0\nFixtures Degraded        6\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 01/01/2027, 18:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T15:27:54Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 01/01/2027, 18:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T17:25:31Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   26\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 8\nFixtures Clean           0\nFixtures Degraded        8\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
+    "raw_monitor_summary": "=== Serie A | Updated 01/01/2027, 19:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T19:25:38Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   32\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 9\nFixtures Clean           0\nFixtures Degraded        9\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 01/01/2027, 19:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T19:25:53Z\n\nHistorical Rows          32,984\nOdds Rows                0\nMatched Rows             0\nMissing Player History   34\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 1\nFixtures With Expected Lineups 9\nFixtures Clean           1\nFixtures Degraded        9\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== La Liga | Updated 01/01/2027, 19:26 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T19:26:06Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   16\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 8\nFixtures Clean           0\nFixtures Degraded        8\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 01/01/2027, 19:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T15:27:54Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 01/01/2027, 19:26 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2027-01-01T19:26:17Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   26\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 8\nFixtures Clean           0\nFixtures Degraded        8\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2027-01-01T18:55:16Z",
+    "updated_at": "2027-01-01T19:25:07Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -2915,5 +2947,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "083d24c62e1a4eb46d0468bb803581335107ef2b6c298cc9af42af1cfd4f4316"
+  "payload_hash": "640d3fd3cc21c2f97f2fb3ffd7739533c9b723a5b07cd15cbf9f7d33949ebb1b"
 }
