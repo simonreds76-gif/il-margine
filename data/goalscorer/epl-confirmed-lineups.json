@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "James Trafford",
         "James Justin",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2027-01-01T20:00:00+00:00",
       "home_team": "Leeds United",
       "away_team": "Everton",
-      "observed_at": "2027-01-01T18:54:22.852862+00:00",
-      "changed_at": "2027-01-01T18:54:22.852862+00:00",
+      "observed_at": "2027-01-01T19:24:18.709631+00:00",
+      "changed_at": "2027-01-01T19:24:18.709631+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-07e26e075b416f221cd8d43a",
+        "kickoff_utc": "2027-01-01T20:00:00+00:00",
+        "lineup_fingerprint": "fa0cfc9cf518ba1751f2",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
