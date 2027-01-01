@@ -134,7 +134,15 @@ WITH_HANDICAPS = {'arg': ', handicaps=None', 'body': "handicaps.append(row('game
     json.dump({'matches': len(matches), 'soft': [(r['captured_at'], r['bookmaker'], r['market']) for r in soft]}, open(os.environ['FAKE_SEEN'], 'w'))
     if os.environ.get('FAKE_FAIL'):
         raise RuntimeError('no')
-    return [row('games_handicap_bet365', '2027-01-19T03:00:00+00:00')], {}"""}
+    return [row('games_handicap_bet365', '2027-01-19T03:00:00+00:00')], {}
+def score_first_totals(ledger, paper, soft):
+    if os.environ.get('FAKE_SEEN_TOTALS'):
+        json.dump({'ledger': [r['market'] for r in ledger], 'soft': [(r['captured_at'], r['bookmaker'], r['market']) for r in soft]}, open(os.environ['FAKE_SEEN_TOTALS'], 'w'))
+    if os.environ.get('FAKE_FAIL_TOTALS'):
+        raise RuntimeError('no')
+    if not os.environ.get('FAKE_TOTALS'):
+        return [], {}
+    return [row('total_games', '2027-01-19T03:00:00+00:00', pick='under', line=21.5, price=1.9), row('total_games', '2027-01-19T05:00:00+00:00', pick=None)], {'line not in the paper file': 1}"""}
 
 
 class Handicaps(unittest.TestCase):
@@ -178,7 +186,7 @@ class Handicaps(unittest.TestCase):
     def test_a_private_scorer_without_handicaps_is_used_as_before(self):
         with tempfile.TemporaryDirectory() as tmp:
             rows, problems, seen = self.go(tmp, {'arg': '', 'body': 'pass', 'first': ''}, saved=self.old[:1])
-        self.assertEqual((problems, seen), ({'h2-handicap': 'NotInThePrivateScorer'}, None))
+        self.assertEqual((problems, seen), ({'h2-handicap': 'NotInThePrivateScorer', 'h2-total-bet365': 'NotInThePrivateScorer'}, None))
         self.assertEqual(sorted(r['market'] for r in rows), ['games_handicap', 'total_games'])
 
     def test_the_mens_records_count_from_1_january_so_qualifying_is_in(self):
@@ -206,6 +214,85 @@ class Handicaps(unittest.TestCase):
             rows, _, _ = self.go(tmp, WITH_HANDICAPS, saved=self.old)
         self.assertEqual(sorted((r['market'], r['kickoff'][:10]) for r in rows if 'handicap' in r['market']),
                          [('games_handicap', '2027-01-05'), ('games_handicap', '2027-01-19'), ('games_handicap_bet365', '2027-01-05'), ('games_handicap_bet365', '2027-01-19')])
+
+
+class FirstTotals(unittest.TestCase):
+    """H2's total games at Bet365's first line (amendment 4 of the January review) are their own rows: never mixed with the totals at the sharp book's line, and a fault in them touches nothing else."""
+    old = [{**MatchModels.row, 'market': 'total_games_bet365', 'kickoff': k, 'pick': 'over', 'line': 22.5} for k in ('2027-01-05T03:00:00+00:00', '2027-01-18T03:00:00+00:00')]
+
+    def go(self, tmp, saved=(), env=None, review=WITH_HANDICAPS, sync=None, now=datetime(2027, 1, 20, 22, 40, tzinfo=UTC)):
+        base = Path(tmp); (base / 'paper').mkdir(exist_ok=True); (base / 'out').mkdir(exist_ok=True)
+        (base / 'review.py').write_text(FAKE_REVIEW % review, encoding='utf-8')
+        if saved:
+            (base / 'out/match-models.json').write_text(json.dumps({'at': '2027-01-18T22:40:00+00:00', 'rows': list(saved)}))
+        faults = {}
+        with mock.patch.dict('os.environ', {'FAKE_SEEN': str(base / 'seen.json'), 'FAKE_SEEN_TOTALS': str(base / 'seen-totals.json'), 'FAKE_TOTALS': '1', **(env or {})}), mock.patch.object(rp, 'load_env'):
+            rows = rp.score_match_models(base / 'review.py', base / 'paper', base / 'oncourt', set(), base / 'work', base / 'out', now, faults=faults, sync=sync or (lambda folder, files: None))
+        seen = {n: json.loads((base / f).read_text()) for n, f in (('handicaps', 'seen.json'), ('totals', 'seen-totals.json')) if (base / f).is_file()}
+        return rows, faults, seen
+
+    def prices(self, folder, files):
+        for day, name, rows in (('2027/01/18', '0815-prices.csv.gz', [('Bet365', 'spread'), ('Bet365', 'total'), ('Bet365', 'ML'), ('Ladbrokes', 'total')]), ('2027/01/02', '0815-prices.csv.gz', [('Bet365', 'total')]),
+                                ('2027/01/18', '0815-women.csv.gz', [('Bet365', 'total')])):
+            path = Path(folder) / 'prices/tennis-softbook' / day / name; path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(gzip.compress(('captured_at,bookmaker,market\n' + ''.join(f'{day},{b},{m}\n' for b, m in rows)).encode()))
+
+    def test_picks_are_saved_as_their_own_market_and_rows_without_a_pick_are_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, faults, seen = self.go(tmp, sync=self.prices)
+            saved = json.loads((Path(tmp) / 'out/match-models.json').read_text())['rows']
+        self.assertEqual(sorted((r['market'], r['pick'], r['line']) for r in rows), [('games_handicap', 'p1', -2.5), ('games_handicap_bet365', 'p1', -2.5), ('total_games', 'over', 22.5), ('total_games_bet365', 'under', 21.5)])
+        self.assertEqual((faults, saved), ({}, rows))
+
+    def test_the_scorer_gets_the_whole_ledger_and_only_bet365_total_rows_of_the_mens_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, seen = self.go(tmp, sync=self.prices)
+        self.assertEqual(seen['totals'], {'ledger': ['total_games'], 'soft': [['2027/01/18', 'Bet365', 'total']]})
+        self.assertEqual(seen['handicaps']['soft'], [['2027/01/18', 'Bet365', 'spread']])                  # and the handicap reading still gets handicap rows only
+
+    def test_a_fault_keeps_the_last_first_line_totals_and_still_scores_everything_else(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, faults, _ = self.go(tmp, saved=self.old, env={'FAKE_FAIL_TOTALS': '1'})
+        self.assertEqual(faults, {'h2-total-bet365': 'RuntimeError'})
+        self.assertEqual(sorted((r['market'], r['kickoff'][:10]) for r in rows), [('games_handicap', '2027-01-19'), ('games_handicap_bet365', '2027-01-19'), ('total_games', '2027-01-19'),
+                                                                                  ('total_games_bet365', '2027-01-05'), ('total_games_bet365', '2027-01-18')])
+
+    def test_a_handicap_fault_does_not_stop_the_first_line_totals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, faults, _ = self.go(tmp, env={'FAKE_FAIL': '1'})
+        self.assertEqual(faults, {'h2-handicap': 'RuntimeError'})
+        self.assertEqual(sorted(r['market'] for r in rows), ['total_games', 'total_games_bet365'])
+
+    def test_a_private_scorer_without_the_function_is_said_and_the_rest_is_scored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, faults, _ = self.go(tmp, saved=self.old[:1], review={**WITH_HANDICAPS, 'first': WITH_HANDICAPS['first'].split('def score_first_totals')[0]})
+        self.assertEqual(faults, {'h2-total-bet365': 'NotInThePrivateScorer'})
+        self.assertEqual(sorted(r['market'] for r in rows), ['games_handicap', 'games_handicap_bet365', 'total_games', 'total_games_bet365'])
+
+    def test_recent_rows_replace_old_ones_and_older_rows_stay_and_never_join_the_sharp_line_totals(self):
+        sharp_old = {**MatchModels.row, 'market': 'total_games', 'kickoff': '2027-01-05T03:00:00+00:00', 'pick': 'under', 'line': 20.5}
+        with tempfile.TemporaryDirectory() as tmp:
+            rows, _, _ = self.go(tmp, saved=self.old + [sharp_old])
+        self.assertEqual(sorted((r['kickoff'][:10], r['pick']) for r in rows if r['market'] == 'total_games_bet365'), [('2027-01-05', 'over'), ('2027-01-19', 'under')])
+        self.assertEqual(sorted((r['kickoff'][:10], r['pick']) for r in rows if r['market'] == 'total_games'), [('2027-01-05', 'under'), ('2027-01-19', 'over')])
+
+    def test_a_morning_run_keeps_the_evenings_fault(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.go(tmp, env={'FAKE_FAIL_TOTALS': '1'})
+            _, faults, _ = self.go(tmp, now=datetime(2027, 1, 21, 10, 15, tzinfo=UTC))
+        self.assertEqual(faults, {'h2-total-bet365': 'RuntimeError'})
+
+    def test_the_price_reader_gives_handicap_rows_unless_asked_and_never_another_market_or_book(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            since = datetime(2027, 1, 10, tzinfo=UTC); kinds = lambda rows: sorted((r['bookmaker'], r['market']) for r in rows)
+            self.assertEqual(kinds(rp.handicap_prices(tmp, since, self.prices)), [('Bet365', 'spread')])
+            self.assertEqual(kinds(rp.handicap_prices(tmp, since, self.prices, markets=('spread', 'total'))), [('Bet365', 'spread'), ('Bet365', 'total')])
+
+    def test_the_prices_are_read_once_for_both_bet365_readings(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            self.go(tmp, sync=lambda folder, files: calls.append(files))
+        self.assertEqual(calls, ['*-prices.csv.gz'])
 
 
 class Refresh(unittest.TestCase):
@@ -238,7 +325,13 @@ class WholeRun(unittest.TestCase):
                 return []
             with mock.patch.object(rp.women, 'score', return_value=[row]), mock.patch.object(rp, 'score_match_models', side_effect=faulty):
                 h2 = rp.run(args, NOW)['models'][2]
-        self.assertEqual((h2['problem'], [bool(r['note']) for r in h2['records']]), (None, [False, False, True, True, True, True]))
+            def faulty_totals(*a):
+                a[-1]['h2-total-bet365'] = 'RuntimeError'         # the same for total games at Bet365's first line
+                return []
+            with mock.patch.object(rp.women, 'score', return_value=[row]), mock.patch.object(rp, 'score_match_models', side_effect=faulty_totals):
+                h2_totals = rp.run(args, NOW)['models'][2]
+        self.assertEqual((h2['problem'], [bool(r['note']) for r in h2['records']]), (None, [False, False, False, False, True, True, True, True]))
+        self.assertEqual((h2_totals['problem'], [bool(r['note']) for r in h2_totals['records']]), (None, [False, False, True, True, False, False, False, False]))
         self.assertEqual([m['problem'] for m in report['models']], [None] * 5)
         self.assertEqual([m['forecast']['state'] for m in report['models']], ['CURRENT'] * 5)
         self.assertEqual([(b['record'], b['pick'], b['status']) for b in report['bets']], [('w1-125', 'Ada One', 'win')])
@@ -265,18 +358,37 @@ class Report(unittest.TestCase):
         plain, r = self.build(match_rows=[total]), self.build(match_rows=[total, first, sharp])
         h2 = r['models'][2]
         self.assertEqual((h2['what'], [x['id'] for x in h2['records']]), ('Total games and handicaps, men',
-                         ['h2-atp', 'h2-challenger', 'h2-handicap-atp', 'h2-handicap-challenger', 'h2-handicap-sharp-atp', 'h2-handicap-sharp-challenger']))
-        self.assertEqual([(x['bets'], x['profit']) for x in h2['records']], [(1, .6), (0, 0.0), (1, 1.05), (0, 0.0), (0, 0.0), (1, -1.0)])
+                         ['h2-atp', 'h2-challenger', 'h2-total-bet365-atp', 'h2-total-bet365-challenger', 'h2-handicap-atp', 'h2-handicap-challenger', 'h2-handicap-sharp-atp', 'h2-handicap-sharp-challenger']))
+        self.assertEqual([(x['bets'], x['profit']) for x in h2['records']], [(1, .6), (0, 0.0), (0, 0.0), (0, 0.0), (1, 1.05), (0, 0.0), (0, 0.0), (1, -1.0)])
         drop = lambda x: {k: v for k, v in x.items() if k != 'label'}
         self.assertEqual([drop(x) for x in plain['models'][2]['records'][:2]], [drop(x) for x in h2['records'][:2]])          # the total games figures are the same with or without handicaps
         self.assertEqual(sorted((b['record'], b['pick'], b['label']) for b in r['bets'] if b['model'] == 'h2'),
-                         [('h2-atp', 'Over 22.5', 'Total games, ATP'), ('h2-handicap-atp', 'Ada One -2.5', 'Handicaps, ATP: Bet365 first line'),
+                         [('h2-atp', 'Over 22.5', 'Total games, ATP: sharp book line'), ('h2-handicap-atp', 'Ada One -2.5', 'Handicaps, ATP: Bet365 first line'),
                           ('h2-handicap-sharp-challenger', 'Ben Two +2.5', 'Handicaps, Challenger: sharp book line, second reading')])
 
     def test_a_handicap_fault_is_said_on_the_handicap_records_only(self):
         h2 = self.build(problems={'h2-handicap': 'RuntimeError'})['models'][2]
         self.assertIsNone(h2['problem'])
-        self.assertEqual([bool(x['note']) for x in h2['records']], [False, False, True, True, True, True])
+        self.assertEqual([bool(x['note']) for x in h2['records']], [False, False, False, False, True, True, True, True])
+        self.assertIn('last good', h2['records'][4]['note'])
+
+    def test_total_games_at_bet365s_first_line_are_their_own_records_and_the_sharp_line_figures_do_not_move(self):
+        sharp = {**MatchModels.row, 'market': 'total_games', 'pick': 'over', 'line': 22.5, 'chance': .6}
+        first = {**MatchModels.row, 'market': 'total_games_bet365', 'pick': 'under', 'line': 21.5, 'chance': .42, 'price': 1.9, 'profit': .9}
+        lower = {**first, 'group': 'Challenger', 'pick': 'over', 'chance': .58, 'won': False, 'profit': -1.0, 'p2': 'Cy Three'}
+        plain, r = self.build(match_rows=[sharp]), self.build(match_rows=[sharp, first, lower])
+        h2 = r['models'][2]
+        self.assertEqual([(x['id'], x['label'], x['bets'], x['profit']) for x in h2['records'][:4]],
+                         [('h2-atp', 'Total games, ATP: sharp book line', 1, .6), ('h2-challenger', 'Total games, Challenger: sharp book line', 0, 0.0),
+                          ('h2-total-bet365-atp', 'Total games, ATP: Bet365 first line', 1, .9), ('h2-total-bet365-challenger', 'Total games, Challenger: Bet365 first line', 1, -1.0)])
+        self.assertEqual(plain['models'][2]['records'][:2], h2['records'][:2])
+        bets = {b['record']: (b['pick'], b['chance']) for b in r['bets'] if b['model'] == 'h2'}
+        self.assertEqual(bets, {'h2-atp': ('Over 22.5', .6), 'h2-total-bet365-atp': ('Under 21.5', .58), 'h2-total-bet365-challenger': ('Over 21.5', .58)})
+
+    def test_a_fault_in_the_first_line_totals_is_said_on_those_two_records_only(self):
+        h2 = self.build(problems={'h2-total-bet365': 'RuntimeError'})['models'][2]
+        self.assertIsNone(h2['problem'])
+        self.assertEqual([bool(x['note']) for x in h2['records']], [False, False, True, True, False, False, False, False])
         self.assertIn('last good', h2['records'][2]['note'])
 
     def test_all_five_models_are_there_with_past_and_live_kept_apart(self):
