@@ -7,12 +7,13 @@ run-name: Tennis soft-book capture / ${{ github.event_name }}
 # Runs through the shared provider meter as research, after GK saves and scorer calls.
 # No model, alert, price or record reads these files live.
 # GitHub's own timer drops many runs (16 Dec: 08:15 never started). The 15-minute tennis
-# clock starts this job; it captures only when an 08:15, 14:15 or 20:15 UK slot has passed
-# and nothing is saved since. The cron stays as a spare. A manual start always captures.
+# clock starts the Pinnacle capture, and this job starts when that run ends, skipped ticks
+# included, so the newest Pinnacle price is a minute or two old at each read. It captures only
+# when the script says a UK slot has passed and nothing is saved since. The cron stays as a spare. A manual start always captures.
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ['Private tennis price moves']
+    workflows: ['Pinnacle Capture History']
     types: [completed]
   schedule:
     - cron: "15 8,14,20 * * *"
