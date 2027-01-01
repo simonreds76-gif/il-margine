@@ -1,9 +1,9 @@
 {
-  "state": "idle",
-  "updated_at": "2027-01-01T11:24:51Z",
-  "last_started_at": "2027-01-01T11:24:18Z",
-  "last_finished_at": "2027-01-01T11:24:51Z",
-  "last_successful_finished_at": "2027-01-01T11:24:51Z",
+  "state": "skipped",
+  "updated_at": "2027-01-01T11:55:45Z",
+  "last_started_at": "2027-01-01T11:55:44Z",
+  "last_finished_at": "2027-01-01T11:55:45Z",
+  "last_successful_finished_at": "2027-01-01T11:55:45Z",
   "current_league": "",
   "bookmaker": "Bet365",
   "leagues": [
@@ -14,6 +14,6 @@
     "ligue-1"
   ],
   "warnings": [],
-  "message": "Goalscorer live poll finished (4 league(s) ran).",
+  "message": "Goalscorer live poll skipped: no leagues due in current cadence window.",
   "last_exit_code": 0
 }
