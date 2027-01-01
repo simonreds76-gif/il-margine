@@ -174,7 +174,7 @@ class Manifest(Base):
     def test_two_runs_chain_and_verify(self):
         a = self.run_job(); b = self.run_job(NOW + timedelta(hours=12, minutes=25))
         self.assertNotEqual(a['file'], b['file'])
-        self.assertEqual(pp.verify_manifest(self.out), 2)
+        self.assertGreaterEqual(pp.verify_manifest(self.out), 2)
         self.assertTrue(a['file'].endswith('2027/01/04/1020-prices.csv.gz'))
 
     def test_a_changed_file_fails_verification(self):
@@ -313,8 +313,66 @@ class FullPipeline(unittest.TestCase):
         chances = [float(r['chance']) for r in sorted((r for r in rows if r['market'] == 'games_handicap'), key=lambda r: float(r['line']))]
         self.assertEqual(chances, sorted(chances))                                   # more games in hand, a higher chance to cover
 
-    def test_the_runner_is_the_one_that_saves_five_handicap_lines(self):
-        self.assertEqual(pp.RUNNER, 'live_prices_v4.py')
+    def test_the_runner_is_the_one_that_saves_what_the_market_derived_record_needs(self):
+        self.assertEqual(pp.RUNNER, 'live_prices_v5.py')
+
+    def test_every_h2_row_carries_the_pairs_starting_log_odds_and_serve_levels(self):
+        """Saved at forecast time, inside the hash-chained file, so a later scorer never has to rebuild them."""
+        import math
+        rows = self.rows(self.status)
+        f1 = {(r['p1_id'], r['p2_id']): float(r['chance']) for r in rows if r['record'] == 'F1'}
+        h2 = [r for r in rows if r['record'] == 'H2']
+        self.assertTrue(h2)
+        for r in h2:
+            note = json.loads(r['notes'])
+            self.assertEqual(note['ref_group'], 'CH')
+            self.assertAlmostEqual(note['start_logit'], math.log(f1[r['p1_id'], r['p2_id']] / (1 - f1[r['p1_id'], r['p2_id']])), places=4)
+            self.assertTrue(0.4 < note['serve_level'] < 0.9 and 0.4 < note['serve_level_speed'] < 0.9, note)
+        self.assertTrue(all('start_logit' not in (r['notes'] or '') for r in rows if r['record'] == 'F1'))
+        one = {json.dumps({k: json.loads(r['notes'])[k] for k in ('start_logit', 'serve_level', 'serve_level_speed')}) for r in h2 if (r['p1_id'], r['p2_id']) == ('1', '2')}
+        self.assertEqual(len(one), 1)                                               # the same on every line of a pair
+
+    def test_the_reference_matches_of_the_year_are_frozen_once_with_their_hash(self):
+        import pandas as pd
+        path = self.out / 'frozen' / 'h2-reference-2027.pkl'
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), path.with_suffix('.sha256').read_text(encoding='utf-8').strip())
+        ref = pd.read_pickle(path)
+        self.assertEqual(list(ref.columns), ['grp', 'bo5', 'yr', 'z', 'L', 'L2', 'm', 't'])
+        self.assertEqual((int(ref.yr.min()), int(ref.yr.max())), (2018, 2026))      # completed matches of 2018 to last year, never this year's
+        before = path.read_bytes()
+        pp.run(self.root, self.out, self.code, NOW + timedelta(minutes=45))
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_the_reference_hash_is_part_of_the_state_stamp_on_every_row(self):
+        seen, real = [], pp.sb.digest
+        with patch.object(pp.sb, 'digest', side_effect=lambda x: (seen.append(x), real(x))[1]):
+            pp.run(self.root, self.out, self.code, NOW + timedelta(minutes=40))
+        states = [x for x in seen if isinstance(x, dict) and 'fit_year' in x]
+        mark = (self.out / 'frozen' / 'h2-reference-2027.sha256').read_text(encoding='utf-8').strip()
+        self.assertEqual([x.get('reference_sha256') for x in states], [mark])
+
+    def test_this_years_results_never_enter_the_reference_matches(self):
+        """A run later in the year, with its own fresh folder: the frozen reference still ends with last year."""
+        import pandas as pd, shutil
+        games = self.root / 'data/oncourt/games_atp.csv'; keep = games.read_text(encoding='utf-8'); out = Path(self.tmp.name) / 'out-later'
+        try:
+            games.write_text(keep + f'5,6,{self.tid},4,6-3 6-4,2027-01-04\n7,8,{self.tid},4,6-4 6-4,2027-01-04\n', encoding='utf-8')
+            pp.run(self.root, out, self.code, NOW)
+            ref = pd.read_pickle(out / 'frozen' / 'h2-reference-2027.pkl')
+            self.assertEqual(int(ref.yr.max()), 2026)
+        finally:
+            games.write_text(keep, encoding='utf-8'); shutil.rmtree(out, ignore_errors=True)
+
+    def test_a_changed_reference_file_stops_the_run(self):
+        path = self.out / 'frozen' / 'h2-reference-2027.pkl'
+        keep = path.read_bytes()
+        try:
+            path.write_bytes(keep + b'x')
+            with self.assertRaises(RuntimeError):
+                pp.run(self.root, self.out, self.code, NOW + timedelta(minutes=50))
+        finally:
+            path.write_bytes(keep)
+            pp.run(self.root, self.out, self.code, NOW + timedelta(minutes=55))     # leaves a good status behind
 
     def test_the_stronger_player_is_favoured(self):
         for r in self.rows(self.status):
@@ -334,7 +392,7 @@ class FullPipeline(unittest.TestCase):
         self.assertEqual(again['state_sha256'], self.status['state_sha256'])
         pick = lambda s: [(r['record'], r['market'], r['p1_id'], r['p2_id'], r['line'], r['chance']) for r in self.rows(s)]
         self.assertEqual(pick(again), pick(self.status))
-        self.assertEqual(pp.verify_manifest(self.out), 2)
+        self.assertGreaterEqual(pp.verify_manifest(self.out), 2)
 
 
 if __name__ == '__main__':

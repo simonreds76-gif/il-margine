@@ -29,6 +29,8 @@ test('new bets are the waiting ones and those first seen in the last day, for AD
   const women = [b('w1', 'women match odds', '2027-01-20T20:00:00Z', 'pending', '2027-01-20T10:00:00Z'), b('t1', 'women total', '2027-01-20T02:00:00Z', 'loss', '2027-01-19T22:40:00Z'),
     b('t1', 'women old', '2027-01-15T03:00:00Z', 'win', '2027-01-14T10:00:00Z')];
   assert.deepEqual(newBets({ ...report, bets: [...bets, ...women] }, now).map(x => x.match), ['next', 'women match odds', 'later', 'just settled', 'women total']);
+  const derived = [b('ht1', 'market-derived handicap', '2027-01-20T19:00:00Z', 'pending', '2027-01-20T10:00:00Z')];
+  assert.deepEqual(newBets({ ...report, bets: [...bets, ...derived] }, now).map(x => x.match), ['next', 'market-derived handicap', 'later', 'just settled']);
 });
 test('progress to the verdict in plain words', () => {
   assert.equal(progress(record), '2 of 300 bets, 1 of 20 tournaments. Verdict then, or on 31 Jul 2027.');

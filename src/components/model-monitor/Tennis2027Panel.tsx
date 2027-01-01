@@ -42,7 +42,7 @@ function Bets({ bets, all }: { bets: Bet2027[]; all: number }) {
 export function Tennis2027({ report, now }: { report: Report2027; now: number }) {
   const old = now - Date.parse(report.at) > 30 * 3600000, begun = now >= Date.parse(report.starts), fresh = newBets(report, now);
   return <section aria-label="2027 tennis models">
-    <p className="text-sm leading-relaxed text-slate-300">The five new tennis models for 2027. Paper only: 1u a bet, no real stakes, no alerts. The 2027 record and the past tests are never added together.</p>
+    <p className="text-sm leading-relaxed text-slate-300">The six new tennis models for 2027. Paper only: 1u a bet, no real stakes, no alerts. The 2027 record and the past tests are never added together.</p>
     <p className={`my-3 text-xs ${old ? "text-amber-200" : "text-slate-400"}`}>Updated {time(report.at)} UK{old && ", later than expected"}. {!begun && "The first bets come with the first matches of 2027, qualifying rounds included."}</p>
     <section aria-label="New bets" className="mb-4 rounded-xl border border-emerald-400/30 bg-slate-900/60 p-4">
       <h3 className="font-semibold text-white">New bets: AD1 and H2</h3>

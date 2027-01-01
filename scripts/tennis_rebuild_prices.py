@@ -13,7 +13,7 @@ Output, under --out:
     YYYY/MM/DD/HHMM-prices.csv.gz   one row per record, market, pair and line (never replaced)
     manifest.jsonl                  one line per file, each chained to the one before by its hash
     status.json                     the last run: CURRENT or FAILED, with row counts
-    frozen/                         yearly fit inputs, saved once with their hashes
+    frozen/                         yearly fit inputs and the year's reference matches, saved once with their hashes
 """
 import argparse, csv, gzip, io, json, math, os, shutil, subprocess, sys, tempfile
 from datetime import datetime, timezone
@@ -26,7 +26,7 @@ from tennis_softbook_forecast import FrozenCodeError, StaleExportError, verify_m
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
 VERSION = 'tennis-rebuild-prices-v1'
-RUNNER = 'live_prices_v4.py'   # v4: five handicap lines too for pairs not listed yet (v3: five total-games lines); every v3 row unchanged
+RUNNER = 'live_prices_v5.py'   # v5: each H2 row also carries the pair's starting log-odds and serve levels as notes, and the year's reference matches are frozen once; every v4 chance unchanged
 
 # The private files this job may run, by sha256. A changed or missing file stops the run before any model code.
 PINS = {
@@ -35,7 +35,7 @@ PINS = {
     'h2_core.py': 'f74e584d643746ed9f0710dd6985c655229ce53f60abcdf5c7fafafaf8c4ae32',
     'h2_model.py': '89efc91b982ca39d34713a323dd2d84bf62310cd0bbf08768e3723d23f86fac9',
     'h2lib.py': 'b76e136f56077164c7fb509311a2e1010649a1f6f3a094b6d66ad23d7a426fa3',
-    RUNNER: 'e873eb6860204fe3537e07dca0f115d878bff60a7274cebd0c350c1fffcd2366',
+    RUNNER: '1a50de0f55975d76dd10625041138af4cfd91ae8088772cc351abb397baf4316',
 }
 
 # One entry per record. A new record is a new entry here plus rows from the runner; the file layout does not change.
