@@ -37,8 +37,10 @@ MATCH_START = datetime(2027, 1, 1, tzinfo=UTC)            # the first day of the
 RESCORE_DAYS, PRICE_DAYS = 7, 14            # a match is on sale for less than a week before it starts
 HANDICAPS = ('games_handicap', 'games_handicap_bet365')     # H2's handicap at the sharp book's line, and at Bet365's first line
 FIRST_TOTAL = 'total_games_bet365'                          # H2's total games at Bet365's first line: its own rows, never mixed with the sharp book's line
+HT1 = 'games_handicap_ht1'                                  # HT1, the market-derived handicap record: its own private scorer, its own rows
 MEN_FILES = '*-prices.csv.gz'
 HANDICAP_FAULT = 'Not scored on the last run. The figures below are the last good ones.'
+NOT_STARTED = 'The record has not started yet.'
 LIVE_BETS_SHOWN = 400
 
 MODELS = (
@@ -47,6 +49,7 @@ MODELS = (
     ('h2', 'H2', 'Total games and handicaps, men'),
     ('w1', 'W1', 'Match odds, women'),
     ('t1', 'T1', 'Total games and handicaps, women'),
+    ('ht1', 'HT1', 'Games handicaps, men: market-derived'),
 )
 
 
@@ -104,7 +107,7 @@ def match_model_bets(rows, market):
         status = 'pending' if r['status'] == 'pending' else 'void' if r['status'] in ('void', 'push') else ('win' if r['won'] else 'loss')
         pick = r['p1'] if side == 'p1' else r['p2'] if side == 'p2' else f"{side.capitalize()} {float(r['line']):g}"
         line = number(r.get('line'))
-        if market in HANDICAPS:                  # the saved line is the first player's: show the backed player with his own line
+        if market in HANDICAPS + (HT1,):         # the saved line is the first player's: show the backed player with his own line
             line = line if side == 'p1' else -line
             pick = f'{pick} {line:+g}'
         out.append({'start': r['kickoff'], 'status': status, 'profit': number(r.get('profit')), 'odds': float(r['price']), 'chance': round(chance, 6), 'tour': int(r['tour_id']), 'match': f"{r['p1']} v {r['p2']}", 'pick': pick,
@@ -211,6 +214,10 @@ def refresh_due(last, now):
     return hours >= 30 or (hours >= 10 and now.astimezone(UTC).hour >= 18)
 
 
+class NotStarted(RuntimeError):
+    """HT1's private scorer is not installed on this machine yet: the record has not started."""
+
+
 class NotInThePrivateScorer(RuntimeError):
     pass
 
@@ -228,17 +235,18 @@ def handicap_prices(archive, since, sync=None, markets=('spread',)):
     return rows
 
 
-def score_match_models(review, paper, small, played, work, out, now, faults=None, sync=None):
+def score_match_models(review, paper, small, played, work, out, now, faults=None, sync=None, ht1=None):
     """F1 and H2 with the January scorer. Only the last week is scored again, once a day, in the evening run.
     H2's handicap bets come last and stand apart: if they cannot be scored, their last saved rows stay and everything else is still scored.
-    The same holds for H2's total games at Bet365's first line, which are their own rows (FIRST_TOTAL)."""
+    The same holds for H2's total games at Bet365's first line, which are their own rows (FIRST_TOTAL), and for HT1, the market-derived
+    handicap record: `ht1` is (its private scorer, the folder of the hashed model files), or None while the record has not started."""
     faults = {} if faults is None else faults
     if now < MATCH_START:
         return []
     saved_path = Path(out) / 'match-models.json'
     saved = json.loads(saved_path.read_text(encoding='utf-8')) if saved_path.is_file() else {'at': '2000-01-01T00:00:00+00:00', 'rows': []}
     if not refresh_due(sb_time(saved['at']), now):
-        for part, name in (('h2-handicap', 'handicap_problem'), ('h2-total-bet365', 'first_total_problem')):
+        for part, name in (('h2-handicap', 'handicap_problem'), ('h2-total-bet365', 'first_total_problem'), ('ht1-record', 'ht1_problem')):
             if saved.get(name):
                 faults[part] = saved[name]
         return saved['rows']
@@ -252,12 +260,14 @@ def score_match_models(review, paper, small, played, work, out, now, faults=None
         raise ValueError('a paper file could not be read')
     players, tours, games, nonplayed = jr.load_oncourt(small)
     can, sharp = hasattr(jr, 'score_first_handicaps'), []
-    ledger, _ = jr.score(rows, jr.fetch_pinnacle((since - timedelta(days=1)).date().isoformat()), games, players, tours, nonplayed, since=since, **({'handicaps': sharp} if can else {}))
+    captures = jr.fetch_pinnacle((since - timedelta(days=1)).date().isoformat())
+    ledger, _ = jr.score(rows, captures, games, players, tours, nonplayed, since=since, **({'handicaps': sharp} if can else {}))
     keep = ('tour_id', 'p1_id', 'p2_id', 'p1', 'p2', 'market', 'group', 'tournament', 'kickoff', 'status', 'chance', 'pick', 'price', 'close_price', 'won', 'profit', 'result', 'line')
     slim = lambda some: [{k: r.get(k) for k in keep} for r in some]
     old = [r for r in saved['rows'] if r['market'] in HANDICAPS]
     old_totals = [r for r in saved['rows'] if r['market'] == FIRST_TOTAL]
-    merged = merge_ledger([r for r in saved['rows'] if r['market'] not in HANDICAPS + (FIRST_TOTAL,)], slim(ledger), since)
+    old_ht1 = [r for r in saved['rows'] if r['market'] == HT1]
+    merged = merge_ledger([r for r in saved['rows'] if r['market'] not in HANDICAPS + (FIRST_TOTAL, HT1)], slim(ledger), since)
     soft = {}
 
     def bet365(market):
@@ -280,8 +290,23 @@ def score_match_models(review, paper, small, played, work, out, now, faults=None
         totals = merge_ledger(old_totals, slim({**r, 'market': FIRST_TOTAL} for r in first if r.get('pick')), since)
     except (Exception, SystemExit) as exc:
         totals, faults['h2-total-bet365'] = old_totals, type(exc).__name__
-    merged = sorted(merged + handicaps + totals, key=ledger_order)
-    sb._atomic(saved_path, json.dumps({'at': now.isoformat(), 'rows': merged, 'handicap_problem': faults.get('h2-handicap'), 'first_total_problem': faults.get('h2-total-bet365')}, default=str).encode())
+    try:
+        if ht1 is None:
+            raise NotStarted
+        if not can:
+            raise NotInThePrivateScorer
+        scorer, code = ht1
+        spec = importlib.util.spec_from_file_location('ht1_record_private', scorer)
+        record = importlib.util.module_from_spec(spec); spec.loader.exec_module(record)
+        found, _ = record.run(jr, code, work / 'paper', Path(out) / 'ht1', sharp, bet365('spread'), captures, now, since=since, frozen=Path(paper) / 'frozen')
+        mine = merge_ledger(old_ht1, slim({**r, 'market': HT1} for r in found if r.get('pick')), since)
+    except NotStarted:
+        mine = old_ht1                       # no scorer on this machine yet: nothing to score and nothing wrong
+    except (Exception, SystemExit) as exc:
+        mine, faults['ht1-record'] = old_ht1, type(exc).__name__
+    merged = sorted(merged + handicaps + totals + mine, key=ledger_order)
+    sb._atomic(saved_path, json.dumps({'at': now.isoformat(), 'rows': merged, 'handicap_problem': faults.get('h2-handicap'), 'first_total_problem': faults.get('h2-total-bet365'),
+                                       'ht1_problem': faults.get('ht1-record')}, default=str).encode())
     return merged
 
 
@@ -292,7 +317,7 @@ def build(*, now, statuses, past, df, match_rows, problems, previous, women_rows
     live = defaultdict(list)
     for b in double_fault_bets(ledger, names):
         live[f"ad1-{b.pop('test')}"].append(b)
-    for market, model in (('match_winner', 'f1'), ('total_games', 'h2'), (FIRST_TOTAL, 'h2-total-bet365'), ('games_handicap_bet365', 'h2-handicap'), ('games_handicap', 'h2-handicap-sharp')):
+    for market, model in (('match_winner', 'f1'), ('total_games', 'h2'), (FIRST_TOTAL, 'h2-total-bet365'), ('games_handicap_bet365', 'h2-handicap'), ('games_handicap', 'h2-handicap-sharp'), (HT1, 'ht1')):
         for b in match_model_bets(match_rows, market):
             live[f"{model}-{'atp' if b.pop('tier') == 'ATP' else 'challenger'}"].append(b)
     for b in women.women_bets(women_rows):
@@ -302,6 +327,7 @@ def build(*, now, statuses, past, df, match_rows, problems, previous, women_rows
                    ('h2-total-bet365-atp', 'Total games, ATP: Bet365 first line'), ('h2-total-bet365-challenger', 'Total games, Challenger: Bet365 first line'),
                    ('h2-handicap-atp', 'Handicaps, ATP: Bet365 first line'), ('h2-handicap-challenger', 'Handicaps, Challenger: Bet365 first line'),
                    ('h2-handicap-sharp-atp', 'Handicaps, ATP: sharp book line, second reading'), ('h2-handicap-sharp-challenger', 'Handicaps, Challenger: sharp book line, second reading')],
+            'ht1': [('ht1-challenger', 'Handicaps, Challenger: Bet365 at the first read (main reading)'), ('ht1-atp', 'Handicaps, ATP: Bet365 at the first read (descriptive)')],
             **women.RECORDS}
     old_models = {m['id']: m for m in (previous or {}).get('models', [])}
     old_bets = (previous or {}).get('bets', [])
@@ -317,8 +343,9 @@ def build(*, now, statuses, past, df, match_rows, problems, previous, women_rows
         else:
             records = []
             for rid, label in plan[mid]:
-                part = 'h2-handicap' if 'handicap' in rid else 'h2-total-bet365' if 'total-bet365' in rid else None
-                r = record(rid, label, 'live', live[rid], HANDICAP_FAULT if mid == 'h2' and part and problems.get(part) else '')
+                part = 'ht1-record' if mid == 'ht1' else None if mid != 'h2' else 'h2-handicap' if 'handicap' in rid else 'h2-total-bet365' if 'total-bet365' in rid else None
+                fault = problems.get(part) if part else None
+                r = record(rid, label, 'live', live[rid], NOT_STARTED if fault == 'NotStarted' else HANDICAP_FAULT if fault else '')
                 if mid == 'ad1':
                     import tennis_df_paper_score as scorer
                     rule = scorer.TESTS[rid.split('-')[1]]
@@ -374,7 +401,8 @@ def run(args, now=None):
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     past = json.loads(Path(args.past).read_text(encoding='utf-8'))
     paper_status, women_status = read_json(Path(args.paper_prices) / 'status.json'), read_json(args.women_status)
-    statuses = {'ad1': read_json(Path(args.df_forecasts) / 'status.json'), 'f1': paper_status, 'h2': paper_status, 'w1': women_status, 't1': women_status}
+    statuses = {'ad1': read_json(Path(args.df_forecasts) / 'status.json'), 'f1': paper_status, 'h2': paper_status, 'w1': women_status, 't1': women_status, 'ht1': paper_status}
+    ht1 = (args.ht1_record, args.rebuild_code) if getattr(args, 'ht1_record', None) and getattr(args, 'rebuild_code', None) else None
     work = Path(tempfile.mkdtemp(prefix='work-', dir=out))
     df, match_rows, women_rows, problems = ([], {}), [], [], {}
     try:
@@ -385,7 +413,9 @@ def run(args, now=None):
         except Exception as exc:
             problems['ad1'] = type(exc).__name__
         try:
-            match_rows = score_match_models(args.review, args.paper_prices, work / 'oncourt', played, work, out, now, problems)
+            if ht1 is None:
+                problems['ht1-record'] = 'NotStarted'
+            match_rows = score_match_models(args.review, args.paper_prices, work / 'oncourt', played, work, out, now, problems, ht1=ht1)
         except (Exception, SystemExit) as exc:
             problems['f1'] = problems['h2'] = type(exc).__name__
         try:
@@ -407,6 +437,8 @@ def main(argv=None):
     for name in ('out', 'past', 'df-forecasts', 'paper-prices', 'review', 'women-status', 'women-code'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--oncourt', type=Path, help='the OnCourt export folder (default: the repo folder)')
+    parser.add_argument('--ht1-record', type=Path, help="HT1's private scorer (ht1_record.py); without it the HT1 record has not started")
+    parser.add_argument('--rebuild-code', type=Path, help='the folder of the hashed model files the paper price job runs; needed with --ht1-record')
     parser.add_argument('--no-upload', action='store_true')
     args = parser.parse_args(argv)
     report = run(args)

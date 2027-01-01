@@ -26,8 +26,8 @@ export function readReport(data: unknown): Report2027 | null {
     && Array.isArray(r.bets) && r.bets.every(betOk) ? r : null;
 }
 const day = (s: string) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-/** The bets to look at now: AD1, H2 (total games and handicaps) and the women's bets at Bet365's first odds (W1, T1). F1's would drown them. */
-const DAY = 24 * 3600000, WATCHED = ["ad1", "h2", "w1", "t1"];
+/** The bets to look at now: AD1, H2 (total games and handicaps), HT1 (market-derived handicaps) and the women's bets at Bet365's first odds (W1, T1). F1's would drown them. */
+const DAY = 24 * 3600000, WATCHED = ["ad1", "h2", "ht1", "w1", "t1"];
 export const newBets = (r: Report2027, now: number) => r.bets.filter(b => WATCHED.includes(b.model) && (b.status === "pending" || now - Date.parse(b.seen) <= DAY))
   .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending") || (a.status === "pending" ? 1 : -1) * (Date.parse(a.start) - Date.parse(b.start)));
 export const betsTitle = (title: string, listed: number, all: number) => `${title} (${listed < all ? `the newest ${listed.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")}` : listed})`;
