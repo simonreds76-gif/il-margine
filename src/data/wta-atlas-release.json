@@ -1,13 +1,13 @@
 {
- "version": "20261220-08ff18477d1f",
- "checkedAt": "2026-12-30",
- "resultsVerifiedAt": "2026-12-30T10:07:43.012707+00:00",
+ "version": "20261220-664f945e1f66",
+ "checkedAt": "2027-01-01",
+ "resultsVerifiedAt": "2027-01-01T10:08:33.914673+00:00",
  "heldForReview": 0,
- "bet365RecordedTo": "2026-12-30T08:23:00+00:00",
+ "bet365RecordedTo": "2027-01-01T08:23:00+00:00",
  "tours": {
   "main": {
-   "indexUrl": "/return-atlas/wta/data/20261220-08ff18477d1f/main.json",
-   "bytes": 1226690,
+   "indexUrl": "/return-atlas/wta/data/20261220-664f945e1f66/main.json",
+   "bytes": 1226498,
    "tour": "WTA",
    "matches": 11841,
    "players": 576,
@@ -55,8 +55,8 @@
     },
     "2026": {
      "completed": 2438,
-     "pinnacle": 2181,
-     "pinnacleClose": 2178,
+     "pinnacle": 2337,
+     "pinnacleClose": 2334,
      "pinnacleArchive": 3,
      "bet365": 2405,
      "void": 74
@@ -69,7 +69,7 @@
      "source": "Valuebetennis; gaps filled from Tennis-Data, which has no clock time",
      "first": "2022-01-03",
      "last": "2026-11-15",
-     "matches": 11552
+     "matches": 11708
     },
     "bet365": {
      "label": "Bet365",
@@ -82,11 +82,11 @@
    }
   },
   "125": {
-   "indexUrl": "/return-atlas/wta/data/20261220-08ff18477d1f/wta125.json",
-   "bytes": 683518,
+   "indexUrl": "/return-atlas/wta/data/20261220-664f945e1f66/wta125.json",
+   "bytes": 690716,
    "tour": "WTA 125",
-   "matches": 5655,
-   "players": 777,
+   "matches": 5732,
+   "players": 779,
    "years": [
     2022,
     2023,
@@ -131,8 +131,8 @@
     },
     "2026": {
      "completed": 2014,
-     "pinnacle": 1765,
-     "pinnacleClose": 1765,
+     "pinnacle": 1842,
+     "pinnacleClose": 1842,
      "pinnacleArchive": 0,
      "bet365": 0,
      "void": 54
@@ -145,7 +145,7 @@
      "source": "Valuebetennis",
      "first": "2022-03-28",
      "last": "2026-12-20",
-     "matches": 5655
+     "matches": 5732
     }
    }
   }
