@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T09:57:52Z",
+  "generated_at": "2027-01-01T11:53:55Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8619,23 +8619,23 @@
       "home": "Leeds United",
       "away": "Everton FC",
       "kickoff": "2027-01-01T20:00:00Z",
-      "captured_at": "2027-01-01T09:57:52Z",
+      "captured_at": "2027-01-01T11:53:55Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2027-01-01T09:45:09.205Z",
+          "updatedAt": "2027-01-01T11:23:05.182Z",
           "odds": [
             {
               "label": "Ao Tanaka",
               "hdp": 0.5,
-              "over": "9.00"
+              "over": "9.50"
             },
             {
               "label": "Brennan Johnson",
               "hdp": 0.5,
-              "over": "26.00"
+              "over": "23.00"
             },
             {
               "label": "Carlos Alcaraz",
@@ -8691,7 +8691,17 @@
       "home": "Leeds United",
       "away": "Everton FC",
       "kickoff": "2027-01-01T20:00:00Z",
-      "captured_at": "2027-01-01T09:57:52Z",
+      "captured_at": "2027-01-01T11:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "71945510",
+      "home": "Cagliari Calcio",
+      "away": "Genoa CFC",
+      "kickoff": "2027-01-02T11:30:00Z",
+      "captured_at": "2027-01-01T11:53:55Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
