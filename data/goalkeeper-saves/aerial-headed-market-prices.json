@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T21:54:04Z",
+  "generated_at": "2027-01-01T09:57:52Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8619,13 +8619,13 @@
       "home": "Leeds United",
       "away": "Everton FC",
       "kickoff": "2027-01-01T20:00:00Z",
-      "captured_at": "2026-12-31T21:54:04Z",
+      "captured_at": "2027-01-01T09:57:52Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-31T21:40:04.395Z",
+          "updatedAt": "2027-01-01T09:45:09.205Z",
           "odds": [
             {
               "label": "Ao Tanaka",
@@ -8685,6 +8685,16 @@
           ]
         }
       ]
+    },
+    {
+      "event_id": "72221566",
+      "home": "Leeds United",
+      "away": "Everton FC",
+      "kickoff": "2027-01-01T20:00:00Z",
+      "captured_at": "2027-01-01T09:57:52Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
     }
   ]
 }
