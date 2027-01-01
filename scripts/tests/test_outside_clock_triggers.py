@@ -119,9 +119,16 @@ class OutsideClock(unittest.TestCase):
         """Soft-book captures at 08:15, 14:15 and 20:15 UK and Pinnacle must be close in time to be compared.
         The UK is a whole hour from UTC all year, so the :15 tick matches both."""
         on, jobs = load("tennis-softbook-capture.yml")
-        self.assertIn(CLOCK, on["workflow_run"]["workflows"])
         self.assertEqual(on["schedule"][0]["cron"].split()[0], "15")
         self.assertIn("':15:00Z'", load("pinnacle-capture-history.yml")[1]["capture"]["if"])
+
+    def test_soft_book_read_starts_when_the_pinnacle_capture_has_finished(self):
+        """1 Jan: both started in the same minute, so the newest Pinnacle price saved before a Bet365 read was 29 to 30 minutes old (72 hourly
+        ticks, median 29). After the capture it is a minute or two old. Every clock tick starts a Pinnacle run, so every tick still comes here."""
+        on, jobs = load("tennis-softbook-capture.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": ["Pinnacle Capture History"], "types": ["completed"]})
+        self.assertEqual(load("pinnacle-capture-history.yml")[0]["workflow_run"]["workflows"], [CLOCK])
+        self.assertEqual(jobs["capture"]["if"], "github.ref == 'refs/heads/main'")      # a failed Pinnacle capture never stops the Bet365 read
 
     def test_github_timers_stay_as_a_backup(self):
         for name in ("live-data-to-golden.yml", "ops-run-alerts.yml", "pinnacle-capture-history.yml"):
