@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 11,
+    "history_rows_added": 0,
     "saved_ladders": {
       "events_with_saved_ladder": 5,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 62
+    "shown_not_counted": 51
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 1,
-      "events_with_save_markets": 6,
-      "named_player_lines": 62,
+      "events_with_observed_save_markets": 0,
+      "events_with_save_markets": 5,
+      "named_player_lines": 51,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 17,
+      "events_with_save_markets": 21,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 149
+      "unnamed_or_team_lines": 161
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 17,
+      "events_with_any_market": 21,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -57,6 +57,7 @@
         "Player Shots on Target",
         "Player Shots on Target Outside Box",
         "Player Shots on Target Outside Box incl. Substitute",
+        "Player Tackles",
         "Player To Assist",
         "Player To Be Fouled",
         "Player To Score or Assist",
@@ -75,54 +76,56 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 58,
+      "attempted": 73,
       "legacy_fallbacks": 0,
-      "matched": 58
+      "matched": 73
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 250,
+      "current_quotes": 280,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 19,
+      "price_or_status_changes": 42,
       "rules": "unverified"
     },
-    "matched": 17,
+    "matched": 21,
     "missing": [],
-    "requests": 21,
-    "rows": 1575
+    "requests": 25,
+    "rows": 1854
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945510": "2027-01-01T19:54:13Z",
-    "71945514": "2027-01-01T19:54:13Z",
-    "71945518": "2027-01-01T19:54:13Z",
-    "71945522": "2027-01-01T19:54:13Z",
-    "71945524": "2027-01-01T19:54:13Z",
-    "72036364": "2027-01-01T19:54:13Z",
-    "72221556": "2027-01-01T19:54:13Z",
-    "72221558": "2027-01-01T19:54:13Z",
-    "72221560": "2027-01-01T19:54:13Z",
-    "72221562": "2027-01-01T19:54:13Z",
-    "72221566": "2027-01-01T19:54:13Z",
-    "72221568": "2027-01-01T19:54:13Z",
-    "72221572": "2027-01-01T19:54:13Z",
-    "72221574": "2027-01-01T19:54:13Z",
-    "72478812": "2027-01-01T19:54:13Z",
-    "72478818": "2027-01-01T19:54:13Z",
-    "72478822": "2027-01-01T19:54:13Z"
+    "71945510": "2027-01-01T21:54:17Z",
+    "71945514": "2027-01-01T21:54:17Z",
+    "71945518": "2027-01-01T21:54:17Z",
+    "71945522": "2027-01-01T21:54:17Z",
+    "71945524": "2027-01-01T21:54:17Z",
+    "72036364": "2027-01-01T21:54:17Z",
+    "72036372": "2027-01-01T21:54:17Z",
+    "72036374": "2027-01-01T21:54:17Z",
+    "72036378": "2027-01-01T21:54:17Z",
+    "72036380": "2027-01-01T21:54:17Z",
+    "72221556": "2027-01-01T21:54:17Z",
+    "72221558": "2027-01-01T21:54:17Z",
+    "72221560": "2027-01-01T21:54:17Z",
+    "72221562": "2027-01-01T21:54:17Z",
+    "72221568": "2027-01-01T21:54:17Z",
+    "72221572": "2027-01-01T21:54:17Z",
+    "72221574": "2027-01-01T21:54:17Z",
+    "72478810": "2027-01-01T21:54:17Z",
+    "72478812": "2027-01-01T21:54:17Z",
+    "72478818": "2027-01-01T21:54:17Z",
+    "72478822": "2027-01-01T21:54:17Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 17,
-  "events_supported": 17,
-  "events_with_lines": 17,
-  "generated_at": "2027-01-01T19:54:13Z",
+  "events_selected": 21,
+  "events_supported": 21,
+  "events_with_lines": 21,
+  "generated_at": "2027-01-01T21:54:17Z",
   "keeper_display_coverage": {
-    "fixtures": {
-      "72221566": "public_card_unavailable"
-    },
+    "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -133,23 +136,23 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 8,
-      "with_prices": 8
+      "selected": 7,
+      "with_prices": 7
     },
     "la-liga": {
-      "selected": 3,
-      "with_prices": 3
+      "selected": 4,
+      "with_prices": 4
     },
     "ligue-1": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 5,
+      "with_prices": 5
     },
     "serie-a": {
       "selected": 5,
       "with_prices": 5
     }
   },
-  "market_inventory_rows_added": 1285,
+  "market_inventory_rows_added": 1559,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -208,27 +211,47 @@
   ],
   "moviodds_source": {
     "errors": [],
-    "excluded": {
-      "conflicting_quotes": 0
-    },
+    "excluded": {},
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 11,
+    "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
-        "away": "Everton FC",
-        "event_id": "72221566",
-        "home": "Leeds United",
-        "market_polled_at": "2027-01-01T19:54:19.518064568Z",
-        "quote_count": 11,
-        "source_event_id": "206464078",
+        "away": "AJ Auxerre",
+        "event_id": "72036372",
+        "home": "FC Lorient",
+        "quote_count": 0,
         "source_site": "com",
-        "status": "CAPTURED"
+        "status": "FIXTURE_NOT_FOUND"
       },
       {
-        "away": "AC Milan",
-        "event_id": "71945518",
-        "home": "AC Monza",
+        "away": "OGC Nice",
+        "event_id": "72036374",
+        "home": "AS Monaco",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Angers SCO",
+        "event_id": "72036378",
+        "home": "Toulouse FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Stade Rennais FC",
+        "event_id": "72036380",
+        "home": "ESTAC Troyes",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "FC Barcelona",
+        "event_id": "72478810",
+        "home": "Espanyol Barcelona",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -352,47 +375,76 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "AC Milan",
+        "event_id": "71945518",
+        "home": "AC Monza",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {},
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 2,
+    "market_count": 0,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 16,
+      "deferred_outside_window": 21,
       "errors": {},
-      "read": 1,
-      "requests": 2,
+      "read": 0,
+      "requests": 1,
       "wrong_fixture": 0
     },
-    "quote_count": 45,
-    "received_at": "2027-01-01T19:54:25.599702+00:00",
-    "requests": 3,
+    "quote_count": 0,
+    "received_at": "2027-01-01T21:54:28.918094+00:00",
+    "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "OK"
+    "status": "NO_VERIFIED_MARKETS"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 3,
-  "rows_added": 149,
-  "rows_observed": 149,
+  "requests_used": 4,
+  "rows_added": 161,
+  "rows_observed": 161,
   "selected_events": [
     {
-      "away": "Everton FC",
-      "competition": "England - Premier League",
-      "home": "Leeds United",
-      "id": 72221566,
-      "kickoff_at": "2027-01-01T20:00:00Z"
+      "away": "AJ Auxerre",
+      "competition": "France - Ligue 1",
+      "home": "FC Lorient",
+      "id": 72036372,
+      "kickoff_at": "2027-01-02T20:00:00Z"
     },
     {
-      "away": "AC Milan",
-      "competition": "Italy - Serie A",
-      "home": "AC Monza",
-      "id": 71945518,
-      "kickoff_at": "2027-01-02T19:45:00Z"
+      "away": "OGC Nice",
+      "competition": "France - Ligue 1",
+      "home": "AS Monaco",
+      "id": 72036374,
+      "kickoff_at": "2027-01-02T20:00:00Z"
+    },
+    {
+      "away": "Angers SCO",
+      "competition": "France - Ligue 1",
+      "home": "Toulouse FC",
+      "id": 72036378,
+      "kickoff_at": "2027-01-02T20:00:00Z"
+    },
+    {
+      "away": "Stade Rennais FC",
+      "competition": "France - Ligue 1",
+      "home": "ESTAC Troyes",
+      "id": 72036380,
+      "kickoff_at": "2027-01-02T20:00:00Z"
+    },
+    {
+      "away": "FC Barcelona",
+      "competition": "Spain - LaLiga",
+      "home": "Espanyol Barcelona",
+      "id": 72478810,
+      "kickoff_at": "2027-01-02T20:00:00Z"
     },
     {
       "away": "Genoa CFC",
@@ -498,8 +550,15 @@
       "home": "Real Sociedad San Sebastian",
       "id": 72478822,
       "kickoff_at": "2027-01-02T17:30:00Z"
+    },
+    {
+      "away": "AC Milan",
+      "competition": "Italy - Serie A",
+      "home": "AC Monza",
+      "id": 71945518,
+      "kickoff_at": "2027-01-02T19:45:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 17
+  "three_way_events": 21
 }
