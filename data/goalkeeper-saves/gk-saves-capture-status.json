@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 22,
+    "history_rows_added": 81,
     "saved_ladders": {
-      "events_with_saved_ladder": 4,
+      "events_with_saved_ladder": 12,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 43
+    "shown_not_counted": 124
   },
   "bookmaker_coverage": {
     "Bet365": {
       "events_with_observed_save_markets": 0,
-      "events_with_save_markets": 4,
-      "named_player_lines": 43,
+      "events_with_save_markets": 12,
+      "named_player_lines": 124,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 4,
+      "events_with_save_markets": 12,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 35
+      "unnamed_or_team_lines": 108
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 4,
+      "events_with_any_market": 10,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -51,11 +51,9 @@
         "ML",
         "ML HT",
         "Player Fouls",
-        "Player Headed Shots on Target",
         "Player Headed Shots on Target incl. Substitute",
         "Player Shots",
         "Player Shots on Target",
-        "Player Shots on Target Outside Box",
         "Player Shots on Target Outside Box incl. Substitute",
         "Player To Assist",
         "Player To Be Fouled",
@@ -69,43 +67,53 @@
       "unnamed_or_team_lines": 0
     }
   },
-  "capture_errors": [],
+  "capture_errors": [
+    "batch_2: HTTPError"
+  ],
   "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 13,
+      "attempted": 40,
       "legacy_fallbacks": 0,
-      "matched": 13
+      "matched": 40
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 56,
+      "current_quotes": 185,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 7,
+      "price_or_status_changes": 77,
       "rules": "unverified"
     },
-    "matched": 4,
+    "matched": 12,
     "missing": [],
-    "requests": 7,
-    "rows": 370
+    "requests": 15,
+    "rows": 1139
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945510": "2027-01-01T13:54:00Z",
+    "71945510": "2027-01-01T15:53:55Z",
+    "71945514": "2027-01-01T15:53:55Z",
+    "71945524": "2027-01-01T15:53:55Z",
+    "72221556": "2027-01-01T15:53:55Z",
+    "72221560": "2027-01-01T15:53:55Z",
     "72221562": "2027-01-01T13:54:00Z",
-    "72221566": "2027-01-01T13:54:00Z",
+    "72221566": "2027-01-01T15:53:55Z",
+    "72221568": "2027-01-01T15:53:55Z",
+    "72221572": "2027-01-01T15:53:55Z",
+    "72221574": "2027-01-01T15:53:55Z",
+    "72478812": "2027-01-01T15:53:55Z",
     "72478818": "2027-01-01T13:54:00Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 4,
-  "events_supported": 4,
-  "events_with_lines": 4,
-  "generated_at": "2027-01-01T13:54:00Z",
+  "events_selected": 12,
+  "events_supported": 12,
+  "events_with_lines": 12,
+  "generated_at": "2027-01-01T15:53:55Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -118,23 +126,23 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 2,
-      "with_prices": 2
+      "selected": 7,
+      "with_prices": 7
     },
     "la-liga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 2,
+      "with_prices": 2
     },
     "ligue-1": {
       "selected": 0,
       "with_prices": 0
     },
     "serie-a": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 3,
+      "with_prices": 3
     }
   },
-  "market_inventory_rows_added": 302,
+  "market_inventory_rows_added": 777,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -164,13 +172,11 @@
     "ML HT",
     "Odd/Even",
     "Player Fouls",
-    "Player Headed Shots on Target",
     "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
     "Player Saves",
     "Player Shots",
     "Player Shots on Target",
-    "Player Shots on Target Outside Box",
     "Player Shots on Target Outside Box incl. Substitute",
     "Player Tackles",
     "Player To Assist",
@@ -199,17 +205,65 @@
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
-        "away": "Manchester United",
-        "event_id": "72221562",
-        "home": "Brighton & Hove Albion",
+        "away": "Lazio Rome",
+        "event_id": "71945514",
+        "home": "ACF Fiorentina",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
       },
       {
-        "away": "Atletico Madrid",
-        "event_id": "72478818",
-        "home": "Rayo Vallecano",
+        "away": "Venezia FC",
+        "event_id": "71945524",
+        "home": "Torino FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Ipswich Town",
+        "event_id": "72221556",
+        "home": "Arsenal FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Crystal Palace",
+        "event_id": "72221560",
+        "home": "Brentford FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Coventry City",
+        "event_id": "72221568",
+        "home": "Liverpool FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Fulham FC",
+        "event_id": "72221572",
+        "home": "Nottingham Forest",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Hull City",
+        "event_id": "72221574",
+        "home": "Sunderland AFC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Valencia CF",
+        "event_id": "72478812",
+        "home": "Levante UD",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -229,6 +283,22 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Manchester United",
+        "event_id": "72221562",
+        "home": "Brighton & Hove Albion",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Atletico Madrid",
+        "event_id": "72478818",
+        "home": "Rayo Vallecano",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {},
@@ -236,14 +306,14 @@
     "market_count": 0,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 4,
+      "deferred_outside_window": 12,
       "errors": {},
       "read": 0,
       "requests": 1,
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2027-01-01T13:54:07.033869+00:00",
+    "received_at": "2027-01-01T15:54:25.262992+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -253,23 +323,65 @@
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 2,
-  "rows_added": 35,
-  "rows_observed": 35,
+  "requests_used": 3,
+  "rows_added": 108,
+  "rows_observed": 108,
   "selected_events": [
     {
-      "away": "Manchester United",
-      "competition": "England - Premier League",
-      "home": "Brighton & Hove Albion",
-      "id": 72221562,
-      "kickoff_at": "2027-01-02T12:30:00Z"
+      "away": "Lazio Rome",
+      "competition": "Italy - Serie A",
+      "home": "ACF Fiorentina",
+      "id": 71945514,
+      "kickoff_at": "2027-01-02T14:00:00Z"
     },
     {
-      "away": "Atletico Madrid",
+      "away": "Venezia FC",
+      "competition": "Italy - Serie A",
+      "home": "Torino FC",
+      "id": 71945524,
+      "kickoff_at": "2027-01-02T14:00:00Z"
+    },
+    {
+      "away": "Ipswich Town",
+      "competition": "England - Premier League",
+      "home": "Arsenal FC",
+      "id": 72221556,
+      "kickoff_at": "2027-01-02T15:00:00Z"
+    },
+    {
+      "away": "Crystal Palace",
+      "competition": "England - Premier League",
+      "home": "Brentford FC",
+      "id": 72221560,
+      "kickoff_at": "2027-01-02T15:00:00Z"
+    },
+    {
+      "away": "Coventry City",
+      "competition": "England - Premier League",
+      "home": "Liverpool FC",
+      "id": 72221568,
+      "kickoff_at": "2027-01-02T15:00:00Z"
+    },
+    {
+      "away": "Fulham FC",
+      "competition": "England - Premier League",
+      "home": "Nottingham Forest",
+      "id": 72221572,
+      "kickoff_at": "2027-01-02T15:00:00Z"
+    },
+    {
+      "away": "Hull City",
+      "competition": "England - Premier League",
+      "home": "Sunderland AFC",
+      "id": 72221574,
+      "kickoff_at": "2027-01-02T15:00:00Z"
+    },
+    {
+      "away": "Valencia CF",
       "competition": "Spain - LaLiga",
-      "home": "Rayo Vallecano",
-      "id": 72478818,
-      "kickoff_at": "2027-01-02T13:00:00Z"
+      "home": "Levante UD",
+      "id": 72478812,
+      "kickoff_at": "2027-01-02T15:15:00Z"
     },
     {
       "away": "Everton FC",
@@ -284,8 +396,22 @@
       "home": "Cagliari Calcio",
       "id": 71945510,
       "kickoff_at": "2027-01-02T11:30:00Z"
+    },
+    {
+      "away": "Manchester United",
+      "competition": "England - Premier League",
+      "home": "Brighton & Hove Albion",
+      "id": 72221562,
+      "kickoff_at": "2027-01-02T12:30:00Z"
+    },
+    {
+      "away": "Atletico Madrid",
+      "competition": "Spain - LaLiga",
+      "home": "Rayo Vallecano",
+      "id": 72478818,
+      "kickoff_at": "2027-01-02T13:00:00Z"
     }
   ],
-  "status": "CAPTURED",
-  "three_way_events": 4
+  "status": "PARTIAL_CAPTURE_FAILURE",
+  "three_way_events": 12
 }

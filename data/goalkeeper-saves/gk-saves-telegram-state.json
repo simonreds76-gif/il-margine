@@ -6513,16 +6513,92 @@
       },
       "message_id": 1783,
       "sent_at": "2026-12-29T19:55:22.953252+00:00"
+    },
+    "grosvenor|71945524|filip stanković|3.5|over": {
+      "status": "claimed",
+      "run_token": "53161757566:1",
+      "claimed_at": "2027-01-01T15:55:17.804079+00:00",
+      "signal": {
+        "signal_id": "grosvenor|71945524|filip stanković|3.5|over",
+        "created_at": "2027-01-01T15:54:26Z",
+        "event_id": "71945524",
+        "match_date": "2027-01-02",
+        "kickoff_at": "2027-01-02T14:00:00Z",
+        "league": "serie-a",
+        "home_team": "Torino FC",
+        "away_team": "Venezia FC",
+        "team": "Venezia FC",
+        "opponent": "Torino FC",
+        "venue": "away",
+        "goalkeeper": "Filip Stanković",
+        "bookmaker": "Grosvenor",
+        "line": "3.5",
+        "side": "over",
+        "odds_decimal": "2.2000",
+        "model_mean": "3.6408",
+        "model_probability": "0.478774",
+        "push_probability": "0.000000",
+        "fair_odds": "2.089",
+        "edge": "0.053302",
+        "stake_units": "0.5",
+        "lineup_status": "predicted_starter",
+        "lineup_source": "fotmob_confirmed_lineups",
+        "capture_mode": "publication",
+        "captured_at": "2027-01-01T15:53:55+00:00",
+        "status": "pending",
+        "result": "",
+        "actual_saves": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": "",
+        "close_odds": "",
+        "clv": "",
+        "selection_policy": "near_even_value_v2",
+        "contract_scope": "team_goalkeeper_away",
+        "identity_basis": "same_fixture_lineup_side",
+        "integrity_status": "",
+        "quarantine_reason": "",
+        "quote_verification": "",
+        "display_prices": [
+          {
+            "market_view": "",
+            "bookmaker": "Bet365",
+            "odds": 2.25,
+            "goalkeeper": "Filip Stankovic",
+            "contract_scope": "named_player",
+            "captured_at": "2027-01-01T07:11:42Z",
+            "observed_only": true
+          },
+          {
+            "market_view": "",
+            "bookmaker": "Grosvenor",
+            "odds": 2.2,
+            "goalkeeper": "",
+            "contract_scope": "team_goalkeeper_away",
+            "captured_at": "2027-01-01T15:53:55+00:00",
+            "observed_only": false
+          }
+        ],
+        "price_comparison": [
+          {
+            "bookmaker": "Grosvenor",
+            "odds": 2.2,
+            "captured_at": "2027-01-01T15:53:55+00:00",
+            "contract_scope": "team_goalkeeper_away"
+          }
+        ],
+        "price_checked_at": "2027-01-01T15:55:17.804079+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2027-01-01T13:54:42.777281+00:00",
-      "added": 0,
+      "checked_at": "2027-01-01T15:55:17.804079+00:00",
+      "added": 1,
       "suppressed": {}
     },
     "keeper_watch": {
-      "checked_at": "2027-01-01T13:54:42.777281+00:00",
+      "checked_at": "2027-01-01T15:55:17.804079+00:00",
       "added": 0,
       "suppressed": {}
     }

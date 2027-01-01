@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T13:54:00Z",
+  "generated_at": "2027-01-01T15:53:55Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8619,18 +8619,18 @@
       "home": "Leeds United",
       "away": "Everton FC",
       "kickoff": "2027-01-01T20:00:00Z",
-      "captured_at": "2027-01-01T13:54:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2027-01-01T13:27:27.158Z",
+          "updatedAt": "2027-01-01T15:47:51.498Z",
           "odds": [
             {
               "label": "Ao Tanaka",
               "hdp": 0.5,
-              "over": "9.00"
+              "over": "9.50"
             },
             {
               "label": "Brennan Johnson",
@@ -8640,7 +8640,7 @@
             {
               "label": "Carlos Alcaraz",
               "hdp": 0.5,
-              "over": "4.50"
+              "over": "4.33"
             },
             {
               "label": "Dominic Calvert-Lewin",
@@ -8680,7 +8680,7 @@
             {
               "label": "Vitaliy Mykolenko",
               "hdp": 0.5,
-              "over": "41.00"
+              "over": "46.00"
             }
           ]
         }
@@ -8691,7 +8691,7 @@
       "home": "Leeds United",
       "away": "Everton FC",
       "kickoff": "2027-01-01T20:00:00Z",
-      "captured_at": "2027-01-01T13:54:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -8701,7 +8701,7 @@
       "home": "Cagliari Calcio",
       "away": "Genoa CFC",
       "kickoff": "2027-01-02T11:30:00Z",
-      "captured_at": "2027-01-01T13:54:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -8798,7 +8798,7 @@
       "home": "Brighton & Hove Albion",
       "away": "Manchester United",
       "kickoff": "2027-01-02T12:30:00Z",
-      "captured_at": "2027-01-01T13:54:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -8910,7 +8910,87 @@
       "home": "Rayo Vallecano",
       "away": "Atletico Madrid",
       "kickoff": "2027-01-02T13:00:00Z",
-      "captured_at": "2027-01-01T13:54:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "71945514",
+      "home": "ACF Fiorentina",
+      "away": "Lazio Rome",
+      "kickoff": "2027-01-02T14:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "71945524",
+      "home": "Torino FC",
+      "away": "Venezia FC",
+      "kickoff": "2027-01-02T14:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221556",
+      "home": "Arsenal FC",
+      "away": "Ipswich Town",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221560",
+      "home": "Brentford FC",
+      "away": "Crystal Palace",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221568",
+      "home": "Liverpool FC",
+      "away": "Coventry City",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221572",
+      "home": "Nottingham Forest",
+      "away": "Fulham FC",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221574",
+      "home": "Sunderland AFC",
+      "away": "Hull City",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72478812",
+      "home": "Levante UD",
+      "away": "Valencia CF",
+      "kickoff": "2027-01-02T15:15:00Z",
+      "captured_at": "2027-01-01T15:53:55Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
