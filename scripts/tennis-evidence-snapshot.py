@@ -806,7 +806,7 @@ def verify_uploaded_snapshot(base, key, snapshot_key, payload, deadline):
     """A local file or HTTP success alone is not proof the hosted row is current."""
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-        return False
+        raise TimeoutError('no time left to check the uploaded snapshot')
     query = urllib.parse.urlencode({
         'snapshot_key': f'eq.{snapshot_key}',
         'select': 'snapshot_key,updated_at,payload_hash:payload->>payload_hash,generated_at:payload->>generated_at',
@@ -865,6 +865,8 @@ def main() -> int:
                 print('Supabase upload skipped: evidence payload is unchanged.', flush=True)
             else:
                 status('uploading', payload_hash=payload['payload_hash'])
+                # A slow build must not eat the upload's time. Scheduled callers allow 240 seconds.
+                deadline = max(deadline, time.monotonic() + 60)
                 if not upload_snapshot(args.snapshot_key, payload, deadline=deadline):
                     status('upload_failed', payload_hash=payload['payload_hash'])
                     return 1
