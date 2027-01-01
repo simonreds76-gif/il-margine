@@ -32,10 +32,11 @@ class Budget:
 
 # MoviOdds has a 5,000/month Free allowance, so 160/day fits a 31-day month.
 # For MoviOdds the scorer share is reserved for T-50 and T-10 only. GK stays first.
-# Three tennis board reads a day (08:15, 14:15, 20:15 UK) may use the scorer share; the daily total is unchanged.
+# Up to 24 tennis board reads a day come out of the scorer share, so football keeps the 16 calls outside both shares.
+# December 2026: at most 22 scorer-share calls and 81 calls in all on one day. The daily total is unchanged.
 # Odds-API.io Free allows 500 per UTC day and 100 per hour.
 POLICIES = {
-    "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12, board=3),
+    "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12, board=24),
     "odds-api-io": Budget(daily=500, gk=40, scorer=195, burst=100, interval=3600, gk_burst=5, scorer_burst=15),
 }
 # From 5 January 2027 the free key allows 100 a day (their email, 31 Dec 2026). Five stay spare for retries.
@@ -235,7 +236,7 @@ class Meter:
             headroom = max(0, policy.gk - tiers.get("gk", 0)) if tier != "gk" else 0
             shared = tier == "board" and tiers.get("board", 0) < policy.board
             if tier in ("research", "board") and not shared:
-                headroom += max(0, policy.scorer - tiers.get("scorer", 0))
+                headroom += max(0, policy.scorer - tiers.get("scorer", 0) - min(tiers.get("board", 0), policy.board))
             if policy.shares and not keeper:
                 headroom = shares_headroom(policy, tier, tiers, at)
             if used + headroom >= policy.daily and not keeper:

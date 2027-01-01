@@ -79,8 +79,28 @@ class ProviderBudgetTests(unittest.TestCase):
         for _ in range(4):
             take("gk")
 
+    def test_an_hourly_tennis_board_read_leaves_football_its_research_calls(self):
+        """26 to 30 Dec: football's scorer prices used 14 to 22 calls a day, nearly all of the 16 outside the two shares, and were refused 10 to 14
+        times a day. Tennis board reads come out of the scorer share (at most 22 of 72 used in December), not out of those 16."""
+        policy, day, done = policy_for("moviodds"), datetime(2026, 12, 13, tzinfo=timezone.utc), {"board": 0, "research": 0}
+        for minute in range(0, 24 * 60, 5):
+            self.clock = day.replace(hour=minute // 60, minute=minute % 60)
+            for tier, asks in (("board", minute % 60 == 15), ("research", minute >= 10 * 60)):      # football asks from 10:00, after ten tennis reads
+                if asks:
+                    try:
+                        self.meter.take("moviodds", tier, tier); done[tier] += 1
+                    except Denied:
+                        pass
+        self.assertEqual(done, {"board": 24, "research": 16})
+        self.clock = day.replace(hour=23, minute=59)
+        for tier, calls in (("scorer", 48), ("gk", 72)):           # and what is left of both shares is still there
+            for _ in range(calls):
+                self.clock = self.clock.replace(second=0); self.store.days["provider-budget-moviodds-2026-12-13"]["recent"] = []
+                self.meter.take("moviodds", tier, tier)
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-13")["used"], 160)
+
     def test_board_share_is_moviodds_only_and_daily_total_is_unchanged(self):
-        self.assertEqual((policy_for("moviodds").board, policy_for("moviodds").daily, policy_for("moviodds").gk), (3, 160, 72))
+        self.assertEqual((policy_for("moviodds").board, policy_for("moviodds").daily, policy_for("moviodds").gk), (24, 160, 72))
         self.assertEqual(policy_for("odds-api-io").board, 0)
         from provider_allowance import tier_for
         self.assertEqual(tier_for(Path("scripts/tennis_softbook_capture.py")), "board")
