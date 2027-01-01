@@ -25,3 +25,14 @@ test("the shared query puts the earliest match date first, from today onwards", 
   const posted = pending.indexOf('.order("posted_at"');
   assert.ok(dateFirst >= 0 && posted > dateFirst, "match date must sort before posting time");
 });
+
+// 1 Jan 2027: 53 open props tips, and the page stopped at 50, so the first match of the day was missing.
+test("the tips pages show every open tip, in both copies of the query", () => {
+  for (const file of ["src/lib/public-record.ts", "src/app/api/public-record/route.ts"]) {
+    const text = read(file);
+    const body = text.slice(text.indexOf("async function fetchMarketPayload"));
+    const pending = body.slice(body.indexOf('.eq("status", "pending")'), body.indexOf('.in("status"'));
+    assert.match(pending, /\.limit\(MARKET_OPEN_LIMIT\)/, file);
+    assert.match(text, /const MARKET_OPEN_LIMIT = 500;/, file);
+  }
+});
