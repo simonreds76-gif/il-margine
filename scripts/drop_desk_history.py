@@ -431,16 +431,20 @@ def find_by_players(tickets, tours):
                 if min(found) and max(found) == 2:
                     fits.append((r, [r["tour_id"], r["round_id"], p, q]))
         if len(fits) == 1:
-            kept.append(fits[0][0])
+            if fits[0][0] not in kept:  # one result per match, however many bets are on it
+                kept.append(fits[0][0])
             t["binding"] = fits[0][1]
     return kept
 
 
 def mens_grades(tickets, now):
-    """The result of each men's bet, or None. A second look only for bets still without a match six hours after the start."""
+    """The result of each men's bet, or None. A second look only for bets six hours after the start that still have no match,
+    or whose match sits in a tournament the usual route did not read."""
     tours, schedule, games, names = event_data(tickets)
     grades = [mens_grade(t, tours, schedule, games, names, now) for t in tickets]
-    lost = [t for t in tickets if not t.get("binding") and not desk_davis.market(t["league"]) and not desk_davis.UNITED.match(t["league"])
+    read = {r["tour_id"] for r in [*schedule, *games]}
+    lost = [t for t, g in zip(tickets, grades) if not g and (not t.get("binding") or t["binding"][0] not in read)
+            and not desk_davis.market(t["league"]) and not desk_davis.UNITED.match(t["league"])
             and now - utc(t["start"]) > timedelta(hours=6)]
     if not lost:
         return grades
