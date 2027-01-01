@@ -317,6 +317,26 @@ class MatchWinnerTest(unittest.TestCase):
         self.assertIsNone(grade([{}], opponent="M Purcell"))
         self.assertIsNone(grade([{}, {"round_id": 5, "date": "2027-01-07"}]))
 
+    def test_several_bets_on_a_badly_named_match_all_settle(self):
+        """The full record holds up to four entries per match. Each must see one result, and a bet tied to its match earlier is looked up again."""
+        import drop_desk_history as history
+        now = pilot.utc("2027-01-20T00:00:00Z")
+        game = {"tour_id": 5, "round_id": 2, "winner_id": 1, "loser_id": 2, "result": "6-3 6-4", "date": "2027-01-06"}
+        def api(table, fields, **filters):
+            if table == "oncourt_tours":
+                return [{"id": 5, "name": "Bangkok Open 4 - Bangkok Challenger", "date": "2027-01-04"}]
+            if table == "oncourt_players":
+                return [{"id": 1, "name": "James Trotter"}, {"id": 2, "name": "Max Purcell"}]
+            return [dict(game)] if filters.get("date") == "eq." + game["date"] else []
+        def ticket(player, opponent, **more):
+            return dict(tour="Challenger", league="ATP Challenger", player=player, opponent=opponent, start="2027-01-06T09:00:00Z", **more)
+        bets = [ticket("James Trotter", "Max Purcell"), ticket("James Trotter", "Max Purcell"), ticket("Max Purcell", "James Trotter"),
+                ticket("James Trotter", "Max Purcell", binding=[5, 2, 1, 2])]
+        results = lambda rows: [(g or {}).get("result") for g in rows]
+        with patch.object(history, "api_rows", side_effect=api):
+            self.assertEqual(results(history.mens_grades(bets, now)), ["Won", "Won", "Lost", "Won"])
+            self.assertEqual(results(history.mens_grades(bets[3:], now)), ["Won"])
+
     def test_itf_women_settle_from_their_own_file_and_nowhere_else(self):
         import drop_desk_history as history
         now = pilot.utc("2027-01-20T00:00:00Z")
