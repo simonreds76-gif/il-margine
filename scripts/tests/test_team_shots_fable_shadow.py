@@ -266,6 +266,18 @@ class Tracker(unittest.TestCase):
         return [dict(pick_id=f"{i:04}", match_id=f"m{i // 2}", kickoff_utc=(start + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M:%SZ"), result="won" if won else "lost",
                      pnl_units=str(odds - 1 if won else -1), book_odds=str(odds), true_close="True", published_to_close_clv=clv) for i, won in enumerate(results)]
 
+    def test_an_old_open_bet_says_why_it_waits(self):
+        """Elche v Sevilla, 11 Dec 2026, stayed open for three weeks and no run said why."""
+        row = lambda day, **k: dict(kickoff_utc=f"2026-12-{day}T20:00:00Z", match_date=f"2026-12-{day}", league="la-liga", home_team="Elche CF", away_team="Sevilla FC",
+                                    match="Elche CF vs Sevilla FC", selection="Elche CF over 13.5", result="pending") | k
+        now = datetime(2026, 12, 13, 10, tzinfo=timezone.utc)
+        fixture = ("2026-12-11", "la-liga", "elche", "sevilla")
+        index = {fixture: {"pending_counts": {"shots": "approved sources disagree"}}}
+        reads = [{"fixture": list(fixture), "private-feed": {"counts": {"shots": [14, 9]}}, "pitchapi": {"counts": {"shots": [13, 9]}}}]
+        self.assertEqual(T.waiting([row(11), row(13), row(11, result="won")], index, reads, now),
+                         ["Shots Fable waiting: Elche CF vs Sevilla FC 2026-12-11, Elche CF over 13.5: approved sources disagree (private-feed 14-9, pitchapi 13-9)"])
+        self.assertEqual(T.waiting([row(11)], {}, [], now), ["Shots Fable waiting: Elche CF vs Sevilla FC 2026-12-11, Elche CF over 13.5: no verified result found"])
+
     def test_signals_go_out_only_while_the_record_is_in_profit(self):
         old = datetime(2026, 12, 7, 15, tzinfo=timezone.utc)
         on = lambda rows: (T.telegram_gate(rows)["on"], T.telegram_gate(rows)["final"])
