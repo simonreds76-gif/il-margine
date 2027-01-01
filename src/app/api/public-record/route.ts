@@ -17,6 +17,8 @@ const CACHE_HEADER = "public, s-maxage=90, stale-while-revalidate=900";
 const LIVE_RECORD_CACHE_HEADER = "public, max-age=0, s-maxage=30, must-revalidate";
 const TIMEOUT_MS = 8000;
 const MARKET_RECENT_LIMIT = 500;
+// Every open tip must show: a busy Saturday has more than 50.
+const MARKET_OPEN_LIMIT = 500;
 
 type PublicScope = "home" | "tennis" | "props" | "calculator" | "monthly";
 type MonthlyScope = "combined" | "props" | "tennis";
@@ -123,7 +125,7 @@ async function fetchMarketPayload(scope: "tennis" | "props") {
         .eq("market", market)
         .eq("status", "pending")
         .order("posted_at", { ascending: false })
-        .limit(50),
+        .limit(MARKET_OPEN_LIMIT),
       supabase
         .from("bets")
         .select("*, bookmaker:bookmakers(*)")
