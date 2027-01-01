@@ -71,6 +71,19 @@ class AutomationBudgetTests(unittest.TestCase):
             cfg["expected_disabled_workflows"] = []
             self.assertEqual(AUDIT["build_report"](cfg, folder)["status"], "FAIL")
 
+    def test_tennis_bet365_reads_are_hourly_inside_the_shared_moviodds_meter(self):
+        """1 January 2027: Bet365 tennis lines are read every hour. Three reads also take the other two books; the other 21 are one board request each."""
+        row = next(r for r in CONFIG["github_workflows"] if r["file"] == "tennis-softbook-capture.yml")
+        self.assertEqual([s["request_caps"] for s in row["schedules"]], [{"moviodds": 1, "odds_api_io": 16}])
+        extra = row["outside_clock_scans"]
+        self.assertEqual((extra["runs_per_day"], extra["request_caps"]), (21, {"moviodds": 1}))          # no odds-api.io call on the hourly reads
+        self.assertEqual(sum(len(AUDIT["expand_week"](s["cron"])) for s in row["schedules"]) // 7 + extra["runs_per_day"], 24)
+        movi = CONFIG["provider_limits"]["moviodds"]
+        self.assertIn("tennis-softbook-capture.yml", movi["shared_daily_cap"]["workflows"])                # the meter counts them inside its 160 a day
+        self.assertEqual(movi["shared_daily_cap"]["tennis_board_reads_per_day"], 24)
+        report = AUDIT["build_report"](CONFIG, self.effective, state_for=effective_state)
+        self.assertLessEqual(report["providers"]["moviodds"]["max_requests_in_one_day"], movi["shared_daily_cap"]["requests_per_day"])
+
     def test_shared_daily_cap_keeps_other_provider_traffic_separate(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)

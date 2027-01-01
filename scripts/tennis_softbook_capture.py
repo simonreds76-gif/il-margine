@@ -18,6 +18,11 @@ Bet365 labels WTA 125 events plain "WTA", so tour "WTA" there means level not st
 Files: <out>/YYYY/MM/DD/HHMM-prices.csv.gz, HHMM-women.csv.gz and HHMM-raw.json.gz (all original
 responses). Run it through the shared provider meter so GK saves keep priority.
 
+From January 2027 Bet365 is read every hour, at :15 UK. The 08:15, 14:15 and 20:15 reads are as
+above. The other 21 read the Bet365 board only: one board request, no odds-api.io call. They save
+the same two price files (Bet365 rows only) and HHMM-board.json.gz in place of the raw file.
+An hourly read missed by more than 45 minutes is skipped, so two reads never land together.
+
   python scripts/tennis_softbook_capture.py --out <folder> [--players data/oncourt/players_atp.csv]
 """
 from __future__ import annotations
@@ -287,10 +292,15 @@ def capture_women(board, events, now, odds_get):
     return rows, receipt, payload
 
 
-def capture(out, now, *, movi_get, odds_get, players):
-    """movi_get() -> MoviOdds board; odds_get(path, params) -> odds-api.io JSON (key added by the caller)."""
-    receipt = {'captured_at': now.isoformat(), 'bet365': {'status': 'OK', 'requests': 1},
-               'odds_api': {'status': 'OK', 'requests': 0}, 'live_writes': False}
+class _BoardOnly(Exception):
+    """A Bet365-only read: the other two books are not asked."""
+
+
+def capture(out, now, *, movi_get, odds_get, players, books=True):
+    """movi_get() -> MoviOdds board; odds_get(path, params) -> odds-api.io JSON (key added by the caller).
+    books=False is a Bet365-only read: the board and nothing else, odds_get is never called."""
+    receipt = {'captured_at': now.isoformat(), 'read': 'all' if books else 'bet365', 'bet365': {'status': 'OK', 'requests': 1},
+               'odds_api': {'status': 'OK' if books else 'NOT_READ', 'requests': 0}, 'live_writes': False}
     raw, rows, chosen, payload = {}, [], [], []
     try:
         board = movi_get()
@@ -301,6 +311,8 @@ def capture(out, now, *, movi_get, odds_get, players):
     except Exception as exc:  # one failed source never stops the other
         receipt['bet365'].update(status=_status(exc), error=type(exc).__name__)
     try:
+        if not books:
+            raise _BoardOnly
         receipt['odds_api']['requests'] += 1
         found = odds_get('events', {'sport': 'tennis', 'status': 'pending',
                                     'from': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -313,25 +325,30 @@ def capture(out, now, *, movi_get, odds_get, players):
             receipt['odds_api']['requests'] += 1
             part = odds_get('odds/multi', {'eventIds': ','.join(str(e['id']) for e in chosen[i:i + 10]), 'bookmakers': BOOKS})
             payload += part if isinstance(part, list) else []
+    except _BoardOnly:
+        pass
     except Exception as exc:  # out of calls or a failed read: the matches already read are kept
         receipt['odds_api'].update(status=_status(exc), error=type(exc).__name__)
-    raw['odds_api_multi'] = payload
+    if books:
+        raw['odds_api_multi'] = payload
     try:
-        books = normalize_odds_api(chosen, payload, now)
-        rows += books
-        receipt['odds_api']['rows'] = len(books)
+        book_rows = normalize_odds_api(chosen, payload, now)
+        rows += book_rows
+        receipt['odds_api']['rows'] = len(book_rows)
     except Exception as exc:  # an odd answer never costs the Bet365 rows
         receipt['odds_api'].update(status=_status(exc), error=type(exc).__name__)
     add_oncourt_ids(rows, player_index(players))
     receipt['rows'] = len(rows)
     receipt['rows_with_both_ids'] = sum(bool(r['home_oncourt_id'] and r['away_oncourt_id']) for r in rows)
-    women, receipt['women'], raw['odds_api_multi_women'] = capture_women(raw.get('moviodds_board'), raw.get('odds_api_events'), now, odds_get)
+    women, receipt['women'], women_raw = capture_women(raw.get('moviodds_board'), raw.get('odds_api_events'), now, odds_get)
+    if books:
+        raw['odds_api_multi_women'] = women_raw
     folder = Path(out) / now.strftime('%Y/%m/%d')
     folder.mkdir(parents=True, exist_ok=True)
     stem = now.strftime('%H%M')
     (folder / f'{stem}-prices.csv.gz').write_bytes(_csv_bytes(rows))
     (folder / f'{stem}-women.csv.gz').write_bytes(_csv_bytes(women))
-    (folder / f'{stem}-raw.json.gz').write_bytes(_gzip_bytes(json.dumps({'receipt': receipt, **raw}, default=str)))
+    (folder / f"{stem}-{'raw' if books else 'board'}.json.gz").write_bytes(_gzip_bytes(json.dumps({'receipt': receipt, **raw}, default=str)))
     return receipt
 
 
@@ -354,30 +371,38 @@ def _live_getters():
     return movi, odds
 
 
-SLOTS_UK = ('08:15', '14:15', '20:15')
-SLOT_GRACE_HOURS = 5
-SAVED = re.compile(r'(\d{4})/(\d{2})/(\d{2})/(\d{2})(\d{2})-prices\.csv\.gz$')
+MAIN_SLOTS_UK = ('08:15', '14:15', '20:15')                   # all three books
+SLOTS_UK = tuple(f'{hour:02d}:15' for hour in range(24))      # Bet365 every hour; the 21 that are not main slots read the board only
+SLOT_GRACE_HOURS = 5                                          # a main read that was missed is caught up within five hours, as before
+HOURLY_GRACE_HOURS = 0.75                                     # an hourly read missed by more than 45 minutes is skipped
+SAVED = re.compile(r'(\d{4})/(\d{2})/(\d{2})/(\d{2})(\d{2})-(prices\.csv|raw\.json)\.gz$')
 
 
 def _now():
     return datetime.now(timezone.utc).replace(second=0, microsecond=0)
 
 
-def saved_capture_times(folder):
-    """Capture times (UTC) of the price files already saved under the private archive folder."""
+def saved_capture_times(folder, all_books=False):
+    """Capture times (UTC) of the reads already saved under the private archive folder: every read has a price file,
+    and only a read of all three books has a raw file (a Bet365-only read saves a board file)."""
     out = []
-    for path in Path(folder).rglob('*-prices.csv.gz'):
+    for path in Path(folder).rglob('*-raw.json.gz' if all_books else '*-prices.csv.gz'):
         hit = SAVED.search(path.relative_to(folder).as_posix())
         if hit:
-            out.append(datetime(*(int(x) for x in hit.groups()), tzinfo=timezone.utc))
+            out.append(datetime(*(int(x) for x in hit.groups()[:5]), tzinfo=timezone.utc))
     return sorted(out)
 
 
-def slot_due(now, archive):
-    """The UK slot (08:15, 14:15, 20:15) to capture now, or None if none is due or it is saved."""
+def read_due(now, archive):
+    """(UK slot to read now, in UTC; True for all three books, False for Bet365 only), or None if nothing is due.
+    A main slot (08:15, 14:15, 20:15) is covered only by a read of all three books. Any saved read covers an hourly slot."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import daily_slots
-    return daily_slots.due_slot(now, SLOTS_UK, saved_capture_times(archive), grace_hours=SLOT_GRACE_HOURS)
+    main = daily_slots.due_slot(now, MAIN_SLOTS_UK, saved_capture_times(archive, all_books=True), grace_hours=SLOT_GRACE_HOURS)
+    if main is not None:
+        return main, True
+    hourly = daily_slots.due_slot(now, SLOTS_UK, saved_capture_times(archive), grace_hours=HOURLY_GRACE_HOURS)
+    return None if hourly is None else (hourly, False)
 
 
 def main(argv=None):
@@ -386,23 +411,25 @@ def main(argv=None):
     parser.add_argument('--players', type=Path, default=ROOT / 'data/oncourt/players_atp.csv')
     parser.add_argument('--players-wta', type=Path, default=ROOT / 'data/oncourt/players_wta.csv')
     parser.add_argument('--map-only', action='store_true', help='Only fill OnCourt ids into saved files under --out')
-    parser.add_argument('--due-in', type=Path, help='Backup clock: capture only if a UK slot is due and not saved in this archive folder')
+    parser.add_argument('--due-in', type=Path, help='Backup clock: capture only if a UK slot is due and not saved in this archive folder (hourly; all three books at 08:15, 14:15 and 20:15)')
     args = parser.parse_args(argv)
     if args.map_only:
         print(f'Files updated with OnCourt ids: {map_folder(args.out, load_players(args.players))}')
         print(f"Women's files updated with OnCourt ids: {map_folder(args.out, load_players(args.players_wta), '*-women.csv.gz')}")
         return 0
     now = _now()
+    books = True                                  # a run by hand reads all three books
     if args.due_in is not None:
-        slot = slot_due(now, args.due_in)
-        if slot is None:
+        due = read_due(now, args.due_in)
+        if due is None:
             print('Soft-book capture: no slot due (already saved or outside the window). No calls made.')
             return 0
-        print(f'Soft-book capture: slot {slot:%H:%M} UTC is due.')
+        slot, books = due
+        print(f"Soft-book capture: slot {slot:%H:%M} UTC is due ({'all three books' if books else 'Bet365 only'}).")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     movi, odds = _live_getters()
     receipt = capture(args.out, now,
-                      movi_get=movi, odds_get=odds, players=load_players(args.players))
+                      movi_get=movi, odds_get=odds, players=load_players(args.players), books=books)
     print(json.dumps(receipt, sort_keys=True))
     return 1 if failed_sources(receipt) else 0
 
