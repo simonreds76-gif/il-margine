@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T16:45:42Z",
+  "generated_at": "2027-01-01T17:55:03Z",
   "telegram": {
     "settled": 116,
     "units": -3.42,
@@ -20,10 +20,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 120,
+    "signals": 138,
     "settled": 116,
     "void": 0,
-    "pending": 4,
+    "pending": 22,
     "wins": 54,
     "losses": 62,
     "pnl_units": -3.4169999999999963,
@@ -32,10 +32,10 @@
     "mean_clv": 0.016263852272727267,
     "reads": {
       "first": {
-        "signals": 2,
+        "signals": 20,
         "settled": 0,
         "void": 0,
-        "pending": 2,
+        "pending": 20,
         "wins": 0,
         "losses": 0,
         "pnl_units": 0,
@@ -58,10 +58,10 @@
     },
     "line_roles": {
       "main": {
-        "signals": 71,
+        "signals": 82,
         "settled": 70,
         "void": 0,
-        "pending": 1,
+        "pending": 12,
         "wins": 38,
         "losses": 32,
         "pnl_units": 0.6829999999999994,
@@ -70,10 +70,10 @@
         "mean_clv": 0.018267404761904766
       },
       "other": {
-        "signals": 49,
+        "signals": 56,
         "settled": 46,
         "void": 0,
-        "pending": 3,
+        "pending": 10,
         "wins": 16,
         "losses": 30,
         "pnl_units": -4.1000000000000005,
@@ -85,8 +85,8 @@
   },
   "history_to": "2026-12-30",
   "latest_scan": {
-    "scored_rows": 9,
-    "scored_fixtures": 1,
+    "scored_rows": 165,
+    "scored_fixtures": 16,
     "club_matching": {
       "source": "confirmed-only",
       "matched": 78,
@@ -94,5 +94,5 @@
       "legacy_fallbacks": 1
     }
   },
-  "explanation": "2 fresh paired contracts; 9 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-30. Match odds: 59 fixtures from this scan's own prices, 0 from the public file. Left out: stale_price=3804."
+  "explanation": "32 fresh paired contracts; 165 sides scored on the main line; 18 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-30. Match odds: 59 fixtures from this scan's own prices, 0 from the public file. Left out: stale_price=3877."
 }

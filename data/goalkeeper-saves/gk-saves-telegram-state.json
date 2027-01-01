@@ -6591,16 +6591,92 @@
       },
       "message_id": 1888,
       "sent_at": "2027-01-01T15:55:31.248385+00:00"
+    },
+    "grosvenor|71945522|lorenzo palmisani|4.5|over": {
+      "status": "claimed",
+      "run_token": "53176379293:1",
+      "claimed_at": "2027-01-01T17:55:25.181624+00:00",
+      "signal": {
+        "signal_id": "grosvenor|71945522|lorenzo palmisani|4.5|over",
+        "created_at": "2027-01-01T17:54:46Z",
+        "event_id": "71945522",
+        "match_date": "2027-01-02",
+        "kickoff_at": "2027-01-02T17:00:00Z",
+        "league": "serie-a",
+        "home_team": "AS Roma",
+        "away_team": "Frosinone Calcio",
+        "team": "Frosinone Calcio",
+        "opponent": "AS Roma",
+        "venue": "away",
+        "goalkeeper": "Lorenzo Palmisani",
+        "bookmaker": "Grosvenor",
+        "line": "4.5",
+        "side": "over",
+        "odds_decimal": "2.2300",
+        "model_mean": "4.9267",
+        "model_probability": "0.523519",
+        "push_probability": "0.000000",
+        "fair_odds": "1.910",
+        "edge": "0.167447",
+        "stake_units": "0.5",
+        "lineup_status": "predicted_starter",
+        "lineup_source": "fotmob_confirmed_lineups",
+        "capture_mode": "publication",
+        "captured_at": "2027-01-01T17:54:22+00:00",
+        "status": "pending",
+        "result": "",
+        "actual_saves": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": "",
+        "close_odds": "",
+        "clv": "",
+        "selection_policy": "near_even_value_v2",
+        "contract_scope": "team_goalkeeper_away",
+        "identity_basis": "same_fixture_lineup_side",
+        "integrity_status": "",
+        "quarantine_reason": "",
+        "quote_verification": "",
+        "display_prices": [
+          {
+            "market_view": "",
+            "bookmaker": "Bet365",
+            "odds": 2.625,
+            "goalkeeper": "Lorenzo Palmisani",
+            "contract_scope": "named_player",
+            "captured_at": "2027-01-01T10:20:43Z",
+            "observed_only": true
+          },
+          {
+            "market_view": "",
+            "bookmaker": "Grosvenor",
+            "odds": 2.23,
+            "goalkeeper": "",
+            "contract_scope": "team_goalkeeper_away",
+            "captured_at": "2027-01-01T17:54:22+00:00",
+            "observed_only": false
+          }
+        ],
+        "price_comparison": [
+          {
+            "bookmaker": "Grosvenor",
+            "odds": 2.23,
+            "captured_at": "2027-01-01T17:54:22+00:00",
+            "contract_scope": "team_goalkeeper_away"
+          }
+        ],
+        "price_checked_at": "2027-01-01T17:55:25.181624+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2027-01-01T16:46:08.490829+00:00",
-      "added": 0,
+      "checked_at": "2027-01-01T17:55:25.181624+00:00",
+      "added": 1,
       "suppressed": {}
     },
     "keeper_watch": {
-      "checked_at": "2027-01-01T16:46:08.490829+00:00",
+      "checked_at": "2027-01-01T17:55:25.181624+00:00",
       "added": 0,
       "suppressed": {}
     }
