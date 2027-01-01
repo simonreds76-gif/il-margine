@@ -30,6 +30,11 @@ the look points come from a private rules file:
   {"weights": {"<segment>": {"book": w, "model": w}}, "ev_min": x, "ev_max": x, "max_odds": x,
    "looks": [n, ...], "final_date": "YYYY-MM-DD", "primary": {"bookmaker": "...", "segments": ["..."]}}
 
+Only the three main reads of a day are read: the runs that take all three books, which save a raw
+file beside their price file. The hourly Bet365-only reads save no raw file and are passed over,
+so a first listing and a last price mean what they meant when the test was registered. The
+counts say how many files were passed over.
+
 Blank OnCourt ids are filled with the capture's exact-name rule (--players), once per
 price file, and saved in <out>/id-fills.json. A saved fill is never changed, so a later
 player file cannot move old rows. The price files are not rewritten.
@@ -65,7 +70,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 UTC = timezone.utc
-VERSION = 'tennis-softbook-score-v3'    # v2: a pair in two draws takes the draw that holds its result. v3: reporting in two parts
+VERSION = 'tennis-softbook-score-v4'    # v2: a pair in two draws takes the draw that holds its result. v3: reporting in two parts. v4: main reads only
+MAIN_READ = '-raw.json.gz'              # a main read (all three books) saves this beside its price file; an hourly Bet365-only read does not
 MAIN_ROUND_MIN = 4            # OnCourt rounds below 4 are qualifying (the same cut the forecast job uses)
 RESULT_DAYS = (-1, 3)         # a result may be dated from one day before to three days after the listed start
 READINGS = ('blend', 'model')
@@ -129,9 +135,21 @@ def blend(p_book, p_model, weights):
 
 # ---------------------------------------------------------------- prices
 
-def read_prices(folder):
-    rows = []
+def price_files(folder):
+    """(the price files of the main reads, how many hourly Bet365-only price files were passed over)."""
+    main, passed = [], 0
     for path in sorted(Path(folder).rglob('*-prices.csv.gz')):
+        if path.with_name(path.name[:-len('-prices.csv.gz')] + MAIN_READ).is_file():
+            main.append(path)
+        else:
+            passed += 1
+    return main, passed
+
+
+def read_prices(folder):
+    """Every row of the main reads' price files. Hourly Bet365-only files are never read."""
+    rows = []
+    for path in price_files(folder)[0]:
         with gzip.open(path, 'rt', encoding='utf-8', newline='') as handle:
             for row in csv.DictReader(handle):
                 row['_file'] = path.relative_to(folder).as_posix()
@@ -611,6 +629,7 @@ def run(*, prices, forecasts, results, rules, out, players=None, reveal=False, t
     entries, files, outcome_index = listings(rows), load_forecasts(forecasts), load_results(results)
     joined, report = {}, {'version': VERSION, 'checked_at': now.replace(microsecond=0).isoformat(), 'live_writes': False,
                           'price_runs': len({r.get('captured_at') for r in rows}), 'price_rows': len(rows),
+                          'price_files': dict(zip(('read', 'hourly_not_read'), (len(price_files(prices)[0]), price_files(prices)[1]))),
                           'forecast_files': len(files), 'coverage': {}}
     for which in PRICES:
         joined[which], left_out = join(entries, files, outcome_index, rules, which)

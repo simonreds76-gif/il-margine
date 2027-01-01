@@ -29,7 +29,9 @@ def pair(book='Bet365', event='e1', odds=(2.10, 1.70), **kw):
             price(book, event, 'Ada One', 'Ben Two', 'Ben Two', odds[1], **kw)]
 
 
-def write_prices(folder, rows):
+def write_prices(folder, rows, hourly=()):
+    """One price file per run, as the capture saves them. A main read has its raw file beside it; a run named in `hourly` is a
+    Bet365-only read, saved with a board file instead."""
     by_run = {}
     for r in rows:
         by_run.setdefault(r['captured_at'], []).append(r)
@@ -37,6 +39,7 @@ def write_prices(folder, rows):
         stamp = datetime.fromisoformat(run)
         path = Path(folder) / f'{stamp:%Y/%m/%d}' / f'{stamp:%H%M}-prices.csv.gz'
         path.parent.mkdir(parents=True, exist_ok=True)
+        path.with_name(f"{stamp:%H%M}-{'board' if run in hourly else 'raw'}.json.gz").write_bytes(gzip.compress(b'{}'))
         text = io.StringIO()
         writer = csv.DictWriter(text, fieldnames=cap.FIELDS, lineterminator='\n')
         writer.writeheader()
@@ -481,6 +484,55 @@ class EndToEnd(unittest.TestCase):
         cell = self.run_score()['coverage']['first']['Bet365']
         self.assertEqual(cell['matched'], {'Challenger': 5})
         self.assertEqual(cell['left_out'], {'no_oncourt_id': 1, 'relisted': 1})
+
+
+class MainReadsOnly(unittest.TestCase):
+    """The test was registered on three reads a day with all three books. The hourly Bet365-only reads are never read here."""
+    EARLY, MAIN, LATE = '2026-12-16T09:15:00+00:00', '2026-12-16T14:15:00+00:00', '2026-12-16T16:15:00+00:00'
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.prices, self.forecasts, self.results, self.out = root / 'prices', root / 'fc', root / 'oncourt', root / 'score'
+        kw = dict(kickoff='2026-12-16T19:00:00Z')
+        self.rows = (pair(odds=(2.60, 1.45), run=self.EARLY, price_time='2026-12-16T09:00:00Z', **kw)
+                     + pair(odds=(2.10, 1.70), run=self.MAIN, price_time='2026-12-16T13:00:00Z', **kw)
+                     + pair(odds=(1.80, 1.95), run=self.LATE, price_time='2026-12-16T16:00:00Z', **kw))
+        write_prices(self.prices, self.rows, hourly=(self.EARLY, self.LATE))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_price_file_with_no_raw_file_beside_it_is_not_read(self):
+        rows = sc.read_prices(self.prices)
+        self.assertEqual({r['_file'] for r in rows}, {'2026/12/16/1415-prices.csv.gz'})
+        self.assertEqual(len(rows), 2)
+
+    def test_the_first_and_the_last_price_both_come_from_main_reads(self):
+        entries = sc.listings(sc.read_prices(self.prices))
+        for which in sc.PRICES:
+            (one,) = sc.pick_listings(entries, which)
+            self.assertEqual((which, one['run'], one['o_lo']), (which, T('2026-12-16T14:15:00'), 2.10))
+
+    def test_a_match_an_hourly_read_showed_before_any_forecast_is_still_joined_at_the_main_read(self):
+        forecast_file(self.forecasts, '2026-12-16T10:10:00', [(100, 'Challenger', 3, 1, 2, 0.60, 4)], '2026-12-16T07:59:59+00:00')
+        write_results(self.results, [(1, 2, 100, 4, '6-4 6-4', '2026-12-16')])
+        report = sc.run(prices=self.prices, forecasts=self.forecasts, results=self.results, rules=RULES, out=self.out, today='2026-12-17')
+        cell = report['coverage']['first']['Bet365']
+        self.assertEqual((cell['listings'], cell['left_out'], cell['matched']), (1, {}, {'Challenger': 1}))
+
+    def test_the_counts_file_says_how_many_price_files_were_read_and_how_many_hourly_ones_were_passed_over(self):
+        forecast_file(self.forecasts, '2026-12-16T10:10:00', [(100, 'Challenger', 3, 1, 2, 0.60, 4)], '2026-12-16T07:59:59+00:00')
+        write_results(self.results, [])
+        report = sc.run(prices=self.prices, forecasts=self.forecasts, results=self.results, rules=RULES, out=self.out, today='2026-12-17')
+        self.assertEqual(report['price_files'], {'read': 1, 'hourly_not_read': 2})
+        self.assertEqual((report['price_runs'], report['price_rows'], report['version']), (1, 2, 'tennis-softbook-score-v4'))
+        self.assertEqual(json.loads((self.out / 'coverage.json').read_text())['price_files'], {'read': 1, 'hourly_not_read': 2})
+
+    def test_the_raw_file_must_be_of_the_same_run(self):
+        stamp = Path(self.prices) / '2026/12/16'
+        (stamp / '0915-board.json.gz').rename(stamp / '0815-raw.json.gz')      # another run's raw file does not make 09:15 a main read
+        self.assertEqual({r['_file'] for r in sc.read_prices(self.prices)}, {'2026/12/16/1415-prices.csv.gz'})
 
 
 class TwoParts(unittest.TestCase):
