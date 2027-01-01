@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { gradeOf, ladderOf, positionLine, readSnapshot, rowsFor, shownNames } from "./picks.ts";
+import { gradeOf, ladderOf, middleNote, positionLine, readSnapshot, rowsFor, shownNames } from "./picks.ts";
 
 const read = "2026-12-26T10:00:00Z";
 const pick = (id, chance, odds, extra = {}) => {
@@ -117,4 +117,13 @@ test("a price checked by hand says when it was checked", () => {
   const [row] = rowsFor({ ...snapshot, picks: [pick("x", 0.5, { Bet365: 2.6, Coral: 2.6 })] }, all);
   row.odds[0].checked = true;
   assert.equal(shownNames(row, () => "16:46"), "Bet365 (checked 16:46), Coral");
+});
+
+test("the middle price of the others is shown with the gap to the price we name", () => {
+  const p = { mid: 3.6, mids: 9 };
+  assert.equal(middleNote({ ...p, shownOdds: 5.25 }), "Others 3.60 in the middle (9), ours 46% higher");
+  assert.equal(middleNote({ ...p, shownOdds: 3.4 }), "Others 3.60 in the middle (9)");
+  // Fewer than three others, or a file saved before the middle price existed.
+  assert.equal(middleNote({ mid: null, mids: 2, shownOdds: 5 }), null);
+  assert.equal(middleNote({ shownOdds: 5 }), null);
 });

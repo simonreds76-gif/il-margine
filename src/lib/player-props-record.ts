@@ -24,7 +24,8 @@ export const FOULS_WON: Record<string, string> = { fouls_won: "Fouls won" };
 
 /** The private paper test of cards at the best odds of all books. Its own file too. "Grade" is only the size of the edge there: B is 10% or more, C is 5 to 10%. */
 export const CARDS: Record<string, string> = { cards: "Player to be booked" };
-export type PaperTest = "fouls-won" | "cards";
+/** "long-odds": the silent paper test of odds from 5.01 to 7.00, in the same markets as the signals and never mixed with them. */
+export type PaperTest = "fouls-won" | "cards" | "long-odds";
 
 /** Refuses a file that is not the expected one: a broken upload must never look like an empty record. */
 export function readPlayerRecord(text: string): PlayerRecord {

@@ -85,7 +85,7 @@ const tab = "inline-flex min-h-11 items-center border-b-2 px-1 text-sm font-semi
 export default async function PlayerProps({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   if (!(await isAdminSession())) redirect("/admin");
   const { show } = await searchParams;
-  const test: PaperTest | null = show === "fouls-won" || show === "cards" ? show : null;
+  const test: PaperTest | null = show === "fouls-won" || show === "cards" || show === "long-odds" ? show : null;
   const results = show === "results" || test !== null;
   const props = results ? null : await load("current", readSnapshot);
   const { snapshot, saves } = props ? await addSaves(props) : { snapshot: null, saves: null };
@@ -108,7 +108,7 @@ export default async function PlayerProps({ searchParams }: { searchParams: Prom
         <nav aria-label="Player props" className="mb-5 flex gap-5 overflow-x-auto whitespace-nowrap border-b border-slate-700">
           <a href="/admin/player-props" aria-current={results ? undefined : "page"} className={`${tab} ${results ? "border-transparent text-slate-300" : "border-emerald-400 text-white"}`}>Signals</a>
           <a href="/admin/player-props?show=results" aria-current={results && !test ? "page" : undefined} className={`${tab} ${results && !test ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>Results and ROI</a>
-          {([["fouls-won", "Fouls won test"], ["cards", "Cards test"]] as const).map(([key, label]) => (
+          {([["fouls-won", "Fouls won test"], ["cards", "Cards test"], ["long-odds", "Long odds test"]] as const).map(([key, label]) => (
             <a key={key} href={`/admin/player-props?show=${key}`} aria-current={test === key ? "page" : undefined} className={`${tab} ${test === key ? "border-emerald-400 text-white" : "border-transparent text-slate-300"}`}>{label}</a>
           ))}
         </nav>
