@@ -459,13 +459,13 @@
     "3744322588854515884": "2026-12-31",
     "11007146573455688121": "2026-12-31",
     "3200218700253428799": "2026-12-31",
-    "10469213646701323323": "2026-12-30",
+    "10469213646701323323": "2027-01-01",
     "13022862380289952352": "2026-12-31",
     "867518034178929909": "2026-12-31",
     "2604738122617662945": "2026-12-31"
   },
-  "updated_at": "2026-12-31T23:53:38.894940+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2027-01-01T00:38:57.071607+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20390,8 +20390,8 @@
       "state": "verified",
       "first_seen": "2026-12-30T00:38:46.637370+00:00",
       "pending_since": "2026-12-30T00:38:46.637370+00:00",
-      "last_attempt": "2026-12-30T23:59:35.990448+00:00",
-      "attempts": 3,
+      "last_attempt": "2027-01-01T00:38:57.071607+00:00",
+      "attempts": 4,
       "proof_version": 5,
       "observed_penalties": [
         [
@@ -20405,7 +20405,7 @@
       "reason": "penalties_verified",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-30T23:59:35.990448+00:00",
+      "verified_at": "2027-01-01T00:38:57.071607+00:00",
       "penalty_count": 1
     },
     "13022862380289952352": {
@@ -20520,6 +20520,32 @@
       "verified_at": "2026-12-31T22:18:23.463766+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "5474109260749992910": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "5474109260749992910",
+        "home": {
+          "id": 357,
+          "name": "Leeds United"
+        },
+        "away": {
+          "id": 368,
+          "name": "Everton"
+        },
+        "status": {
+          "utcTime": "2027-01-01T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-01",
+      "report_key": "5474109260749992910",
+      "state": "pending",
+      "first_seen": "2027-01-01T00:38:57.071607+00:00",
+      "pending_since": "2027-01-01T00:38:57.071607+00:00"
     }
   },
   "schema_version": 2,
@@ -21494,7 +21520,7 @@
     },
     "20261224": {
       "ok": true,
-      "checked_at": "2026-12-31T20:55:04.296321+00:00",
+      "checked_at": "2027-01-01T00:38:57.071607+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -21567,17 +21593,26 @@
     },
     "20261231": {
       "ok": true,
-      "checked_at": "2026-12-31T23:53:38.894940+00:00",
+      "checked_at": "2027-01-01T00:38:57.071607+00:00",
       "expected": 0,
       "match_ids": [],
+      "missing_known_ids": []
+    },
+    "20270101": {
+      "ok": true,
+      "checked_at": "2027-01-01T00:38:57.071607+00:00",
+      "expected": 1,
+      "match_ids": [
+        "5474109260749992910"
+      ],
       "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 463,
+    "expected": 464,
     "linked_duplicate_ids": 3,
     "verified": 463,
-    "pending": 0,
+    "pending": 1,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
