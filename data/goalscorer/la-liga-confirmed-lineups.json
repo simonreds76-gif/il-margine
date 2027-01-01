@@ -1111,13 +1111,257 @@
       "changed_at": "2026-12-31T07:09:56.102779+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Andriy Lunin",
+        "Marc Cucurella",
+        "Ibrahima Konaté",
+        "Antonio Rüdiger",
+        "Federico Valverde",
+        "Jude Bellingham",
+        "Eduardo Camavinga",
+        "Yan Diomande",
+        "Arda Güler",
+        "Brahim Díaz",
+        "Kylian Mbappé"
+      ],
+      "away_players": [
+        "David Soria",
+        "Johan Mojica",
+        "Zaid Romero",
+        "Nemanja Gudelj",
+        "Andrés García",
+        "Davinchi",
+        "Francho Serrano",
+        "Orel Mangala",
+        "Dani Carvajal",
+        "Enes Ünal",
+        "Martín Satriano"
+      ],
+      "home_starters": [
+        {
+          "name": "Andriy Lunin",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Marc Cucurella",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ba685097e3d979a4b4fd15c6"
+        },
+        {
+          "name": "Ibrahima Konaté",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f247d49b243292ce14d12b0b"
+        },
+        {
+          "name": "Antonio Rüdiger",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "987127fcfa080870e27a8a02"
+        },
+        {
+          "name": "Federico Valverde",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c25ff561126c0fbbcc1afc05"
+        },
+        {
+          "name": "Jude Bellingham",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bcfad57cbe218e2c422e689f"
+        },
+        {
+          "name": "Eduardo Camavinga",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fc67920a730898cb43605d2f"
+        },
+        {
+          "name": "Yan Diomande",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "47f8142405571fec50469f95"
+        },
+        {
+          "name": "Arda Güler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8c6ce793a6b472e10442a405"
+        },
+        {
+          "name": "Brahim Díaz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3836c83d3e30844d50f00037"
+        },
+        {
+          "name": "Kylian Mbappé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1b8b6e5de2445aac9323bb15"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "David Soria",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Johan Mojica",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d4199ec867ee5d611c2c821c"
+        },
+        {
+          "name": "Zaid Romero",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "15e42e1d7fc500c24b636708"
+        },
+        {
+          "name": "Nemanja Gudelj",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "db5ae5c79e7a2306d6c00e6d"
+        },
+        {
+          "name": "Andrés García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "62d189d8eeaf53ec6037502a"
+        },
+        {
+          "name": "Davinchi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4631ad23d52aca2506eda9b7"
+        },
+        {
+          "name": "Francho Serrano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f41abc045796d4af69550393"
+        },
+        {
+          "name": "Orel Mangala",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f2273e1a60be1ad50a8723da"
+        },
+        {
+          "name": "Dani Carvajal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d023dffc770ba8d0cb1b174f"
+        },
+        {
+          "name": "Enes Ünal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "89969c8d8d98564042772a59"
+        },
+        {
+          "name": "Martín Satriano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6dcdded4596175d9ca314d74"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-c09ff6fee170fa3d4e0c7d8b",
@@ -1125,8 +1369,10 @@
       "kickoff_utc": "2027-01-03T15:15:00+00:00",
       "home_team": "Real Madrid",
       "away_team": "Getafe",
-      "observed_at": "2026-12-31T07:09:56.102779+00:00",
-      "changed_at": "2026-12-31T07:09:56.102779+00:00"
+      "observed_at": "2027-01-01T15:24:25.849371+00:00",
+      "changed_at": "2027-01-01T15:24:25.849371+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
