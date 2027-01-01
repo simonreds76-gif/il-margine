@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T19:26:17Z",
+  "generated_at": "2027-01-01T20:25:41Z",
   "league": "ligue-1",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 26834,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 26,
+    "missing_player_history": 38,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 8,
+    "fixtures_with_expected_lineups": 9,
     "fixtures_clean": 0,
-    "fixtures_degraded": 8,
+    "fixtures_degraded": 9,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -1678,6 +1678,208 @@
           "status": "plausible",
           "known_team_keys": [
             "le havre"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "RC Lens",
+      "away_team": "Paris Saint-Germain",
+      "league": "ligue-1",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Robin Risser",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jhoanner Chávez",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Samson Baidoo",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jean-Clair Todibo",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Saud Abdulhamid",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Matthieu Udol",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Amadou Haidara",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yassine Titraoui",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Abdallah Sima",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Franjo Ivanović",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Florian Thauvin",
+          "status": "plausible",
+          "known_team_keys": [
+            "lens"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Matvey Safonov",
+          "status": "plausible",
+          "known_team_keys": [
+            "paris saint germain"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Hernández",
+          "status": "plausible",
+          "known_team_keys": [
+            "paris saint germain"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ilya Zabarnyi",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Willian Pacho",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Achraf Hakimi",
+          "status": "plausible",
+          "known_team_keys": [
+            "paris saint germain"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Warren Zaïre-Emery",
+          "status": "plausible",
+          "known_team_keys": [
+            "paris saint germain"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Senny Mayulu",
+          "status": "plausible",
+          "known_team_keys": [
+            "paris saint germain"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Vitinha",
+          "status": "plausible",
+          "known_team_keys": [
+            "paris saint germain"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mika Godts",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ferran Torres",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Maghnes Akliouche",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "monaco"
           ],
           "score": 0.0,
           "flags": []

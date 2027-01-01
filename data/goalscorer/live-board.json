@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T19:25:38Z",
+  "generated_at": "2027-01-01T20:25:15Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 9,
+    "fixtures_with_expected_lineups": 10,
     "fixtures_clean": 0,
-    "fixtures_degraded": 9,
+    "fixtures_degraded": 10,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -1063,6 +1063,208 @@
           "name": "Andrea Adorante",
           "status": "untracked",
           "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Bologna",
+      "away_team": "Juventus",
+      "league": "serie-a",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Łukasz Skorupski",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nicolò Casale",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Arthur Theate",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Torbjørn Heggem",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nadir Zortea",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jens Odgaard",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Tommaso Pobega",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nikola Moro",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nicolò Cambiaghi",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Roberto Piccoli",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Federico Bernardeschi",
+          "status": "plausible",
+          "known_team_keys": [
+            "bologna"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Guglielmo Vicario",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Andrea Cambiaso",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jhon Lucumí",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gleison Bremer",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pierre Kalulu",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Weston McKennie",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Teun Koopmeiners",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pape Matar Sarr",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kerim Alajbegović",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Randal Kolo Muani",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Francisco Conceição",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
           "score": 0.0,
           "flags": []
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T19:26:06Z",
+  "generated_at": "2027-01-01T20:25:33Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 16,
+    "missing_player_history": 20,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 8,
+    "fixtures_with_expected_lineups": 9,
     "fixtures_clean": 0,
-    "fixtures_degraded": 8,
+    "fixtures_degraded": 9,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -850,6 +850,208 @@
           "status": "plausible",
           "known_team_keys": [
             "osasuna"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Celta Vigo",
+      "away_team": "Deportivo La Coruña",
+      "league": "la-liga",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Ionuț Radu",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yoel Lago",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marcos Alonso",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Abdoulaye Faye",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sergio Carreira",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Javi Rodríguez",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo Burcio",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ilaix Moriba",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Williot Swedberg",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pablo Durán",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo González",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Leo Román",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giacomo Quagliata",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Miguel Loureiro",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "José María Giménez",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adrià Altimira",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yeremay Hernández",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mario Soriano",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lorenzo Amatucci",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Luismi Cruz",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Bil Nsongo",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pierre-Emerick Aubameyang",
+          "status": "plausible",
+          "known_team_keys": [
+            "deportivo a coruna"
           ],
           "score": 0.0,
           "flags": []
