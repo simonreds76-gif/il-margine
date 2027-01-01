@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T21:24:46Z",
+  "generated_at": "2027-01-01T22:25:03Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 32984,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 34,
+    "missing_player_history": 32,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -22,9 +22,9 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_lineups": 9,
-    "fixtures_clean": 1,
+    "fixtures_clean": 0,
     "fixtures_degraded": 9,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
@@ -36,214 +36,6 @@
     "avg_ev": 0.0
   },
   "fixtures": [
-    {
-      "match_date": "2027-01-01",
-      "home_team": "Leeds United",
-      "away_team": "Everton",
-      "league": "epl",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "James Trafford",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "James Justin",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nico Elvedi",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Tarik Muharemović",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jayden Bogle",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ethan Ampadu",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ao Tanaka",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Gabriel Gudmundsson",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Sean Longstaff",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Noah Okafor",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Dominic Calvert-Lewin",
-          "status": "plausible",
-          "known_team_keys": [
-            "leeds"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Jordan Pickford",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jake O'Brien",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "James Tarkowski",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jarrad Branthwaite",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Vitaliy Mykolenko",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Harrison Armstrong",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "James Garner",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Merlin Röhl",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Carlos Alcaraz",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Kiernan Dewsbury-Hall",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Brennan Johnson",
-          "status": "plausible",
-          "known_team_keys": [
-            "everton"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    },
     {
       "match_date": "2027-01-02",
       "home_team": "Arsenal",
