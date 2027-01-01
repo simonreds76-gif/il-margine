@@ -14,100 +14,59 @@ class ExpiryTests(unittest.TestCase):
             "before":"2026-11-19T15:06:23Z","after":"2026-11-19T15:22:22Z","old":2.13,"new":1.98,"both_shortened":False}
             for i,t in enumerate(("2026-11-19T17:00:00Z","2026-11-19T18:00:00Z"))]
         self.latest={"observed":(self.now-timedelta(minutes=5)).isoformat(),"events":{m["event_id"]:{"fixture":m["fixture"],"start":m["start"],"home":m["player"],"away":m["opponent"]} for m in self.moves}}
-        self.state={"messages":{"882":{"observed":self.moves[0]["after"],"moves":self.moves,"visible":["0","1"],"closed":[],"kind":"text"}}}
+        self.state={"messages":{"882":{"observed":self.moves[0]["after"],"moves":self.moves,"closed":[],"kind":"text"}}}
         self.edits=[]
-        self.removed=[]
         self.store=type("Storage",(),{"put":lambda s,k,v,replace:True})()
     def check(self):
         def edit(chat,mid,text,kind):
             self.edits.append((chat,mid,text))
             return "edited",kind
         return expiry.reconcile(self.store,self.state,self.latest,self.now,get_chat=lambda:"private",
-            edit=edit,remove=lambda chat,mid:self.removed.append((chat,mid)),pause=lambda _:None)
-    def test_partial_then_closed_in_original_message(self):
+            edit=edit,pause=lambda _:None)
+    def test_every_tip_stays_with_its_odds_and_is_marked_when_its_match_starts(self):
+        sent=expiry.roundup_text(self.moves,self.moves[0]["after"])
+        self.check()
         self.check()
         self.assertEqual(len(self.edits),1)
-        self.assertNotIn("Player 0",self.edits[0][2])
-        self.assertIn("Player 1",self.edits[0][2])
-        self.check()
-        self.assertEqual(len(self.edits),1)
+        self.assertEqual(self.edits[0][2].replace("Match started\n","",1),sent)
+        self.assertIn("Player 0 vs Other 0\nMatch started\n",self.edits[0][2])
+        self.assertNotIn("Player 1 vs Other 1\nMatch started",self.edits[0][2])
         self.now+=timedelta(hours=1)
         self.check()
         self.check()
-        self.assertEqual([row[1] for row in self.edits],[882])
-        self.assertEqual(self.removed,[("private",882)])
+        self.assertEqual([row[:2] for row in self.edits],[("private",882)]*2)
+        self.assertEqual(self.edits[1][2].count("Match started"),2)
+        self.assertEqual(self.edits[1][2].replace("Match started\n",""),sent)
         self.assertEqual(self.state["messages"],{})
-    def test_early_suspension_is_distinct_from_start_and_recovers(self):
+    def test_nothing_can_delete_a_tip(self):
+        source=Path(expiry.__file__).read_text()
+        self.assertNotIn("deleteMessage",source)
+    def test_odds_off_the_board_leave_the_message_alone(self):
         self.now-=timedelta(seconds=1)
-        row=self.latest["events"].pop("0")
+        self.latest["events"].pop("0")
         self.check()
+        self.latest["observed"]=(self.now-timedelta(hours=1)).isoformat()
+        self.check()
+        self.assertFalse(self.edits)
         self.assertEqual(self.state["messages"]["882"]["closed"],[])
-        self.latest["events"]["0"]=row
-        self.check()
-        self.assertIn("Player 0",self.edits[-1][2])
-    def test_retimed_identity_does_not_revive_old_alert(self):
+    def test_a_moved_start_is_not_called_started(self):
+        self.now-=timedelta(seconds=1)
         self.latest["events"]["1"]["start"]="2026-11-20T18:00:00Z"
         self.check()
-        self.assertFalse(self.state["messages"])
-        self.assertEqual(self.edits,[])
-        self.assertEqual(self.removed,[("private",882)])
-    def test_stale_board_hides_unconfirmed_picks(self):
-        self.latest["observed"]=(self.now-timedelta(minutes=20)).isoformat()
-        self.check()
-        self.assertIn("current quotes unavailable",self.edits[0][2])
-        self.assertIn("Player 1",self.edits[0][2])
-        self.assertNotIn("Player 0",self.edits[0][2])
-        self.assertFalse(self.removed)
-        self.assertEqual(self.state["messages"]["882"]["closed"],["0"])
-        self.check()
-        self.assertEqual(len(self.edits),1)
-        self.latest["observed"]=self.now.isoformat()
-        self.check()
-        self.assertEqual(self.state["messages"]["882"]["visible"],["1"])
-
-    def test_telegram_removal_uses_only_original_id_and_requires_ack(self):
-        from unittest.mock import patch
-        with patch.object(expiry,"telegram",return_value=True) as api:
-            expiry.remove_roundup("private",882)
-            api.assert_called_once_with("deleteMessages",{"chat_id":"private","message_ids":[882]})
-        with patch.object(expiry,"telegram",return_value=False), self.assertRaises(RuntimeError):
-            expiry.remove_roundup("private",882)
-
-    def test_failed_removal_can_retry_without_sending_or_editing(self):
-        from unittest.mock import Mock
-        self.now+=timedelta(hours=1)
-        _,_,failed=expiry.reconcile(self.store,self.state,self.latest,self.now,get_chat=lambda:"private",
-            edit=Mock(side_effect=AssertionError),remove=Mock(side_effect=RuntimeError))
-        self.assertEqual(failed,["882"])
-        self.check()
-        self.assertEqual(self.removed,[("private",882)])
-        self.assertFalse(self.edits)
-
-    def test_expiry_after_delete_window_keeps_dated_record_in_place(self):
-        self.state["messages"]["882"]["delivered_at"]=(self.now-timedelta(hours=48)).isoformat()
+        self.assertIn("Player 1 vs Other 1\nStart time changed or match already under way\n",self.edits[0][2])
+        self.assertNotIn("Match started",self.edits[0][2])
+    def test_a_message_from_before_this_change_is_still_marked(self):
+        self.state["messages"]["882"]["visible"]=["0","1"]
         self.now+=timedelta(hours=1)
         self.check()
-        self.assertFalse(self.removed)
-        self.assertIn("Historical prices at detection",self.edits[0][2])
-        self.assertIn("Player 0",self.edits[0][2])
-        self.assertFalse(self.state["messages"])
-
-    def test_migration_recovers_only_recent_fully_started_messages(self):
-        from unittest.mock import patch
-        opened = self.state["messages"]["882"]
-        def discover(store,recent,now):
-            for mid in ("882","901","902","903"):
-                recent["messages"][mid]=deepcopy(opened)
-            for mid in ("901","902"):
-                recent["messages"][mid]["moves"]=[self.moves[0]]
-            recent["messages"]["902"]["delivered_at"]=(now-timedelta(hours=48)).isoformat()
-        with patch.object(expiry,"discover",side_effect=discover):
-            expiry.recover_closed_notices(self.store,self.state,self.now)
-        self.assertTrue(self.state["silent_expiry"])
-        self.assertIs(self.state["messages"]["882"],opened)
-        self.assertEqual(set(self.state["messages"]),{"882","901"})
-        self.check()
-        self.assertEqual(self.removed,[("private",901)])
+        self.assertEqual(self.edits[0][2].count("Match started"),2)
+    def test_marks_never_turn_a_text_message_into_a_file(self):
+        from unittest.mock import Mock, patch
+        answer=Mock(status_code=200)
+        answer.json.return_value={"ok":True,"result":{"message_id":882,"chat":{"id":"private"}}}
+        with patch.dict("os.environ",{"TELEGRAM_BOT_TOKEN":"x"}), patch.object(expiry.requests,"post",return_value=answer) as post:
+            self.assertEqual(expiry.edit_message("private",882,"a"*4090,"text"),("edited","text"))
+        self.assertIn("editMessageText",post.call_args.args[0])
     def test_explicit_in_play_evidence_overrides_stale_prematch_row(self):
         import tennis_sharp_feed as p
         from test_tennis_sharp_feed import event,START
@@ -130,8 +89,8 @@ class ExpiryTests(unittest.TestCase):
         _, n, failed=expiry.reconcile(self.store,self.state,self.latest,self.now,
             get_chat=lambda:"private",edit=edit,pause=lambda _:None)
         self.assertEqual((n,failed),(1,["882"]))
-        self.assertEqual(self.state["messages"]["882"]["visible"],["0","1"])
-        self.assertEqual(self.state["messages"]["883"]["visible"],["1"])
+        self.assertEqual(self.state["messages"]["882"]["closed"],[])
+        self.assertEqual(self.state["messages"]["883"]["closed"],["0"])
 
     def test_no_send_when_start_passes_during_destination_check(self):
         from price_drop_watch import deliver

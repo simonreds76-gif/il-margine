@@ -117,7 +117,9 @@ def format_limit(limit):
     return ("$" + amount) if limit["currency"] == "USD" else (amount + " " + limit["currency"])
 
 
-def roundup_text(moves, observed):
+def roundup_text(moves, observed, notes=None):
+    """The message as sent. Notes add one line under a move, such as "Match started"."""
+    notes = notes or {}
     stamp=instant(observed).strftime("%d %b %H:%M UTC")
     def board(move):
         return circuit(move.get("tour") or "ATP")
@@ -149,7 +151,7 @@ def roundup_text(moves, observed):
         selection = m.get("selection", m["player"])
         event = f"{m['player']} vs {m['opponent']}"
         heading = event if m.get("market","winner")=="winner" else f"{event} · {selection}"
-        lines.extend([heading, f"{m['league']} · scheduled {late}"])
+        lines.extend([heading, *([notes[m["move_id"]]] if m.get("move_id") in notes else []), f"{m['league']} · scheduled {late}"])
         if "first_recorded" in m and m.get("market", "winner") == "winner":
             lines.append(f"Selection: {selection} · Moneyline")
         ref_label = "Late reference" if "first_recorded" in m else "Earlier"
