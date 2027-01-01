@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 import shots_fable as MODEL
+from football_count_results import count_result_index, identity
 from football_fixture_identity import archive_index
 from shots_fable_identity_shadow import RunMatcher
 
@@ -402,6 +403,23 @@ def _record(rows):
                 mean_clv=sum(closes) / len(closes) if closes else None)
 
 
+def waiting(ledger, index, reads, now):
+    """One line for every bet still open a day after kick-off: why, and the shots each source gave."""
+    given = {tuple(read.get("fixture", ())): read for read in reads}
+    out = []
+    for row in ledger:
+        kickoff = PUB.parse_dt(row.get("kickoff_utc"))
+        if row.get("result") != "pending" or not kickoff or now - kickoff < timedelta(days=1):
+            continue
+        fixture = identity(row)
+        evidence = index.get(fixture)
+        reason = "no verified result found" if evidence is None else evidence.get("pending_counts", {}).get("shots", "counts found, not settled")
+        shots = [(source, (given.get(fixture, {}).get(source) or {}).get("counts", {}).get("shots")) for source in ("private-feed", "pitchapi")]
+        seen = ", ".join(f"{source} {pair[0]}-{pair[1]}" for source, pair in shots if pair)
+        out.append(f"Shots Fable waiting: {row.get('match')} {row.get('match_date')}, {row.get('selection')}: {reason}" + (f" ({seen})" if seen else ""))
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--notify", action="store_true", help="send this run's new selections to Telegram and stop")
@@ -447,6 +465,10 @@ def main():
     rejected.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     ledger, _, _ = OPP.track(ledger, odds, config)
+    evidence_file = os.environ.get("FOOTBALL_COUNT_SETTLEMENT_FILE")
+    if evidence_file and Path(evidence_file).exists():  # only the daily run looks results up
+        reads = json.loads(Path(evidence_file).read_text("utf-8")).get("fixtures", [])
+        print("\n".join(waiting(ledger, count_result_index(ROOT, now), reads, now)) or "Shots Fable: no old bet is open")
     history_to = max((rows[-1]["date"] for rows in matches.values() if rows), default="")
     explanation = (f"{len(pairs)} fresh paired contracts; {len(candidates)} sides scored on the main line; {len(new)} new selection(s). "
                    f"One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to {history_to}." + lines_note)
