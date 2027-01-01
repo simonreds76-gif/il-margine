@@ -183,8 +183,8 @@ class Joined(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def go(self, prices, forecasts, games=(), sharp_rows=None, reveal=False, rules=RULES, tours=TOURS, now='2027-03-12T09:00:00'):
-        base.write_prices(self.prices, prices)
+    def go(self, prices, forecasts, games=(), sharp_rows=None, reveal=False, rules=RULES, tours=TOURS, now='2027-03-12T09:00:00', hourly=()):
+        base.write_prices(self.prices, prices, hourly=hourly)
         for when, rows, through in forecasts:
             base.forecast_file(self.forecasts, when, rows, through)
         write_folder(self.results, games=games, tours=tours)
@@ -206,6 +206,14 @@ class Joined(unittest.TestCase):
         files = sc.load_forecasts(self.forecasts)
         entry = [e for e in sc.listings(sc.read_prices(self.prices)) if e['status'] == 'ok'][0]
         self.assertEqual(sc.pick_forecast(files, entry)['status'], 'no_forecast')
+
+    def test_an_hourly_bet365_only_read_is_never_the_last_price(self):
+        # the slice was registered on three reads a day: the 16:15 hourly read is nearer the start but is not read
+        fc = [('2027-03-10T10:08:00', [(500, 'ATP', 3, 1, 2, 0.55, 4)], '2027-03-10T07:59:59+00:00')]
+        late = '2027-03-10T16:15:00+00:00'
+        report = self.go(listing() + listing(odds=(1.60, 2.40), run=late, price_time='2027-03-10T16:00:00Z'), fc, hourly=(late,))
+        row = self.row(report)
+        self.assertEqual((str(row['run'])[:16], row['o_lo']), ('2027-03-10T14:15', 2.10))
 
     def test_a_forecast_written_or_trained_after_the_run_does_not_count(self):
         late = [('2027-03-10T15:00:00', [(500, 'ATP', 3, 1, 2, 0.55, 4)], '2027-03-10T07:59:59+00:00')]

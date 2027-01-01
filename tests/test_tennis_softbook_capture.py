@@ -523,6 +523,17 @@ class HourlyReads(BackupClock):
         self.assertEqual((only['bet365']['requests'], only['odds_api'], only['women']['requests']), (1, {'status': 'NOT_READ', 'requests': 0, 'rows': 0}, 0))
         self.assertEqual((cap.failed_sources(only), only['rows'], 'moviodds_board' in raw, 'odds_api_events' in raw), ([], men, True, False))
 
+    def test_the_soft_book_scorer_reads_a_main_read_and_passes_over_a_bet365_only_one(self):
+        # the soft-book forward test was registered on the three main reads: its reader goes by the raw file only a main read saves
+        import tennis_softbook_score as score
+        def odds_get(path, params):
+            return events() if path == 'events' else multi(params['eventIds'].split(','))
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            cap.capture(Path(a), NOW, movi_get=women_board, odds_get=odds_get, players=PLAYERS)
+            cap.capture(Path(b), NOW, movi_get=women_board, odds_get=None, players=PLAYERS, books=False)
+            self.assertTrue(score.read_prices(a))
+            self.assertEqual((score.read_prices(b), score.price_files(b)[1]), ([], 1))
+
     def test_a_failed_board_read_on_an_hourly_run_is_reported_and_a_meter_refusal_is_not(self):
         class Denied(Exception):
             pass
