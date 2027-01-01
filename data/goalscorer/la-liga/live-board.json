@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T12:25:14Z",
+  "generated_at": "2027-01-01T13:25:03Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 4,
+    "fixtures_with_expected_lineups": 5,
     "fixtures_clean": 0,
-    "fixtures_degraded": 4,
+    "fixtures_degraded": 5,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -848,6 +848,216 @@
           "status": "plausible",
           "known_team_keys": [
             "osasuna"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2027-01-03",
+      "home_team": "Villarreal",
+      "away_team": "Sevilla",
+      "league": "la-liga",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Luiz Júnior",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Sergi Cardona",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Logan Costa",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pau Navarro",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alexander Freeman",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alberto Moleiro",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pape Gueye",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Carlos Maciá",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nicolas Pépé",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Georges Mikautadze",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Tani Oluwaseyi",
+          "status": "plausible",
+          "known_team_keys": [
+            "villarreal"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Odysseas Vlachodimos",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gabriel Suazo",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kike Salas",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Andrés Castrin",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Juan Iglesias",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Youssouf Fofana",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giorgi Kochorashvili",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Félix Correia",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jon Guridi",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Rubén Vargas",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Lucas Stassin",
+          "status": "plausible",
+          "known_team_keys": [
+            "sevilla"
           ],
           "score": 0.0,
           "flags": []
