@@ -38,12 +38,12 @@ function Line({ name, s, strong }: { name: string; s: Sums; strong?: boolean }) 
 }
 
 export default function Results({ record, test = null }: { record: PlayerRecord; test?: PaperTest | null }) {
-  const trial = test !== null, cards = test === "cards";
-  const markets = cards ? CARDS : trial ? FOULS_WON : PLAYER_MARKETS;
-  const [stage, setStage] = useState<LoggedPick["stage"]>(cards ? "expected" : "official");
+  const trial = test !== null, cards = test === "cards", long = test === "long-odds";
+  const markets = cards ? CARDS : trial && !long ? FOULS_WON : PLAYER_MARKETS;
+  const [stage, setStage] = useState<LoggedPick["stage"]>(cards || long ? "expected" : "official");
   const [grade, setGrade] = useState<"AB" | "A" | "B" | "C" | "all">(trial ? "all" : "AB");
   const [market, setMarket] = useState(trial ? "all" : "main");
-  const [split, setSplit] = useState<Split>(trial ? "grade" : "market");
+  const [split, setSplit] = useState<Split>(long ? "market" : trial ? "grade" : "market");
   const [shown, setShown] = useState(30);
   const picks = useMemo(() => record.picks.filter((p) => p.stage === stage && inMarket(p, market) &&
     (grade === "all" || (grade === "AB" ? p.grade !== "C" : p.grade === grade))), [record, stage, grade, market]);
@@ -54,7 +54,7 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
     return [...m].sort(([a, x], [b, y]) => (split === "book" || split === "league" ? y.length - x.length : split === "grade" ? a.localeCompare(b) : 0));
   }, [picks, split, market, markets]);
   const total = sums(picks);
-  const name = cards ? "Cards test" : trial ? "Fouls won" : market === "all" || market === "main" ? "Player props" : market === "boost" ? "Bench Boost" : `Player ${markets[market].toLowerCase()}`;
+  const name = cards ? "Cards test" : long ? "Long odds test" : trial ? "Fouls won" : market === "all" || market === "main" ? "Player props" : market === "boost" ? "Bench Boost" : `Player ${markets[market].toLowerCase()}`;
   return (
     <>
       {cards && (
@@ -62,7 +62,12 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
           <strong>Paper test, not for tips.</strong> Player to be booked, at the best odds of all UK bookmakers we read. Edge of 5% or more, taken once, up to 48 hours before kick-off. First look after 300 settled bets, verdict after 1,000 or on 31 May 2027.
         </p>
       )}
-      {trial && !cards && (
+      {long && (
+        <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
+          <strong>Paper test, not for tips.</strong> Odds of 5.01 to 7.00 at the best price of all bookmakers, only where he has no normal pick in that market and it is not a rare line. About one in five should win. Each bet counts once, at the first price. First look after 100 settled bets, verdict after 300.
+        </p>
+      )}
+      {trial && !cards && !long && (
         <p className="mb-4 rounded-xl border border-amber-700/70 bg-amber-400/5 p-4 text-sm leading-relaxed text-amber-100">
           <strong>Paper test, not for tips.</strong> Fouls won at Bet365 only. His substitute counts too, as Bet365 pays. Every pick counts, grade C too. First look after 100 settled bets, full evaluation after 200.
         </p>
@@ -79,7 +84,7 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
           {Object.entries(markets).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>}
         <select aria-label="Split by" className={control} value={split} onChange={(e) => setSplit(e.target.value as Split)}>
-          {!trial && <option value="market">By market</option>}<option value="grade">{cards ? "By edge" : "By grade"}</option>{(!trial || cards) && <option value="book">By bookmaker</option>}<option value="league">By league</option>
+          {(!trial || long) && <option value="market">By market</option>}{!long && <option value="grade">{cards ? "By edge" : "By grade"}</option>}{(!trial || cards || long) && <option value="book">By bookmaker</option>}<option value="league">By league</option>
         </select>
       </section>
 
@@ -101,7 +106,7 @@ export default function Results({ record, test = null }: { record: PlayerRecord;
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
             {market === "main" && "Main record: shots, shots on target and fouls on his own count, the bets our past tests covered. Tackles and Bench Boost are apart. "}
-            One unit on each signal, {trial && !cards ? "at Bet365's odds" : "at the best odds of every UK bookmaker we read"} when it was shown. A non-starter is void. The likely range appears after 30 matches.
+            One unit on each signal, {trial && !cards && !long ? "at Bet365's odds" : "at the best odds of every UK bookmaker we read"} when it was shown. A non-starter is void. The likely range appears after 30 matches.
             {split === "book" && " A signal with the same best odds at two bookmakers counts for both, so the rows add up to more than the total."}
             {total.held > 0 && ` ${total.held} held because the substitutions were unclear.`}
           </p>

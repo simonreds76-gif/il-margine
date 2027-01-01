@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 
-import { ladderOf, MARKETS, positionLine, rowsFor, shownNames, type Filters, type Grade, type Match, type Row, type SavesRecord, type Snapshot } from "./picks";
+import { ladderOf, middleNote, MARKETS, positionLine, rowsFor, shownNames, type Filters, type Grade, type Match, type Row, type SavesRecord, type Snapshot } from "./picks";
 import PostTip from "./PostTip";
 import { postedTip, selectionFor, type Bookmaker, type Posted, type TipBase } from "./post";
 
@@ -44,6 +44,7 @@ function Hits({ row }: { row: Row }) {
 function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
   const others = row.odds.filter((o) => !row.shownBooks.includes(o.book));
   const rest = all ? others : others.slice(0, 4);
+  const middle = row.shownOdds === row.best ? middleNote(row) : null;
   if (!rest.length) return <span className="text-slate-500">None</span>;
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-0.5">
@@ -53,6 +54,7 @@ function OtherOdds({ row, all }: { row: Row; all?: boolean }) {
         </span>
       ))}
       {others.length > rest.length && <span className="whitespace-nowrap text-slate-400">and {others.length - rest.length} more</span>}
+      {middle && <span className="basis-full text-slate-400">{middle}</span>}
     </span>
   );
 }
@@ -99,7 +101,7 @@ function Ladder({ row, snapshot }: { row: Row; snapshot: Snapshot }) {
       </div>
       <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-400">
         EV first, then the best odds, the bookmaker and our fair odds. The outlined box is the signal.{" "}
-        {saves ? "The model takes one line in each match, at odds of 1.70 to 3.00 and nearest to 2.00. Amber looks like value but is outside that range." : "Amber looks like value but is outside our odds range of 1.30 to 5.00: above 5.00 such bets made nothing in our tests, so do not back them on this number. A green box that is not outlined is less value than the signal, or a line he has not hit in his last ten starts."}
+        {saves ? "The model takes one line in each match, at odds of 1.70 to 3.00 and nearest to 2.00. Amber looks like value but is outside that range." : "Amber looks like value but is outside our odds range of 1.30 to 5.00: above 5.00 such bets made nothing in our tests, so do not back them on this number. Odds of 5.01 to 7.00 are on a paper test of their own. A green box that is not outlined is less value than the signal, or a line he has not hit in his last ten starts."}
         {row.boost && " Counts are his own only, so the signal box here is without Bench Boost."}
       </p>
     </section>

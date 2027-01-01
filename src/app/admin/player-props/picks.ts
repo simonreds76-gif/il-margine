@@ -21,6 +21,8 @@ export type Pick = {
   rare?: boolean;
   /** Under 75% to start and the teams are not out: no better than a B until they are. Set by panel.py. */
   doubt?: boolean;
+  /** The middle price of the other bookmakers (null with fewer than three) and how many they are. Missing in files saved before 1 January 2027. */
+  mid?: number | null; mids?: number;
   /** The lower of his shots and shots on target: for information, not a second tip. */
   second?: boolean;
   /** The other one of that pair, in words. */
@@ -119,6 +121,13 @@ export function rowsFor(s: Snapshot, f: Filters): Row[] {
     (!f.search || `${r.player} ${r.club}`.toLowerCase().includes(f.search.trim().toLowerCase())) &&
     (f.grade === "all" || (f.grade === "A" ? r.shownGrade === "A" : r.shownGrade !== "C")));
   return rows.sort((a, b) => b.shownEv - a.shownEv);
+}
+
+/** How the price we name sits against the other bookmakers. Information only: it changes no grade. */
+export function middleNote(row: { mid?: number | null; mids?: number; shownOdds: number }): string | null {
+  if (!row.mid) return null;
+  const gap = Math.round(100 * (row.shownOdds / row.mid - 1));
+  return `Others ${row.mid.toFixed(2)} in the middle (${row.mids})${gap > 0 ? `, ours ${gap}% higher` : ""}`;
 }
 
 /* GK Saves v1 picks in the same shape as the other signals, so they share the list, the grades and the Post form. */
