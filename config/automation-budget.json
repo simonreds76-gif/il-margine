@@ -61,9 +61,10 @@
       "source": "https://moviodds.com/ free plan: 5,000 requests a month, 30 a minute; 165 a day is the even monthly share",
       "shared_daily_cap": {
         "requests_per_day": 160,
-        "workflows": ["goalscorer-hot-live.yml", "moviodds-live-windows.yml"]
+        "tennis_board_reads_per_day": 24,
+        "workflows": ["goalscorer-hot-live.yml", "moviodds-live-windows.yml", "tennis-softbook-capture.yml"]
       },
-      "note": "The two hosted schedules share the existing 160-request meter. It preserves the keeper and live-window reservations. The provider totals here cover scheduled GitHub jobs."
+      "note": "The hosted schedules share the existing 160-request meter. It preserves the keeper and live-window reservations. From January 2027 the hourly tennis board reads (24 a day) are counted inside it and come out of the scorer share. The provider totals here cover scheduled GitHub jobs."
     }
   },
   "expected_disabled_workflows": ["johnny-cards.yml"],
@@ -241,10 +242,15 @@
       "file": "tennis-softbook-capture.yml",
       "models": ["tennis_2027_research"],
       "pending_activation": true,
-      "season_gate": "always; started by the 15-minute tennis clock, captures once per 08:15, 14:15 and 20:15 UK slot (cron is a spare); ATP and Challenger singles, WTA and WTA 125 in their own file; research tier of the shared meter, after GK saves and scorer reservations",
+      "season_gate": "always; started by the 15-minute tennis clock, one read per UK hour at :15 (cron is a spare for the three main reads); the 08:15, 14:15 and 20:15 reads take Bet365, Paddy Power and Ladbrokes, the other 21 read the Bet365 board only; ATP and Challenger singles, WTA and WTA 125 in their own file; board reads come out of the scorer share of the shared meter, after GK saves",
       "database_mode": "shared provider allowance ledger; price files go to the private archive",
       "db_reads_max_per_run": null,
       "db_writes_max_per_run": 17,
+      "outside_clock_scans": {
+        "note": "The 21 hourly reads that are not main reads follow the quarter-hourly clock started from outside GitHub (workflow_run), not a GitHub cron. Each is one Bet365 board request and no odds-api.io call. A read missed by more than 45 minutes is skipped.",
+        "runs_per_day": 21,
+        "request_caps": {"moviodds": 1}
+      },
       "schedules": [
         {"cron": "15 8,14,20 * * *", "request_caps": {"moviodds": 1, "odds_api_io": 16}}
       ]

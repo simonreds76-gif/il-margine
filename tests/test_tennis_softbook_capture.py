@@ -382,25 +382,29 @@ class BackupClock(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def saved(self, stamp):
+    def saved(self, stamp, books=True):
+        """A saved read: every read has a prices file; a read of all three books has the raw file, a Bet365-only read the board file."""
         folder = self.archive / stamp[:10].replace('-', '/')
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / f'{stamp[11:13]}{stamp[14:16]}-prices.csv.gz').write_bytes(b'')
+        for name in ('prices.csv.gz', 'raw.json.gz' if books else 'board.json.gz'):
+            (folder / f'{stamp[11:13]}{stamp[14:16]}-{name}').write_bytes(b'')
 
     def test_saved_times_read_from_archive_names(self):
         self.saved('2026-12-16T08:16')
-        (self.archive / '2026/12/16/0816-raw.json.gz').write_bytes(b'')
-        self.assertEqual(cap.saved_capture_times(self.archive), [datetime(2026, 12, 16, 8, 16, tzinfo=timezone.utc)])
+        self.saved('2026-12-16T09:17', books=False)
+        at = lambda h, m: datetime(2026, 12, 16, h, m, tzinfo=timezone.utc)
+        self.assertEqual(cap.saved_capture_times(self.archive), [at(8, 16), at(9, 17)])
+        self.assertEqual(cap.saved_capture_times(self.archive, all_books=True), [at(8, 16)])
 
     def test_not_due_when_slot_already_saved(self):
         self.saved('2026-12-16T08:16')
         now = datetime(2026, 12, 16, 8, 47, tzinfo=timezone.utc)
-        self.assertIsNone(cap.slot_due(now, self.archive))
+        self.assertIsNone(cap.read_due(now, self.archive))
 
     def test_due_when_slot_missed(self):
         self.saved('2026-12-15T21:57')
         now = datetime(2026, 12, 16, 8, 32, tzinfo=timezone.utc)
-        self.assertEqual(cap.slot_due(now, self.archive), datetime(2026, 12, 16, 8, 15, tzinfo=timezone.utc))
+        self.assertEqual(cap.read_due(now, self.archive), (datetime(2026, 12, 16, 8, 15, tzinfo=timezone.utc), True))
 
     def test_main_stops_before_any_call_when_not_due(self):
         self.saved('2026-12-16T08:16')
@@ -409,3 +413,122 @@ class BackupClock(unittest.TestCase):
                 patch.object(cap, '_now', return_value=datetime(2026, 12, 16, 9, 2, tzinfo=timezone.utc)):
             self.assertEqual(cap.main(['--out', str(out), '--due-in', str(self.archive)]), 0)
         self.assertFalse(out.exists() and any(out.rglob('*.gz')))
+
+
+class HourlyReads(BackupClock):
+    """1 January 2027: Bet365 is read every hour, at :15 UK. The 08:15, 14:15 and 20:15 reads take all three books as before; the other 21 read the Bet365 board only."""
+    at = staticmethod(lambda d, h, m: datetime(2026, 12, d, h, m, tzinfo=timezone.utc))
+
+    def test_there_is_a_slot_every_hour_and_three_of_them_read_all_books(self):
+        self.assertEqual(cap.SLOTS_UK, tuple(f'{h:02d}:15' for h in range(24)))
+        self.assertEqual(cap.MAIN_SLOTS_UK, ('08:15', '14:15', '20:15'))
+
+    def test_an_hourly_slot_is_a_bet365_only_read(self):
+        self.saved('2026-12-16T08:16')
+        self.assertEqual(cap.read_due(self.at(16, 9, 17), self.archive), (self.at(16, 9, 15), False))
+
+    def test_a_main_slot_reads_all_books_even_right_after_an_hourly_read(self):
+        self.saved('2026-12-16T07:17', books=False)
+        self.assertEqual(cap.read_due(self.at(16, 8, 17), self.archive), (self.at(16, 8, 15), True))
+
+    def test_a_bet365_only_read_does_not_stand_in_for_a_missed_main_read(self):
+        self.saved('2026-12-16T02:17')
+        self.saved('2026-12-16T09:17', books=False)                     # the 08:15 read never ran; the 09:15 one did
+        self.assertEqual(cap.read_due(self.at(16, 9, 47), self.archive), (self.at(16, 8, 15), True))
+        self.assertEqual(cap.read_due(self.at(16, 13, 14), self.archive), (self.at(16, 8, 15), True))     # caught up within five hours, as before
+        self.saved('2026-12-16T09:48')
+        self.assertIsNone(cap.read_due(self.at(16, 10, 2), self.archive))
+
+    def test_a_main_read_covers_the_hourly_slot_of_its_hour(self):
+        self.saved('2026-12-16T14:17')
+        self.assertIsNone(cap.read_due(self.at(16, 14, 47), self.archive))
+        self.assertEqual(cap.read_due(self.at(16, 15, 17), self.archive), (self.at(16, 15, 15), False))
+
+    def test_a_missed_hourly_slot_is_skipped_not_caught_up(self):
+        self.saved('2026-12-16T08:16')
+        self.assertEqual(cap.read_due(self.at(16, 9, 47), self.archive), (self.at(16, 9, 15), False))       # still inside 45 minutes
+        self.assertIsNone(cap.read_due(self.at(16, 10, 2), self.archive))                                     # 47 minutes late: skipped
+        self.assertEqual(cap.read_due(self.at(16, 10, 17), self.archive), (self.at(16, 10, 15), False))      # the next slot runs on time, once
+
+    def test_an_hourly_slot_runs_once(self):
+        self.saved('2026-12-16T08:16')
+        self.saved('2026-12-16T09:17', books=False)
+        for minute in (32, 47):
+            self.assertIsNone(cap.read_due(self.at(16, 9, minute), self.archive))
+
+    def test_slots_follow_the_uk_clock_in_summer(self):
+        self.saved('2027-06-30T20:17')
+        summer = lambda h, m: datetime(2027, 7, 1, h, m, tzinfo=timezone.utc)
+        self.assertEqual(cap.read_due(summer(5, 17), self.archive), (summer(5, 15), False))                   # 06:15 UK
+        self.assertEqual(cap.read_due(summer(7, 17), self.archive), (summer(7, 15), True))                    # 08:15 UK is the main read
+
+    def test_the_slots_run_round_midnight(self):
+        self.saved('2026-12-15T20:16')
+        self.assertEqual(cap.read_due(self.at(15, 23, 32), self.archive), (self.at(15, 23, 15), False))
+        self.assertEqual(cap.read_due(self.at(16, 0, 17), self.archive), (self.at(16, 0, 15), False))
+
+    def run_main(self, now, odds=None):
+        calls = {'movi': 0, 'odds': 0}
+
+        def movi():
+            calls['movi'] += 1
+            return women_board()
+
+        def odds_get(path, params):
+            calls['odds'] += 1
+            return events() if path == 'events' else multi(params['eventIds'].split(','))
+        out = self.archive / 'out'
+        with patch.object(cap, '_live_getters', return_value=(movi, odds or odds_get)), patch.object(cap, '_now', return_value=now):
+            code = cap.main(['--out', str(out), '--due-in', str(self.archive), '--players', str(self.archive / 'none.csv')])
+        return code, calls, sorted(p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file())
+
+    def test_an_hourly_run_makes_one_board_request_and_no_other_call(self):
+        self.saved('2026-12-16T08:16')
+        def never(path, params):
+            raise AssertionError('no odds-api.io call on a Bet365-only read')
+        code, calls, files = self.run_main(self.at(16, 9, 17), odds=never)
+        self.assertEqual((code, calls['movi']), (0, 1))
+        self.assertEqual(files, ['2026/12/16/0917-board.json.gz', '2026/12/16/0917-prices.csv.gz', '2026/12/16/0917-women.csv.gz'])
+
+    def test_a_main_run_reads_all_three_books_as_before(self):
+        self.saved('2026-12-16T07:17', books=False)
+        code, calls, files = self.run_main(self.at(16, 8, 17))
+        self.assertEqual((code, calls['movi'], calls['odds'] >= 1), (0, 1, True))          # at least the list call to the other two books
+        self.assertEqual(files, ['2026/12/16/0817-prices.csv.gz', '2026/12/16/0817-raw.json.gz', '2026/12/16/0817-women.csv.gz'])
+
+    def test_a_run_by_hand_reads_all_three_books(self):
+        calls = {'odds': 0}
+        def odds_get(path, params):
+            calls['odds'] += 1
+            return events() if path == 'events' else multi(params['eventIds'].split(','))
+        out = self.archive / 'out'
+        with patch.object(cap, '_live_getters', return_value=(board, odds_get)), patch.object(cap, '_now', return_value=self.at(16, 9, 17)):
+            self.assertEqual(cap.main(['--out', str(out), '--players', str(self.archive / 'none.csv')]), 0)
+        self.assertGreaterEqual(calls['odds'], 1)
+        self.assertTrue(list(out.rglob('*-raw.json.gz')))
+
+    def test_a_bet365_only_read_saves_the_same_bet365_rows_as_a_read_of_all_books(self):
+        def odds_get(path, params):
+            return events() if path == 'events' else multi(params['eventIds'].split(','))
+        rows = lambda tmp, name: list(csv.DictReader(gzip.open(next(Path(tmp).rglob(name)), 'rt', encoding='utf-8')))
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            full = cap.capture(Path(a), NOW, movi_get=women_board, odds_get=odds_get, players=PLAYERS)
+            only = cap.capture(Path(b), NOW, movi_get=women_board, odds_get=None, players=PLAYERS, books=False)
+            for name in ('*-prices.csv.gz', '*-women.csv.gz'):
+                self.assertEqual([r for r in rows(a, name) if r['bookmaker'] == 'Bet365'], rows(b, name))
+                self.assertTrue(rows(b, name))
+            men = len(rows(b, '*-prices.csv.gz'))
+            raw = json.loads(gzip.open(next(Path(b).rglob('*-board.json.gz'))).read())
+        self.assertEqual((only['read'], full['read']), ('bet365', 'all'))
+        self.assertEqual((only['bet365']['requests'], only['odds_api'], only['women']['requests']), (1, {'status': 'NOT_READ', 'requests': 0, 'rows': 0}, 0))
+        self.assertEqual((cap.failed_sources(only), only['rows'], 'moviodds_board' in raw, 'odds_api_events' in raw), ([], men, True, False))
+
+    def test_a_failed_board_read_on_an_hourly_run_is_reported_and_a_meter_refusal_is_not(self):
+        class Denied(Exception):
+            pass
+        for error, code in ((RuntimeError, 1), (Denied, 0)):
+            def movi():
+                raise error('x')
+            with tempfile.TemporaryDirectory() as tmp:
+                receipt = cap.capture(Path(tmp), NOW, movi_get=movi, odds_get=None, players=PLAYERS, books=False)
+            self.assertEqual(1 if cap.failed_sources(receipt) else 0, code)
