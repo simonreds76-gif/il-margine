@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 25,
+    "history_rows_added": 61,
     "saved_ladders": {
       "events_with_saved_ladder": 2,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 46
+    "shown_not_counted": 81
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 4,
-      "events_with_save_markets": 6,
-      "named_player_lines": 46,
+      "events_with_observed_save_markets": 8,
+      "events_with_save_markets": 8,
+      "named_player_lines": 81,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 21,
+      "events_with_save_markets": 20,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 158
+      "unnamed_or_team_lines": 150
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 21,
+      "events_with_any_market": 20,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -75,60 +75,63 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 73,
+      "attempted": 71,
       "legacy_fallbacks": 0,
-      "matched": 73
+      "matched": 71
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 427,
+      "current_quotes": 268,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 40,
+      "price_or_status_changes": 36,
       "rules": "unverified"
     },
-    "matched": 21,
+    "matched": 20,
     "missing": [],
-    "requests": 25,
-    "rows": 1844
+    "requests": 24,
+    "rows": 1746
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945514": "2027-01-02T11:53:45Z",
-    "71945516": "2027-01-02T11:53:45Z",
-    "71945518": "2027-01-02T11:53:45Z",
-    "71945522": "2027-01-02T11:53:45Z",
-    "71945524": "2027-01-02T11:53:45Z",
-    "72036364": "2027-01-02T11:53:45Z",
-    "72036372": "2027-01-02T11:53:45Z",
-    "72036374": "2027-01-02T11:53:45Z",
-    "72036378": "2027-01-02T11:53:45Z",
-    "72036380": "2027-01-02T11:53:45Z",
-    "72221556": "2027-01-02T11:53:45Z",
-    "72221558": "2027-01-02T11:53:45Z",
-    "72221560": "2027-01-02T11:53:45Z",
-    "72221562": "2027-01-02T11:53:45Z",
-    "72221568": "2027-01-02T11:53:45Z",
-    "72221572": "2027-01-02T11:53:45Z",
-    "72221574": "2027-01-02T11:53:45Z",
-    "72478810": "2027-01-02T11:53:45Z",
-    "72478812": "2027-01-02T11:53:45Z",
-    "72478818": "2027-01-02T11:53:45Z",
-    "72478822": "2027-01-02T11:53:45Z"
+    "71945514": "2027-01-02T13:53:45Z",
+    "71945516": "2027-01-02T13:53:45Z",
+    "71945518": "2027-01-02T13:53:45Z",
+    "71945522": "2027-01-02T13:53:45Z",
+    "71945524": "2027-01-02T13:53:45Z",
+    "72036364": "2027-01-02T13:53:45Z",
+    "72036372": "2027-01-02T13:53:45Z",
+    "72036374": "2027-01-02T13:53:45Z",
+    "72036378": "2027-01-02T13:53:45Z",
+    "72036380": "2027-01-02T13:53:45Z",
+    "72221556": "2027-01-02T13:53:45Z",
+    "72221558": "2027-01-02T13:53:45Z",
+    "72221560": "2027-01-02T13:53:45Z",
+    "72221568": "2027-01-02T13:53:45Z",
+    "72221572": "2027-01-02T13:53:45Z",
+    "72221574": "2027-01-02T13:53:45Z",
+    "72478810": "2027-01-02T13:53:45Z",
+    "72478812": "2027-01-02T13:53:45Z",
+    "72478822": "2027-01-02T13:53:45Z",
+    "72478824": "2027-01-02T13:53:45Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 21,
-  "events_supported": 21,
-  "events_with_lines": 21,
-  "generated_at": "2027-01-02T11:53:45Z",
+  "events_selected": 20,
+  "events_supported": 20,
+  "events_with_lines": 20,
+  "generated_at": "2027-01-02T13:53:45Z",
   "keeper_display_coverage": {
     "fixtures": {
       "71945514": "public_card_unavailable",
-      "71945524": "browser_unavailable_after_three_pages",
-      "72221562": "public_card_unavailable",
-      "72478818": "public_card_unavailable"
+      "71945524": "public_card_unavailable",
+      "72221556": "public_card_unavailable",
+      "72221560": "browser_unavailable_after_three_pages",
+      "72221568": "browser_unavailable_after_three_pages",
+      "72221572": "browser_unavailable_after_three_pages",
+      "72221574": "browser_unavailable_after_three_pages",
+      "72478812": "browser_unavailable_after_three_pages"
     },
     "verified_cells": 0,
     "verified_events": 0
@@ -140,8 +143,8 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 7,
-      "with_prices": 7
+      "selected": 6,
+      "with_prices": 6
     },
     "la-liga": {
       "selected": 4,
@@ -156,7 +159,7 @@
       "with_prices": 5
     }
   },
-  "market_inventory_rows_added": 1572,
+  "market_inventory_rows_added": 1486,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -220,100 +223,92 @@
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 25,
+    "goalkeeper_display_only": 61,
     "goalkeeper_fixture_coverage": [
-      {
-        "away": "Manchester United",
-        "event_id": "72221562",
-        "home": "Brighton & Hove Albion",
-        "market_polled_at": "2027-01-02T11:53:54.378834443Z",
-        "quote_count": 6,
-        "source_event_id": "206464087",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Atletico Madrid",
-        "event_id": "72478818",
-        "home": "Rayo Vallecano",
-        "market_polled_at": "2027-01-02T11:53:58.639617585Z",
-        "quote_count": 10,
-        "source_event_id": "206203842",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Sassuolo Calcio",
-        "event_id": "71945516",
-        "home": "Inter Milano",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
       {
         "away": "Lazio Rome",
         "event_id": "71945514",
         "home": "ACF Fiorentina",
-        "market_polled_at": "2027-01-02T11:53:55.68617516Z",
-        "quote_count": 5,
+        "market_polled_at": "2027-01-02T13:53:58.123303059Z",
+        "quote_count": 0,
         "source_event_id": "205878450",
         "source_site": "com",
-        "status": "CAPTURED"
+        "status": "NO_VERIFIED_GK_QUOTES"
       },
       {
         "away": "Venezia FC",
         "event_id": "71945524",
         "home": "Torino FC",
-        "market_polled_at": "2027-01-02T11:53:55.17230462Z",
-        "quote_count": 4,
+        "market_polled_at": "2027-01-02T13:53:58.112600227Z",
+        "quote_count": 0,
         "source_event_id": "205878448",
         "source_site": "com",
-        "status": "CAPTURED"
+        "status": "NO_VERIFIED_GK_QUOTES"
       },
       {
         "away": "Ipswich Town",
         "event_id": "72221556",
         "home": "Arsenal FC",
-        "quote_count": 0,
+        "market_polled_at": "2027-01-02T13:53:54.718260271Z",
+        "quote_count": 10,
+        "source_event_id": "206464093",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Crystal Palace",
         "event_id": "72221560",
         "home": "Brentford FC",
-        "quote_count": 0,
+        "market_polled_at": "2027-01-02T13:53:54.7302449Z",
+        "quote_count": 11,
+        "source_event_id": "206464096",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Coventry City",
         "event_id": "72221568",
         "home": "Liverpool FC",
-        "quote_count": 0,
+        "market_polled_at": "2027-01-02T13:53:54.828874033Z",
+        "quote_count": 10,
+        "source_event_id": "206464098",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Fulham FC",
         "event_id": "72221572",
         "home": "Nottingham Forest",
-        "quote_count": 0,
+        "market_polled_at": "2027-01-02T13:53:54.854259059Z",
+        "quote_count": 10,
+        "source_event_id": "206464104",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Hull City",
         "event_id": "72221574",
         "home": "Sunderland AFC",
-        "quote_count": 0,
+        "market_polled_at": "2027-01-02T13:53:54.856380021Z",
+        "quote_count": 10,
+        "source_event_id": "206464100",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Valencia CF",
         "event_id": "72478812",
         "home": "Levante UD",
+        "market_polled_at": "2027-01-02T13:53:55.260790045Z",
+        "quote_count": 10,
+        "source_event_id": "206203844",
+        "source_site": "com",
+        "status": "CAPTURED"
+      },
+      {
+        "away": "Sevilla FC",
+        "event_id": "72478824",
+        "home": "Villarreal CF",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -397,25 +392,33 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Sassuolo Calcio",
+        "event_id": "71945516",
+        "home": "Inter Milano",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {
-      "invalid_contract": 3,
-      "ladder_with_invalid_rung": 13
+      "invalid_contract": 4,
+      "ladder_with_invalid_rung": 16
     },
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 8,
+    "market_count": 14,
     "per_match": {
-      "deferred_by_cap": 0,
-      "deferred_outside_window": 17,
+      "deferred_by_cap": 1,
+      "deferred_outside_window": 11,
       "errors": {},
-      "read": 4,
-      "requests": 5,
+      "read": 8,
+      "requests": 9,
       "wrong_fixture": 0
     },
-    "quote_count": 321,
-    "received_at": "2027-01-02T11:54:00.724548+00:00",
-    "requests": 6,
+    "quote_count": 644,
+    "received_at": "2027-01-02T13:54:07.070645+00:00",
+    "requests": 10,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -424,31 +427,10 @@
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 4,
-  "rows_added": 158,
-  "rows_observed": 158,
+  "requests_used": 3,
+  "rows_added": 150,
+  "rows_observed": 150,
   "selected_events": [
-    {
-      "away": "Manchester United",
-      "competition": "England - Premier League",
-      "home": "Brighton & Hove Albion",
-      "id": 72221562,
-      "kickoff_at": "2027-01-02T12:30:00Z"
-    },
-    {
-      "away": "Atletico Madrid",
-      "competition": "Spain - LaLiga",
-      "home": "Rayo Vallecano",
-      "id": 72478818,
-      "kickoff_at": "2027-01-02T13:00:00Z"
-    },
-    {
-      "away": "Sassuolo Calcio",
-      "competition": "Italy - Serie A",
-      "home": "Inter Milano",
-      "id": 71945516,
-      "kickoff_at": "2027-01-03T11:30:00Z"
-    },
     {
       "away": "Lazio Rome",
       "competition": "Italy - Serie A",
@@ -504,6 +486,13 @@
       "home": "Levante UD",
       "id": 72478812,
       "kickoff_at": "2027-01-02T15:15:00Z"
+    },
+    {
+      "away": "Sevilla FC",
+      "competition": "Spain - LaLiga",
+      "home": "Villarreal CF",
+      "id": 72478824,
+      "kickoff_at": "2027-01-03T13:00:00Z"
     },
     {
       "away": "Olympique Marseille",
@@ -574,8 +563,15 @@
       "home": "Espanyol Barcelona",
       "id": 72478810,
       "kickoff_at": "2027-01-02T20:00:00Z"
+    },
+    {
+      "away": "Sassuolo Calcio",
+      "competition": "Italy - Serie A",
+      "home": "Inter Milano",
+      "id": 71945516,
+      "kickoff_at": "2027-01-03T11:30:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 21
+  "three_way_events": 20
 }
