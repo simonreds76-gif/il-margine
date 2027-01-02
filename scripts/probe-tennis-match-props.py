@@ -16,14 +16,19 @@ main = [m for m in board.get('matches') or [] if isinstance(m, dict) and m.get('
 main.sort(key=lambda m: m['kickoff_utc'])
 print('board markets:', board.get('markets'), '| matches', len(board.get('matches') or []), '| tour singles ahead', len(main))
 print('leagues:', dict(Counter(m['league'] for m in main)))
-if main:
-    m = main[0]
-    print('match read: starts in', round((utc(m['kickoff_utc']) - now).total_seconds() / 3600, 1), 'hours,', m['league'])
+atp = [m for m in main if m['league'].startswith('ATP ')]
+main_ids = {str(q.get('match_id')) for q in board.get('quotes') or [] if 'andicap' in str(q.get('group_name'))}
+print('ATP', len(atp), '| start hours', [round((utc(m['kickoff_utc']) - now).total_seconds() / 3600) for m in atp], '| keys', sorted(atp[0]) if atp else None)
+with_line = [m for m in atp if str(m['id']) in main_ids]
+print('ATP with a handicap line', len(with_line))
+for m in ([with_line[0], with_line[-1]] if len(with_line) > 1 else atp[-2:]):
+    print('match read: starts in', round((utc(m['kickoff_utc']) - now).total_seconds() / 3600, 1), 'hours')
     try:
         live = download_response(QUOTES_URL, {'fi': str(m['id']), 'site': 'com'})
     except AccessFailure as error:
-        sys.exit(f'refused: {error.reason} {error.status}')
-    counts = Counter(str(q.get('group_id')) for q in live.get('quotes') or [] if isinstance(q, dict))
-    print('markets word:', live.get('markets'), '| quotes', sum(counts.values()), '| groups', len(counts))
-    for group, names in GROUPS['tennis'].items():
-        print(names[0], '| quotes', counts.get(group, 0), '| status', (live.get('group_status') or {}).get(group))
+        print(f'refused: {error.reason} {error.status}'); continue
+    names = Counter((str(q.get('group_id')), str(q.get('group_name'))) for q in live.get('quotes') or [] if isinstance(q, dict))
+    print('groups:', '; '.join(f'{g} {n} x{c}' for (g, n), c in sorted(names.items())))
+    sample = next((q for q in live.get('quotes') or [] if 'ouble' in str(q.get('group_name')) or 'Ace' in str(q.get('group_name'))), None)
+    if sample:
+        print('keys', sorted(sample), '| shape', {k: v for k, v in sample.items() if k in ('group_name', 'market', 'market_name', 'side', 'selection', 'name', 'handicap', 'line')})
