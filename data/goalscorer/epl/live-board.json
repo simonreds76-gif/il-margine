@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T10:26:17Z",
+  "generated_at": "2027-01-02T11:25:56Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 32984,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 30,
+    "missing_player_history": 28,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -701,7 +701,7 @@
           "flags": []
         },
         {
-          "name": "Costinha",
+          "name": "Olivier Boscagli",
           "status": "plausible",
           "known_team_keys": [
             "brighton"
@@ -728,14 +728,7 @@
           "flags": []
         },
         {
-          "name": "Ibrahim Osman",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Georginio Rutter",
+          "name": "Diego Gómez",
           "status": "plausible",
           "known_team_keys": [
             "brighton"
@@ -744,7 +737,16 @@
           "flags": []
         },
         {
-          "name": "Diego Gómez",
+          "name": "Jack Hinshelwood",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Maxim De Cuyper",
           "status": "plausible",
           "known_team_keys": [
             "brighton"
@@ -771,7 +773,7 @@
           "flags": []
         },
         {
-          "name": "Luke Shaw",
+          "name": "Noussair Mazraoui",
           "status": "plausible",
           "known_team_keys": [
             "manchester united"
@@ -798,7 +800,7 @@
           "flags": []
         },
         {
-          "name": "Noussair Mazraoui",
+          "name": "Diogo Dalot",
           "status": "plausible",
           "known_team_keys": [
             "manchester united"
@@ -825,7 +827,7 @@
           "flags": []
         },
         {
-          "name": "Marcus Rashford",
+          "name": "Bryan Mbeumo",
           "status": "plausible",
           "known_team_keys": [
             "manchester united"
@@ -843,7 +845,7 @@
           "flags": []
         },
         {
-          "name": "Bryan Mbeumo",
+          "name": "Patrick Dorgu",
           "status": "plausible",
           "known_team_keys": [
             "manchester united"
@@ -852,9 +854,11 @@
           "flags": []
         },
         {
-          "name": "Amad Diallo",
-          "status": "untracked",
-          "known_team_keys": [],
+          "name": "Marcus Rashford",
+          "status": "plausible",
+          "known_team_keys": [
+            "manchester united"
+          ],
           "score": 0.0,
           "flags": []
         }
