@@ -42,7 +42,9 @@ class TestMoviOddsAccess(unittest.TestCase):
                 (503,'dummy',{},'MOVIODDS_HTTP_503'),(200,'dummy',{'site':'com','markets':'main'},'MOVIODDS_MAIN_LINES_ONLY')]:
             response=self.request(code,body)
             with self.subTest(expected=expected),patch.dict('os.environ',{'MOVIODDS_API_KEY':key}),patch.object(auth,'windows_credential',return_value=None):
-                events,receipt=prices.capture('tennis',get=Mock(return_value=response),force=True)
+                # Tennis reads the board for its fixtures only, so main lines alone are not a failure there.
+                sport='soccer' if expected=='MOVIODDS_MAIN_LINES_ONLY' else 'tennis'
+                events,receipt=prices.capture(sport,get=Mock(return_value=response),force=True)
                 self.assertEqual(events,[])
                 self.assertEqual((receipt['errors'],receipt['http_status']),([expected],code))
                 self.assertNotIn('dummy',str(receipt))

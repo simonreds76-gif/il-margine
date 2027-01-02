@@ -45,6 +45,11 @@ MAX_AGE = timedelta(minutes=10)
 QUOTES_URL = 'https://moviodds.com/quotes'
 PER_MATCH_WITHIN = timedelta(minutes=160)
 PER_MATCH_RUN_CAP = 8
+# Tennis has its own small share of the same allowance. ATP main tour only: that is what the
+# double-fault record forecasts. Eight seconds apart stays inside the shared calls-a-minute room.
+TENNIS_RUN_CAP = 16
+TENNIS_READ_GAP = 8
+TENNIS_FEW_MARKETS = .85
 
 
 class BoardResponseError(ValueError):
@@ -229,6 +234,71 @@ def per_match_board(sport, targets, now, get=None, groups=None):
     return {'site': 'com', 'markets': 'per_match', 'server_time': listing.get('server_time'), 'matches': matches}, report
 
 
+def main_tour_singles(match, tours='ATP|WTA'):
+    league = str(match.get('league') or '')
+    return bool(re.match(rf'^({tours})\s', league) and not re.search(r'Challenger|ITF|125|Doubles|Qualif', league, re.I)
+                and all(match.get(s) and '/' not in match[s] and ' & ' not in match[s] for s in ('home', 'away'))
+                and key(match['home']) != key(match['away']))
+
+
+def tennis_match_board(targets, now, get=None, *, done=(), days_ahead=3, cap=TENNIS_RUN_CAP, pause=None, clock=None):
+    """One board read for the fixtures, then one read per ATP singles match that has no saved prices yet.
+
+    done: (pair of player keys, start date) of matches already saved; a start moved by up to three days is the same match.
+    Same shape as the old board, so normalize() applies unchanged. Nothing read is lost when a later read fails.
+    """
+    clock, pause = clock or (lambda: datetime.now(timezone.utc)), pause or time.sleep
+    listing = download_response(URL, {'sport': 'tennis', 'site': 'com', 'links': '1'}, get, allow_main=True)
+    if not fresh(listing.get('server_time'), clock(), timedelta(minutes=2)) or not isinstance(listing.get('matches'), list):
+        raise ValueError('Missing or stale MoviOdds fixture list')
+    report = {'requests': 1, 'read': 0, 'already_saved': 0, 'few_markets': 0, 'deferred_by_cap': 0, 'held_by_allowance': 0, 'wrong_fixture': 0, 'errors': {}}
+    todo, most = [], {}
+    for m in listing['matches']:
+        if not isinstance(m, dict) or m.get('sport') != 'tennis' or m.get('in_play') is not False or not main_tour_singles(m, 'ATP'):
+            continue
+        start = utc(m.get('kickoff_utc'))
+        if not start or not now < start <= now+timedelta(days=days_ahead):
+            continue
+        most[m['league']] = max(most.get(m['league'], 0), m.get('market_count') or 0)
+        pair = frozenset({key(m['home']), key(m['away'])})
+        if any(pair == saved and abs((start.date()-day).days) <= 3 for saved, day in done):
+            report['already_saved'] += 1
+            continue
+        todo.append(m)
+    # Qualifiers are in the same league name with about 31 markets against 43, and no player counts.
+    worth = [m for m in todo if not m.get('market_count') or m['market_count'] >= TENNIS_FEW_MARKETS*most[m['league']]]
+    report['few_markets'], todo = len(todo)-len(worth), sorted(worth, key=lambda m: utc(m['kickoff_utc']))
+    report['deferred_by_cap'] = max(0, len(todo)-cap)
+    matches = []
+    for m in todo[:cap]:
+        fixture = str(m['id'])
+        pause(TENNIS_READ_GAP)
+        try:
+            live = download_response(QUOTES_URL, {'fi': fixture, 'site': 'com'}, get)
+        except AccessFailure as error:
+            report['errors'][error.reason] = report['errors'].get(error.reason, 0)+1
+        except (requests.RequestException, ValueError, TypeError) as error:
+            report['errors'][type(error).__name__] = report['errors'].get(type(error).__name__, 0)+1
+        except RuntimeError as error:
+            if not hasattr(error, 'deferred_by_budget'):
+                raise
+            report['held_by_allowance'] = len(todo[:cap])-report['read']-report['wrong_fixture']-sum(report['errors'].values())
+            break
+        else:
+            if live.get('site') != 'com' or str(live.get('fixture')) != fixture:
+                report['wrong_fixture'] += 1
+            else:
+                report['read'] += 1
+                match = {k: v for k, v in m.items() if k not in ('quotes', 'group_status')}
+                match.update(group_status={g: s for g, s in (live.get('group_status') or {}).items() if g in GROUPS['tennis']},
+                             quotes=[q for q in live.get('quotes') or [] if isinstance(q, dict) and str(q.get('group_id')) in GROUPS['tennis']],
+                             read_at=clock().isoformat())
+                matches.append(match)
+        report['requests'] += 1
+    # The list was checked above. Spaced reads take minutes, and each market still has its own poll time.
+    return {'site': 'com', 'markets': 'per_match', 'server_time': clock().isoformat(), 'matches': matches}, report
+
+
 def attach_match_proofs(data, targets, now):
     """Bind each keeper ladder read on the per-match route to its own proof.
 
@@ -303,9 +373,7 @@ def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
             event = copy.deepcopy(matched[0])
         else:
             league = str(m.get('league') or '')
-            if (not re.match(r'^(ATP|WTA)\s', league) or re.search(r'Challenger|ITF|125|Doubles|Qualif', league, re.I)
-                    or any(not m.get(s) or '/' in m[s] or ' & ' in m[s] for s in ('home', 'away'))
-                    or key(m['home']) == key(m['away'])):
+            if not main_tour_singles(m):
                 skipped['unsupported_tennis_fixture'] += 1
                 continue
             # Prefer the existing discovery's fixture ID and tournament metadata.
@@ -512,7 +580,7 @@ def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
     return output, dict(skipped)
 
 
-def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=False, site='com', verify_goalkeepers=False):
+def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=False, site='com', verify_goalkeepers=False, done=()):
     receipt = {'source': 'moviodds_bet365', 'source_site': site or 'com.au',
                'status': 'DISABLED', 'requests': 0, 'market_count': 0, 'errors': []}
     if not force and not enabled(sport):
@@ -521,7 +589,19 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
     try:
         receipt['requests'] = 1
         try:
-            data = download(sport, get, site=site)
+            if sport == 'tennis' and site == 'com':
+                stage = 'per_match_read'
+                data, report = tennis_match_board(targets, datetime.now(timezone.utc), get, done=done, days_ahead=days_ahead)
+                receipt.update(route='per_match', per_match=report, requests=report['requests'])
+                if not data['matches'] and not any(report[k] for k in ('read', 'wrong_fixture', 'errors')):
+                    receipt.update(status='HELD_BY_ALLOWANCE' if report['held_by_allowance'] else 'NO_MATCH_TO_READ',
+                                   errors=['MOVIODDS_ALLOWANCE'] if report['held_by_allowance'] else [],
+                                   received_at=datetime.now(timezone.utc).isoformat())
+                    return [], receipt
+                if report['errors'] and not report['read']:
+                    raise AccessFailure(sorted(report['errors'])[0], None)
+            else:
+                data = download(sport, get, site=site)
         except AccessFailure as error:
             if error.reason != 'MOVIODDS_MAIN_LINES_ONLY' or sport != 'soccer' or site != 'com' or not targets:
                 raise
@@ -535,7 +615,7 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
         raw_data=data
         verification=None
         live_responses={}
-        if data.get('markets') == 'per_match':
+        if data.get('markets') == 'per_match' and sport == 'soccer':
             receipt['goalkeeper_match_checks'] = attach_match_proofs(data, targets, datetime.now(timezone.utc))
         elif sport == 'soccer' and MOVIODDS_GK_HOLD and verify_goalkeepers:
             from moviodds_gk_verification import verify_board
@@ -594,6 +674,12 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
     except BoardResponseError as error:
         receipt.update(status='SOURCE_FAILED', errors=['ValueError'])
         record_failure(receipt, stage, error.reason, error.http_status)
+        return [], receipt
+    except RuntimeError as error:
+        # The shared allowance refused the fixture read. Football keeps its own handling.
+        if sport != 'tennis' or not hasattr(error, 'deferred_by_budget'):
+            raise
+        receipt.update(status='HELD_BY_ALLOWANCE', errors=['MOVIODDS_ALLOWANCE'], requests=0, received_at=datetime.now(timezone.utc).isoformat())
         return [], receipt
     except (requests.RequestException, OSError, ValueError, TypeError, KeyError, AttributeError) as error:
         reason = type(error).__name__

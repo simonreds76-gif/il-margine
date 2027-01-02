@@ -869,6 +869,22 @@ def capture_api(api_key, args):
     return events, payload
 
 
+def saved_matches(folder: Path, now: datetime) -> set[tuple[frozenset[str], Any]]:
+    """Matches whose Bet365 double faults are already saved: (both player keys, start date). One early read a match is enough."""
+    from moviodds_prices import key, utc
+    done = set()
+    for month in {now.strftime("%Y-%m"), (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")}:
+        path = Path(folder) / f"bet365-lines-history-{month}.csv"
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                start = utc(row.get("match_start_utc"))
+                if row.get("bookmaker") == "Bet365" and row.get("market") == "double_faults" and start and abs(start - now) <= timedelta(days=7):
+                    done.add((frozenset({key(row.get("player")), key(row.get("opponent"))}), start.date()))
+    return done
+
+
 def run_capture_observers(args, raw_out, direct_receipt, out):
     if not args.dry_run:
         # Reuse saved raw offers for BP research; no extra requests or betting signals.
@@ -923,7 +939,7 @@ def main() -> None:
     api_receipt["captured_at"] = datetime.now(timezone.utc).isoformat()
     payload.extend(direct)
     from moviodds_prices import capture as capture_moviodds
-    moviodds, moviodds_receipt = capture_moviodds("tennis", targets=events, days_ahead=args.days_ahead)
+    moviodds, moviodds_receipt = capture_moviodds("tennis", targets=events, days_ahead=args.days_ahead, done=saved_matches(OUT_DIR, now))
     payload.extend(moviodds)
     print("MoviOdds Bet365: " + json.dumps(moviodds_receipt))
     print(f"Grosvenor direct: {direct_receipt.get('market_count', 0)} markets; "
