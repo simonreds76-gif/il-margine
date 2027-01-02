@@ -62,7 +62,7 @@ def main(argv=None, clock=None):
     saved = scrape.saved_rows(args.inbox, now)
     data, report = movi.tennis_match_board([], now, listing=board, late=late_test(saved, now), early=now.astimezone(movi.UK).hour in EARLY_HOURS,
                                            done=movi.saved_matches(saved, now), clock=clock)
-    events, skipped = movi.normalize(data, 'tennis', clock())
+    events, skipped = movi.normalize(data, 'tennis', clock(), match_ladder=True)
     rows = scrape.dedupe_snapshot_rows([row for event in events for market in event['bookmakers']['Bet365'] for row in scrape.extract_rows(event, 'Bet365', market)])
     args.inbox.mkdir(parents=True, exist_ok=True)
     added = scrape.append_history_rows(history, rows) if rows else 0

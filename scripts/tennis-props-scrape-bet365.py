@@ -470,6 +470,7 @@ def extract_rows(event: dict[str, Any], bookmaker: str, market: dict[str, Any], 
             and "total" in market_text
             and not is_team_count_total
         )
+        or market_name == "Match Double Faults" and market.get("source") == "moviodds_bet365"
         or market_key in {"match_breaks", "match_break_points"}
     ) and len(real_players) == 2
     output_market = (

@@ -135,5 +135,41 @@ class Reads(unittest.TestCase):
             self.assertEqual(r.main(['--board', str(self.root/'board'), '--inbox', str(self.inbox)], clock=lambda: now), 1)
 
 
+class MatchLadder(unittest.TestCase):
+    """"Match N+" in the Double Fault Totals group: both players' double faults together, over prices only."""
+
+    def setUp(self):
+        raw = json.loads((SCRIPTS/'tests/fixtures/moviodds-prices.json').read_text())['tennis']
+        self.data, self.now = raw, m.utc(raw['server_time'])+timedelta(seconds=5)
+        self.game = raw['matches'][0]
+
+    def rows(self, **options):
+        events, _ = m.normalize(self.data, 'tennis', self.now, **options)
+        scrape = r.scraper()
+        return [x for e in events for market in e['bookmakers']['Bet365'] for x in scrape.extract_rows(e, 'Bet365', market)]
+
+    def test_rows_carry_their_own_name_and_an_over_price_only(self):
+        ladder = [x for x in self.rows(match_ladder=True) if x['market'] == 'match_double_faults']
+        quoted = {float(q['line'].rstrip('+'))-.5: q['odds_dec'] for q in self.game['quotes'] if q['group_id'] == '130443' and q['side'] == 'Match'}
+        self.assertEqual({float(x['line']): round(float(x['over_odds']), 3) for x in ladder}, {k: round(v, 3) for k, v in quoted.items()})
+        self.assertEqual({(x['raw_market_name'], x['under_odds'], x['player'], x['opponent'], x['tour']) for x in ladder},
+                         {('Match Double Faults', '', self.game['home'], self.game['away'], 'ATP')})
+
+    def test_players_rows_do_not_change_and_match_aces_stay_out(self):
+        names = lambda rows: sorted((x['raw_market_name'], x['player'], x['line'], x['over_odds']) for x in rows if x['raw_market_name'] != 'Match Double Faults')
+        self.assertEqual(names(self.rows(match_ladder=True)), names(self.rows()))
+        self.assertFalse([x for x in self.rows(match_ladder=True) if x['market'] == 'match_aces'])
+
+    def test_other_jobs_never_see_it(self):
+        self.assertFalse([x for x in self.rows() if x['market'] == 'match_double_faults'])
+
+
+class HourlyJobSavesTheLadder(Reads):
+    def test_saved_by_the_hourly_job(self):
+        now = at('2027-01-11T11:17:00')
+        self.go(now, at('2027-01-12T12:00:00'))
+        self.assertTrue([x for x in self.rows(now) if x['raw_market_name'] == 'Match Double Faults'])
+
+
 if __name__ == '__main__':
     unittest.main()
