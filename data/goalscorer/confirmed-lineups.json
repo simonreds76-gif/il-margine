@@ -276,10 +276,10 @@
         "Álex Jiménez",
         "Marco Brescianini",
         "Nicolò Fagioli",
-        "Wilfried Gnonto",
-        "Cher Ndour",
         "Arthur Atta",
-        "Mateo Pellegrino"
+        "Wilfried Gnonto",
+        "Mateo Pellegrino",
+        "Alieu Njie"
       ],
       "away_players": [
         "Christos Mandas",
@@ -287,9 +287,9 @@
         "Diogo Leite",
         "Oliver Provstgaard",
         "Nuno Tavares",
-        "Davide Frattesi",
-        "Reda Belahyane",
         "Kenneth Taylor",
+        "Reda Belahyane",
+        "Davide Frattesi",
         "Gustav Isaksen",
         "Tijjani Noslin",
         "Mattia Zaccagni"
@@ -365,26 +365,6 @@
           "lineup_player_key": "ab7e837b43080c869c934133"
         },
         {
-          "name": "Wilfried Gnonto",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "901e769f9543e83353715b27"
-        },
-        {
-          "name": "Cher Ndour",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "5a42c669f2153907fc00674e"
-        },
-        {
           "name": "Arthur Atta",
           "line_index": -1,
           "line_size": 0,
@@ -395,6 +375,16 @@
           "lineup_player_key": "10d824e2b24145d1a2fe2bba"
         },
         {
+          "name": "Wilfried Gnonto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "901e769f9543e83353715b27"
+        },
+        {
           "name": "Mateo Pellegrino",
           "line_index": -1,
           "line_size": 0,
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "7472f91addd2de500501815e"
+        },
+        {
+          "name": "Alieu Njie",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3bd5a33751ad80641f50d2cf"
         }
       ],
       "away_starters": [
@@ -456,14 +456,14 @@
           "lineup_player_key": "b9d48568d2bb3692133d92ca"
         },
         {
-          "name": "Davide Frattesi",
+          "name": "Kenneth Taylor",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "0604df169b72f22c1157a314"
+          "lineup_player_key": "31cc06a7d1bda720f4bbd02c"
         },
         {
           "name": "Reda Belahyane",
@@ -476,14 +476,14 @@
           "lineup_player_key": "c3d60f78d92752fb32a1964b"
         },
         {
-          "name": "Kenneth Taylor",
+          "name": "Davide Frattesi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "31cc06a7d1bda720f4bbd02c"
+          "lineup_player_key": "0604df169b72f22c1157a314"
         },
         {
           "name": "Gustav Isaksen",
@@ -523,15 +523,15 @@
       "kickoff_utc": "2027-01-02T14:00:00+00:00",
       "home_team": "Fiorentina",
       "away_team": "Lazio",
-      "observed_at": "2027-01-02T13:24:22.534151+00:00",
-      "changed_at": "2027-01-02T13:24:22.534151+00:00",
+      "observed_at": "2027-01-02T13:26:03.948856+00:00",
+      "changed_at": "2027-01-02T13:26:03.948856+00:00",
       "home_formation": "",
       "away_formation": "",
       "feed_formations": {
         "fixture_id": "m-469dd01ed162c35c5cced1df",
         "kickoff_utc": "2027-01-02T14:00:00+00:00",
-        "lineup_fingerprint": "d48fd441cd840049bd37",
-        "home": "4-2-3-1",
+        "lineup_fingerprint": "7f67a5315be431382adf",
+        "home": "4-3-3",
         "away": "4-3-3"
       }
     },
@@ -1069,29 +1069,29 @@
       "away_status": "Confirmed Lineup",
       "home_players": [
         "Lucas Perri",
+        "Nathan Patterson",
         "Pietro Comuzzo",
         "Saúl Coco",
         "Gvidas Gineitis",
-        "Nathan Patterson",
-        "Nikola Vlašić",
-        "Daniel Bragança",
         "Cesare Casadei",
+        "Emirhan İlkhan",
+        "Daniel Bragança",
         "Alessio Cacciamani",
-        "Che Adams",
-        "Giovanni Simeone"
+        "Pietro Pellegri",
+        "Che Adams"
       ],
       "away_players": [
         "Filip Stanković",
+        "Redouane Halhal",
         "Matías Moreno",
         "Armel Bella-Kotchap",
-        "Redouane Halhal",
         "Antoine Hainaut",
-        "Simon Sohm",
-        "Gianluca Busio",
         "Toma Bašić",
-        "Ridgeciano Haps",
-        "John Yeboah",
-        "Akor Adams"
+        "Matteo Dagasso",
+        "Kike Pérez",
+        "Pasquale Mazzocchi",
+        "Akor Adams",
+        "John Yeboah"
       ],
       "home_starters": [
         {
@@ -1102,6 +1102,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Nathan Patterson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac905b751f5f8190096423a5"
         },
         {
           "name": "Pietro Comuzzo",
@@ -1134,24 +1144,24 @@
           "lineup_player_key": "1eadba3f27442e3c4b3633a7"
         },
         {
-          "name": "Nathan Patterson",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ac905b751f5f8190096423a5"
-        },
-        {
-          "name": "Nikola Vlašić",
+          "name": "Cesare Casadei",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b98aa4fa547affc59e6d7185"
+          "lineup_player_key": "a3ed8f8fa03fe28f4342830c"
+        },
+        {
+          "name": "Emirhan İlkhan",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8c64b79e5cfa9bb1e1e3edef"
         },
         {
           "name": "Daniel Bragança",
@@ -1164,16 +1174,6 @@
           "lineup_player_key": "5b6af528d59be6e400f3742e"
         },
         {
-          "name": "Cesare Casadei",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a3ed8f8fa03fe28f4342830c"
-        },
-        {
           "name": "Alessio Cacciamani",
           "line_index": -1,
           "line_size": 0,
@@ -1184,6 +1184,16 @@
           "lineup_player_key": "f8dbecbe3694642769e12f05"
         },
         {
+          "name": "Pietro Pellegri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "30e4c74ba4c9c2a21d91545e"
+        },
+        {
           "name": "Che Adams",
           "line_index": -1,
           "line_size": 0,
@@ -1192,16 +1202,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "046cdd7f61595a024a5e783c"
-        },
-        {
-          "name": "Giovanni Simeone",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "96b08b9b13102a5af50189ca"
         }
       ],
       "away_starters": [
@@ -1213,6 +1213,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Redouane Halhal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "326dba521c3bb43b81ece1c5"
         },
         {
           "name": "Matías Moreno",
@@ -1235,16 +1245,6 @@
           "lineup_player_key": "16a34bafaad5e3495e86ff0b"
         },
         {
-          "name": "Redouane Halhal",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "326dba521c3bb43b81ece1c5"
-        },
-        {
           "name": "Antoine Hainaut",
           "line_index": -1,
           "line_size": 0,
@@ -1253,26 +1253,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "c5e1b1024c508ce8484a63ea"
-        },
-        {
-          "name": "Simon Sohm",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "62c46a0db918b0ade3377f8a"
-        },
-        {
-          "name": "Gianluca Busio",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "0d437667ceb587be9c29fd6b"
         },
         {
           "name": "Toma Bašić",
@@ -1285,24 +1265,34 @@
           "lineup_player_key": "aee77bf0111e56d8334207f8"
         },
         {
-          "name": "Ridgeciano Haps",
+          "name": "Matteo Dagasso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "444d7770323f23425d280861"
+          "lineup_player_key": "4219fada25c74d92b42d6c21"
         },
         {
-          "name": "John Yeboah",
+          "name": "Kike Pérez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c846926b64dd70b0f9bf585a"
+          "lineup_player_key": "556d27b37e6415a0c310c0fe"
+        },
+        {
+          "name": "Pasquale Mazzocchi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "00b4163259bc3a5fdc0efee5"
         },
         {
           "name": "Akor Adams",
@@ -1313,6 +1303,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9d30d7f5fd21a0833fc1d622"
+        },
+        {
+          "name": "John Yeboah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c846926b64dd70b0f9bf585a"
         }
       ],
       "home_subs": [],
@@ -1322,14 +1322,14 @@
       "kickoff_utc": "2027-01-02T14:00:00+00:00",
       "home_team": "Torino",
       "away_team": "Venezia",
-      "observed_at": "2027-01-02T13:24:22.534151+00:00",
-      "changed_at": "2027-01-02T13:24:22.534151+00:00",
+      "observed_at": "2027-01-02T13:26:03.948856+00:00",
+      "changed_at": "2027-01-02T13:26:03.948856+00:00",
       "home_formation": "",
       "away_formation": "",
       "feed_formations": {
         "fixture_id": "m-420cc67d30b446f8a2e47363",
         "kickoff_utc": "2027-01-02T14:00:00+00:00",
-        "lineup_fingerprint": "c15a3004bef7d76a2319",
+        "lineup_fingerprint": "f58a822a28d3db94581b",
         "home": "3-5-2",
         "away": "3-5-2"
       }
