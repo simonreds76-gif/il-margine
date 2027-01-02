@@ -1,34 +1,28 @@
-"""One-off: does the per-match read still carry Bet365's tennis aces and double faults? Two reads at most. Prints counts only."""
-import sys
+"""One-off: run the new tennis read on three matches and print counts only, never a price."""
+import json, sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from moviodds_auth import AccessFailure
-from moviodds_prices import GROUPS, QUOTES_URL, URL, download_response, utc
-
-now = datetime.now(timezone.utc)
-board = download_response(URL, {'sport': 'tennis', 'site': 'com'}, allow_main=True)
-main = [m for m in board.get('matches') or [] if isinstance(m, dict) and m.get('sport') == 'tennis' and m.get('in_play') is False
-        and str(m.get('league') or '').startswith(('ATP ', 'WTA ')) and 'Qualif' not in str(m.get('league')) and '/' not in str(m.get('home'))
-        and (utc(m.get('kickoff_utc')) or now) > now]
-main.sort(key=lambda m: m['kickoff_utc'])
-print('board markets:', board.get('markets'), '| matches', len(board.get('matches') or []), '| tour singles ahead', len(main))
-print('leagues:', dict(Counter(m['league'] for m in main)))
-atp = [m for m in main if m['league'].startswith('ATP ')]
-main_ids = {str(q.get('match_id')) for q in board.get('quotes') or [] if 'andicap' in str(q.get('group_name'))}
-print('ATP', len(atp), '| start hours', [round((utc(m['kickoff_utc']) - now).total_seconds() / 3600) for m in atp], '| keys', sorted(atp[0]) if atp else None)
-with_line = [m for m in atp if str(m['id']) in main_ids]
-print('ATP with a handicap line', len(with_line))
-for m in ([with_line[0], with_line[-1]] if len(with_line) > 1 else atp[-2:]):
-    print('match read: starts in', round((utc(m['kickoff_utc']) - now).total_seconds() / 3600, 1), 'hours')
-    try:
-        live = download_response(QUOTES_URL, {'fi': str(m['id']), 'site': 'com'})
-    except AccessFailure as error:
-        print(f'refused: {error.reason} {error.status}'); continue
-    names = Counter((str(q.get('group_id')), str(q.get('group_name'))) for q in live.get('quotes') or [] if isinstance(q, dict))
-    print('groups:', '; '.join(f'{g} {n} x{c}' for (g, n), c in sorted(names.items())))
-    sample = next((q for q in live.get('quotes') or [] if 'ouble' in str(q.get('group_name')) or 'Ace' in str(q.get('group_name'))), None)
-    if sample:
-        print('keys', sorted(sample), '| shape', {k: v for k, v in sample.items() if k in ('group_name', 'market', 'market_name', 'side', 'selection', 'name', 'handicap', 'line')})
+import importlib.util
+import moviodds_prices as m
+spec = importlib.util.spec_from_file_location('scrape', Path(__file__).with_name('tennis-props-scrape-bet365.py'))
+scrape = importlib.util.module_from_spec(spec); spec.loader.exec_module(scrape)
+original, kept = m.download_response, {}
+def read(url, params, get=None, *, allow_main=False):
+    data = original(url, params, get, allow_main=allow_main)
+    if url == m.URL:
+        atp = sorted((x for x in data['matches'] if x.get('sport') == 'tennis' and m.main_tour_singles(x, 'ATP') and not x.get('in_play')), key=lambda x: x['kickoff_utc'])
+        print('market_count by start:', [(x['kickoff_utc'][5:16], x.get('market_count')) for x in atp])
+        ahead = [x for x in atp if m.utc(x['kickoff_utc']) > datetime.now(timezone.utc)]
+        data['matches'] = [ahead[0], ahead[len(ahead)//2], ahead[-1]]
+    else:
+        q = [x for x in data.get('quotes') or [] if str(x.get('group_id')) in m.GROUPS['tennis']]
+        print('fixture read: groups', dict(Counter(str(x['group_name']) for x in q)), '| keys', sorted(q[0]) if q else None, '| server_time' in data)
+    return data
+m.download_response = read
+events, receipt = m.capture('tennis', force=True)
+print(json.dumps(receipt))
+for e in events:
+    rows = [r for k in e['bookmakers']['Bet365'] for r in scrape.extract_rows(e, 'Bet365', k)]
+    print('rows', dict(Counter((r['tour'], r['market'], r['raw_market_name'], r['player'] == '').__str__() for r in rows)), '| starts', e['date'], '| id', str(e['id'])[:7])
