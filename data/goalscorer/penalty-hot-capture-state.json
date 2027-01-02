@@ -465,9 +465,14 @@
     "2604738122617662945": "2027-01-01",
     "5474109260749992910": "2027-01-01"
   },
-  "updated_at": "2027-01-02T12:55:22.253467+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2027-01-02T13:25:23.949629+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "7690084242830907123",
+      "reason": "No verified penalty source for Genoa at Cagliari"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20573,7 +20578,7 @@
         "status": {
           "utcTime": "2027-01-02T11:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -20581,7 +20586,13 @@
       "report_key": "7690084242830907123",
       "state": "pending",
       "first_seen": "2027-01-02T00:05:37.700595+00:00",
-      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+      "pending_since": "2027-01-02T00:05:37.700595+00:00",
+      "last_attempt": "2027-01-02T13:25:23.949629+00:00",
+      "attempts": 1,
+      "proof_version": 5,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Genoa at Cagliari",
+      "next_attempt": "2027-01-02T14:25:23.949629+00:00"
     },
     "148658339054608223": {
       "league": "serie-a",
@@ -20884,7 +20895,7 @@
         },
         "status": {
           "utcTime": "2027-01-02T13:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -22134,7 +22145,7 @@
     },
     "20261230": {
       "ok": true,
-      "checked_at": "2027-01-02T07:10:38.521829+00:00",
+      "checked_at": "2027-01-02T13:25:23.949629+00:00",
       "expected": 7,
       "match_ids": [
         "10469213646701323323",
@@ -22156,7 +22167,7 @@
     },
     "20270101": {
       "ok": true,
-      "checked_at": "2027-01-02T12:55:22.253467+00:00",
+      "checked_at": "2027-01-02T13:25:23.949629+00:00",
       "expected": 1,
       "match_ids": [
         "5474109260749992910"
@@ -22165,7 +22176,7 @@
     },
     "20270102": {
       "ok": true,
-      "checked_at": "2027-01-02T12:55:22.253467+00:00",
+      "checked_at": "2027-01-02T13:25:23.949629+00:00",
       "expected": 21,
       "match_ids": [
         "1129164103929676337",
