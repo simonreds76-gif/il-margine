@@ -793,9 +793,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Bart Verbruggen",
         "Ferdi Kadıoğlu",
@@ -1051,10 +1051,17 @@
       "kickoff_utc": "2027-01-02T12:30:00+00:00",
       "home_team": "Brighton & Hove Albion",
       "away_team": "Manchester United",
-      "observed_at": "2027-01-02T11:25:55.444885+00:00",
-      "changed_at": "2027-01-02T11:25:55.444885+00:00",
+      "observed_at": "2027-01-02T11:56:16.358148+00:00",
+      "changed_at": "2027-01-02T11:56:16.358148+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-8b3a005ee118e71f75c32d37",
+        "kickoff_utc": "2027-01-02T12:30:00+00:00",
+        "lineup_fingerprint": "3536589d8eddf209d932",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
