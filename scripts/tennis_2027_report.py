@@ -16,7 +16,7 @@ What it reads
           older settled rows are kept, so the price download and the memory stay small. The registered review itself is
           still run in full by hand. H2's games handicaps are two readings that are never added together: Bet365's first
           line (the main one, from a small copy of the men's saved price files) and the sharp book's line.
-  W1, T1  the women's part, tennis_2027_women.py: every bet at the first Bet365 odds. Their registered test is not run here.
+  W1, T1  the women's part, tennis_2027_women.py: every bet at the first Bet365 odds with a forecast. Their registered test is not run here.
 A model that cannot be scored keeps its last saved figures and shows the problem. The others go on.
 """
 import argparse, csv, gzip, hashlib, importlib.util, io, json, math, os, shutil, subprocess, sys, tempfile, urllib.request

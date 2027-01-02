@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The women's part of the private 2027 report: every paper bet of W1 and T1 at the first Bet365 odds we saved.
+"""The women's part of the private 2027 report: every paper bet of W1 and T1 at the first Bet365 odds we saved
+for which we had a forecast. A match listed before its forecast is shown at the next odds read that has one.
 
 Display only. The registered forward test has its own count, its own quotes and its own look dates; none of that is run here
 and no verdict is read. The bets come from the private scorer, unchanged and pinned by hash. Pinnacle is not read at all.
@@ -23,7 +24,7 @@ BOOK = 'Bet365'
 
 # The private files this step runs or reads, by sha256. A changed or missing file stops the women's part.
 PINS = {
-    'wf1_score_w.py': '75bbb8fb16ef11ec31df411054ac4c397566bf677df1469a789c5d9a63ae4685',
+    'wf1_score_w.py': '9d01a04b02f0d4487576f6b1f1a996e541cf1858dc2c4b5467c2024a3c8e9441',
     'timed_w.py': 'ce1c862baea0645340ebe6f6e4676ae2cfab9a5d43ed424187302a8023caf49b',
     'h2lib.py': 'b76e136f56077164c7fb509311a2e1010649a1f6f3a094b6d66ad23d7a426fa3',
     'tennis_math.py': '5fc379241d1f98149ec5a3142549b011b8bd0f60c95dc41bcbae4311113e931d',
@@ -53,10 +54,13 @@ def check_code(code, pins=None):
 
 
 def ledger_rows(lines, names):
-    """The model's bets at the first Bet365 listing, as plain rows that can be saved."""
+    """The model's bets at the first Bet365 odds with a forecast, as plain rows that can be saved.
+
+    No Pinnacle is passed to the scorer here, so its BOTH line is that moment: the first listing, or, when the match
+    was listed before its forecast, the first later read with a usable price and a forecast."""
     out = []
     for e in lines:
-        if e['moment'] != 'OPEN' or e['bookmaker'] != BOOK or e['status'] != 'ok' or not e['side_model']:
+        if e['moment'] != 'BOTH' or e['bookmaker'] != BOOK or e['status'] != 'ok' or not e['side_model']:
             continue
         a, line, profit = e['side_model'] == 'A', e['line'], e['pnl_model']
         out.append({'market': e['market'], 'tour': e['tour'], 'tour_id': int(e['tour_id']), 'tournament': e['tournament'], 'kickoff': str(e['kickoff']), 'p1_id': int(e['lo']), 'p2_id': int(e['hi']),
