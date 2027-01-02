@@ -6,6 +6,8 @@ run-name: Tennis soft-book capture / ${{ github.event_name }}
 # singles, saved privately with capture time, the book's price time and the start time.
 # Runs through the shared provider meter as research, after GK saves and scorer calls.
 # No model, alert, price or record reads these files live.
+# The same board also says which ATP matches need their Bet365 double faults read: one call a match, early
+# (after our forecast) and late (25 to 85 minutes before the start). Those go to the site branch, like the props job's.
 # GitHub's own timer drops many runs (16 Dec: 08:15 never started). The 15-minute tennis
 # clock starts the Pinnacle capture, and this job starts when that run ends, skipped ticks
 # included, so the newest Pinnacle price is a minute or two old at each read. It captures only
@@ -29,7 +31,9 @@ jobs:
   capture:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
+    permissions:
+      contents: write
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -38,7 +42,9 @@ jobs:
           ref: golden-with-speed-insights
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /scripts/
+          sparse-checkout: |
+            /scripts/
+            /data/tennis-props/inbox/bet365-lines-history-*.csv
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -94,6 +100,39 @@ jobs:
           done
           echo "::error::Could not save private snapshots"
           exit 1
+      - name: Read Bet365 double faults match by match
+        id: props
+        if: steps.capture.outputs.files != '0'
+        env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/tennis_match_props_reads.py --board "$RUNNER_TEMP/softbook" --inbox data/tennis-props/inbox || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Save double faults prices
+        if: steps.capture.outputs.files != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          compgen -G 'data/tennis-props/inbox/bet365-lines-history-*-matches.csv' >/dev/null || { echo "No match prices yet."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f data/tennis-props/inbox/bet365-lines-history-*-matches.csv
+          if git diff --cached --quiet; then echo "No new match prices."; exit 0; fi
+          git commit --quiet -m "chore: tennis match props odds"
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase origin golden-with-speed-insights && git push --quiet origin HEAD:golden-with-speed-insights; then echo "Saved match prices."; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not save match prices"
+          exit 1
       - name: Surface a source failure after saving what worked
-        if: steps.capture.outputs.status != '0'
+        if: steps.capture.outputs.status != '0' || (steps.props.outputs.status || '0') != '0'
         run: exit 1

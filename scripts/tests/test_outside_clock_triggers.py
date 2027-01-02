@@ -224,5 +224,33 @@ class OutsideClock(unittest.TestCase):
         self.assertEqual([step["name"] for step in steps if "OPS_ALERT_TELEGRAM_BOT_TOKEN" in step.get("env", {})], [panel["name"]])
 
 
+class TennisMatchPropReads(unittest.TestCase):
+    """Bet365 double faults come one match at a time, from the board the hourly tennis read has just saved."""
+
+    def setUp(self):
+        _, jobs = load("tennis-softbook-capture.yml")
+        self.job = jobs["capture"]
+        self.steps = {step.get("name"): step for step in self.job["steps"]}
+        self.names = [step.get("name") for step in self.job["steps"]]
+
+    def test_matches_are_read_after_the_board_is_saved_and_through_the_meter(self):
+        read = self.steps["Read Bet365 double faults match by match"]
+        self.assertGreater(self.names.index("Read Bet365 double faults match by match"), self.names.index("Save soft-book prices privately"))
+        self.assertIn("steps.capture.outputs.files != '0'", read["if"])
+        self.assertIn('"$PROVIDER_ALLOWANCE_RUN" scripts/tennis_match_props_reads.py', read["run"])
+        self.assertNotIn("ODDS_API_KEY", read["env"])
+
+    def test_only_the_new_history_file_is_saved_to_the_site_branch(self):
+        save = self.steps["Save double faults prices"]
+        self.assertIn("git add -f data/tennis-props/inbox/bet365-lines-history-*-matches.csv", save["run"])
+        self.assertEqual(save["run"].count("git add"), 1)
+        self.assertEqual(self.job["permissions"], {"contents": "write"})
+        checkout = next(step for step in self.job["steps"] if (step.get("with") or {}).get("ref") == "golden-with-speed-insights")
+        self.assertIn("/data/tennis-props/inbox/bet365-lines-history-*.csv", checkout["with"]["sparse-checkout"])
+
+    def test_a_props_failure_is_surfaced_last(self):
+        self.assertEqual(self.names[-1], "Surface a source failure after saving what worked")
+        self.assertIn("steps.props.outputs.status", self.job["steps"][-1]["if"])
+
 if __name__ == "__main__":
     unittest.main()
