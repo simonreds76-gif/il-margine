@@ -121,6 +121,41 @@ class ProviderBudgetTests(unittest.TestCase):
         self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["tiers"], {"board": 1})
         self.assertEqual(self.store.read("provider-budget-odds-api-io-2026-12-12")["tiers"], {"research": 1})
 
+    def test_tennis_player_price_reads_have_their_own_strict_share(self):
+        """2 Jan 2027: Bet365 double faults and aces come one match at a time. They take at most 20 calls a day out of the
+        scorer share (at most 22 of 72 used in December) and never one of football's 16 calls outside the shares."""
+        policy, done = policy_for("moviodds"), {"props": 0, "board": 0, "research": 0}
+        self.assertEqual((policy.props, policy.board, policy.scorer, policy.daily), (20, 24, 72, 160))
+        for minute in range(24 * 60):
+            self.clock = datetime(2027, 1, 2, minute // 60, minute % 60, tzinfo=timezone.utc)
+            for tier, asks in (("props", minute % 5 == 0), ("board", minute % 60 == 15), ("research", minute >= 600 and minute % 5 == 0)):
+                if asks:
+                    try:
+                        self.meter.take("moviodds", tier, tier); done[tier] += 1
+                    except Denied as held:
+                        self.assertTrue(held.deferred_by_budget)
+        self.assertEqual(done, {"props": 20, "board": 24, "research": 16})
+        for tier, calls in (("scorer", 28), ("gk", 72)):
+            for _ in range(calls):
+                self.store.days["provider-budget-moviodds-2027-01-02"]["recent"] = []
+                self.meter.take("moviodds", tier, tier)
+        self.assertEqual(self.store.read("provider-budget-moviodds-2027-01-02")["used"], 160)
+
+    def test_tennis_props_job_uses_that_share_for_moviodds_only(self):
+        import requests
+        def script(path, run_name, **_):
+            requests.get("https://moviodds.com/odds")
+            requests.get("https://moviodds.com/quotes?fi=1")
+            requests.get("https://api.odds-api.io/v3/events")
+        with patch("provider_allowance.SnapshotStore", return_value=self.store), \
+             patch("provider_allowance.utc_now", return_value=self.clock), \
+             patch("provider_allowance.Meter", return_value=self.meter), \
+             patch("requests.sessions.Session.send", return_value=SimpleNamespace(status_code=200, history=[])), \
+             patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": "", "PROVIDER_ALLOWANCE_COUNTS": ""}), patch("runpy.run_path", side_effect=script):
+            self.assertEqual(run(Path("tennis-props-scrape-bet365.py"), []), 0)
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["tiers"], {"props": 2})
+        self.assertEqual(self.store.read("provider-budget-odds-api-io-2026-12-12")["tiers"], {"research": 1})
+
     def test_shared_slot_claim_survives_races(self):
         kwargs = dict(provider="moviodds", tier="scorer", actor="capture", policy=self.policy)
         self.meter.take(**kwargs, window_claim="fixture-a-T50")
