@@ -27,16 +27,18 @@ class Budget:
     gk_burst: int
     scorer_burst: int = 0
     board: int = 0
+    props: int = 0  # like board, and never more than this
     shares: tuple = ()  # (job group, calls a day kept for it); used instead of gk and scorer above
 
 
 # MoviOdds has a 5,000/month Free allowance, so 160/day fits a 31-day month.
 # For MoviOdds the scorer share is reserved for T-50 and T-10 only. GK stays first.
 # Up to 24 tennis board reads a day come out of the scorer share, so football keeps the 16 calls outside both shares.
+# Up to 20 more a day read Bet365 double faults and aces one tennis match at a time; that job gets no calls beyond them.
 # December 2026: at most 22 scorer-share calls and 81 calls in all on one day. The daily total is unchanged.
 # Odds-API.io Free allows 500 per UTC day and 100 per hour.
 POLICIES = {
-    "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12, board=24),
+    "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12, board=24, props=20),
     "odds-api-io": Budget(daily=500, gk=40, scorer=195, burst=100, interval=3600, gk_burst=5, scorer_burst=15),
 }
 # From 5 January 2027 the free key allows 100 a day (their email, 31 Dec 2026). Five stay spare for retries.
@@ -234,9 +236,12 @@ class Meter:
             if used >= policy.daily and not keeper:
                 raise Denied(provider, "daily cap", hard=True)
             headroom = max(0, policy.gk - tiers.get("gk", 0)) if tier != "gk" else 0
-            shared = tier == "board" and tiers.get("board", 0) < policy.board
+            lent = {"board": policy.board, "props": policy.props}  # calls a day lent out of the scorer share
+            shared = tiers.get(tier, 0) < lent.get(tier, 0)
+            if tier == "props" and not shared:
+                raise Denied(provider, "daily share used")
             if tier in ("research", "board") and not shared:
-                headroom += max(0, policy.scorer - tiers.get("scorer", 0) - min(tiers.get("board", 0), policy.board))
+                headroom += max(0, policy.scorer - tiers.get("scorer", 0) - sum(min(tiers.get(name, 0), calls) for name, calls in lent.items()))
             if policy.shares and not keeper:
                 headroom = shares_headroom(policy, tier, tiers, at)
             if used + headroom >= policy.daily and not keeper:
@@ -254,7 +259,7 @@ class Meter:
             if len(window) >= policy.burst and not keeper:
                 raise Denied(provider, "rate cap", hard=True)
             reserved = max(0, policy.gk_burst - sum(t == "gk" for _, t in window)) if tier != "gk" else 0
-            if tier in ("research", "board"):
+            if tier in ("research", "board", "props"):
                 reserved += max(0, policy.scorer_burst - sum(t == "scorer" for _, t in window))
             if len(window) + reserved >= policy.burst and not keeper:
                 raise Denied(provider, "rate headroom")
@@ -402,7 +407,7 @@ def run(script, args):
                     priority = "research"  # only the fixture list is kept for this job
                 claim = None
                 if provider == "moviodds" and tier != "gk":
-                    priority = "board" if tier == "board" else "research"
+                    priority = {"board": "board", "tennis_props": "props"}.get(tier, "research")
                     if movi_kickoff is not None:
                         minutes = (movi_kickoff - utc_now()).total_seconds() / 60
                         if 40 <= minutes <= 60 or 0 < minutes <= 20:
