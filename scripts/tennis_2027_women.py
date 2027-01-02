@@ -23,7 +23,7 @@ BOOK = 'Bet365'
 
 # The private files this step runs or reads, by sha256. A changed or missing file stops the women's part.
 PINS = {
-    'wf1_score_w.py': '75bbb8fb16ef11ec31df411054ac4c397566bf677df1469a789c5d9a63ae4685',
+    'wf1_score_w.py': 'd39f5761961290726904ead1bb2eeed047808ad4c63286dde3fe4f8c00417508',
     'timed_w.py': 'ce1c862baea0645340ebe6f6e4676ae2cfab9a5d43ed424187302a8023caf49b',
     'h2lib.py': 'b76e136f56077164c7fb509311a2e1010649a1f6f3a094b6d66ad23d7a426fa3',
     'tennis_math.py': '5fc379241d1f98149ec5a3142549b011b8bd0f60c95dc41bcbae4311113e931d',
