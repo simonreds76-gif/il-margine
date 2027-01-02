@@ -43,6 +43,7 @@ REFEREE_WINDOW = timedelta(hours=48)
 CARD_WINDOW = timedelta(hours=48)
 CARD_CAP = CAPTURE_CAP - 80            # reads: the Lab may need 80 after this
 CARD_NAMES = 150                       # different matches and teams a day, of StatsHub's 200
+SLOW = ("ReadTimeout", "ConnectTimeout", "ConnectionError")
 REPORT_PREFIX = "model-capture/v1"
 LAB_NAMES = {"epl": "Premier League", "serie-a": "Serie A", "la-liga": "La Liga", "bundesliga": "Bundesliga",
              "ligue-1": "Ligue 1"}   # the Fair Odds Lab's own league names (lab_public_profiles.LEAGUE)
@@ -51,7 +52,11 @@ ROW = re.compile(r"^- (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:\d{1,2} [A-Z][a-z]{2} )?(
 
 
 class Stop(Exception):
-    pass
+    """slow: no answer in time, so the next read may well work. Everything else is a cap or a refusal."""
+
+    def __init__(self, reason, slow=False):
+        super().__init__(reason)
+        self.slow = slow
 
 
 class Reader:
@@ -70,7 +75,8 @@ class Reader:
         except Exception as error:   # refused, limited or broken: stop, keep what is saved
             reason = f"StatsHub refused ({getattr(error, 'status_code', None) or type(error).__name__})"
             detail = str(getattr(error, "detail", "") or "").strip()
-            raise Stop(reason + (f": {detail[:160]}" if detail else "")) from None
+            slow = not getattr(error, "status_code", None) and type(error).__name__ in SLOW
+            raise Stop(reason + (f": {detail[:160]}" if detail else ""), slow) from None
 
 
 def stamp(moment):
@@ -110,9 +116,36 @@ def prop_rows(reader, match_id):
     return rows
 
 
+def again(reader, name, **args):
+    """One read, and a second try when the first got no answer in time."""
+    try:
+        return reader.read(name, **args)
+    except Stop as reason:
+        if not reason.slow:
+            raise
+    return reader.read(name, **args)
+
+
+def team_cards(reader, f, side):
+    """One team's "to be booked" odds. StatsHub sometimes takes the name for another club ("Brentford" for "Brentford B"):
+    then the club's own id, from this very match, is used."""
+    ask = lambda team: again(reader, "getPlayerStatsWithOdds", matchId=f["id"], teamId=team, statType="yellowCards", line=0.5)
+    team, answer = f[side], ask(f[side])
+    if answer.get("teamName") != team:
+        listed = again(reader, "search", query=f"{f['home']} v {f['away']}").get("fixtures") or []
+        own = next((x.get(f"{side}TeamId") for x in listed if x.get("id") == f["id"]), None)
+        answer = ask(own) if own else answer
+    if answer.get("teamName") != team:
+        print(f"::warning::Card odds: {team} was read as {answer.get('teamName')}, left out.")
+        return []
+    return [dict(id=p.get("id"), name=p["name"], team=team, prices=p["prices"])
+            for p in answer.get("players") or [] if p.get("name") and p.get("prices")]
+
+
 def card_odds(reader, matches, now, named):
-    """"To be booked" odds of all bookmakers, both teams of each match. (matches with odds, names used today, why it stopped)."""
-    found, named, why = [], set(named), "finished"
+    """"To be booked" odds of all bookmakers, both teams of each match.
+    (matches with odds, names used today, why it stopped, matches left out because StatsHub was slow)."""
+    found, named, why, missed, row = [], set(named), "finished", 0, 0
     for f in matches:
         if datetime.fromisoformat(f["kickoff"].replace("Z", "+00:00")) - now > CARD_WINDOW:
             break                                   # soonest first: the rest are later still
@@ -120,22 +153,20 @@ def card_odds(reader, matches, now, named):
         if reader.used + 2 > CARD_CAP or len(named) + len(new) > CARD_NAMES:
             why = "share used"
             break
-        players = []
+        named |= new
         try:
-            for team in (f["home"], f["away"]):
-                named |= {f["id"], team}
-                answer = reader.read("getPlayerStatsWithOdds", matchId=f["id"], teamId=team, statType="yellowCards", line=0.5)
-                if answer.get("teamName") != team:
-                    print(f"::warning::Card odds: {team} was read as {answer.get('teamName')}, left out.")
-                    continue
-                players += [dict(id=p.get("id"), name=p["name"], team=team, prices=p["prices"])
-                            for p in answer.get("players") or [] if p.get("name") and p.get("prices")]
+            players = team_cards(reader, f, "home") + team_cards(reader, f, "away")
         except Stop as reason:
+            if reason.slow:
+                missed, row = missed + 1, row + 1
+                if row < 2:                         # one slow match is left out, two in a row mean StatsHub is down
+                    continue
             why = str(reason)
             break
+        row = 0
         if players:
             found.append(dict(f, readAt=stamp(datetime.now(timezone.utc)), players=players))
-    return found, sorted(named), why
+    return found, sorted(named), why, missed
 
 
 def capture(api, state, now, openers=False):
@@ -178,7 +209,7 @@ def capture(api, state, now, openers=False):
     except Stop as reason:
         receipt["stopped"] = str(reason)
     else:   # last, and with its own stop: a fault here costs nothing above and does not stop the Lab
-        odds, day["cardNames"], receipt["cardOddsStopped"] = card_odds(reader, matches, now, day.get("cardNames") or [])
+        odds, day["cardNames"], receipt["cardOddsStopped"], receipt["cardOddsMissed"] = card_odds(reader, matches, now, day.get("cardNames") or [])
         receipt["cardOdds"] = len(odds)
         if odds:
             files[f"card-odds/{today}-{now.astimezone(UK).strftime('%H%M')}.json.gz"] = dict(readAt=stamp(now), matches=odds)
