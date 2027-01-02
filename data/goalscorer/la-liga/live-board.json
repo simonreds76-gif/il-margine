@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T11:26:10Z",
+  "generated_at": "2027-01-02T12:03:02Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 20,
+    "missing_player_history": 22,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -464,37 +464,19 @@
           "flags": []
         },
         {
-          "name": "Adrià Pedrosa",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Mujaid Sadick",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Florian Lejeune",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Andrei Rațiu",
           "status": "plausible",
           "known_team_keys": [
             "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marash Kumbulla",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "mallorca"
           ],
           "score": 0.0,
           "flags": []
@@ -507,16 +489,7 @@
           "flags": []
         },
         {
-          "name": "Unai López",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Álvaro García",
+          "name": "Adrià Pedrosa",
           "status": "plausible",
           "known_team_keys": [
             "rayo vallecano"
@@ -526,6 +499,24 @@
         },
         {
           "name": "Isi Palazón",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Óscar Valentín",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Unai López",
           "status": "plausible",
           "known_team_keys": [
             "rayo vallecano"
@@ -550,6 +541,15 @@
           ],
           "score": 0.0,
           "flags": []
+        },
+        {
+          "name": "Álvaro García",
+          "status": "plausible",
+          "known_team_keys": [
+            "rayo vallecano"
+          ],
+          "score": 0.0,
+          "flags": []
         }
       ],
       "away_player_checks": [
@@ -561,34 +561,25 @@
           "flags": []
         },
         {
-          "name": "Marc Pubill",
-          "status": "plausible",
-          "known_team_keys": [
-            "atletico madrid"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Robin Le Normand",
-          "status": "plausible",
-          "known_team_keys": [
-            "atletico madrid"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Dávid Hancko",
-          "status": "plausible",
-          "known_team_keys": [
-            "atletico madrid"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Marcos Llorente",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Cristian Romero",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marc Pubill",
           "status": "plausible",
           "known_team_keys": [
             "atletico madrid"
@@ -604,7 +595,7 @@
           "flags": []
         },
         {
-          "name": "Koke",
+          "name": "Giuliano Simeone",
           "status": "plausible",
           "known_team_keys": [
             "atletico madrid"
@@ -620,7 +611,16 @@
           "flags": []
         },
         {
-          "name": "Giuliano Simeone",
+          "name": "Koke",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Johnny Cardoso",
           "status": "plausible",
           "known_team_keys": [
             "atletico madrid"
