@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T07:11:07Z",
+  "generated_at": "2027-01-02T10:26:02Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 32,
+    "missing_player_history": 30,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -56,7 +56,7 @@
           "flags": []
         },
         {
-          "name": "Adam Obert",
+          "name": "Zé Pedro",
           "status": "plausible",
           "known_team_keys": [
             "cagliari"
@@ -65,7 +65,7 @@
           "flags": []
         },
         {
-          "name": "Zé Pedro",
+          "name": "Alessandro Deiola",
           "status": "plausible",
           "known_team_keys": [
             "cagliari"
@@ -83,7 +83,7 @@
           "flags": []
         },
         {
-          "name": "Daniel Maldini",
+          "name": "Adam Obert",
           "status": "plausible",
           "known_team_keys": [
             "cagliari"
@@ -92,14 +92,16 @@
           "flags": []
         },
         {
-          "name": "Nicola Grandu",
-          "status": "untracked",
-          "known_team_keys": [],
+          "name": "Alessandro Romano",
+          "status": "plausible",
+          "known_team_keys": [
+            "cagliari"
+          ],
           "score": 0.0,
           "flags": []
         },
         {
-          "name": "Alessandro Deiola",
+          "name": "Harry Winks",
           "status": "plausible",
           "known_team_keys": [
             "cagliari"
@@ -115,7 +117,7 @@
           "flags": []
         },
         {
-          "name": "Alessandro Romano",
+          "name": "Alieu Fadera",
           "status": "plausible",
           "known_team_keys": [
             "cagliari"
@@ -133,7 +135,7 @@
           "flags": []
         },
         {
-          "name": "M'bala Nzola",
+          "name": "Daniel Maldini",
           "status": "plausible",
           "known_team_keys": [
             "cagliari"
@@ -151,7 +153,16 @@
           "flags": []
         },
         {
-          "name": "Mario Mitaj",
+          "name": "Kingsley Ehizibue",
+          "status": "plausible",
+          "known_team_keys": [
+            "genoa"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Leo Østigård",
           "status": "plausible",
           "known_team_keys": [
             "genoa"
@@ -178,7 +189,7 @@
           "flags": []
         },
         {
-          "name": "Kingsley Ehizibue",
+          "name": "Mikael Ellertsson",
           "status": "plausible",
           "known_team_keys": [
             "genoa"
@@ -214,7 +225,7 @@
           "flags": []
         },
         {
-          "name": "Mikael Ellertsson",
+          "name": "Tommaso Baldanzi",
           "status": "plausible",
           "known_team_keys": [
             "genoa"
@@ -224,15 +235,6 @@
         },
         {
           "name": "Milutin Osmajić",
-          "status": "plausible",
-          "known_team_keys": [
-            "genoa"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Vitinha",
           "status": "plausible",
           "known_team_keys": [
             "genoa"

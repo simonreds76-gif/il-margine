@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T07:11:25Z",
+  "generated_at": "2027-01-02T10:26:17Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 32984,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 32,
+    "missing_player_history": 30,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -180,9 +180,11 @@
           "flags": []
         },
         {
-          "name": "Darnell Furlong",
-          "status": "untracked",
-          "known_team_keys": [],
+          "name": "Jacob Greaves",
+          "status": "plausible",
+          "known_team_keys": [
+            "ipswich"
+          ],
           "score": 0.0,
           "flags": []
         },
