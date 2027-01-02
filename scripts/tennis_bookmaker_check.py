@@ -26,7 +26,7 @@ def source_status(receipt, count):
     status=str(receipt.get('status','')).upper()
     if status in {'DISABLED','MISSING_KEY','SOURCE_FAILED','NOT_CHECKED','READ_ON_GITHUB'}:return status
     if receipt.get('errors'):return 'PARTIAL_FAILURE' if count else 'SOURCE_FAILED'
-    if status in {'OK','CAPTURED','NO_VERIFIED_MARKETS','NO_MARKETS'}:
+    if status in {'OK','CAPTURED','NO_VERIFIED_MARKETS','NO_MARKETS','NO_MATCH_TO_READ'}:
         return 'QUOTES_CAPTURED' if count else 'NO_VERIFIED_MARKETS'
     return 'NOT_CHECKED'
 
