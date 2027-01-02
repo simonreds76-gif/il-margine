@@ -265,9 +265,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "David De Gea",
         "Dodô",
@@ -523,10 +523,17 @@
       "kickoff_utc": "2027-01-02T14:00:00+00:00",
       "home_team": "Fiorentina",
       "away_team": "Lazio",
-      "observed_at": "2027-01-02T12:55:40.392922+00:00",
-      "changed_at": "2027-01-02T12:55:40.392922+00:00",
+      "observed_at": "2027-01-02T13:24:22.534151+00:00",
+      "changed_at": "2027-01-02T13:24:22.534151+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-469dd01ed162c35c5cced1df",
+        "kickoff_utc": "2027-01-02T14:00:00+00:00",
+        "lineup_fingerprint": "d48fd441cd840049bd37",
+        "home": "4-2-3-1",
+        "away": "4-3-3"
+      }
     },
     {
       "lineup_type": "predicted",
@@ -1057,9 +1064,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Lucas Perri",
         "Pietro Comuzzo",
@@ -1315,10 +1322,17 @@
       "kickoff_utc": "2027-01-02T14:00:00+00:00",
       "home_team": "Torino",
       "away_team": "Venezia",
-      "observed_at": "2027-01-02T12:55:40.392922+00:00",
-      "changed_at": "2027-01-02T12:55:40.392922+00:00",
+      "observed_at": "2027-01-02T13:24:22.534151+00:00",
+      "changed_at": "2027-01-02T13:24:22.534151+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-420cc67d30b446f8a2e47363",
+        "kickoff_utc": "2027-01-02T14:00:00+00:00",
+        "lineup_fingerprint": "c15a3004bef7d76a2319",
+        "home": "3-5-2",
+        "away": "3-5-2"
+      }
     },
     {
       "lineup_type": "predicted",
