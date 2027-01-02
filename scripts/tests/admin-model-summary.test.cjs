@@ -6,7 +6,7 @@ const ts = require('typescript');
 function load(file, dependencies = {}) {
   const exports = {};
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021}}).outputText;
-  vm.runInNewContext(code, {exports, require: id => {if (id in dependencies) return dependencies[id]; if(id==='@/lib/admin-football-models')return load('src/lib/admin-football-models.ts'); if(id==='@/lib/goalkeeper-book-roi')return load('src/lib/goalkeeper-book-roi.ts'); if(id==='@/lib/tennis-input-freshness')return {parseFreshness:()=>null}; if(id==='./model-profit-history')return {compactHistory:x=>x}; if(id==='@/lib/player-props-record')return load('src/lib/player-props-record.ts'); if(id==='@/lib/monitor-csv')return load('src/lib/monitor-csv.ts'); if(id==='@/lib/corners-live-files')return {readCornersLiveFile:async()=>null}; if(id==='@/lib/team-shots-live-files')return {readTeamShotsLiveFile:async()=>null}; if(id==='@/lib/model-profit-history')return {compactHistory:()=>({}),reconciledHistory:()=>({})}; if(id==='@/lib/monitor-breakdowns')return {propsBreakdowns:()=>({rows:[],histories:{}}),footballModel:(id,name)=>({row:{id,name},history:{}})}; throw new Error(id);}, AbortSignal, Date, Error});
+  vm.runInNewContext(code, {exports, require: id => {if (id in dependencies) return dependencies[id]; if(id==='@/lib/admin-football-models')return load('src/lib/admin-football-models.ts'); if(id==='@/lib/goalkeeper-book-roi')return load('src/lib/goalkeeper-book-roi.ts'); if(id==='@/lib/tennis-input-freshness')return {parseFreshness:()=>null}; if(id==='./model-profit-history')return {compactHistory:x=>x}; if(id==='@/lib/player-props-record')return load('src/lib/player-props-record.ts'); if(id==='@/lib/corners-opus-report')return load('src/lib/corners-opus-report.ts'); if(id==='@/lib/monitor-csv')return load('src/lib/monitor-csv.ts'); if(id==='@/lib/corners-live-files')return {readCornersLiveFile:async()=>null}; if(id==='@/lib/team-shots-live-files')return {readTeamShotsLiveFile:async()=>null}; if(id==='@/lib/model-profit-history')return {compactHistory:()=>({}),reconciledHistory:()=>({})}; if(id==='@/lib/monitor-breakdowns')return {propsBreakdowns:()=>({rows:[],histories:{}}),footballModel:(id,name)=>({row:{id,name},history:{}})}; throw new Error(id);}, AbortSignal, Date, Error});
   return exports;
 }
 const summary = load('src/lib/admin-model-summary.ts');
@@ -82,4 +82,15 @@ test('keeper ROI uses the saved quote file matched to each model ledger', async 
   assert.equal(goalkeeperRoi[0].lines.find(line => line.book === 'Grosvenor').roi, 1.5);
   assert.equal(goalkeeperRoi[1].lines.find(line => line.book === 'Bet365').roi, -1);
   assert.equal(goalkeeperRoi[1].lines[0].backfilled, 1);
+});
+test('the corners record gets a card when its file is good, and is named as a problem when it is broken', async () => {
+  const record = {bets:1,settled:0,wins:0,losses:0,pending:1,void:0,profit:0,roi:null,profit_best:null,range:null,expected_wins:0,fair_wins:0};
+  const good = JSON.stringify({version:'corners-opus-1',at:'2027-01-02T12:00:00Z',started:'2027-01-02T11:30:00Z',record,days:[],bets:[],unknown_clubs:[],accuracy:{}});
+  const read = text => load('src/lib/admin-model-reader.ts', {'server-only': {}, '@/lib/admin-auth': {isAdminSession: async () => true}, '@/lib/admin-model-summary': summary,
+    '@/lib/supabase-server': {getSupabaseAdmin: () => ({from: () => ({select: () => ({eq: () => ({abortSignal: () => ({maybeSingle: async () => ({data: {}})})})})}),
+      storage: {from: () => ({download: async path => ({data: text !== null && path.endsWith('corners-opus/report.json') ? {text: async () => text} : null})})}})}}).readAdminModels();
+  const shown = await read(good), broken = await read('{"version":"corners-opus-1"}'), none = await read(null);
+  assert.equal(shown.rows.find(r => r.id === 'corners_opus').pending, 1); assert.equal(shown.activeWarnings.length, 0);
+  assert.equal(broken.rows.some(r => r.id === 'corners_opus'), false); assert.ok(broken.activeWarnings.includes('Corners Opus 5.6'));
+  assert.equal(none.rows.some(r => r.id === 'corners_opus'), false); assert.equal(none.activeWarnings.length, 0);
 });

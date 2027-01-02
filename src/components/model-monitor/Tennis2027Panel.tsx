@@ -1,6 +1,8 @@
 import { compactHistory } from "@/lib/model-profit-history";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { betsTitle, modelWarning, newBets, progress, readReport, REPORT_BUCKET, REPORT_PATH, type Bet2027, type Model2027, type Record2027, type Report2027 } from "@/lib/tennis-2027-report";
+import { modelGrade } from "@/lib/model-grade";
+import GradeBadge from "./GradeBadge";
 import ModelProfitChart from "./ModelProfitChart";
 
 const time = (s: string) => new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
@@ -14,7 +16,7 @@ const verdicts: Record<string, string> = { "RUNNING": "Running", "READY FOR USER
 function Card({ model, r }: { model: Model2027; r: Record2027 }) {
   const live = r.kind === "live", target = progress(r);
   return <article className="min-w-0 rounded-2xl border border-slate-700 bg-slate-900/60 p-5">
-    <div className="flex flex-wrap items-start justify-between gap-2"><h4 className="font-semibold text-white">{r.label}</h4>{live && r.word && <span className="rounded-full border border-slate-700 px-2 py-1 text-[11px] text-slate-300">{verdicts[r.word] ?? r.word}</span>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-2"><h4 className="font-semibold text-white">{r.label}</h4>{live && <div className="flex items-center gap-2">{r.word && <span className="rounded-full border border-slate-700 px-2 py-1 text-[11px] text-slate-300">{verdicts[r.word] ?? r.word}</span>}<GradeBadge graded={modelGrade({ settled: r.settled, profit: r.profit, stake: r.settled, days: r.days })} /></div>}</div>
     {r.note && <p className="mt-1 text-xs leading-5 text-slate-400">{r.note}</p>}
     <dl className="mt-4 grid grid-cols-2 gap-4"><div><dt className="text-xs text-slate-400">ROI</dt><dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone(r.roi === null ? null : shown(r.roi, 1))}`}>{r.roi === null ? "No result yet" : signed(r.roi, "%", 1)}</dd></div>
       <div><dt className="text-xs text-slate-400">Profit</dt><dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone(shown(r.profit, 1))}`}>{signed(r.profit, "u", 1)}</dd></div>

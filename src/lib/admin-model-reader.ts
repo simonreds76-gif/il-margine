@@ -9,6 +9,7 @@ import { modelRows, obj, savedSelections } from "@/lib/admin-model-summary";
 import { footballPaperModels, lineRoleSplit, withoutRetired } from "@/lib/admin-football-models";
 import { compactHistory, reconciledHistory, type ProfitHistory } from "@/lib/model-profit-history";
 import { playerModels, readPlayerRecord } from "@/lib/player-props-record";
+import { CORNERS_OPUS_PATH, cornersOpusModel, readCornersOpus, type CornersOpus } from "@/lib/corners-opus-report";
 import { parseFreshness } from "@/lib/tennis-input-freshness";
 
 /** Authenticated, read-only, compact hosted queries. Canonical football reader reused; no background refresh or model execution. */
@@ -80,6 +81,12 @@ export async function readAdminModels() {
     const file = await getSupabaseAdmin().storage.from("statshub-daily-private").download("football-evidence-v1/player-picks-v1/record.json");
     if (file.data) for (const m of playerModels(readPlayerRecord(await file.data.text()))) { rows.push(m.row); histories[m.row.id] = m.history; }
   } catch { playerProblem = true; }
+  // The same for the corners record: no file yet means no card.
+  let cornersOpus: CornersOpus | null = null, cornersProblem = false;
+  try {
+    const file = await getSupabaseAdmin().storage.from("statshub-daily-private").download(CORNERS_OPUS_PATH);
+    if (file.data) { cornersOpus = readCornersOpus(await file.data.text()); const m = cornersOpusModel(cornersOpus); rows.push(m.row); histories[m.row.id] = m.history; }
+  } catch { cornersProblem = true; }
   const active = obj(tennis?.active);
   for (const raw of Array.isArray(active.rows) ? active.rows : []) {
     const r = obj(raw);
@@ -98,7 +105,7 @@ export async function readAdminModels() {
     if(typeof source.settled_fixtures === "number")r.fixtures=source.settled_fixtures;
     if(typeof obj(source.capture).checked_at === "string")r.capture_at=String(obj(source.capture).checked_at);
   }
-  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(playerProblem?["Player props"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), breakpointC: obj(tennis?.sections).tennis_breakpoint_c,
+  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), cornersOpus, activeWarnings:[...(playerProblem?["Player props"]:[]), ...(cornersProblem?["Corners Opus 5.6"]:[]), ...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), breakpointC: obj(tennis?.sections).tennis_breakpoint_c,
     sources: [{name: "Tennis snapshot", date: tennis?.generated_at, available: !!tennis?.sections},
       {name: "Football capture", date: counts.generated_at, available: !!countsRaw},
       {name: "Weekly football review", date: obj(report).generated_at, available: !!report}], checkedAt: Date.now() };
