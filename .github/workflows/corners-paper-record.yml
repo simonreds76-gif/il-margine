@@ -1,0 +1,82 @@
+name: Corners paper record
+run-name: Corners paper record
+# Private paper record of a corners model: no stakes, nothing on the website. Code, data and results live in the private
+# archive. Runs after every Bet365 price read and uses what that read saved. Logs show counts only.
+on:
+  workflow_run:
+    workflows: ['Bet365 price capture']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: corners-paper-record
+  cancel-in-progress: false
+jobs:
+  record:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Saved match corner prices of the other bookmakers
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          path: site
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/corners-ou/bet365-corners-odds-history.csv
+      - name: Open the private archive
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          # Single saved reads and match files are fetched one by one when they are needed.
+          sparse-checkout: |
+            /models/corners-opus/
+            /analysis/corners-opus/
+            /match-evidence-v1/fixtures/*/current.json
+            /identity/clubs.json
+            /prices/oddsdirect-bet365/state/fixtures.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install the exact versions the model was scored with
+        run: python -m pip install --quiet numpy==2.5.3 scipy==1.18.1
+      - name: Tests
+        run: cd archive-copy/models/corners-opus && python -m unittest -q test_live
+      - name: Read, pick and settle, then save
+        env:
+          CORNER_PRICES: ${{ github.workspace }}/site/data/corners-ou/bet365-corners-odds-history.csv
+        run: |
+          set -euo pipefail
+          python archive-copy/models/corners-opus/live.py run
+          git -C archive-copy config user.name "github-actions[bot]"
+          git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
+          git -C archive-copy add -A analysis/corners-opus
+          if ! git -C archive-copy diff --cached --quiet; then
+            git -C archive-copy commit --quiet -m "Corners paper record $(date -u +%FT%H:%MZ)"
+            saved=no
+            for attempt in 1 2 3 4; do
+              if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then saved=yes; break; fi
+              sleep $((attempt * 10))
+            done
+            if [ "$saved" != yes ]; then echo "::error::Could not save to the private archive after 4 tries."; exit 1; fi
+          fi
+      - name: Report for Admin and the private Telegram
+        # Only after the save, so a bet is never told before it is on record.
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python archive-copy/models/corners-opus/live.py tell
