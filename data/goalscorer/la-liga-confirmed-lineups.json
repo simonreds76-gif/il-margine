@@ -529,9 +529,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Emil Audero",
         "Andrei Rațiu",
@@ -787,10 +787,17 @@
       "kickoff_utc": "2027-01-02T13:00:00+00:00",
       "home_team": "Rayo Vallecano",
       "away_team": "Atlético Madrid",
-      "observed_at": "2027-01-02T11:56:20.923705+00:00",
-      "changed_at": "2027-01-02T11:56:20.923705+00:00",
+      "observed_at": "2027-01-02T12:24:02.426534+00:00",
+      "changed_at": "2027-01-02T12:24:02.426534+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-405007d5849588e50d5fee1b",
+        "kickoff_utc": "2027-01-02T13:00:00+00:00",
+        "lineup_fingerprint": "5c1f040fe463233da017",
+        "home": "4-3-3",
+        "away": "4-4-2"
+      }
     },
     {
       "lineup_type": "predicted",
