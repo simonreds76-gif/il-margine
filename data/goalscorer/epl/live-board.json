@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T11:25:56Z",
+  "generated_at": "2027-01-02T12:25:25Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -22,10 +22,10 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 0,
-    "fixtures_with_expected_lineups": 9,
-    "fixtures_clean": 0,
-    "fixtures_degraded": 9,
+    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_expected_lineups": 8,
+    "fixtures_clean": 1,
+    "fixtures_degraded": 8,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -661,8 +661,8 @@
       "league": "epl",
       "competition": "",
       "bookmaker": "",
-      "lineup_input": "expected_xi",
-      "trust_tier": "T2",
+      "lineup_input": "confirmed_xi",
+      "trust_tier": "T1",
       "corruption_score": 0.0,
       "corruption_flags": [],
       "home_player_checks": [
