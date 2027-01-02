@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "generated_at": "2027-01-02T10:23:57Z",
+  "sources": {
+    "Bet365": {
+      "status": "QUOTES_CAPTURED",
+      "quotes": 287,
+      "checked_at": "2027-01-02T10:23:57Z",
+      "error_types": [],
+      "named_ace_milestones_10_plus": 103
+    },
+    "Grosvenor": {
+      "status": "NO_VERIFIED_MARKETS",
+      "quotes": 0,
+      "checked_at": "2027-01-02T10:22:06.342705+00:00",
+      "error_types": []
+    },
+    "Ladbrokes": {
+      "status": "NO_VERIFIED_MARKETS",
+      "quotes": 0,
+      "checked_at": "2027-01-02T10:22:22.462517+00:00",
+      "error_types": []
+    }
+  },
+  "artifacts": {
+    "props": {
+      "name": "bet365-lines-2027-01-02.csv",
+      "sha256": "5b99d71b5aed56eda2e6b6a155ab1b6567d5f96f1a2961fdb54b486dd731ebaa"
+    },
+    "most_aces": {
+      "name": "betmgm-most-aces-1x2-2027-01-02.csv",
+      "sha256": "5287d54705bb04a69bfc9d32b04353f448b098be1933972834daf033e379077c"
+    },
+    "most_df": {
+      "name": "most-df-1x2-2027-01-02.csv",
+      "sha256": "5287d54705bb04a69bfc9d32b04353f448b098be1933972834daf033e379077c"
+    }
+  },
+  "scope": "Configured tennis props sources only; no assertion of full bookmaker catalogue coverage.",
+  "all_sources_checked": true
+}
