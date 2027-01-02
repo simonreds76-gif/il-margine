@@ -424,6 +424,21 @@ class Report(unittest.TestCase):
         base = dict(now=NOW, statuses={}, past=self.past, df=([], {}), match_rows=[], problems={}, previous=None)
         return rp.build(**{**base, **k})
 
+    def test_the_match_ladder_is_a_third_double_fault_record_and_says_not_started_until_its_first_row(self):
+        row = {**DoubleFaults.row, 'test': 'ladder', 'player': '', 'opponent': ''}
+        names = {'_names': {1: 'Ada One', 2: 'Ben Two'}}
+        ad1 = self.build()['models'][0]
+        self.assertEqual([(x['id'], x['label']) for x in ad1['records'][:3]],
+                         [('ad1-player', 'Player double faults'), ('ad1-match', 'Match double faults'), ('ad1-ladder', 'Match double faults: the ladder (third reading)')])
+        self.assertEqual((ad1['records'][2]['note'], ad1['records'][2]['bets'], ad1['records'][1]['note']), (rp.NOT_STARTED, 0, ''))
+        self.assertEqual(ad1['records'][2]['target'], {'bets': 150, 'tournaments': 12, 'date': '2027-07-31'})
+        waiting = self.build(df=([], {**names, 'counts': {'ladder_contracts': 4}, 'tests': {'ladder': {'word': 'RUNNING'}}}))['models'][0]['records'][2]
+        self.assertEqual((waiting['note'], waiting['bets'], waiting['word']), ('', 0, 'RUNNING'))              # rows are in, no bet picked yet
+        live = self.build(df=([row], {**names, 'counts': {'ladder_contracts': 4}}))
+        ladder = live['models'][0]['records'][2]
+        self.assertEqual((ladder['note'], ladder['bets'], live['models'][0]['records'][1]['bets']), ('', 1, 0))
+        self.assertEqual([(b['record'], b['pick'], b['match']) for b in live['bets']], [('ad1-ladder', 'Match over 2.5', 'Ada One v Ben Two')])
+
     def test_a_live_bet_keeps_the_time_it_was_first_seen(self):
         row = {'market': 'total_games', 'pick': 'over', 'chance': .6, 'status': 'pending', 'won': None, 'p1': 'A', 'p2': 'B', 'line': 22.5, 'kickoff': '2027-01-21T03:00:00+00:00', 'profit': None, 'price': 1.9, 'tour_id': 7, 'close_price': None, 'group': 'ATP main'}
         first = self.build(match_rows=[row])
@@ -494,8 +509,8 @@ class Report(unittest.TestCase):
         r = self.build()
         self.assertEqual((r['version'], [m['id'] for m in r['models']]), ('tennis-2027-1', ['ad1', 'f1', 'h2', 'w1', 't1', 'ht1']))
         ad1 = r['models'][0]
-        self.assertEqual([x['kind'] for x in ad1['records']], ['live', 'live', 'past'])
-        self.assertEqual((ad1['records'][2]['settled'], ad1['records'][2]['profit']), (1, 2.0))
+        self.assertEqual([x['kind'] for x in ad1['records']], ['live', 'live', 'live', 'past'])
+        self.assertEqual((ad1['records'][3]['settled'], ad1['records'][3]['profit']), (1, 2.0))
         self.assertEqual(r['bets'], [])                          # past tests show figures and a graph, never a list of old bets
         self.assertEqual((ad1['records'][0]['target'], ad1['records'][0]['word']), ({'bets': 300, 'tournaments': 20, 'date': '2027-07-31'}, None))      # shown before the first bet
 

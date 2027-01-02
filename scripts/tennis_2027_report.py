@@ -322,7 +322,7 @@ def build(*, now, statuses, past, df, match_rows, problems, previous, women_rows
             live[f"{model}-{'atp' if b.pop('tier') == 'ATP' else 'challenger'}"].append(b)
     for b in women.women_bets(women_rows):
         live[b.pop('record')].append(b)
-    plan = {'ad1': [('ad1-player', 'Player double faults'), ('ad1-match', 'Match double faults')], 'f1': [('f1-atp', 'ATP'), ('f1-challenger', 'Challenger')],
+    plan = {'ad1': [('ad1-player', 'Player double faults'), ('ad1-match', 'Match double faults'), ('ad1-ladder', 'Match double faults: the ladder (third reading)')], 'f1': [('f1-atp', 'ATP'), ('f1-challenger', 'Challenger')],
             'h2': [('h2-atp', 'Total games, ATP: sharp book line'), ('h2-challenger', 'Total games, Challenger: sharp book line'),
                    ('h2-total-bet365-atp', 'Total games, ATP: Bet365 first line'), ('h2-total-bet365-challenger', 'Total games, Challenger: Bet365 first line'),
                    ('h2-handicap-atp', 'Handicaps, ATP: Bet365 first line'), ('h2-handicap-challenger', 'Handicaps, Challenger: Bet365 first line'),
@@ -345,6 +345,8 @@ def build(*, now, statuses, past, df, match_rows, problems, previous, women_rows
             for rid, label in plan[mid]:
                 part = 'ht1-record' if mid == 'ht1' else None if mid != 'h2' else 'h2-handicap' if 'handicap' in rid else 'h2-total-bet365' if 'total-bet365' in rid else None
                 fault = problems.get(part) if part else None
+                if rid == 'ad1-ladder' and not summary.get('counts', {}).get('ladder_contracts'):
+                    fault = 'NotStarted'             # a third reading of its own: no ladder row has been read yet
                 r = record(rid, label, 'live', live[rid], NOT_STARTED if fault == 'NotStarted' else HANDICAP_FAULT if fault else '')
                 if mid == 'ad1':
                     import tennis_df_paper_score as scorer
