@@ -104,6 +104,7 @@ class ProviderBudgetTests(unittest.TestCase):
         self.assertEqual(policy_for("odds-api-io").board, 0)
         from provider_allowance import tier_for
         self.assertEqual(tier_for(Path("scripts/tennis_softbook_capture.py")), "board")
+        self.assertEqual(tier_for(Path("scripts/tennis_match_props_reads.py")), "tennis_props")
         self.assertEqual(tier_for(Path("scripts/anything_else.py")), "research")
 
     def test_tennis_capture_run_uses_the_board_share_for_moviodds_only(self):

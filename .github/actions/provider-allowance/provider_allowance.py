@@ -306,7 +306,7 @@ def tier_for(script):
         return "scorer"
     if script.stem == "team-shots-scrape-odds":
         return "counts"
-    if script.stem == "tennis-props-scrape-bet365":
+    if script.stem in {"tennis-props-scrape-bet365", "tennis_match_props_reads"}:
         return "tennis_props"
     if script.stem == "tennis_softbook_capture":
         return "board"
