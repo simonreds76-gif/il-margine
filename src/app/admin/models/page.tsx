@@ -7,6 +7,10 @@ import { redirect } from "next/navigation";
 import LineupPaperPanel from "./LineupPaperPanel";
 import TennisInputFreshnessPanel from "@/components/model-monitor/TennisInputFreshnessPanel";
 import BreakPointPaperPanel from "@/components/model-monitor/BreakPointPaperPanel";
+import CornersOpusPanel from "@/components/model-monitor/CornersOpusPanel";
+import GradeBadge, { GradeRules } from "@/components/model-monitor/GradeBadge";
+import { CORNERS_OPUS_TEST } from "@/lib/corners-opus-report";
+import { modelGrade } from "@/lib/model-grade";
 import ModelProfitChart from "@/components/model-monitor/ModelProfitChart";
 import type { ProfitHistory } from "@/lib/model-profit-history";
 import { isAdminSession } from "@/lib/admin-auth";
@@ -22,6 +26,8 @@ const tone = (n: number | null) => n === null || n === 0 ? "text-slate-200" : n 
 function date(value: string | null) {
   return value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("en-GB", {timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short"}) : "Date unavailable";
 }
+/** What a model passed on matches it had never seen, before it went live. It only counts for the grade until there are 100 live bets. */
+const hiddenTests: Record<string, string> = { corners_opus: CORNERS_OPUS_TEST };
 const recordLinks: Record<string,string> = {
  strict:'model=tennis&view=tennis-strict-archive', volume_200:'model=tennis&view=tennis-volume200-archive',challenger:'model=tennis&view=tennis-challenger-ml-v2-archive',spread_v1:'model=handicaps&view=tennis-spreadv1-archive',
  props:'model=props',gk:'model=saves',gk_fable:'model=saves-fable',team_shots_fable:'model=shots',corners_fable:'model=corners',astra:'model=astra',tennis_hardcourt_scout:'model=scout',tennis_indoor_paper:'model=indoor',tennis_indoor_expansion:'model=indoor-expansion','aces-v4':'model=aces4'
@@ -72,8 +78,10 @@ function GoalkeeperBookComparison({ models }: { models: Awaited<ReturnType<typeo
 
 function ModelCard({r, now, history}: {r: ModelRow; now: number; history?: ProfitHistory}) {
   const age = snapshotAge(r.date, now);
+  const graded = modelGrade({ settled: r.settled, profit: r.profit, stake: r.stake, days: history?.days ?? [] }, hiddenTests[r.id]);
   return <article id={`model-${r.id}`} className="scroll-mt-24 min-w-0 rounded-2xl border border-slate-700/70 bg-slate-900/60 p-5">
-    <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-lg font-semibold text-white">{r.name}</h3><span className="rounded-full border border-slate-700 px-2 py-1 text-[11px] text-slate-300">{r.cohort}</span></div>
+    <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-lg font-semibold text-white">{r.name}</h3><div className="flex items-center gap-2"><span className="rounded-full border border-slate-700 px-2 py-1 text-[11px] text-slate-300">{r.cohort}</span><GradeBadge graded={graded} /></div></div>
+    {graded && <p className="mt-2 text-xs leading-5 text-slate-400">{graded.why}</p>}
     <dl className="mt-5 grid grid-cols-2 gap-4"><div><dt className="text-xs text-slate-400">ROI</dt><dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone(r.roi)}`}>{signed(r.roi, "%")}</dd></div><div><dt className="text-xs text-slate-400">Profit</dt><dd className={`mt-1 text-2xl font-semibold tabular-nums ${tone(r.profit)}`}>{signed(r.profit, "u")}</dd></div>
       <div><dt className="text-xs text-slate-400">Settled selections</dt><dd className="mt-1 tabular-nums">{format(r.settled)}</dd></div><div><dt className="text-xs text-slate-400">Awaiting settlement</dt><dd className="mt-1 tabular-nums">{r.pending!==null&&r.pending>0&&recordLinks[r.id]?<a className="inline-flex min-h-11 items-center text-emerald-200 underline underline-offset-4" href={`/admin/models/signals?${recordLinks[r.id]}&status=pending`} aria-label={`View ${r.pending} unsettled ${r.name} selections`}>{format(r.pending)} →</a>:format(r.pending)}</dd></div></dl>
     <ModelProfitChart history={history ?? {days:[],settled:0,profit:0,omitted:0,message:r.settled===0 ? "Awaiting qualifying settled paper selections." : "Dated selection history unavailable in this report."}} name={r.name} />
@@ -92,6 +100,7 @@ export default async function AdminModels() {
   const card = (r: ModelRow) => <ModelCard key={r.id} r={r} now={data.checkedAt} history={data.histories[r.id]} />;
   const panels: Record<string, React.ReactNode> = {
     "tennis-2027": <Suspense fallback={<p>Loading the 2027 tennis models…</p>}><Tennis2027Panel /></Suspense>,
+    corners: data.cornersOpus ? <CornersOpusPanel report={data.cornersOpus} /> : null,
     keepers: <GoalkeeperBookComparison models={data.goalkeeperRoi} />,
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
     "lineup-paper": <Suspense fallback={<p>Loading the private lineup comparison…</p>}><LineupPaperPanel /></Suspense>,
@@ -104,6 +113,7 @@ export default async function AdminModels() {
     <TennisInputFreshnessPanel report={data.inputFreshness} />
     {!data.activeAvailable && <p className="mb-4 text-sm text-amber-200">The expanded running-model snapshot is unavailable. The latest available records are shown below.</p>}
     {data.activeWarnings.length>0&&<p className="mb-4 rounded-xl border border-amber-700 p-4 text-sm text-amber-200">Model display needs attention: {data.activeWarnings.join(", ")}. Other model records remain available.</p>}
+    <GradeRules />
     <p className="mb-6 text-xs leading-relaxed text-slate-400">ROI is profit divided by settled stake. Records remain separate because models can select the same match. A unit is the recorded reference stake.</p>
     {(["Tennis", "Football", "Other"] as const).map(sport => {
       const items = families.filter(family => family.sport === sport);
