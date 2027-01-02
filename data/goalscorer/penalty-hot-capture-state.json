@@ -465,8 +465,8 @@
     "2604738122617662945": "2027-01-01",
     "5474109260749992910": "2027-01-01"
   },
-  "updated_at": "2027-01-01T23:41:59.891413+00:00",
-  "checked_this_run": 6,
+  "updated_at": "2027-01-02T00:05:37.700595+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20556,6 +20556,552 @@
       "penalty_source": "pitchapi",
       "verified_at": "2027-01-01T23:41:59.891413+00:00",
       "penalty_count": 0
+    },
+    "7690084242830907123": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "7690084242830907123",
+        "home": {
+          "id": 2925,
+          "name": "Cagliari"
+        },
+        "away": {
+          "id": 3263,
+          "name": "Genoa"
+        },
+        "status": {
+          "utcTime": "2027-01-02T11:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "7690084242830907123",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "148658339054608223": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "148658339054608223",
+        "home": {
+          "id": 109,
+          "name": "Fiorentina"
+        },
+        "away": {
+          "id": 112,
+          "name": "Lazio"
+        },
+        "status": {
+          "utcTime": "2027-01-02T14:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "148658339054608223",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "12232924814892829263": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "12232924814892829263",
+        "home": {
+          "id": 239,
+          "name": "Torino"
+        },
+        "away": {
+          "id": 17530,
+          "name": "Venezia"
+        },
+        "status": {
+          "utcTime": "2027-01-02T14:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "12232924814892829263",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "7671509418187453311": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "7671509418187453311",
+        "home": {
+          "id": 104,
+          "name": "AS Roma"
+        },
+        "away": {
+          "id": 4057,
+          "name": "Frosinone"
+        },
+        "status": {
+          "utcTime": "2027-01-02T17:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "7671509418187453311",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "1129164103929676337": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "1129164103929676337",
+        "home": {
+          "id": 4007,
+          "name": "Monza"
+        },
+        "away": {
+          "id": 103,
+          "name": "AC Milan"
+        },
+        "status": {
+          "utcTime": "2027-01-02T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "1129164103929676337",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "568976031204494510": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "568976031204494510",
+        "home": {
+          "id": 331,
+          "name": "Brighton & Hove Albion"
+        },
+        "away": {
+          "id": 360,
+          "name": "Manchester United"
+        },
+        "status": {
+          "utcTime": "2027-01-02T12:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "568976031204494510",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "12423880756237193049": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "12423880756237193049",
+        "home": {
+          "id": 359,
+          "name": "Arsenal"
+        },
+        "away": {
+          "id": 373,
+          "name": "Ipswich Town"
+        },
+        "status": {
+          "utcTime": "2027-01-02T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "12423880756237193049",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "4652399636315422697": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "4652399636315422697",
+        "home": {
+          "id": 337,
+          "name": "Brentford"
+        },
+        "away": {
+          "id": 384,
+          "name": "Crystal Palace"
+        },
+        "status": {
+          "utcTime": "2027-01-02T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "4652399636315422697",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "3445736508258851368": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "3445736508258851368",
+        "home": {
+          "id": 364,
+          "name": "Liverpool"
+        },
+        "away": {
+          "id": 388,
+          "name": "Coventry City"
+        },
+        "status": {
+          "utcTime": "2027-01-02T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "3445736508258851368",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "14740444589242831354": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "14740444589242831354",
+        "home": {
+          "id": 393,
+          "name": "Nottingham Forest"
+        },
+        "away": {
+          "id": 370,
+          "name": "Fulham"
+        },
+        "status": {
+          "utcTime": "2027-01-02T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "14740444589242831354",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "16629542252482160280": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "16629542252482160280",
+        "home": {
+          "id": 366,
+          "name": "Sunderland"
+        },
+        "away": {
+          "id": 306,
+          "name": "Hull City"
+        },
+        "status": {
+          "utcTime": "2027-01-02T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "16629542252482160280",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "2890240073541602088": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "2890240073541602088",
+        "home": {
+          "id": 349,
+          "name": "AFC Bournemouth"
+        },
+        "away": {
+          "id": 362,
+          "name": "Aston Villa"
+        },
+        "status": {
+          "utcTime": "2027-01-02T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "2890240073541602088",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "4054000875997611794": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "4054000875997611794",
+        "home": {
+          "id": 101,
+          "name": "Rayo Vallecano"
+        },
+        "away": {
+          "id": 1068,
+          "name": "Atlético Madrid"
+        },
+        "status": {
+          "utcTime": "2027-01-02T13:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "4054000875997611794",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "9963601429497152469": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "9963601429497152469",
+        "home": {
+          "id": 1538,
+          "name": "Levante"
+        },
+        "away": {
+          "id": 94,
+          "name": "Valencia"
+        },
+        "status": {
+          "utcTime": "2027-01-02T15:15Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "9963601429497152469",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "5297655914668661705": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "5297655914668661705",
+        "home": {
+          "id": 89,
+          "name": "Real Sociedad"
+        },
+        "away": {
+          "id": 97,
+          "name": "Osasuna"
+        },
+        "status": {
+          "utcTime": "2027-01-02T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "5297655914668661705",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "9721088748893157555": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "9721088748893157555",
+        "home": {
+          "id": 88,
+          "name": "Espanyol"
+        },
+        "away": {
+          "id": 83,
+          "name": "Barcelona"
+        },
+        "status": {
+          "utcTime": "2027-01-02T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "9721088748893157555",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "12891388384219125268": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "12891388384219125268",
+        "home": {
+          "id": 6997,
+          "name": "Brest"
+        },
+        "away": {
+          "id": 176,
+          "name": "Marseille"
+        },
+        "status": {
+          "utcTime": "2027-01-02T16:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "12891388384219125268",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "6918699897191553397": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "6918699897191553397",
+        "home": {
+          "id": 174,
+          "name": "AS Monaco"
+        },
+        "away": {
+          "id": 2502,
+          "name": "Nice"
+        },
+        "status": {
+          "utcTime": "2027-01-02T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "6918699897191553397",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "12314861790668686067": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "12314861790668686067",
+        "home": {
+          "id": 273,
+          "name": "Lorient"
+        },
+        "away": {
+          "id": 172,
+          "name": "AJ Auxerre"
+        },
+        "status": {
+          "utcTime": "2027-01-02T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "12314861790668686067",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "18330287122086639513": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "18330287122086639513",
+        "home": {
+          "id": 179,
+          "name": "Toulouse"
+        },
+        "away": {
+          "id": 7868,
+          "name": "Angers"
+        },
+        "status": {
+          "utcTime": "2027-01-02T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "18330287122086639513",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
+    },
+    "806770357505722536": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "806770357505722536",
+        "home": {
+          "id": 170,
+          "name": "Troyes"
+        },
+        "away": {
+          "id": 169,
+          "name": "Stade Rennais"
+        },
+        "status": {
+          "utcTime": "2027-01-02T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2027-01-02",
+      "report_key": "806770357505722536",
+      "state": "pending",
+      "first_seen": "2027-01-02T00:05:37.700595+00:00",
+      "pending_since": "2027-01-02T00:05:37.700595+00:00"
     }
   },
   "schema_version": 2,
@@ -21559,7 +22105,7 @@
     },
     "20261227": {
       "ok": true,
-      "checked_at": "2027-01-01T20:24:58.897583+00:00",
+      "checked_at": "2027-01-02T00:05:37.700595+00:00",
       "expected": 3,
       "match_ids": [
         "1538640240193079167",
@@ -21610,19 +22156,48 @@
     },
     "20270101": {
       "ok": true,
-      "checked_at": "2027-01-01T23:41:59.891413+00:00",
+      "checked_at": "2027-01-02T00:05:37.700595+00:00",
       "expected": 1,
       "match_ids": [
         "5474109260749992910"
       ],
       "missing_known_ids": []
+    },
+    "20270102": {
+      "ok": true,
+      "checked_at": "2027-01-02T00:05:37.700595+00:00",
+      "expected": 21,
+      "match_ids": [
+        "1129164103929676337",
+        "12232924814892829263",
+        "12314861790668686067",
+        "12423880756237193049",
+        "12891388384219125268",
+        "14740444589242831354",
+        "148658339054608223",
+        "16629542252482160280",
+        "18330287122086639513",
+        "2890240073541602088",
+        "3445736508258851368",
+        "4054000875997611794",
+        "4652399636315422697",
+        "5297655914668661705",
+        "568976031204494510",
+        "6918699897191553397",
+        "7671509418187453311",
+        "7690084242830907123",
+        "806770357505722536",
+        "9721088748893157555",
+        "9963601429497152469"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 464,
+    "expected": 485,
     "linked_duplicate_ids": 3,
     "verified": 464,
-    "pending": 0,
+    "pending": 21,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
