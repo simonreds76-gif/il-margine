@@ -8,8 +8,11 @@ private folder. Nothing live reads its output and it writes nothing to the site 
         [--lines data/tennis-props/inbox] [--oncourt data/oncourt] [--aliases data/tennis-props/player-name-aliases.csv]
 
 The join, as registered for the forward record and its first amendment:
-  rows      ATP rows of one bookmaker, named "Player Double Faults" (player test) or "Totals (Double Faults)" (match
-            test), captured before the listed start. Any other row name is never used. Whole-number lines are left out.
+  rows      ATP rows of one bookmaker, named "Player Double Faults" (player test), "Totals (Double Faults)" (match
+            test) or "Match Double Faults" (the match ladder, a third test of its own since amendment 3), captured
+            before the listed start. Any other row name is never used. Whole-number lines are left out.
+            The match test and the ladder price the same count in two markets. They are never pooled: each is judged
+            alone. Where a match has both, the two first prices for a line are listed side by side, description only.
   players   bookmaker names are matched to OnCourt ids by fixed rules (same words; the alias file; one player with that
             last name and first initial; one clearly closest spelling), among players who appear in a forecast file.
             A name that does not match is left out and listed.
@@ -30,7 +33,8 @@ The join, as registered for the forward record and its first amendment:
             already decided. So an over that had passed its line is paid and any other is void. Walkovers and abandoned
             matches are void. The profit on completed matches only is always shown beside the main number.
 
-Output, under --out: ledger.csv (one row per bet) and summary.json (counts, both tests, names left out).
+Output, under --out: ledger.csv (one row per bet), summary.json (counts, the three tests, names left out) and
+both-markets.csv (the two match markets side by side).
 """
 import argparse, csv, difflib, gzip, hashlib, io, json, math, random, re, sys, unicodedata
 from collections import defaultdict
@@ -42,12 +46,14 @@ import tennis_softbook_forecast as sb
 
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
-VERSION = 'tennis-df-paper-score-v1'
+VERSION = 'tennis-df-paper-score-v2'           # v2: the match ladder as a third test
 BOOKMAKER = 'Bet365'
 TESTS = {
     'player': {'market': 'double_faults', 'row_name': 'Player Double Faults', 'look': 150, 'verdict': 300, 'tournaments': 20, 'floor': 150},
     'match': {'market': 'match_double_faults', 'row_name': 'Totals (Double Faults)', 'look': None, 'verdict': 150, 'tournaments': 12, 'floor': 75},
+    'ladder': {'market': 'match_double_faults', 'row_name': 'Match Double Faults', 'look': None, 'verdict': 150, 'tournaments': 12, 'floor': 75},
 }
+BOTH_MARKETS = ('start_utc', 'p1_id', 'p2_id', 'line', 'two_way_price', 'two_way_time', 'ladder_price', 'ladder_time')
 RULE = {'ev_min': 0.05, 'ev_max': 0.40, 'odds_min': 1.40, 'odds_max': 6.00}
 MAX_FORECAST_AGE = timedelta(hours=36)
 NOT_PLAYED_AFTER = timedelta(days=7)
@@ -140,7 +146,7 @@ def read_lines(folder, since=RECORD_START):
                     continue
                 if start.date() < since or t >= start or not price > 1:
                     continue
-                mark = (r.get('event_id'), r['player'], r['opponent'], r['market'], line, t)
+                mark = (test, r.get('event_id'), r['player'], r['opponent'], r['market'], line, t)      # the two match markets share a market key
                 if mark in seen:
                     continue
                 seen.add(mark)
@@ -301,6 +307,21 @@ def group_contracts(rows):
     return contracts
 
 
+def both_markets(rows):
+    """Lines of one meeting priced in the two-way total and in the ladder: the first price of each, side by side. Description only."""
+    first = {}
+    for (test, lo, hi, who, line, meeting), caps in group_contracts(rows).items():
+        if test != 'player' and line % 1 == 0.5:
+            first[(lo, hi, meeting, line, test)] = min(caps, key=lambda c: c['t'])
+    out = []
+    for (lo, hi, meeting, line, test), two_way in sorted(first.items()):
+        ladder = first.get((lo, hi, meeting, line, 'ladder'))
+        if test == 'match' and ladder:
+            out.append({'start_utc': sb._stamp(two_way['start']), 'p1_id': lo, 'p2_id': hi, 'line': line, 'two_way_price': two_way['price'], 'two_way_time': sb._stamp(two_way['t']),
+                        'ladder_price': ladder['price'], 'ladder_time': sb._stamp(ladder['t'])})
+    return out
+
+
 def build(files, rows, results, now):
     """Every bet the rule picks, with its prices, forecast and result. Returns (bets, counts)."""
     counts = defaultdict(int)
@@ -329,7 +350,7 @@ def build(files, rows, results, now):
         cap, f, row = used
         if cap is not caps[0]:
             counts[f'{test}_had_an_earlier_price'] += 1
-        side = 'match' if test == 'match' else ('p1' if who == lo else 'p2')
+        side = 'match' if test != 'player' else ('p1' if who == lo else 'p2')
         mean, alpha = float(row[f'{side}_df_mean']), float(row[f'{side}_df_alpha'])
         chance = chance_over(mean, alpha, line)
         edge = chance * cap['price'] - 1
@@ -355,7 +376,7 @@ def build(files, rows, results, now):
             bet['result'] = game['result']
             w_df, l_df = (game['stat'] or (None, None, None, None))[:2]
             try:
-                count = (int(float(w_df)) + int(float(l_df))) if test == 'match' else int(float(w_df if who == game['winner'] else l_df))
+                count = (int(float(w_df)) + int(float(l_df))) if test != 'player' else int(float(w_df if who == game['winner'] else l_df))
             except (TypeError, ValueError):
                 count = None
             bet['count'] = '' if count is None else count
@@ -468,10 +489,18 @@ def run(forecasts, lines, oncourt, aliases, out, now=None, since=RECORD_START):
     writer.writeheader()
     writer.writerows(bets)
     sb._atomic(out / 'ledger.csv', text.getvalue().encode('utf-8'))
+    side, table = both_markets(rows), io.StringIO()
+    writer = csv.DictWriter(table, fieldnames=BOTH_MARKETS, lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(side)
+    sb._atomic(out / 'both-markets.csv', table.getvalue().encode('utf-8'))
     summary = {'version': VERSION, 'scored_at': sb._stamp(now), 'forecast_files': len(files), 'price_rows_matched': len(rows), 'rows_unreadable': left.get('unreadable', 0), 'rows_without_an_over_price': left.get('no_over_price', 0),
-               'counts': dict(sorted(counts.items())), 'names_not_matched': unmatched, 'tests': {name: read_test(name, bets, now.date()) for name in TESTS},
+               'counts': dict(sorted(counts.items())), 'names_not_matched': unmatched,
+               'both_markets': {'lines': len(side), 'ladder_price_higher': sum(r['ladder_price'] > r['two_way_price'] for r in side),
+                                'two_way_price_higher': sum(r['ladder_price'] < r['two_way_price'] for r in side), 'same_price': sum(r['ladder_price'] == r['two_way_price'] for r in side)}, 'tests': {name: read_test(name, bets, now.date()) for name in TESTS},
                'ledger_sha256': hashlib.sha256(text.getvalue().encode('utf-8')).hexdigest(), 'real_stake': 0,
-               'note': 'Paper only. After a retirement an over that had passed its line is paid, any other bet is void. The earlier price is description only.'}
+               'note': 'Paper only. After a retirement an over that had passed its line is paid, any other bet is void. The earlier price and the two match markets side by side are description only. '
+                       'The three tests are judged alone and never pooled.'}
     sb._atomic(out / 'summary.json', json.dumps(summary, indent=2, sort_keys=True).encode())
     return summary
 

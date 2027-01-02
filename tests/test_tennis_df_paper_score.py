@@ -172,6 +172,75 @@ class BetRule(Base):
         self.assertEqual((b['test'], b['player_id'], float(b['mean']), float(b['alpha'])), ('match', '', 5.0, 0.10))
 
 
+class MatchLadder(Base):
+    """Amendment 3: Bet365's "Match N+" ladder is a third reading of its own. Same forecast and rules as the match test, never pooled with it."""
+    LADDER = dict(market='match_double_faults', name='Match Double Faults')
+    TWO_WAY = dict(market='match_double_faults', name='Totals (Double Faults)')
+
+    def test_a_ladder_row_is_a_bet_of_the_ladder_test_on_the_match_forecast(self):
+        self.price(T0 + timedelta(hours=1), 5.5, price_for(0.10, *MATCH, 5.5), **self.LADDER)
+        summary, bets = self.score()
+        (b,) = bets
+        self.assertEqual((b['test'], b['market'], b['player_id'], float(b['mean']), float(b['alpha'])), ('ladder', 'match_double_faults', '', 5.0, 0.10))
+        self.assertEqual((summary['tests']['ladder']['bets_picked'], summary['tests']['match']['bets_picked'], summary['tests']['player']['bets_picked']), (1, 0, 0))
+
+    def test_the_ladder_and_the_two_way_total_are_never_pooled(self):
+        t = T0 + timedelta(hours=1)
+        two_way, ladder = price_for(0.08, *MATCH, 5.5), price_for(0.20, *MATCH, 5.5)
+        self.price(t, 5.5, two_way, **self.TWO_WAY); self.price(t, 5.5, ladder, **self.LADDER)
+        summary, bets = self.score()
+        self.assertEqual({b['test']: float(b['price']) for b in bets}, {'match': two_way, 'ladder': ladder})
+        self.assertEqual((summary['counts']['match_contracts'], summary['counts']['ladder_contracts']), (1, 1))
+
+    def test_one_ladder_bet_a_match_the_line_with_the_highest_edge(self):
+        t = T0 + timedelta(hours=1)
+        for line, edge in ((4.5, 0.06), (5.5, 0.25), (6.5, 0.12)):
+            self.price(t, line, price_for(edge, *MATCH, line), **self.LADDER)
+        (b,) = self.score()[1]
+        self.assertEqual((b['test'], float(b['line'])), ('ladder', 5.5))
+
+    def test_a_ladder_bet_counts_both_players_double_faults(self):
+        self.price(T0 + timedelta(hours=1), 5.5, price_for(0.10, *MATCH, 5.5), **self.LADDER); self.result(2, 1, 4, 2)
+        b = self.score()[1][0]
+        self.assertEqual((b['test'], b['count'], b['won'], b['status']), ('ladder', '6', '1', 'settled'))
+
+    def test_a_ladder_bet_follows_the_same_retirement_rule(self):
+        self.price(T0 + timedelta(hours=1), 5.5, price_for(0.10, *MATCH, 5.5), **self.LADDER); self.result(2, 1, 2, 1, score='6-3 2-1 ret.')
+        self.assertEqual(self.score()[1][0]['status'], 'void')
+
+    def test_the_ladder_name_under_the_player_market_is_not_read(self):
+        self.price(T0 + timedelta(hours=1), 5.5, price_for(0.10, *MATCH, 5.5), market='double_faults', name='Match Double Faults')
+        summary, bets = self.score()
+        self.assertEqual((bets, summary['price_rows_matched']), ([], 0))
+
+    def test_where_a_match_has_both_markets_the_two_first_prices_for_a_line_are_shown_side_by_side(self):
+        t = T0 + timedelta(hours=1)
+        self.price(t, 5.5, 1.90, **self.TWO_WAY); self.price(t + timedelta(hours=2), 5.5, 1.95, **self.TWO_WAY)
+        self.price(t + timedelta(hours=1), 5.5, 2.05, **self.LADDER); self.price(t + timedelta(hours=1), 6.5, 2.90, **self.LADDER)
+        summary, _ = self.score()
+        with (self.out / 'both-markets.csv').open(encoding='utf-8') as h:
+            rows = list(csv.DictReader(h))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]['p1_id'], rows[0]['p2_id'], float(rows[0]['line']), float(rows[0]['two_way_price']), float(rows[0]['ladder_price'])), ('1', '2', 5.5, 1.90, 2.05))
+        self.assertEqual((rows[0]['two_way_time'][:16], rows[0]['ladder_time'][:16]), ('2027-01-04T11:20', '2027-01-04T12:20'))
+        self.assertEqual(summary['both_markets'], {'lines': 1, 'ladder_price_higher': 1, 'two_way_price_higher': 0, 'same_price': 0})
+
+    def test_with_one_market_only_nothing_is_shown_side_by_side(self):
+        self.price(T0 + timedelta(hours=1), 5.5, 2.05, **self.LADDER)
+        summary, _ = self.score()
+        self.assertEqual(summary['both_markets'], {'lines': 0, 'ladder_price_higher': 0, 'two_way_price_higher': 0, 'same_price': 0})
+        with (self.out / 'both-markets.csv').open(encoding='utf-8') as h:
+            self.assertEqual(list(csv.DictReader(h)), [])
+
+    def test_the_side_by_side_file_is_description_only_and_changes_no_bet(self):
+        t = T0 + timedelta(hours=1)
+        self.price(t, 5.5, price_for(0.10, *MATCH, 5.5), **self.TWO_WAY)
+        alone = self.score()[1]
+        self.price(t, 5.5, price_for(0.30, *MATCH, 5.5), **self.LADDER)
+        both = self.score()[1]
+        self.assertEqual([b for b in both if b['test'] == 'match'], alone)
+
+
 class NamesAndFormats(Base):
     def test_alias_initial_and_word_order_match_and_a_stranger_is_listed(self):
         t = T0 + timedelta(hours=1); good = price_for(0.10, *P1, 2.5)
@@ -415,6 +484,14 @@ class Words(unittest.TestCase):
         self.assertEqual(sc.read_test('match', bets[:149], self.early)['word'], 'RUNNING')
 
 
+    def test_the_ladder_has_the_match_tests_counts_and_is_judged_alone(self):
+        bets = [dict(b, test='ladder') for b in made_bets(150, 12, 2)]
+        self.assertEqual(sc.read_test('ladder', bets, self.early)['word'], 'READY FOR USER REVIEW')
+        self.assertEqual(sc.read_test('ladder', bets[:149], self.early)['word'], 'RUNNING')
+        self.assertEqual(sc.read_test('match', bets, self.early)['bets_picked'], 0)
+        self.assertEqual(sc.read_test('ladder', [dict(b, test='match') for b in bets], self.late)['word'], 'INCONCLUSIVE: NO CHANGE')
+
+
 class Safety(unittest.TestCase):
     def test_reads_no_credentials_calls_no_network_sends_no_alert(self):
         source = (S / 'tennis_df_paper_score.py').read_text(encoding='utf-8').lower()
@@ -426,6 +503,8 @@ class Safety(unittest.TestCase):
         self.assertEqual((sc.TESTS['player']['look'], sc.TESTS['player']['verdict'], sc.TESTS['player']['tournaments'], sc.TESTS['match']['verdict'], sc.TESTS['match']['tournaments']), (150, 300, 20, 150, 12))
         self.assertEqual((sc.MAX_FORECAST_AGE, sc.FINAL_DATE, sc.RECORD_START), (timedelta(hours=36), date(2027, 7, 31), date(2027, 1, 1)))
         self.assertEqual((sc.TESTS['player']['row_name'], sc.TESTS['match']['row_name']), ('Player Double Faults', 'Totals (Double Faults)'))
+        self.assertEqual(sc.TESTS['ladder'], {'market': 'match_double_faults', 'row_name': 'Match Double Faults', 'look': None, 'verdict': 150, 'tournaments': 12, 'floor': 75})
+        self.assertEqual(sorted(sc.TESTS), ['ladder', 'match', 'player'])
 
 
 if __name__ == '__main__':
