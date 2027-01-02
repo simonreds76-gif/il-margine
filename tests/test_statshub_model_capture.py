@@ -18,6 +18,7 @@ class Api:
 
     def __init__(self, props=None, referee=True, refuse=None):
         self.calls, self.refuse, self.referee, self.reads_as = [], refuse, referee, {}
+        self.slow = []          # match ids whose next card read gets no answer in time, one entry per read
         self.props = props if props is not None else {"fulham-v-brentford.0eqvpgz": 45, "x-v-y.1": 0}
 
     def read(self, name, args):
@@ -35,7 +36,16 @@ class Api:
                                        "- Thu 08:00 Early v Gone (id early-v-gone.2)"}
         if name == "getMatchOdds":
             return {"markets": [{"matchId": m, "line": 4.5} for m in args["matchIds"]]}
+        if name == "search":
+            return {"fixtures": [{"id": "fulham-v-brentford.9", "homeTeamId": "wrong", "awayTeamId": "wrong"},
+                                 {"id": "fulham-v-brentford.0eqvpgz", "homeTeamId": "fulham.1", "awayTeamId": "brentford.1"}]}
         if name == "getPlayerStatsWithOdds":
+            if args["matchId"] in self.slow:
+                self.slow.remove(args["matchId"])
+                raise type("ReadTimeout", (Exception,), {})("no answer")
+            if args["teamId"] in ("fulham.1", "brentford.1"):
+                args = dict(args, teamId=args["teamId"].split(".")[0].title())
+                return {"teamName": args["teamId"], "players": [dict(id="p9", name=args["teamId"] + " Right", prices={"Bet365": 3.0})]}
             if args["matchId"] == "x-v-y.1":
                 return {"teamName": args["teamId"], "players": [], "message": "No players/odds returned"}
             team = self.reads_as.get(args["teamId"], args["teamId"])
@@ -104,11 +114,31 @@ class Capture(unittest.TestCase):
         self.assertFalse([f for f in files if f.startswith("card-odds/")])
         self.assertEqual({a["matchId"] for a in names(early, "getPlayerStatsWithOdds")}, {"x-v-y.1"})
 
-    def test_card_odds_of_a_club_read_as_another_one_are_left_out(self):
+    def test_a_club_read_as_another_one_is_read_again_by_its_own_id(self):   # 2 Jan 2027: Brentford came back as Brentford B
         api = Api()
         api.reads_as = {"Brentford": "Brentford B"}
         files, _, _ = C.capture(api, {}, NOW + timedelta(hours=8))
-        self.assertEqual([p["name"] for p in files["card-odds/2026-12-10-1700.json.gz"]["matches"][0]["players"]], ["Fulham One"])
+        self.assertEqual([p["name"] for p in files["card-odds/2026-12-10-1700.json.gz"]["matches"][0]["players"]], ["Fulham One", "Brentford Right"])
+        self.assertEqual(names(api, "getPlayerStatsWithOdds")[-1]["teamId"], "brentford.1")
+        self.assertEqual([a["query"] for a in names(api, "search")], ["Fulham v Brentford"])
+
+    def test_one_slow_answer_does_not_end_the_card_odds(self):                # 2 Jan 2027: 7 matches of 30 that morning
+        soon, last = NOW + timedelta(hours=8), "fulham-v-brentford.0eqvpgz"
+        api = Api()
+        api.slow = ["x-v-y.1"]                                   # slow once: read again
+        _, state, receipt = C.capture(api, {}, soon)
+        self.assertEqual((receipt["cardOdds"], receipt["cardOddsStopped"], receipt["cardOddsMissed"]), (1, "finished", 0))
+        self.assertEqual(receipt["reads"], len(api.calls))       # the second try is counted too
+        api = Api()
+        api.slow = ["x-v-y.1"] * 2                               # slow twice: that match is left out, the next is read
+        files, _, receipt = C.capture(api, {}, soon)
+        self.assertEqual((receipt["cardOdds"], receipt["cardOddsStopped"], receipt["cardOddsMissed"]), (1, "finished", 1))
+        self.assertEqual([m["id"] for m in files["card-odds/2026-12-10-1700.json.gz"]["matches"]], [last])
+        api = Api()
+        api.slow = ["x-v-y.1"] * 2 + [last] * 2                  # two matches in a row: StatsHub is down, stop
+        _, _, receipt = C.capture(api, {}, soon)
+        self.assertEqual((receipt["cardOdds"], receipt["cardOddsMissed"]), (0, 2))
+        self.assertTrue(receipt["cardOddsStopped"].startswith("StatsHub refused (ReadTimeout)"))
 
     def test_card_odds_stop_in_time_and_never_stop_the_lab(self):
         day = {"day": {"date": "2026-12-10", "reads": C.CARD_CAP - 3}}
