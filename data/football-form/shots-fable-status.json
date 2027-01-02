@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T21:54:53Z",
+  "generated_at": "2027-01-02T09:59:16Z",
   "telegram": {
     "settled": 116,
     "units": -3.42,
@@ -20,10 +20,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 150,
+    "signals": 151,
     "settled": 116,
     "void": 0,
-    "pending": 34,
+    "pending": 35,
     "wins": 54,
     "losses": 62,
     "pnl_units": -3.4169999999999963,
@@ -44,10 +44,10 @@
         "mean_clv": null
       },
       "later": {
-        "signals": 2,
+        "signals": 3,
         "settled": 0,
         "void": 0,
-        "pending": 2,
+        "pending": 3,
         "wins": 0,
         "losses": 0,
         "pnl_units": 0,
@@ -70,10 +70,10 @@
         "mean_clv": 0.018267404761904766
       },
       "other": {
-        "signals": 58,
+        "signals": 59,
         "settled": 46,
         "void": 0,
-        "pending": 12,
+        "pending": 13,
         "wins": 16,
         "losses": 30,
         "pnl_units": -4.1000000000000005,
@@ -83,16 +83,16 @@
       }
     }
   },
-  "history_to": "2026-12-30",
+  "history_to": "2027-01-01",
   "latest_scan": {
-    "scored_rows": 221,
+    "scored_rows": 216,
     "scored_fixtures": 21,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 78,
-      "lookups": 78,
+      "matched": 80,
+      "lookups": 80,
       "legacy_fallbacks": 1
     }
   },
-  "explanation": "42 fresh paired contracts; 221 sides scored on the main line; 10 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-30. Match odds: 58 fixtures from this scan's own prices, 1 from the public file. Left out: stale_price=4179."
+  "explanation": "42 fresh paired contracts; 216 sides scored on the main line; 1 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2027-01-01. Match odds: 60 fixtures from this scan's own prices, 1 from the public file. Left out: outside_capture_window=610, stale_price=6518."
 }

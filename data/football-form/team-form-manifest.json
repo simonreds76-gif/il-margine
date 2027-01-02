@@ -1,7 +1,7 @@
 {
   "date_range": {
     "min": "2014-08-08",
-    "max": "2026-12-30"
+    "max": "2027-01-01"
   },
   "fields": {
     "team_match_base": [
@@ -186,7 +186,7 @@
       "ema20_opponent_market_strength_avg"
     ]
   },
-  "generated_at": "2027-01-01T09:57:27.294686+00:00",
+  "generated_at": "2027-01-02T09:57:17.884970+00:00",
   "notes": [
     "Versioned CSVs are date-tagged generated artifacts.",
     "Models should record the version value when training or producing research reports.",
@@ -195,17 +195,17 @@
   "outputs": {
     "report": "data/football-form/team-form-report.md",
     "team_match_base": "data/football-form/team-match-base.csv",
-    "team_match_base_versioned": "data/football-form/team-match-base-2027-01-01.csv",
+    "team_match_base_versioned": "data/football-form/team-match-base-2027-01-02.csv",
     "team_rolling_form": "data/football-form/team-rolling-form.csv",
-    "team_rolling_form_versioned": "data/football-form/team-rolling-form-2027-01-01.csv",
+    "team_rolling_form_versioned": "data/football-form/team-rolling-form-2027-01-02.csv",
     "validation_json": "data/football-form/team-form-validation.json",
     "validation_report": "data/football-form/team-form-validation.md"
   },
   "row_counts": {
-    "team_match_base": 44708,
-    "team_rolling_form": 44708
+    "team_match_base": 44710,
+    "team_rolling_form": 44710
   },
-  "version": "2027-01-01",
+  "version": "2027-01-02",
   "xg_overlay": {
     "matched": 22353,
     "rows": 22353,
@@ -214,7 +214,7 @@
   },
   "count_input_supplement": {
     "revision": "verified-count-inputs-20261012",
-    "matches": 351,
+    "matches": 352,
     "sources": [
       "FotMob full-time counts",
       "Understat completed-fixture goals and xG"

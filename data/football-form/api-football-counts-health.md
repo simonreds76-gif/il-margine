@@ -1,6 +1,6 @@
 # API-Football Count Archive Health
 
-- Generated: 2027-01-01T09:57:45Z
+- Generated: 2027-01-02T09:57:50Z
 - Archive: 0 fixtures; 0 new this run
 - Latest fixture: -
 - Requests: 15/30
@@ -31,6 +31,11 @@
 
 ## Errors
 
+- fixtures epl 2027-01-02: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
+- fixtures serie-a 2027-01-02: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
+- fixtures la-liga 2027-01-02: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
+- fixtures bundesliga 2027-01-02: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
+- fixtures ligue-1 2027-01-02: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
 - fixtures epl 2027-01-01: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
 - fixtures serie-a 2027-01-01: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
 - fixtures la-liga 2027-01-01: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
@@ -41,8 +46,3 @@
 - fixtures la-liga 2026-12-31: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
 - fixtures bundesliga 2026-12-31: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
 - fixtures ligue-1 2026-12-31: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
-- fixtures epl 2026-12-30: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
-- fixtures serie-a 2026-12-30: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
-- fixtures la-liga 2026-12-30: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
-- fixtures bundesliga 2026-12-30: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
-- fixtures ligue-1 2026-12-30: {'plan': 'Free plans do not have access to this season, try from 2023 to 2025.'}
