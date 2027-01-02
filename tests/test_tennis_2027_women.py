@@ -9,7 +9,7 @@ import tennis_2027_women as wo
 
 UTC = timezone.utc
 NOW = datetime(2027, 1, 20, 22, 40, tzinfo=UTC)
-LINE = {'moment': 'OPEN', 'bookmaker': 'Bet365', 'status': 'ok', 'side_model': 'A', 'market': 'match_odds', 'tour': 'WTA main tour', 'tour_id': 5.0, 'tournament': 'Town Open', 'kickoff': '2027-01-19T03:00:00+00:00',
+LINE = {'moment': 'BOTH', 'bookmaker': 'Bet365', 'status': 'ok', 'side_model': 'A', 'market': 'match_odds', 'tour': 'WTA main tour', 'tour_id': 5.0, 'tournament': 'Town Open', 'kickoff': '2027-01-19T03:00:00+00:00',
         'lo': 10, 'hi': 20, 'line': float('nan'), 'oA': 2.1, 'oB': 1.7, 'pA_model': .55, 'result': 'completed', 'outcome': 'A', 'pnl_model': 1.1}
 NAMES = {10: 'Ada One', 20: 'Bea Two'}
 
@@ -19,8 +19,14 @@ def bets(**change):
 
 
 class Bets(unittest.TestCase):
-    def test_only_the_models_bets_at_the_first_bet365_odds(self):
-        self.assertEqual([len(bets(**c)) for c in ({}, {'moment': 'BOTH'}, {'bookmaker': 'Ladbrokes'}, {'side_model': ''}, {'status': 'no_row'})], [1, 0, 0, 0, 0])
+    def test_only_the_models_bets_at_the_first_bet365_odds_with_a_forecast(self):
+        self.assertEqual([len(bets(**c)) for c in ({}, {'moment': 'OPEN'}, {'bookmaker': 'Ladbrokes'}, {'side_model': ''}, {'status': 'no_row'})], [1, 0, 0, 0, 0])
+
+    def test_a_match_whose_forecast_came_later_is_shown_at_the_later_odds(self):
+        first = {**LINE, 'moment': 'OPEN', 'status': 'no_row', 'side_model': '', 'oA': 2.3, 'oB': 1.6}      # listed before we had a forecast
+        later = {**LINE, 'oA': 2.2, 'oB': 1.65, 'runs_waited': 1, 'hours_waited': 2.0, 'waited_for': 'forecast'}
+        shown = wo.women_bets(wo.ledger_rows([first, later], NAMES))
+        self.assertEqual([(b['pick'], b['odds'], b['status']) for b in shown], [('Ada One', 2.2, 'win')])
 
     def test_a_match_odds_bet_is_told_from_the_side_backed(self):
         a, b = bets()[0], bets(side_model='B', outcome='A', pnl_model=-1.0)[0]
