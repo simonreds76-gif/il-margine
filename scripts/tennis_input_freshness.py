@@ -60,7 +60,6 @@ class Input:
     ok_states: tuple[str, ...] = ()
     tables: tuple[str, ...] = ()
     note: str = ''
-    seasonal: bool = False          # main-tour only: paused when the props season gate says OFF_SEASON
     frozen_since: str = ''          # known and accepted on purpose: shown as FROZEN with this date, no alert
     frozen_reason: str = ''
 
@@ -174,12 +173,6 @@ INPUTS: tuple[Input, ...] = (
     Input('injuries', 'Injured players list', ALL,
           'TennisExplorer', 'scrape-tennisexplorer-injured.py', 'Nightly and weekly', 8 * 24, 'file_mtime',
           'data/injured-players-tennisexplorer.csv'),
-    Input('props_history', 'Props player count history', ('Props', 'Aces/DF'),
-          'OnCourt results', 'run-tennis-props-daily.py', 'Daily', 48, 'json_time',
-          'data/tennis-props/player-history-status.json', 'generated_at', 'state', ('CURRENT',), seasonal=True),
-    Input('props_pipeline', 'Props daily run', ('Props', 'Aces/DF'),
-          'Bet365 and other books', 'run-tennis-props-daily.py', 'Daily', 30, 'json_time',
-          'data/tennis-props/pipeline-health.json', 'generated_at', 'state', ('HEALTHY', 'OK', 'CURRENT'), seasonal=True),
     Input('fresh_elo', 'Fresh Elo ratings (research)', ('Research', '2027 rebuild'),
           'OnCourt + Sackmann', 'tennis_elo_fresh.py', 'Daily', 30, 'json_time',
           'data/tennis-elo-fresh/status.json', 'checked_at', 'state', ('CURRENT',),
@@ -397,7 +390,7 @@ def _check_input(root, item, now):
 
 
 def season_state(root, now):
-    """Props season gate (main tour). None when it cannot be read: then nothing is paused."""
+    """Props season gate (main tour). None when it cannot be read: then the Atlas row is not paused."""
     try:
         from tennis_props_calendar import props_season
         state = props_season(root, now.date()).get('state')
@@ -425,23 +418,6 @@ def no_singles_today(root, now):
         return False
 
 
-def pause_off_season(inputs, season):
-    if season == 'NO_FIXTURES':                             # only the props step waits for matches on sale
-        for r in inputs:
-            if r['id'] in {'props_history', 'props_pipeline'} and r['state'] in PROBLEMS:
-                r['detail'] = f"No singles to price yet (last state {r['state']}). " + r['detail']
-                r['state'] = 'PAUSED'
-        return inputs
-    if season != 'OFF_SEASON':
-        return inputs
-    seasonal = {i.id for i in INPUTS if i.seasonal}
-    for r in inputs:
-        if r['id'] in seasonal and r['state'] in PROBLEMS:
-            r['detail'] = f"Off-season: no main-tour matches to price (last state {r['state']}). " + r['detail']
-            r['state'] = 'PAUSED'
-    return inputs
-
-
 def summarise(inputs, now):
     return {'version': VERSION, 'checked_at': now.isoformat(), 'inputs': inputs,
             'stale': [r['id'] for r in inputs if r['state'] in PROBLEMS],
@@ -457,7 +433,7 @@ def evaluate_local(root, now=None):
         except Exception as exc:  # a broken check is a loud check
             inputs.append(row(item, 'INVALID', None, now, f'Check failed: {type(exc).__name__}'))
     season = season_state(root, now)
-    report = summarise(pause_off_season(inputs, season), now)
+    report = summarise(inputs, now)
     report['props_season'] = season
     report['atp_result_days'] = atp_result_days(root, now)
     return report

@@ -241,22 +241,15 @@ $propsDate = Get-Date -Format "yyyy-MM-dd"
 $propsSeason = Get-TennisPropsSeason $root $propsDate 3
 $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
 if ($propsOffSeason) {
-    Log "Tennis props: off-season: nothing to refresh. Props board left unchanged."
-    $tennisPropsCaptureExit = 0
-    $tennisPropsCoreExit = 0
-    $tennisPropsExit = 0
+    Log "Tennis props: off-season: no prices to read."
 } else {
-    Log "=== Step 6c/10: Tennis aces/DF research board ==="
-    # One existing nightly run, two independently bounded phases. Network capture
-    # must not consume the historical report's runtime allowance. Same requests,
-    # same refresh date and models; the core phase explicitly skips recapture.
-    $propsCaptureReceipt = "data/tennis-props/inbox/nightly-capture-$propsDate.json"
-    $tennisPropsCaptureExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-receipt", $propsCaptureReceipt, "--capture-only", "--days-ahead", "3", "--max-events", "128") -Label "nightly tennis props price capture" -TimeoutSeconds 540 -Attempts 1
-    $tennisPropsCoreExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-receipt", $propsCaptureReceipt, "--skip-odds", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
-    $tennisPropsExit = if ($tennisPropsCaptureExit -ne 0) { $tennisPropsCaptureExit } else { $tennisPropsCoreExit }
-    if ($tennisPropsExit -ne 0) {
-        Log "ERROR: tennis props aces/DF board failed/timed out (exit $tennisPropsExit); continuing remaining diagnostics"
-        Set-RunStatusFailure "TennisPropsFailed" "tennis props aces/DF board failed/timed out (exit $tennisPropsExit)"
+    # The old props models stopped on 30 Dec 2026. This reads Grosvenor for the break-point paper study only;
+    # Bet365's double faults and aces are read match by match on GitHub.
+    Log "=== Step 6c/10: Read the break-point study's odds ==="
+    $tennisPropsCaptureExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-only", "--days-ahead", "3", "--max-events", "128") -Label "nightly tennis props price capture" -TimeoutSeconds 540 -Attempts 1
+    if ($tennisPropsCaptureExit -ne 0) {
+        Log "ERROR: tennis props price capture failed/timed out (exit $tennisPropsCaptureExit); continuing remaining diagnostics"
+        Set-RunStatusFailure "TennisPropsFailed" "tennis props price capture failed/timed out (exit $tennisPropsCaptureExit)"
     }
 }
 

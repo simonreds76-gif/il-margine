@@ -119,15 +119,6 @@ class RecoveryTests(unittest.TestCase):
                 writer.writerow(row)
             self.assertEqual(guard.local_fresh(now, guard.timestamp('2026-09-28T23:58:00Z')), 1)
 
-    def test_orchestrator_checks_recovery_after_capture_before_comparison(self):
-        text = (SCRIPTS / 'oncourt-am-refresh.ps1').read_text(encoding='utf-8-sig')
-        capture = text.index('$tennisPropsCaptureExit = Invoke-LoggedProcess')
-        recovery = text.index('$hostedCaptureExit = Invoke-LoggedProcess')
-        board = text.index('$tennisPropsBoardExit = Invoke-LoggedProcess')
-        self.assertLess(capture, recovery)
-        self.assertLess(recovery, board)
-        self.assertIn('"--not-before", $refreshStartedAt', text[recovery:board])
-
 
 if __name__ == '__main__':
     unittest.main()
