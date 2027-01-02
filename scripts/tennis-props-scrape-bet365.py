@@ -886,6 +886,14 @@ def saved_matches(folder: Path, now: datetime) -> set[tuple[frozenset[str], Any]
     return saved(saved_rows(folder, now), now)
 
 
+def bet365_prices(args, events: list[dict[str, Any]], now: datetime) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Bet365 match by match. The PC makes no call: GitHub reads the matches and counts them."""
+    if getattr(args, "list_only", False):
+        return [], {"status": "READ_ON_GITHUB", "errors": [], "captured_at": now.isoformat()}
+    from moviodds_prices import capture as capture_moviodds
+    return capture_moviodds("tennis", targets=events, days_ahead=args.days_ahead, done=saved_matches(OUT_DIR, now))
+
+
 def run_capture_observers(args, raw_out, direct_receipt, out):
     if not args.dry_run:
         # Reuse saved raw offers for BP research; no extra requests or betting signals.
@@ -939,8 +947,7 @@ def main() -> None:
         events, payload = [], []
     api_receipt["captured_at"] = datetime.now(timezone.utc).isoformat()
     payload.extend(direct)
-    from moviodds_prices import capture as capture_moviodds
-    moviodds, moviodds_receipt = capture_moviodds("tennis", targets=events, days_ahead=args.days_ahead, done=saved_matches(OUT_DIR, now))
+    moviodds, moviodds_receipt = bet365_prices(args, events, now)
     payload.extend(moviodds)
     print("MoviOdds Bet365: " + json.dumps(moviodds_receipt))
     print(f"Grosvenor direct: {direct_receipt.get('market_count', 0)} markets; "

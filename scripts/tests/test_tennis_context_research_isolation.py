@@ -97,7 +97,7 @@ class ContextIsolationTests(unittest.TestCase):
         ps = (SCRIPTS / 'oncourt-am-refresh.ps1').read_text()
         self.assertIn('"--skip-strict-report", "--defer-context-research"', ps)
         self.assertLess(ps.index('Log "On-demand refresh complete;'), ps.index('$contextResearchSteps ='))
-        self.assertLess(ps.index('-Label "tennis props hosted-price comparison"') if '-Label "tennis props hosted-price comparison"' in ps else ps.index('$propsCompareArguments ='), ps.index('$contextResearchSteps ='))
+        self.assertLess(ps.index('-Label "tennis props price capture"'), ps.index('$contextResearchSteps ='))
         _, calls = self.run_main(['--skip-strict-report'])
         self.assertEqual([c[2] for c in calls if c[0] in HISTORY], [420, 420])
         self.assertIn('-Label $researchStep.Label -TimeoutSeconds 420', ps)

@@ -127,20 +127,21 @@ RETIRED_STEPS = {
     ('tennis-props-shadow-tracker.py', 'shadow_registration'): '2026-12-30',
     ('challenger_qualifying_source.py', 'Challenger qualifying source comparison'): '2026-12-30',
     ('challenger_qualifying_source.py', 'Challenger qualifying paired prices'): '2026-12-30',
+    # The PC stopped building and comparing the old props board; it only reads prices for the break-point study.
+    ('run-tennis-props-daily.py', 'tennis props hosted-price comparison'): '2027-01-02',
+    ('run-tennis-props-daily.py', 'tennis props aces/DF board'): '2027-01-02',
+    ('ensure-tennis-props-capture.py', 'hosted tennis props freshness recovery'): '2027-01-02',
+    ('tennis_props_empty_scope.py', 'tennis props projection board'): '2027-01-02',
+    ('tennis-daily-signal-digest.py', 'daily tennis Telegram props delta'): '2027-01-02',
 }
 
 # Props steps that the off-season gate skips. Between seasons they cannot run, so an old failure cannot clear itself.
 PROPS_SEASON_STEPS = {
     ('run-tennis-props-daily.py', 'nightly tennis props price capture'),
-    ('run-tennis-props-daily.py', 'tennis props aces/DF board'),
     ('run-tennis-props-daily.py', 'tennis props price capture'),
-    ('run-tennis-props-daily.py', 'tennis props hosted-price comparison'),
     # One-off repair of 14 Nov: cleared by the same props steps, which wait for the season.
     ('run-tennis-props-daily.py', 'Bookmaker identity repair: comparisons'),
     ('build-tennis-props-board.py', 'Recover projections from current native pairings'),
-    ('ensure-tennis-props-capture.py', 'hosted tennis props freshness recovery'),
-    ('tennis_props_empty_scope.py', 'tennis props projection board'),
-    ('tennis-daily-signal-digest.py', 'daily tennis Telegram props delta'),
 }
 SEASON_STATUS = Path('data/tennis-props/season-status.json')     # written by tennis_props_calendar.py on every run
 SEASON_MAX_HOURS = 36                                            # the gate runs twice a day

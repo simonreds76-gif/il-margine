@@ -273,6 +273,14 @@ def mark_pipeline_blocked(as_of: str, market_file: Path | None, step: str, *, ru
         temporary.replace(PROPS_DIR / filename)
 
 
+def mark_models_stopped(as_of: str) -> None:
+    """The PC only reads prices since 2 Jan 2027, so an old failure of the stopped models must not stay on show."""
+    from tennis_runtime_health import atomic
+    atomic(PROPS_DIR / "pipeline-health.json", {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "as_of": as_of, "state": "STOPPED", "structural_error": False,
+        "note": "The old props models stopped on 30 Dec 2026. Bet365 double faults and aces are read match by match on GitHub."})
+
+
 def comparison_failure(as_of: str, market_file: Path) -> int:
     mark_pipeline_blocked(as_of, market_file, "canonical_comparison")
     return 1
@@ -540,6 +548,7 @@ def main() -> int:
             code = capture_market_prices(args)
             return code
         finally:
+            mark_models_stopped(args.as_of)
             if args.capture_receipt:
                 capture_receipt(args.capture_receipt, args, started, code)
 

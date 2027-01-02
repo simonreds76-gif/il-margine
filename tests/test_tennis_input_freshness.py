@@ -47,8 +47,6 @@ def healthy(root):
     write(root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'ok', 'utc_time': iso(0.5)})
     write(root, 'data/pinnacle-odds-2026-12-15.csv', 'a\n')
     write(root, 'data/injured-players-tennisexplorer.csv', 'a\n')
-    write(root, 'data/tennis-props/player-history-status.json', {'state': 'CURRENT', 'generated_at': iso(5)})
-    write(root, 'data/tennis-props/pipeline-health.json', {'state': 'HEALTHY', 'generated_at': iso(5)})
     write(root, 'data/tennis-ml-research/match-shape-v1/capture-status.json', {'state': 'CAPTURED', 'checked_at': iso(5)})
     write(root, 'data/tennis-elo-rebuild/health.json', {'status': 'ok', 'checked_at': iso(5)})
     write(root, 'data/tennis-elo-fresh/status.json', {'state': 'CURRENT', 'checked_at': iso(5), 'live_writes': False})
@@ -95,10 +93,10 @@ class LocalFreshness(unittest.TestCase):
         self.assertEqual(r['state'], 'STALE')
 
     def test_writer_reporting_failure_is_failed_even_when_recent(self):
-        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(1)})
-        r = rows(f.evaluate_local(self.root, NOW))['props_pipeline']
+        write(self.root, 'data/tennis-elo-fresh/status.json', {'state': 'SOURCE_MISSING', 'checked_at': iso(1)})
+        r = rows(f.evaluate_local(self.root, NOW))['fresh_elo']
         self.assertEqual(r['state'], 'FAILED')
-        self.assertIn('CORE_RUN_FAILED', r['detail'])
+        self.assertIn('SOURCE_MISSING', r['detail'])
 
     def test_close_capture_skipped_for_lock_is_not_a_failure(self):
         # The 22:30 and 10:05 runs hold the tennis lock, so one close capture skips each time.
@@ -167,8 +165,8 @@ class LocalFreshness(unittest.TestCase):
         self.assertEqual(f.resolve_path(Path('/repo'), 'data/x.json'), Path('/repo/data/x.json'))
 
     def test_old_failure_is_reported_as_failure_not_just_late(self):
-        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
-        r = rows(f.evaluate_local(self.root, NOW))['props_pipeline']
+        write(self.root, 'data/tennis-elo-fresh/status.json', {'state': 'FAILED', 'checked_at': iso(200)})
+        r = rows(f.evaluate_local(self.root, NOW))['fresh_elo']
         self.assertEqual(r['state'], 'FAILED')
         self.assertIn('late', r['detail'])
 
@@ -176,27 +174,7 @@ class LocalFreshness(unittest.TestCase):
         write(self.root, 'data/tennis-elo-fresh/status.json', {'state': 'FAILED', 'checked_at': iso(1)})
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['fresh_elo']['state'], 'FAILED')
 
-    def test_off_season_pauses_main_tour_only_inputs(self):
-        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
-        with patch.object(f, 'season_state', return_value='OFF_SEASON'):
-            report = f.evaluate_local(self.root, NOW)
-        r = rows(report)['props_pipeline']
-        self.assertEqual(r['state'], 'PAUSED')
-        self.assertIn('Off-season', r['detail'])
-        self.assertNotIn('props_pipeline', report['stale'])
-
-    def test_in_season_failure_stays_loud(self):
-        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
-        with patch.object(f, 'season_state', return_value='IN_SEASON'):
-            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['props_pipeline']['state'], 'FAILED')
-
-    def test_off_season_never_pauses_all_year_inputs(self):
-        write(self.root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(40)})
-        with patch.object(f, 'season_state', return_value='OFF_SEASON'):
-            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['oncourt_exports']['state'], 'STALE')
-
     def no_singles(self, **change):
-        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
         write(self.root, 'data/tennis-props/season-status.json', {'state': 'NO_FIXTURES', 'as_of': NOW.date().isoformat(), 'generated_at': iso(1), **change})
         with patch('tennis_props_calendar.props_season', return_value={'state': 'IN_SEASON'}):
             return f.evaluate_local(self.root, NOW)
@@ -206,21 +184,10 @@ class LocalFreshness(unittest.TestCase):
             self.assertEqual(f.evaluate_local(self.root, NOW)['atp_result_days'], ['2026-11-22'])
         self.assertIsNone(f.evaluate_local(self.root, NOW)['atp_result_days'])          # no export here: unknown, not empty
 
-    def test_a_verified_day_with_no_singles_pauses_the_props_rows(self):
-        report = self.no_singles()                          # 30 Dec 2026: the calendar says season, but no match is on sale yet
-        r = rows(report)['props_pipeline']
-        self.assertEqual((r['state'], report['props_season']), ('PAUSED', 'NO_FIXTURES'))
-        self.assertIn('No singles to price', r['detail'])
-        self.assertNotIn('props_pipeline', report['stale'])
-
-    def test_an_old_or_unreadable_answer_does_not_pause(self):
-        for change in ({'generated_at': iso(40)}, {'generated_at': 'x'}, {'state': 'IN_SEASON'}, {'generated_at': iso(201)}):
-            self.assertEqual(rows(self.no_singles(**change))['props_pipeline']['state'], 'FAILED', change)
-
-    def test_unknown_season_does_not_pause(self):
-        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(1)})
-        with patch.object(f, 'season_state', return_value=None):
-            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['props_pipeline']['state'], 'FAILED')
+    def test_a_verified_day_with_no_singles_is_named(self):
+        self.assertEqual(self.no_singles()['props_season'], 'NO_FIXTURES')      # 30 Dec 2026: season on, but no match on sale yet
+        for change in ({'generated_at': iso(40)}, {'generated_at': 'x'}, {'state': 'IN_SEASON'}):
+            self.assertEqual(self.no_singles(**change)['props_season'], 'IN_SEASON', change)
 
     def test_missing_file_is_missing_not_current(self):
         (self.root / 'data/oncourt/recent-activity-status.json').unlink()

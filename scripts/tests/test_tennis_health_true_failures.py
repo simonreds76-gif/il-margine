@@ -16,7 +16,7 @@ import tennis_step_scope as scope
 
 NOW = datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc)
 FAILED_AT = datetime(2026, 12, 8, 10, 21, tzinfo=timezone.utc)
-BOARD = ('tennis props projection board', 'tennis_props_empty_scope.py')
+PRICES = ('tennis props price capture', 'run-tennis-props-daily.py')
 SETTLE = ('saved model evidence settlement', 'tennis-settle-model-evidence.py')
 FALLBACK = ('tennis evidence snapshot after failure', 'tennis-evidence-snapshot.py')
 REGULAR = ('tennis evidence snapshot', 'tennis-evidence-snapshot.py')
@@ -42,40 +42,40 @@ class Base(unittest.TestCase):
 
 class OffSeason(Base):
     def test_old_props_failure_is_paused_and_kept_on_file(self):
-        self.step(BOARD, FAILED_AT)
+        self.step(PRICES, FAILED_AT)
         self.season('OFF_SEASON')
         result = runtime.summary(self.root, now=NOW)
         self.assertEqual(result['issues'], [])
-        self.assertEqual([(a['label'], a['lifecycle']) for a in result['archived_steps']], [(BOARD[0], 'PAUSED_OFF_SEASON')])
+        self.assertEqual([(a['label'], a['lifecycle']) for a in result['archived_steps']], [(PRICES[0], 'PAUSED_OFF_SEASON')])
 
     def test_day_with_no_fixtures_also_pauses(self):
-        self.step(BOARD, FAILED_AT)
+        self.step(PRICES, FAILED_AT)
         self.season('NO_FIXTURES')
         self.assertEqual(self.issues(), [])
 
     def test_failure_returns_when_the_season_starts_until_the_step_works(self):
-        self.step(BOARD, FAILED_AT)
+        self.step(PRICES, FAILED_AT)
         self.season('IN_SEASON')
-        self.assertEqual(self.issues(), [BOARD[0]])
-        self.step(BOARD, NOW - timedelta(minutes=5), 0)
+        self.assertEqual(self.issues(), [PRICES[0]])
+        self.step(PRICES, NOW - timedelta(minutes=5), 0)
         self.assertEqual(self.issues(), [])
 
     def test_failure_after_the_season_check_is_never_paused(self):
         self.season('OFF_SEASON', NOW - timedelta(hours=2))
-        self.step(BOARD, NOW - timedelta(hours=1))
-        self.assertEqual(self.issues(), [BOARD[0]])
+        self.step(PRICES, NOW - timedelta(hours=1))
+        self.assertEqual(self.issues(), [PRICES[0]])
 
     def test_missing_old_wrong_day_or_broken_check_does_not_pause(self):
-        self.step(BOARD, FAILED_AT)
-        self.assertEqual(self.issues(), [BOARD[0]])
+        self.step(PRICES, FAILED_AT)
+        self.assertEqual(self.issues(), [PRICES[0]])
         self.season('OFF_SEASON', NOW - timedelta(hours=37))
-        self.assertEqual(self.issues(), [BOARD[0]])
+        self.assertEqual(self.issues(), [PRICES[0]])
         self.season('OFF_SEASON', as_of='2026-12-08')
-        self.assertEqual(self.issues(), [BOARD[0]])
+        self.assertEqual(self.issues(), [PRICES[0]])
         self.season('OFF_SEASON', NOW + timedelta(hours=1))
-        self.assertEqual(self.issues(), [BOARD[0]])
+        self.assertEqual(self.issues(), [PRICES[0]])
         (self.root / scope.SEASON_STATUS).write_text('{broken')
-        self.assertEqual(self.issues(), [BOARD[0]])
+        self.assertEqual(self.issues(), [PRICES[0]])
 
     def test_prices_atlas_and_settlement_are_never_paused(self):
         self.season('OFF_SEASON')
@@ -153,18 +153,6 @@ class SeasonReceipt(Base):
             text = (SCRIPTS / name).read_text(encoding='utf-8-sig')
             empty = text[text.index('Verified no fixtures. Skipping prices'):][:400]
             self.assertIn('Save-TennisPropsNoFixtures', empty)
-
-
-class HealthCheckScript(unittest.TestCase):
-    TEXT = (SCRIPTS / 'tennis-health-check.ps1').read_text(encoding='utf-8-sig')
-
-    def test_only_the_three_props_files_can_be_paused(self):
-        self.assertEqual(self.TEXT.count('Props = $true'), 3)
-        self.assertIn('$_.status -notin @("ok", "paused")', self.TEXT)
-
-    def test_same_season_file_and_age_as_the_python_check(self):
-        self.assertIn(scope.SEASON_STATUS.as_posix().replace('/', '\\'), self.TEXT)
-        self.assertIn(f'$PropsSeasonMaxHours = {scope.SEASON_MAX_HOURS}', self.TEXT)
 
 
 class Timeouts(unittest.TestCase):

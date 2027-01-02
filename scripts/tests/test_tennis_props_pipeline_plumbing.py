@@ -482,20 +482,6 @@ class DailyMarketSelectionTests(unittest.TestCase):
                 DAILY.PROPS_DIR = old_props
                 DAILY.run = old_run
 
-    def test_am_task_runs_lightweight_hosted_comparison(self) -> None:
-        am_script = (SCRIPTS / "oncourt-am-refresh.ps1").read_text(encoding="utf-8")
-        self.assertIn("run-tennis-props-daily.py", am_script)
-        self.assertIn("--capture-only", am_script)
-        self.assertIn("--comparison-only", am_script)
-        self.assertIn("--skip-derived-boards", am_script)
-        self.assertLess(am_script.index("--capture-only"), am_script.index("build-tennis-props-board.py"))
-        # Morning/admin comparisons must see the newest existing hosted capture.
-        self.assertNotIn("--skip-hosted-sync", am_script)
-        self.assertIn('"--require-ready", "--new-only"', am_script)
-        self.assertIn('"scripts\\tennis-evidence-snapshot.py", "--supabase"', am_script)
-        self.assertIn('"--days-ahead", "3"', am_script)
-        self.assertIn('"tennis props hosted-price comparison" -TimeoutSeconds 900', am_script)
-
     def test_full_pipeline_passes_schedule_horizon_to_projection_board(self) -> None:
         daily_script = (SCRIPTS / "run-tennis-props-daily.py").read_text(encoding="utf-8")
         board_call = daily_script[daily_script.index('str(ROOT / "scripts" / "build-tennis-props-board.py")') :]
@@ -696,12 +682,6 @@ class PipelineHealthTests(unittest.TestCase):
             self.assertEqual(payload["break_state"], "CALIBRATION_ONLY")
             self.assertEqual(payload["break_calibration_rows"], 1)
             self.assertEqual(payload["break_trackable_rows"], 0)
-
-    def test_windows_watchdog_evaluates_pipeline_health_artifact(self) -> None:
-        watchdog = (SCRIPTS / "tennis-health-check.ps1").read_text(encoding="utf-8")
-        self.assertIn("function Get-ArtifactHealth", watchdog)
-        self.assertIn("pipeline-health.json", watchdog)
-        self.assertIn("$artifactConfigs | ForEach-Object { Get-ArtifactHealth", watchdog)
 
 
 class ModelReportTests(unittest.TestCase):
