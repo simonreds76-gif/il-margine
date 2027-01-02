@@ -171,7 +171,7 @@ class SavedMatches(unittest.TestCase):
     def test_saved_double_faults_mark_a_match_as_read(self):
         scraper = load('tennis-props-scrape-bet365')
         now = datetime(2027, 1, 2, 8, 25, tzinfo=timezone.utc)
-        row = lambda **x: {'bookmaker': 'Bet365', 'market': 'double_faults', 'player': 'Nuno Borges', 'opponent': 'Sebastian Baez', 'match_start_utc': '2027-01-03T00:00:00Z', **x}
+        row = lambda **x: {'bookmaker': 'Bet365', 'market': 'double_faults', 'player': 'Nuno Borges', 'opponent': 'Sebastian Baez', 'match_start_utc': '2027-01-03T00:00:00Z', 'capture_ts': '2027-01-01T11:20:00Z', 'tournament': 'ATP - Brisbane, Australia', **x}
         with tempfile.TemporaryDirectory() as folder:
             def save(name, rows):
                 with (Path(folder)/name).open('w', newline='') as f:
