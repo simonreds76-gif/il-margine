@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T12:25:16Z",
+  "generated_at": "2027-01-02T12:55:42Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 30,
+    "missing_player_history": 26,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -264,7 +264,7 @@
           "flags": []
         },
         {
-          "name": "Luca Ranieri",
+          "name": "Dodô",
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
@@ -298,7 +298,25 @@
           "flags": []
         },
         {
+          "name": "Marco Brescianini",
+          "status": "plausible",
+          "known_team_keys": [
+            "fiorentina"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
           "name": "Nicolò Fagioli",
+          "status": "plausible",
+          "known_team_keys": [
+            "fiorentina"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Wilfried Gnonto",
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
@@ -316,34 +334,16 @@
           "flags": []
         },
         {
-          "name": "Marco Brescianini",
+          "name": "Arthur Atta",
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Alieu Njie",
-          "status": "transfer_unverified",
-          "known_team_keys": [
-            "torino"
           ],
           "score": 0.0,
           "flags": []
         },
         {
           "name": "Mateo Pellegrino",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Franco Mastantuono",
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
@@ -363,7 +363,14 @@
           "flags": []
         },
         {
-          "name": "Nuno Tavares",
+          "name": "Romano Floriani Mussolini",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Diogo Leite",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -381,32 +388,7 @@
           "flags": []
         },
         {
-          "name": "Diogo Leite",
-          "status": "plausible",
-          "known_team_keys": [
-            "lazio"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Romano Floriani Mussolini",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Kenneth Taylor",
-          "status": "plausible",
-          "known_team_keys": [
-            "lazio"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Reda Belahyane",
+          "name": "Nuno Tavares",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -424,7 +406,25 @@
           "flags": []
         },
         {
-          "name": "Mattia Zaccagni",
+          "name": "Reda Belahyane",
+          "status": "plausible",
+          "known_team_keys": [
+            "lazio"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kenneth Taylor",
+          "status": "plausible",
+          "known_team_keys": [
+            "lazio"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gustav Isaksen",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -442,7 +442,7 @@
           "flags": []
         },
         {
-          "name": "Gustav Isaksen",
+          "name": "Mattia Zaccagni",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -884,15 +884,6 @@
           "flags": []
         },
         {
-          "name": "Saúl Coco",
-          "status": "plausible",
-          "known_team_keys": [
-            "torino"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Pietro Comuzzo",
           "status": "plausible",
           "known_team_keys": [
@@ -902,7 +893,7 @@
           "flags": []
         },
         {
-          "name": "Eray Cömert",
+          "name": "Saúl Coco",
           "status": "plausible",
           "known_team_keys": [
             "torino"
@@ -911,7 +902,7 @@
           "flags": []
         },
         {
-          "name": "Alessio Cacciamani",
+          "name": "Gvidas Gineitis",
           "status": "plausible",
           "known_team_keys": [
             "torino"
@@ -929,7 +920,7 @@
           "flags": []
         },
         {
-          "name": "Cesare Casadei",
+          "name": "Nikola Vlašić",
           "status": "plausible",
           "known_team_keys": [
             "torino"
@@ -947,7 +938,16 @@
           "flags": []
         },
         {
-          "name": "Gvidas Gineitis",
+          "name": "Cesare Casadei",
+          "status": "plausible",
+          "known_team_keys": [
+            "torino"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alessio Cacciamani",
           "status": "plausible",
           "known_team_keys": [
             "torino"
@@ -983,13 +983,6 @@
           "flags": []
         },
         {
-          "name": "Redouane Halhal",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Matías Moreno",
           "status": "plausible",
           "known_team_keys": [
@@ -1008,11 +1001,9 @@
           "flags": []
         },
         {
-          "name": "Ridgeciano Haps",
-          "status": "plausible",
-          "known_team_keys": [
-            "venezia"
-          ],
+          "name": "Redouane Halhal",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
@@ -1026,16 +1017,7 @@
           "flags": []
         },
         {
-          "name": "Pasquale Mazzocchi",
-          "status": "plausible",
-          "known_team_keys": [
-            "venezia"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Toma Bašić",
+          "name": "Simon Sohm",
           "status": "plausible",
           "known_team_keys": [
             "venezia"
@@ -1053,7 +1035,7 @@
           "flags": []
         },
         {
-          "name": "Akor Adams",
+          "name": "Toma Bašić",
           "status": "plausible",
           "known_team_keys": [
             "venezia"
@@ -1062,9 +1044,29 @@
           "flags": []
         },
         {
-          "name": "Andrea Adorante",
-          "status": "untracked",
-          "known_team_keys": [],
+          "name": "Ridgeciano Haps",
+          "status": "plausible",
+          "known_team_keys": [
+            "venezia"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "John Yeboah",
+          "status": "plausible",
+          "known_team_keys": [
+            "venezia"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Akor Adams",
+          "status": "plausible",
+          "known_team_keys": [
+            "venezia"
+          ],
           "score": 0.0,
           "flags": []
         }
