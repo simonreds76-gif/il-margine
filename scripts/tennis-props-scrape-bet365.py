@@ -869,20 +869,20 @@ def capture_api(api_key, args):
     return events, payload
 
 
+def saved_rows(folder: Path, now: datetime) -> list[dict[str, str]]:
+    """This month's and last month's saved prices, from this job and from the hourly match reads."""
+    rows = []
+    for month in sorted({now.strftime("%Y-%m"), (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")}):
+        for path in sorted(Path(folder).glob(f"bet365-lines-history-{month}*.csv")):
+            with path.open(encoding="utf-8-sig", newline="") as handle:
+                rows += csv.DictReader(handle)
+    return rows
+
+
 def saved_matches(folder: Path, now: datetime) -> set[tuple[frozenset[str], Any]]:
-    """Matches whose Bet365 double faults are already saved: (both player keys, start date). One early read a match is enough."""
-    from moviodds_prices import key, utc
-    done = set()
-    for month in {now.strftime("%Y-%m"), (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")}:
-        path = Path(folder) / f"bet365-lines-history-{month}.csv"
-        if not path.exists():
-            continue
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            for row in csv.DictReader(handle):
-                start = utc(row.get("match_start_utc"))
-                if row.get("bookmaker") == "Bet365" and row.get("market") == "double_faults" and start and abs(start - now) <= timedelta(days=7):
-                    done.add((frozenset({key(row.get("player")), key(row.get("opponent"))}), start.date()))
-    return done
+    """Matches that need no more early double-fault reads: (both player keys, start date)."""
+    from moviodds_prices import saved_matches as saved
+    return saved(saved_rows(folder, now), now)
 
 
 def run_capture_observers(args, raw_out, direct_receipt, out):

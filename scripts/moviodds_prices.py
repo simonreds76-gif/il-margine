@@ -19,6 +19,8 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from zoneinfo import ZoneInfo
+
 import requests
 from moviodds_auth import AccessFailure, check_http_status, request_headers
 from goalkeeper_quote_integrity import (MOVIODDS_GK_HOLD, REASON as GK_HOLD_REASON, MATCH_VERSION,
@@ -241,17 +243,54 @@ def main_tour_singles(match, tours='ATP|WTA'):
                 and key(match['home']) != key(match['away']))
 
 
-def tennis_match_board(targets, now, get=None, *, done=(), days_ahead=3, cap=TENNIS_RUN_CAP, pause=None, clock=None):
+# Our double-fault forecasts cover every pair of a draw and are saved by about 10:45 and 22:45 UK.
+FORECASTS_OUT = (11, 23)
+UK = ZoneInfo('Europe/London')
+# Brisbane's forecasts were saved on 1 January, before its first read on 2 January at 10:21.
+FORECAST_RULE_FROM = datetime(2027, 1, 2, 12, tzinfo=timezone.utc)
+
+
+def forecast_for(first_seen):
+    """The forecast run a tournament first read at this time is covered by: one finished in the last hour, or the next."""
+    local = first_seen.astimezone(UK)
+    slots = [(local+timedelta(days=day)).replace(hour=hour, minute=0, second=0, microsecond=0) for day in (0, 1) for hour in FORECASTS_OUT]
+    return next(slot for slot in slots if local < slot+timedelta(hours=1))
+
+
+def saved_matches(rows, now):
+    """(pair of player keys, start date) of matches that need no more early reads.
+
+    A price taken before a tournament's first forecast cannot be a bet, so a read made before the first
+    forecast run after that tournament was first seen does not count.
+    """
+    seen = []
+    for row in rows:
+        start, taken = utc(row.get('match_start_utc')), utc(row.get('capture_ts'))
+        if row.get('bookmaker') == 'Bet365' and row.get('market') == 'double_faults' and start and taken and abs(start-now) <= timedelta(days=14):
+            place = key(re.sub(r'^ATP[\s-]*', '', str(row.get('tournament') or '')).split(',')[0])
+            seen.append((place, taken, frozenset({key(row.get('player')), key(row.get('opponent'))}), start))
+    first = {}
+    for place, taken, _, _ in seen:
+        first[place] = min(taken, first.get(place, taken))
+    return {(pair, start.date()) for place, taken, pair, start in seen
+            if abs(start-now) <= timedelta(days=7) and (first[place] < FORECAST_RULE_FROM or taken >= forecast_for(first[place]))}
+
+
+def tennis_match_board(targets, now, get=None, *, listing=None, late=None, early=True, done=(), days_ahead=3, cap=TENNIS_RUN_CAP, pause=None, clock=None):
     """One board read for the fixtures, then one read per ATP singles match that has no saved prices yet.
 
     done: (pair of player keys, start date) of matches already saved; a start moved by up to three days is the same match.
     Same shape as the old board, so normalize() applies unchanged. Nothing read is lost when a later read fails.
+    listing: a board already read in this job, so no second call. late: a test of (pair, start) for matches to read
+    again shortly before the start.
     """
     clock, pause = clock or (lambda: datetime.now(timezone.utc)), pause or time.sleep
-    listing = download_response(URL, {'sport': 'tennis', 'site': 'com', 'links': '1'}, get, allow_main=True)
-    if not fresh(listing.get('server_time'), clock(), timedelta(minutes=2)) or not isinstance(listing.get('matches'), list):
+    asked = listing is None
+    if asked:
+        listing = download_response(URL, {'sport': 'tennis', 'site': 'com', 'links': '1'}, get, allow_main=True)
+    if not fresh(listing.get('server_time'), clock(), timedelta(minutes=2 if asked else 15)) or not isinstance(listing.get('matches'), list):
         raise ValueError('Missing or stale MoviOdds fixture list')
-    report = {'requests': 1, 'read': 0, 'already_saved': 0, 'few_markets': 0, 'deferred_by_cap': 0, 'held_by_allowance': 0, 'wrong_fixture': 0, 'errors': {}}
+    report = {'requests': int(asked), 'read': 0, 'late': 0, 'already_saved': 0, 'few_markets': 0, 'deferred_by_cap': 0, 'held_by_allowance': 0, 'wrong_fixture': 0, 'errors': {}}
     todo, most = [], {}
     for m in listing['matches']:
         if not isinstance(m, dict) or m.get('sport') != 'tennis' or m.get('in_play') is not False or not main_tour_singles(m, 'ATP'):
@@ -261,8 +300,12 @@ def tennis_match_board(targets, now, get=None, *, done=(), days_ahead=3, cap=TEN
             continue
         most[m['league']] = max(most.get(m['league'], 0), m.get('market_count') or 0)
         pair = frozenset({key(m['home']), key(m['away'])})
-        if any(pair == saved and abs((start.date()-day).days) <= 3 for saved, day in done):
+        if late and late(pair, start):
+            report['late'] += 1
+        elif any(pair == saved and abs((start.date()-day).days) <= 3 for saved, day in done):
             report['already_saved'] += 1
+            continue
+        elif early is False:
             continue
         todo.append(m)
     # Qualifiers are in the same league name with about 31 markets against 43, and no player counts.
