@@ -390,7 +390,7 @@ def attach_match_proofs(data, targets, now):
     return dict(issues)
 
 
-def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
+def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None, match_ladder=False):
     skipped = Counter()
     if (not isinstance(data, dict) or data.get('warming') or data.get('warming_up')
             or not fresh(data.get('server_time'), now, timedelta(minutes=2))
@@ -521,7 +521,9 @@ def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
                     continue
                 player = str(q.get('line' if sport == 'soccer' else 'side') or '').strip()
                 milestone = re.fullmatch(r'([1-9]\d*)\+', str(q.get('side' if sport == 'soccer' else 'line') or ''))
-                if not player or not milestone or (sport == 'tennis' and key(player) not in {key(m['home']), key(m['away'])}):
+                # "Match": both players' double faults together. Only the double-fault paper record asks for it.
+                both = match_ladder and sport == 'tennis' and gid == '130443' and player == 'Match'
+                if not player or not milestone or (sport == 'tennis' and not both and key(player) not in {key(m['home']), key(m['away'])}):
                     skipped['non_named_player_or_non_milestone'] += 1
                     continue
                 line = int(milestone[1])-.5
@@ -603,7 +605,10 @@ def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
                         'raw_group_status':status,'raw_quotes':[p['raw_quote'] for p in sides.values()],
                         'settlement_policy':'full_match_90_minutes_plus_stoppage_no_extra_time'})
                 continue
-            if odds:
+            ladder = [p for p in odds if sport == 'tennis' and p['label'] == 'Match']
+            for name, odds in ((name, [p for p in odds if p not in ladder]), ('Match Double Faults', ladder)):
+                if not odds:
+                    continue
                 markets.append({'name': name, 'odds': odds, 'source': 'moviodds_bet365',
                                 'source_event_id': str(m['id']), 'source_group_id': gid,
                                 'source_url': URL+'?sport='+sport+'&groups='+gid,
